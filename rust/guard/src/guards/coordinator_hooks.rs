@@ -42,7 +42,7 @@
 //!   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
 //!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
 //!   same list (a heredoc or redirect into `docs/process/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
-//!   git DISCARD of such a file - the committed text put back - passes (`held_shell`);
+//!   git DISCARD of such a file - the committed text put back - passes (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`);
 //! - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
 //!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
 //!
@@ -164,7 +164,7 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 
 /// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
 /// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
-/// committed text put back, `shared::tree::written::discards`) under that last rule, which brings no text the session wrote: the
+/// committed text put back, `shared::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
 /// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
 /// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
 /// made it.
@@ -177,6 +177,7 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
     {
         return Some(hit);
     }
+    // `COORDINATOR_ONLY_ORCHESTRATES.git_discards`: a file only put back passes `other_writes`; the spec and code rules above hold it still
     let put_back = discards(cmd, standing, home);
     paths
         .iter()

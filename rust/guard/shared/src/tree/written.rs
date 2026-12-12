@@ -353,7 +353,7 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
 }
 
 /// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
-/// allow-list leaves them free, since they bring no text the session wrote.
+/// allow-list leaves them free (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`), since they bring no text the session wrote.
 #[must_use]
 pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)

@@ -122,31 +122,61 @@ only when an ident's history.md changes, and reuses its stored questions.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T22 (<why: the finding or measurement that files it>)
+### T22 (the process-format reviewer's first run on the pilot, 2026-12-12: 12 findings, observed 2026-12-12, method: its verdict, bundle /diagram/.git/l7r-process-format/20261212T052330Z)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: each finding fixed in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/`, text only. `terse_card`: "The rule." cut to
+  its first sentence, the "Who and where" heading folded, `other_writes`, `git_writes` and `small_doc_edits` cut to their
+  conditions (the filing command left to the guard's message), the escapes listed by exception; the card 2,650 to 2,030 bytes,
+  measured 2026-12-12 (`wc -c`). `decisions_weighed`: the Edit-escape entry gains a Taken (two escapes, a carry's repair a different act,
+  why.md's reason) and its Rejected restated; 461 T92's watch cut from the git-writes run's line; the unbriefed-builder Taken
+  gains its reason (a dispatch-reading rule cannot see a builder that names nothing, 334 missed; its edit is seen; a reader is
+  never refused, from `unbriefed.rs`'s header); the every-session entry gains its Taken (`pool_required`). `no_always_true`:
+  the calendar-counts Rejected now gives this guard's own figure (476 escapes of 2026-11-28 to 12-09, about 40.9 a day, 13 times
+  the three-a-day line; from the 2026-12-09 run's `counts.tsv`). `behavior_named`: a new rule `git_discards` on the card (Let
+  through), its own why.md paragraph, the sentence moved out of `other_writes`'; cited in comments at its exit (`held_shell` in
+  `rust/guard/src/guards/coordinator_hooks.rs`, its module doc), at the reader (`rust/guard/shared/src/tree/written.rs`'s
+  `discards`) and in `rust/guard/guide/03-guards.md`. `no_duplication` x5: why.md's kept-file list, the six-turns figure,
+  `main_session_alone`'s last sentence, the knob values and GUESS labels cut (the card names the knobs now without values;
+  history.md holds each figure); history.md's pool bullet shortened to the option and a pointer. `task_share_thresholds`: the
+  scratchpad Reopens is `SCRATCH_READ_OK` for a file not an image in over 10% of the last 50 landed tasks, a GUESS. `refs.json`
+  regenerated last; `make quick` green.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a - process docs and comments, no map or engine step | n/a | n/a | none | n/a |
+
+Decisions this task made that the task line and the findings did not dictate, each with its why:
+
+- `git_discards` is its own rule, not folded into `git_writes`: the exemption is `other_writes`' alone (a spec's or code file's
+  discard stays refused), so a clause in `git_writes`, which serves every refusing rule, would misstate its reach.
+- The card stays at about 2.0 KB, above the standard's 1-1.5 KB: it names 14 rules the code cites (observed 2026-12-12, method:
+  the card's list lines counted), each a line; cutting a
+  rule's line breaks `rule_names`' citations, and the remaining text is conditions alone.
+- The card drops the knob values (`SMALL_LINES`, `SMALL_BYTES`, `PERMIT_SECONDS`) as well as why.md: the finding's fix says the
+  card names the knob and history.md its figure; each figure stands in history.md.
+- The unbriefed Taken's reason and the calendar-counts figure are taken from `unbriefed.rs`'s header and the 2026-12-09 run, not
+  new measurements.
+- No finding was judged wrong.
 
 ### T22 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The pilot ident's files hold every judged standard of `docs/process/process-format.md`, so the GM
+   reads a clean pilot before deciding the roll-out.
+2. **The constraints.** FR-026, FR-027, SC-016 and D13's standards; the checked rules (`rule_names`, `refs_generated`) still green.
+3. **Where each comes from.** R: `docs/process/process-format.md`; O: the reviewer's verdict of 2026-12-12.
+4. **Do they describe the world here?** Each finding's WORDS found verbatim in the files before its edit.
+5. **The order.** Card, why.md, history.md, then the code comments citing `git_discards`, then `refs.json` last.
+6. **The exits.** Green: `make quick` clean, check-process-idents at 0 problems. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The session's rerun of process-format reading HOLDS on each finding.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader of the pilot meets a card above the standard's size, history entries with no choice, and an exemption no rule names.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 

@@ -55,13 +55,15 @@
     "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",
     "specs/483-process-ident-format/archive/plan-done/007-T15-T15.md",
     "specs/483-process-ident-format/archive/plan-done/008-T16-T16.md",
+    "specs/483-process-ident-format/archive/plan-done/010-T15-T15.md",
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/pilot.md",
     "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md",
     "specs/483-process-ident-format/plan-decisions-done.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/483-process-ident-format/plan.md",
-    "specs/483-process-ident-format/plan/07-t20.md",
+    "specs/483-process-ident-format/plan/decisions-01-d2-to-d10.md",
+    "specs/483-process-ident-format/plan/decisions-02-d11.md",
     "specs/483-process-ident-format/queue.txt",
     "specs/483-process-ident-format/request.md",
     "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
@@ -90,10 +92,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "docs/process/audits/lane-end-carry-tries.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "461 T92"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -199,7 +197,15 @@
     },
     {
       "file": "rust/guard/guide/03-guards.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
+    },
+    {
+      "file": "rust/guard/guide/03-guards.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/written.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -216,6 +222,10 @@
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",

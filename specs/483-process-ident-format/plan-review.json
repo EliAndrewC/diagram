@@ -2128,6 +2128,65 @@
      "why": "Carried forward: D13's text is byte-identical to the text ruled LEGITIMATE in round 1; FR-026/FR-027 and US7 scenario 5 carry the new-layout scope as the spec's named exception, and FR-001 holds other idents unchanged until the GM agrees the pilot."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T22 (the process-format reviewer's first run on the pilot, 2026-12-12: 12 findings, observed 2026-12-12, method: its verdict, bundle /diagram/.git/l7r-process-format/20261212T052330Z)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-card-size",
+     "summary": "The pilot's CLAUDE.md card is cut from 2,650 to 2,030 bytes and left at about 2.0 KB, above the terse_card standard's 1-1.5 KB, because it names 14 rules the code cites, each a line.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The 1-1.5 KB figure is the session's own estimate ('about 1-1.5 KB', its answer A of 2026-12-08), not the GM's words; his words are 'keep it light, keep it small and terse, and not put more information in than we need' (2026-12-07). The card's rule count is the product of his own later asks: named rules replacing lettered items (2026-12-10, FR-022), main_session_alone and the edit-permit and git-write paragraphs made rules (2026-12-11, FR-025, SC-015), and this task's own behavior_named finding adding git_discards. A literal 1.5 KB would mean cutting lines he asked to stand on the card, so the exception is implied by his own words elsewhere. Purpose test: a card cut by about a quarter, holding conditions and rule names with the escapes listed by exception and the knob values moved to history.md, remains a small auto-loaded card and does not defeat the cheap-sweep purpose. The plan's claims that cutting a line breaks rule_names and that the remaining text is conditions alone could not be checked from this bundle (the card is not in it), and the ruling does not rest on them. This ruling does not waive checklist item 9: the rerun of process-format must still HOLD on terse_card, and if it does not, exit 6's red path applies. The decision is recorded openly and goes to the GM with the pilot (FR-001)."
+    },
+    {
+     "id": "T22-git_discards-own-rule",
+     "summary": "The git-discard exemption becomes its own rule git_discards on the card, with its own why.md paragraph, rather than a clause in git_writes.",
+     "class": "within",
+     "why": "The task line offers either option ('add git_discards or fold it into git_writes'); FR-025 asks for behavior paragraphs to become named rules cited at their exit. Choosing between the two offered options narrows nothing."
+    },
+    {
+     "id": "T22-code-citations",
+     "summary": "git_discards is cited in comments at held_shell in coordinator_hooks.rs, in written.rs's discards reader and in guide/03-guards.md.",
+     "class": "within",
+     "why": "FR-025 (each rule cited at its exit in the code) and 483#0/#2 (the GM: citations are in 483's scope). None of these is another ident's directory, so FR-001's gate holds."
+    },
+    {
+     "id": "T22-card-cuts",
+     "summary": "Card: 'The rule.' cut to its first sentence, 'Who and where' heading folded, other_writes/git_writes/small_doc_edits cut to their conditions with the filing command left to the guard's message, escapes listed by exception; knob values (SMALL_LINES, SMALL_BYTES, PERMIT_SECONDS) and GUESS labels dropped from card and why.md, the card naming the knobs, history.md holding the figures.",
+     "class": "within",
+     "why": "These carry the terse_card and no_duplication findings, under the GM's 'small and terse, not more information than we need' and FR-021 (why.md holds nothing history.md holds). Every figure removed still stands in history.md, so nothing is lost."
+    },
+    {
+     "id": "T22-decisions-weighed",
+     "summary": "history.md: the Edit-escape entry gains a Taken and restated Rejected; 461 T92's watch cut; the unbriefed-builder Taken gains its reason from unbriefed.rs's header; the every-session entry gains its Taken (pool_required).",
+     "class": "within",
+     "why": "FR-013 and SC-009: each entry names its option, choice, why and reopener; the reasons are taken from existing sources, not new measurements."
+    },
+    {
+     "id": "T22-calendar-figure",
+     "summary": "The calendar-counts Rejected now gives this guard's own figure (476 escapes, 2026-11-28 to 12-09, about 40.9 a day, 13 times the three-a-day line) from the 2026-12-09 run's counts.tsv.",
+     "class": "within",
+     "why": "Carries the no_always_true finding (a reason particular to this ident, not always-true). The per-day rate stands in a Rejected bullet explaining why a calendar count was turned down, not in a Reopens, so FR-024 and SC-015 do not reach it."
+    },
+    {
+     "id": "T22-scratch-reopens",
+     "summary": "The scratchpad Reopens becomes SCRATCH_READ_OK for a non-image file in over 10% of the last 50 landed tasks, a GUESS.",
+     "class": "within",
+     "why": "FR-024: a Reopens threshold is a share of tasks; this replaces 'used often' with a share of tasks, labeled a GUESS."
+    },
+    {
+     "id": "T22-no-finding-wrong",
+     "summary": "No finding was judged wrong; each is fixed, refs.json regenerated last, make quick green, done when the process-format rerun HOLDS on each finding.",
+     "class": "within",
+     "why": "FR-027: the judged standards are applied by process-format; fixing every finding is what was asked."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2259,6 +2318,18 @@
   },
   "### T15 repair r457 (lane-403 ejected 483 T15, 8b54357b55, on check md-size's refusal of specs/483-process-ident-format/plan.md over the size bar, 2026-12-11, /diagram/.git/l7r-lane/attempts/lane-403-1.log)": {
    "sha256": "1823a8e49011c9ae21e094da04ab28138cd50ca4e4d1877ef4249e90b58171ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (the process-format reviewer's first run on the pilot, 2026-12-12: 12 findings, observed 2026-12-12, method: its verdict, bundle /diagram/.git/l7r-process-format/20261212T052330Z)": {
+   "sha256": "b47c1c30cdba0279c8ac1d22e781511e4117c9a2beb00cebaee2f188f84a85d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "da5a90e57cef88c9141dfd807656a9d3779e908f3873fcafff10ecd8212cc121",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

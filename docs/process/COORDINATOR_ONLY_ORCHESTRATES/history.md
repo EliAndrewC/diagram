@@ -17,9 +17,9 @@
 
 ## Every main session, or only one with a builder pool (2026-11-28, 461 T129)
 
-- **Weighed**: holding every main session.
-- **Rejected**: a session with no pool has nobody to hand the work to, so the rule would only block it; pool-idle's guard draws
-  the same line. No figure.
+- **Weighed**: holding every main session, or only one with a builder pool.
+- **Taken**: only one with a pool, `pool_required`, for the reason why.md gives; pool-idle's guard draws the same line. No figure.
+- **Rejected**: every main session.
 - **Reopens**: a session without a pool found doing builder work it could have handed off, as a pool of its own would.
 
 ## The Edit tool's escape: a token in the text, or a permit opened from Bash (2026-11-28, 461 T129)
@@ -29,8 +29,9 @@
 - **Taken**: a reason stated in any Bash command opens the Edit and Write tools for `PERMIT_SECONDS` (600), a GUESS, no figure
   behind it.
 - **Weighed**: one escape for both carries and writes.
-- **Rejected**: one escape, since the repairs after a carry were shell writes the permit does not cover, and 12 of the replay's 110
-  refusals were such repairs (10 plan.md, 2 code).
+- **Taken**: two, `CARRY_HERE_OK` and `COORDINATOR_EDIT_OK`: the repairs after a carry are writes, a different act from the carry,
+  so each escape counts its own; 12 of the replay's 110 refusals were such repairs (10 plan.md, 2 code).
+- **Rejected**: one escape, under which a carry's token would pass those repairs as the carry.
 - **Reopens**: guard-log showing permits used past their reason, or repairs refused that one token would have passed.
 
 ## Rule `carries` in the gate's carry beside `LAND_HERE_OK`, or in the hook (2026-11-28, 461 T129)
@@ -50,8 +51,7 @@
   - `measurements/results/2026-11-29T17-29-52Z/` - the main session's git writes over its 893 Bash calls since the guard stood,
     from its transcript (`git-writes.py`), the guard log and the clone's reflog: 90 git writes, of which 4 single-file writes of a
     held file and 37 merges writing 431 held paths passed with no escape and no log row, while 41 escapes were still logged, so
-    the guard was blind to git. It also counted 461 T92's case, 1 review commit since 2026-11-25 changing 0 files, so T92's watch
-    stays open in its task.
+    the guard was blind to git.
 
 ## An amendment's review loop: the session's turns, or one agent's dispatch (2026-11-30, 464 T84)
 
@@ -89,7 +89,8 @@
   any subagent without a brief marker, or recording why not. Of 357 hand dispatches of 2026-11-20 to 27 that wrote source naming
   no pool tree, the STOP POINT rule refused 23 and missed 334 (331 before that line existed).
 - **Taken**: the coordinator's tree's files refused to a subagent whose dispatch carried no `BUILDER-BRIEF` line,
-  `BUILDER_BRIEF_OK` its escape.
+  `BUILDER_BRIEF_OK` its escape: a rule reading the dispatch cannot see a builder whose prompt names nothing, as the 334 missed
+  ones did, while every builder's edit of the tree is seen, and a reader, judged by no edit, is never refused.
 - **Reopens**: a reader refused, or a builder getting a brief line without `make builder-brief`.
 
 ## Scratchpad files: the Read tool refused, a Bash read free (2026-12-04, 470 T102)
@@ -99,7 +100,7 @@
   bytes, came back into the session's context a day after they were read.
 - **Taken**: the main session's Read of a scratchpad file refused to `cat` or `sed -n`, a subagent's left free, `SCRATCH_READ_OK`
   a ten-minute permit for an image.
-- **Reopens**: the escape used often for what Bash cannot show.
+- **Reopens**: `SCRATCH_READ_OK` used for a file that is not an image in over 10% of the last 50 landed tasks, a GUESS.
 
 ## A small doc edit: a builder task, the escape, or a route the guard names (2026-12-09, 477 T273)
 
@@ -119,6 +120,6 @@
   of a window of recent work.
 - **Taken**: shares of tasks - escapes above 10% of the last 50 landed tasks, and over a quarter of the agent's last 20 amendments
   taking more than five rounds; each N and share a GUESS, no figure behind it.
-- **Rejected**: counts in calendar time, which rise and fall with the volume of work rather than with how often the work
-  needs the escape.
+- **Rejected**: counts in calendar time: the guard's 476 escapes of 2026-11-28 to 12-09 (the run below the first entry) average
+  over 40 a day, thirteen times the three-a-day line, which on this guard reads its pace of work and not a misuse.
 - **Reopens**: a window too short to hold one escape at the work's pace, or a share that a known misuse of the escapes stays under.
