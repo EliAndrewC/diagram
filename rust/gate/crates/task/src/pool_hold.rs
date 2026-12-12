@@ -179,11 +179,11 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
 #[must_use]
 pub fn pause_cli(cwd: &Path) -> Reply {
     let env = |k: &str| std::env::var(k).ok();
+    let soft = !env("POOL_PAUSE_SOFT_CAP").unwrap_or_default().is_empty();
     pause_with(
         cwd,
         &env("POOL_PAUSE_REASON").unwrap_or_default(),
-        !env("POOL_PAUSE_SOFT_CAP").unwrap_or_default().is_empty(),
-        &env,
+        soft.then_some(&env as Env),
         &l7r_gate_core::record::repo::utc_now(),
     )
 }
@@ -192,27 +192,24 @@ pub fn pause_cli(cwd: &Path) -> Reply {
 /// T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
-    pause_with(cwd, reason, false, &|_| None, utc)
+    pause_with(cwd, reason, None, utc)
 }
 
+/// The environment's reader [`pause_with`] takes for a soft cap's pause.
+type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
+
 /// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::pool_hold::soft_cap`): the session's reading
-/// (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read from `env`) and its account's cap
+/// (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap
 /// recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
 /// where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
 /// `REASON=` alone).
 #[must_use]
-pub fn pause_with(
-    cwd: &Path,
-    reason: &str,
-    soft: bool,
-    env: &dyn Fn(&str) -> Option<String>,
-    utc: &str,
-) -> Reply {
+pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) -> Reply {
     let p = match pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("pool-pause: {no}\n")),
     };
-    let (reason, soft_cap) = if soft {
+    let (reason, soft_cap) = if let Some(env) = soft {
         match soft_cap(reason, env) {
             Ok(both) => both,
             Err(no) => return refused(format!("pool-pause: {no}\n")),
@@ -274,7 +271,7 @@ fn soft_cap(
     } else {
         format!("{}'s account", r.name)
     };
-    let said = if reason.trim().is_empty() {
+    let told = if reason.trim().is_empty() {
         format!(
             "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
             soft_cap::pct(cap),
@@ -285,7 +282,7 @@ fn soft_cap(
         reason.trim().to_owned()
     };
     Ok((
-        said,
+        told,
         Some(soft_cap::SoftCap {
             account: r.account,
             usage: r.usage,
