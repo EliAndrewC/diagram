@@ -18,6 +18,10 @@ Amended 2026-12-10 (spec US6): T11 revises the pilot again (D11).
 Amended 2026-12-11 (spec US7): T15 revises the pilot (D12); after it T14, the format review (D13), and T16, the history quiz
 (D14), each run on the pilot and added to pilot.md; the pilot then goes back to the GM (FR-029).
 
+Amended 2026-12-12 (spec US8): T29 writes the capture rules and closes the pilot's Q7 and Q10 gaps (D16); T30 makes the history
+quiz the decision quiz and reruns the pilot's until none is confidently wrong (D15), its last rerun after T29's edits; T31
+measures process-format's new ground and writes its stopping rule (D17), at any time. The pilot then goes back to the GM (FR-034).
+
 ## Technical Context
 
 Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/process/`: `cite.rs`, `found.rs`, `bundles.rs`), tested by `make rust-test CRATE=<crate>`, `make static` and `make done`; Markdown for the agent contracts, the pilot's files and the two notes. Constraints: FR-001 (no other ident's directory changes), the 20,000-byte bar on each new file (spec Assumptions), no file read whole past its need. Single-artifact target, performance goals and bookends: N/A - no generator or engine change.
@@ -76,6 +80,53 @@ counts and each dispatch's token counts. The pilot's run comes before the GM dec
 the session's answer to his cost question of 2026-12-11) are quizzed, chosen by criteria when the roll-out starts: the oldest
 or longest history, the most escaped, one reopened, a small simple one and one re-proposed in a transcript. A rerun is made
 only when an ident's history.md changes, and reuses its stored questions.
+
+**D15 - the decision quiz (US8 scenarios 1 to 4, FR-030 and FR-031; T30, T28 folded in; amends D14).** Renamed whole, the plan's
+choice of reach: `make history-quiz` becomes `make decision-quiz`, the gate's `check history-quiz` and its module
+`checks/history_quiz.rs` and `history_quiz/` become `decision-quiz`, `decision_quiz.rs` and `decision_quiz/`, the bundles' `l7r-history-quiz/` becomes `l7r-decision-quiz/`;
+no alias is kept (US8 scenario 1: the old name goes). The question-writer's bundle tells it to write about half scenario questions
+(a GUESS, the session's): a situation, then what the guard does, which escape applies and what to do instead, keyed to the
+rule's exit in the code (a `path:line` the ident's refs.json lists as a citation) and its task line; it is given those code files
+and no file of the ident's directory but refs.json, which is generated (the plan's choice). History questions stay as D14 has
+them. `READERS="reader [no-history] [full-source]"` names a run's readers: unset, an ident's first run has D14's three; a rerun
+names only `reader`, and the grader grades the readers it has; `AGENTS=` records the named roles alone. A run is owed when
+CLAUDE.md, why.md, history.md or a `measurements/quiz/questions*.md` has changed since the last run (the plan's test: those files'
+blob ids, kept in `run.json`), replacing D14's history.md alone. The summary states the bar: PASS at no answer confidently wrong, else the questions that are.
+The pilot: scenario questions written into `measurements/quiz/questions-3.md` (the plan's name, as `questions-2.md` stands)
+until about half the set (14 history questions stand, observed 2026-12-12, method: the `## Q` headings of `questions.md` and
+`questions-2.md`); then, for each confidently wrong answer, the pilot's files edited from the key's named source (never from the
+key's wording), `make process-refs` and `check process-idents` run, and a rerun with `READERS=reader`, until a run passes. Each
+run stays under `measurements/quiz/<UTC>Z/` as D14 keeps it.
+
+**D16 - the capture rules and the pilot's two gaps (US8 scenario 5, FR-031 and FR-032; T29; amends D13).** Three judged rules
+added to `docs/process/process-format.md` in D13's form, each with its scenario; the names are the plan's:
+`history_on_change` (every change to a rule's behavior adds a history.md entry; 483 T19 checks it with the roll-out, and its text
+says so), `reasons_sourced` (each entry's reasons taken from its named source, the feature and task or ruling it names; the
+agent judges that each reason names one, and whether the reason matches its source is left to the quiz, the plan's simpler
+route, since the agent is given the directory and the standards file alone) and `rules_testable` (the plan's reading of "every rule has a scenario the quiz can test": each named rule gives, on the card
+or in why.md, what happens when it fires, its escape and what to do instead, enough to answer a scenario question).
+`.claude/agents/process-format.md` names the three among the rules it reads. The pilot: Q7's reason (the first amendment agent
+only drafted because a subagent cannot dispatch) goes into the history.md entry on that agent as a reason of its Weighed or
+Rejected bullet, taken from the source Q7's key names; Q10's (`scratchpad_reads` covers any Claude scratchpad, since a handover
+is often an earlier session's) goes on the card's `scratchpad_reads` line and why.md's paragraph on it, likewise; `make
+process-refs` reruns and `check process-idents` passes.
+
+**D17 - process-format's new ground and stopping rule (US8 scenario 6, FR-033; T31; amends D13).** The pilot's four bundles,
+in order, are `/diagram/.git/l7r-process-format/` `20261212T052330Z`, `20261212T053751Z`, `20261212T055225Z` and
+`20261212T060047Z`; `20261211T121357Z` is not the pilot's (the session's word, 2026-12-12). Their verdicts (12, 16, 5 and 10
+findings, 43 in all, T31's line) were never ledger rows; they stand in
+`/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/process-format-verdict-1.md` to `-4.md`. T31's
+builder first copies each into the pilot's `measurements/results/<UTC>Z/`, its bundle's stamp in the runs' form there (the
+plan's), as a measured run kept, amending D13's "kept nowhere under `results/`" for these four. Each finding is read there and
+classed by a fixed-string search of its quoted words in each earlier bundle: found in the same file of an earlier bundle, old
+text an earlier run saw; that file in an earlier bundle but the words not, text a fix introduced; the file in no earlier bundle,
+a file new to the bundle; the words overlapping an earlier finding that a fix answered, a finer reading of a fixed finding,
+which is judged by hand. Where two classes fit, the first in that order is taken, and a finding quoting no words is classed by
+hand and marked so (the plan's choices). The rows (run, finding, file, class, words) and a count of each class a run are saved
+as `docs/records/measurements/2026-12-12/483-t31/findings.tsv` and `summary.md`, named by the entry the task's "Decided by a
+measurement?" writes. The stopping rule is written from those counts as a section of process-format.md and a line of the agent's
+contract, each of its numbers a GUESS against them; T31's example (at most two fix rounds an ident, a third run's findings on
+text earlier runs saw going to the round arbiter, `make arbiter-ask`) is weighed first.
 
 ## Review history
 
