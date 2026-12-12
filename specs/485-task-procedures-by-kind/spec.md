@@ -6,7 +6,7 @@
 
 **Status**: Open
 
-**Affects**: the builder brief generator and builder rules (rust/gate/crates/task builder_brief, scripts/container/builder/*.md), the plan gates a kind would skip or replace (rust/gate/crates/plan: make decide, plan-delta, the tick's and push's plan review; scripts/gates/plan-gate.sh), the task kinds (477 T343's change_kind and make task-add KIND=), and the process-decision standards (docs/process/process-format.md, the process-format agent, make decision-quiz).
+**Affects**: tooling, review process
 
 **Approved**: the GM, 2026-12-12, "Yes, you should please file a new feature. Starting with the process decision conversion kind"
 
@@ -40,6 +40,11 @@ process-format 2.6 (5%).
 In: the framework (a kind of task and its procedure of three parts; the default; how a task carries its kind; the rule for
 replacing the plan review); the process-decision conversion kind (US2); and an initial list of kinds with how they relate to the
 categories the project already has (US3).
+
+What it touches: the builder brief generator and builder rules (rust/gate/crates/task builder_brief, scripts/container/builder/*.md),
+the plan gates a kind would skip or replace (rust/gate/crates/plan: make decide, plan-delta, the tick's and push's plan review;
+scripts/gates/plan-gate.sh), the task kinds (477 T343's change_kind and make task-add KIND=), and the process-decision standards
+(docs/process/process-format.md, the process-format agent, make decision-quiz).
 
 Out: the research, implementation, tooling and documentation kinds' procedures, each a later amendment (each runs the default until
 then); 477 T407-T410, the GM's four cuts, built in parallel in 477 (request.md, "Approval and order"), whose tools the conversion
