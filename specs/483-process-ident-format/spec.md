@@ -162,7 +162,7 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
 - **FR-030**: The decision quiz (`make decision-quiz`): about half scenario questions on the rules, keyed from outside
   the decision; a run names its readers, a rerun the reader and grader alone, amending FR-028 (US8 scenarios 1-3, its exception).
 - **FR-031**: The pilot is edited and its quiz rerun until none is confidently wrong, Q7 and Q10 closed (US8 scenarios 4, 5).
-- **FR-032**: process-format.md and its agent hold the three capture rules, amending FR-027 (US8 scenario 5).
+- **FR-032**: process-format.md and its agent hold the four capture rules, amending FR-027 (US8 scenario 5).
 - **FR-033**: process-format's pilot findings classed by new ground; its stopping rule set from them (US8 scenario 6).
 - **FR-034**: pilot.md lists each 2026-12-12 note's change, answering his questions, the quiz's need by FR-035's verdict;
   FR-001 holds, its trial exception aside (US8 scenarios 7, 8).
@@ -217,7 +217,7 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
 - **SC-018** (FR-030): `make decision-quiz` replaces `make history-quiz`; about half the pilot's questions are scenarios,
   keyed outside its directory; a `READERS=reader` run bundles only the reader and grader.
 - **SC-019** (FR-031): the pilot's last quiz run: none confidently wrong, Q7 and Q10 right.
-- **SC-020** (FR-032, FR-033): process-format.md and its agent hold the capture and stopping rules; every BROKEN
+- **SC-020** (FR-032, FR-033): process-format.md and its agent hold the four capture rules and the stopping rule; every BROKEN
   entry of the four verdicts has a class and its words.
 - **SC-021** (FR-034): pilot.md lists each 2026-12-12 note's change, answers his questions (the quiz's need too), gives both
   figures and the trial's.

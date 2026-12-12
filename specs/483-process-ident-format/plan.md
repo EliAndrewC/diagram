@@ -103,14 +103,17 @@ until about half the set (14 history questions stand, observed 2026-12-12, metho
 key's wording), `make process-refs` and `check process-idents` run, and a rerun with `READERS=reader`, until a run passes. Each
 run stays under `measurements/quiz/<UTC>Z/` as D14 keeps it.
 
-**D16 - the capture rules and the pilot's two gaps (US8 scenario 5, FR-031 and FR-032; T29; amends D13).** Three judged rules
+**D16 - the capture rules and the pilot's two gaps (US8 scenario 5, FR-031 and FR-032; T29; amends D13).** Four judged rules
 added to `docs/process/process-format.md` in D13's form, each with its scenario; the names are the plan's:
-`history_on_change` (every change to a rule's behavior adds a history.md entry; 483 T19 checks it with the roll-out, and its text
-says so), `reasons_sourced` (each entry's reasons taken from its named source, the feature and task or ruling it names; the
-agent judges that each reason names one, and whether the reason matches its source is left to the quiz, the plan's simpler
-route, since the agent is given the directory and the standards file alone) and `rules_testable` (the plan's reading of "every rule has a scenario the quiz can test": each named rule gives, on the card
-or in why.md, what happens when it fires, its escape and what to do instead, enough to answer a scenario question).
-`.claude/agents/process-format.md` names the three among the rules it reads. The pilot: Q7's reason (the first amendment agent
+`history_on_change` (every change to a rule's behavior adds a history.md entry; the check below enforces it), `reasons_sourced`
+(each entry's reasons taken from its named source, the feature and task or ruling it names; `--format-bundle` adds to each
+ident's bundle the text each entry names - the task's line from that feature's tasks.md or tasks-done.md, the request.md
+section or ruling - and the agent judges each reason against it), `rules_testable` (the plan's reading of "every rule has a scenario the quiz can test": each named rule gives, on the card
+or in why.md, what happens when it fires, its escape and what to do instead, enough to answer a scenario question) and
+`scope_and_reason` (each named rule states what it covers and why, on the card or in why.md). The check is `process_idents`'
+(the plan's place): a ticked line of a `specs/*/tasks.md` or `tasks-done.md` citing `<IDENT>.<rule>` of a new-layout ident is
+ticked after the check lands is refused unless that ident's history.md names its `<feature> T<n>`, with scenario 5's reach.
+`.claude/agents/process-format.md` names the four among the rules it reads. The pilot: Q7's reason (the first amendment agent
 only drafted because a subagent cannot dispatch) goes into the history.md entry on that agent as a reason of its Weighed or
 Rejected bullet, taken from the source Q7's key names; Q10's (`scratchpad_reads` covers any Claude scratchpad, since a handover
 is often an earlier session's) goes on the card's `scratchpad_reads` line and why.md's paragraph on it, likewise; `make
@@ -138,7 +141,7 @@ text earlier runs saw going to the round arbiter, `make arbiter-ask`) is weighed
 **D18 - the validation trial (US8 scenario 9, FR-035; T33).** T33 starts only once T29, T30 and T31 have landed. Its builder first
 names the trial ident in T33's plan section with why, by scenario 9's criteria (the session's), before any of its files change;
 the plan names no ident now. The ident is converted to the new layout the pilot holds, by `docs/process/process-format.md` with
-T29's capture rules, no quiz run while it is written; process-format reviews it until D17's stopping rule ends the rounds. Then
+T29's four capture rules, its bundle and its check, no quiz run while it is written; process-format reviews it until D17's stopping rule ends the rounds. Then
 `make decision-quiz` runs on it once as a first run (D15: the reader and the control without history.md, the full-source control being the
 pilot's alone, FR-028),
 stored in its `measurements/quiz/`, and the grades are judged by scenario 9's two bars. The verdict and its figures go to
