@@ -79,6 +79,15 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
   incident or cost that drew it), not the rule's reason restated; a boundary why.md calls unexplained, no source giving one,
   holds.
 
+The test-derived check (483 T44), what the code's tests say the rule does:
+
+- `tested_behaviors_stated` - read the bundle's section "The tests of the code citing it": for each test and suite case, could a
+  reader of the card and why.md alone say what the guard does in that case? Where they could not, it is BROKEN - one block a
+  behavior, AT naming the test or case - unless it is a code-level edge a session would rightly look up in the code (a
+  parser's corner, a seam, a log row), which you name in one line as `<test>: code-level - <why>`. A behavior the card states
+  in general words (a rule covering the case by its own terms) holds. Where the section says the ident cites no code or has
+  no test found, rule on history.md's decided cases (its Taken bullets) and say so on the rule's line.
+
 The checked rules are the program's: report one only where the bundle shows it broken (the check missed it, or the text slipped past
 its pattern), under the rule's name. Never rule on what the standards file does not say; a preference is not a finding.
 

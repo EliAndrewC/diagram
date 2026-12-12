@@ -39,6 +39,7 @@ mod rewrite;
 mod rules;
 mod settings;
 mod summary;
+mod tested;
 mod view;
 
 pub use owed::landed;

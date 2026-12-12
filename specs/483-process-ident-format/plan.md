@@ -140,31 +140,33 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** no.
 
-### T44 (<why: the finding or measurement that files it>)
+### T44 (the GM 2026-12-12, 483 request.md: "Let's give that a try" - the test-derived scenario check, in place of a quiz on every decision)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `make process-format-bundle` gains a section "The tests of the code citing it" (`rust/gate/crates/checks/src/checks/process_idents/tested.rs`), and `docs/process/process-format.md` and `.claude/agents/process-format.md` a judged rule `tested_behaviors_stated`. The tests are found from `refs.json`'s code files through `decision_quiz`'s `citing` (its citations, and its rules' files under `rust/` or `scripts/`): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and a guard file's suite `tests/hooks/test-<guard>.sh`. Each Rust test is listed by its name, doc comment, body comments and the string literals it asserts on (16 at most, 4 to 100 characters, a fixture's marks dropped: a line break, `{`, a leading `-`, a path with no word); each suite by its header, sections and `check "<label>" <outcome>` cases. An ident citing no code, or code with no test found, is told to read history.md's Taken bullets instead. Measured 2026-12-12 (the section dumped by a throwaway test over the live tree): the pilot's section is 38,196 bytes (46 tests and suite blocks), 483 T40's decision 28,942 bytes (59 tests: `rust/gate/crates/plan/src/plan/tests.rs`, `plan/tests/*.rs` (10 files) and `plan/history/index/tests.rs`, found from `plan.rs` and `plan/history/index.rs`).
+- **The pin** (`process_idents/tests/tested.rs`, `the_pilot_s_bundle_lists_the_four_behaviors_its_quiz_left_cannot_tell`, over the live tree): the pilot's bundle lists the four last gaps of its quiz run 2026-12-12T14-37-41Z (`grades.md` Q17, Q19, Q24, Q28). Red first on the old code: 1 of 1 failed, at its first assertion (no section). Two of the four were asserted by no test, so no tests-derived list could hold them: the rewrap passing (`doc.rs`'s `one_spaced`) and the git directory passing an unbriefed subagent (`unbriefed.rs`'s header). Each gained its test - `a_rewrap_of_a_quotation_over_new_lines_passes` in `rust/guard/src/guards/coordinator_hooks/tests/doc.rs`, and the suite case "its Write of a report under the git directory" in `tests/hooks/test-coordinator-hooks.sh` section 9 (suite 135 passed, 0 failed); both pass on the unchanged guard, so they pin behavior, they change none. The ident's name is joined in the pin, never written whole, so the pilot's `refs.json` `named_by` is unchanged and the pilot is not owed a format review by this task.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the bundle section | the pin and two fixture tests | n/a: tooling | none | n/a |
 
 ### T44 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A `process-format` reviewer sees every behavior the decision's code is tested to do, and names each one the card and why.md leave unstated, so a decision passes without a quiz on each.
+2. **The constraints.** process-format.md's judged-rule form; the agent reads its bundle alone; one bundle an ident; 100% line coverage of new code.
+3. **Where each comes from.** G: the GM, 2026-12-12 (483 request.md, the test-derived scenario check); O: the pilot's quiz grades of 2026-12-12T14-37-41Z (its last four cannot-tells); R: `docs/process/process-format.md`.
+4. **Do they describe the world here?** The four gaps grepped in the pilot's guard tests and suite, measured 2026-12-12 (git grep of replace_all, wrap, diff, .git under coordinator_hooks/ and its suite): replace_all and diff-then-apply each asserted by a test; a rewrap and a subagent's `.git` write asserted by none, so each was given its test.
+5. **The order.** After 483 T40 (its decision is the first tried); before the session's process-format run and one decision quiz on it.
+6. **The exits.** Green: the pin and the fixture tests pass, `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The pin green over the live tree; the trial itself (process-format on 483 T40's decision, then one decision quiz) is the session's.
+10. **Before moving a constant.** n/a: `MOST_CASES` (16) and `CASE_CHARS` (4, 100) are new GUESS knobs.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reviewer of an ident sees its tested behaviors; before, the four the pilot's quiz found unstated passed its format review unseen.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none - the two untested behaviors (a rewrap, a subagent's report under the git directory) were given their tests, fixed here.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no - the trial on 483 T40's decision and its one quiz, which decide whether the cheaper check stands, are the session's to run and record.
 

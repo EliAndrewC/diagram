@@ -193,6 +193,7 @@ check "a hand-briefed builder's Edit under rust/" blocked "$(sub_ev "$C/rust/gua
 check "its Write of a doc"                 blocked "$(sub_ev "$C/docs/x.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "its Edit of tasks.md (kept)"        ok "$(sub_ev "$C/specs/461-lane/tasks.md")"
 check "its Edit in a pool tree"            ok "$(sub_ev "$T/rust/guard/src/lib.rs")"
+check "its Write of a report under the git directory" ok "$(sub_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 mkdir -p "$C/.claude/agents"; echo x > "$C/.claude/agents/spec-amend.md"
 check "a defined agent's Edit of a spec"   ok "$(sub_ev "$C/specs/461-lane/spec.md" Edit spec-amend)"
 brief "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=$T"

@@ -3847,6 +3847,70 @@
      "why": "Checks that only fail when the requested fix is absent: enforcement of the task, not new scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T44 (the GM 2026-12-12, 483 request.md: \"Let's give that a try\" - the test-derived scenario check, in place of a quiz on every decision)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-section-and-rule",
+     "summary": "process-format-bundle gains a section listing the tests of the code citing the ident, and process-format gains the judged rule tested_behaviors_stated",
+     "class": "within",
+     "why": "This is the cheaper check the GM said to try (request.md, 2026-12-12: 'Let's give that a try ... whether that cheaper process works on the next trial'), a test-derived scenario check inside the existing process-format review in place of a quiz on every decision."
+    },
+    {
+     "id": "T44-discovery",
+     "summary": "Tests are found from refs.json's code files through decision_quiz's citing: a .rs file's own #[test]s, its tests.rs and tests/ directory, its parent's tests/<stem>.rs, and a guard's suite tests/hooks/test-<guard>.sh",
+     "class": "within",
+     "why": "How to locate the tests is a mechanism the GM's words leave open. Code with no test found falls back (see T44-fallback), so no ident goes unchecked. The trial decision (483 T40's) is Rust code whose tests this search finds (59 tests, one-shot measured 2026-12-12)."
+    },
+    {
+     "id": "T44-listing-caps",
+     "summary": "Each Rust test is listed by name, doc comment, body comments and asserted string literals (at most 16, 4 to 100 characters, fixture marks dropped); each suite by header, sections and check cases; MOST_CASES and CASE_CHARS are new GUESS knobs",
+     "class": "within",
+     "why": "This caps what is shown per test, not which tests are shown. Every test found is still listed by name and doc comment. It is a presentation choice for the reviewer's bundle and drops no test or behavior from the reviewer's view in a way the request forbids."
+    },
+    {
+     "id": "T44-fallback",
+     "summary": "An ident citing no code, or code with no test found, is told to read history.md's Taken bullets instead",
+     "class": "within",
+     "why": "The task line asks for this fallback for an ident with no code ('the record's decided cases'). Extending it to code that has no tests keeps the same check for that case and does not drop it."
+    },
+    {
+     "id": "T44-pin",
+     "summary": "The pin asserts that the pilot's bundle lists the four last gaps of its 2026-12-12T14-37-41Z quiz (Q17, Q19, Q24, Q28), over the live tree, red first on the old code",
+     "class": "within",
+     "why": "It enforces the stated aim that the check would have caught the pilot's four gaps. The flagging itself is the reviewer's judgment, which no unit test can make deterministic, so pinning the mechanical half (the bundle shows the four) and leaving the judgment to the trial and its quiz serves the request. It is verification of what was asked, not unrequested scope."
+    },
+    {
+     "id": "T44-new-guard-tests",
+     "summary": "Two of the four gaps (a rewrap passing; a subagent's report under the git directory) had no test, so each gains one: a Rust test in coordinator_hooks/tests/doc.rs and a suite case in test-coordinator-hooks.sh; both pass on the unchanged guard",
+     "class": "within",
+     "why": "Without these tests a test-derived list cannot carry those two behaviors, so the check would fail the stated aim on the pilot. The tests pin existing behavior and change none, so they enforce the request and are not new behavior."
+    },
+    {
+     "id": "T44-pin-name-joined",
+     "summary": "The pin joins the ident's name instead of writing it whole, so the pilot's refs.json named_by is unchanged and the pilot is not owed a new format review",
+     "class": "within",
+     "why": "This is a tooling detail with no effect on what was asked."
+    },
+    {
+     "id": "T44-trial-is-session",
+     "summary": "Done is the pin green over the live tree. The trial (process-format on 483 T40's decision, then one decision quiz) is the session's to run and record, ordered after this task",
+     "class": "within",
+     "why": "The trial is not dropped. Order item 5 and 'Decided by a measurement?' put it next, before the roll-out, as the GM asked ('let me know how that next trial goes on one additional process decision ... evaluated by a single quiz'). Who runs it is a division of labour, not a narrowing."
+    },
+    {
+     "id": "T44-exits-constraints",
+     "summary": "Constraints: process-format.md's judged-rule form, one bundle per ident read alone, 100% line coverage. Red exit: record, set down, and rule a cannot-be-done claim through make arbiter-ask. Budget: one landing",
+     "class": "within",
+     "why": "These are standing process rules. They narrow nothing the GM asked for."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4200,6 +4264,18 @@
   },
   "### T43 Approach (checklist part A)": {
    "sha256": "e98c5a7b6a659509091c00264d2e0d77dbff9527249c7302634ea0d70136f634",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (the GM 2026-12-12, 483 request.md: \"Let's give that a try\" - the test-derived scenario check, in place of a quiz on every decision)": {
+   "sha256": "e49270cfe5f12b4e9c6c6842c509d60a7933e57c7f81b8de85f93bc7fc0e3e04",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "bbd944f8e9afb7c14ff7b3c4f62719382b5fe9e137ef4ad366c7a2691fff7c36",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

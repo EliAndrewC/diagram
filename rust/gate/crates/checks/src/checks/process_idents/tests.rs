@@ -634,4 +634,5 @@ mod rewrite;
 mod rules;
 mod speed;
 mod summary;
+mod tested;
 mod view;

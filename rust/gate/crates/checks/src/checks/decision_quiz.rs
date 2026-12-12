@@ -44,7 +44,7 @@ use super::process_coverage::ledger::ident_form;
 use super::process_idents::DIR;
 use super::Outcome;
 
-mod bundles;
+pub(super) mod bundles;
 pub mod form;
 mod intake;
 mod parts;

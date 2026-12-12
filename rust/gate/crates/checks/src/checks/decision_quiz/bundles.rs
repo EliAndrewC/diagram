@@ -58,7 +58,8 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
 /// The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
 /// question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
 /// is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
-pub(super) fn citing(dir: &Path) -> Vec<String> {
+/// The `process-format` bundle finds the decision's tests from them too (483 T44, `process_idents/tested.rs`).
+pub(crate) fn citing(dir: &Path) -> Vec<String> {
     let refs: Value = std::fs::read_to_string(dir.join("refs.json"))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

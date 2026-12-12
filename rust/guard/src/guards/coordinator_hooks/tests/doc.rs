@@ -241,6 +241,27 @@ fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_pa
     ));
 }
 
+/// 483 T44: the pilot's quiz asked of a rewrap (2026-12-12T14-37-41Z, Q19) and no test asserted it - a quotation is compared with
+/// each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every quotation it holds.
+#[test]
+fn a_rewrap_of_a_quotation_over_new_lines_passes() {
+    // a quoted span's line breaks moved and its paragraph rewrapped: each whitespace run is one space, no quotation changed
+    let (_dir, clone) = world("doc-rewrap");
+    put(
+        &clone.join("docs/why.md"),
+        "# why\n\nthe GM said \"keep the moat wide and the\nnorth gate shut\" then\n",
+    );
+    assert!(filed(
+        &edit_of(
+            &clone,
+            "docs/why.md",
+            "said \"keep the moat wide and the\nnorth gate shut\" then",
+            "said \"keep the\nmoat wide and the north gate shut\"\nthen"
+        ),
+        "docs/why.md"
+    ));
+}
+
 #[test]
 fn a_quotation_added_by_the_edit_alone_is_refused() {
     // 477 T306: the decision "Adding a quotation passes" let a new, unchecked quotation of the GM be written as a small edit

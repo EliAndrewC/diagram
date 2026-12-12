@@ -110,3 +110,10 @@ each says what breaks it.
   make and cargo alone because the census found only those left untracked) - not the rule's reason restated; where no source
   gives one, `why.md` says the boundary is unexplained rather than supplying one. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).
+- `tested_behaviors_stated` (judged): each behavior the tests of the code citing the ident assert - the bundle's section "The
+  tests of the code citing it" lists each test's name, doc comment, comments and cases, and each guard suite's cases with
+  the outcome each expects - is stated by the card or `why.md`, or is a code-level edge a session would rightly look up in
+  the code (the finding says which). An ident citing no code, or code with no test found, is ruled on history.md's decided
+  cases (its Taken bullets) instead, and the verdict says so. Scenario: the guard's tests refuse a `replace_all` Edit, pass a
+  rewrap, judge a diff then an apply by the diff's paths and pass a subagent's report under the git directory, and neither
+  file says so; the agent names each (483 T44, from the pilot's quiz of 2026-12-12, its last four cannot-tells).
