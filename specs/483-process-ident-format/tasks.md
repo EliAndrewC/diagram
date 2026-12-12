@@ -28,6 +28,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T18 [kind: local/tooling] the history quiz's question-writer, reader and grader defined as agent types (.claude/agents/), each with its tools and model, so make history-quiz's bundle dispatches them typed rather than as general-purpose (filed by 483 T16's build half, 2026-12-11)
       research: rendering
+- [ ] T19 [kind: mechanism/tooling] with the roll-out (the GM, 2026-12-12, 477 request.md): a change to a guard's or tool's behavior is written into its process decision, enforced - a new or changed exit, refusal or setting in tooling cites DECISION.rule (never a bare ident) for a new-layout ident, so check-process-idents refuses it until the rule exists in that decision's CLAUDE.md; and builder-done or the plan review asks, of a delta that adds or changes such an exit, which rule it adds or changes, naming the decision's files as owed in the same hand-in
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
