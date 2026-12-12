@@ -3201,6 +3201,76 @@
      "why": "This is a defect (a tool writing a wrong refs.json). It is not left by the plan: T35 is a plan task ordered before T33, the next step, and before the roll-out, which is what fix-as-we-go asks for. Today only the pilot is exposed. The GM's request does not require that the task which finds a bug also fixes it. The plan only has to fix it before moving on, and this one is fixed before T33."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T33 (the validation trial: one more process decision converted by the written rules alone, before the roll-out; the GM, 2026-12-12, 483 request.md; spec US8 scenario 9)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-trial-ident",
+     "summary": "The trial ident is NO_POLLING: unlike the pilot (not the coordinator guard; mostly corrects rather than refuses; every session; four escapes and a knob; history across 164, 165, 212, 295, 451 and three unrecorded GM rulings).",
+     "class": "within",
+     "why": "The GM asked to 'convert 1 more process decision' before the roll-out; FR-035/SC-022 and the task line ask the plan to name it with why, unlike the pilot, with a long history or many escapes. Named, with why, from the guard log."
+    },
+    {
+     "id": "T33-rules-alone",
+     "summary": "Converted from docs/process/process-format.md (T14 rules, T29 capture rules) with the pilot as the example of the form, no quiz file read; after T29 and T31, before T30's quiz runs on it.",
+     "class": "within",
+     "why": "The GM: 'apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'. Writing blind to the quiz is what makes the quiz a test; the order is FR-035's."
+    },
+    {
+     "id": "T33-pilot-as-example",
+     "summary": "The pilot COORDINATOR_ONLY_ORCHESTRATES is the example of the form beside process-format.md.",
+     "class": "within",
+     "why": "The GM's 2026-12-12 words are 'convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons'; the pilot is the reference whose format the roll-out copies (2026-12-10: 'rewriting the other ... process decisions to use the same format'), so the trial converts under the roll-out's own conditions. What is withheld is the quiz, which is what the trial tests."
+    },
+    {
+     "id": "T33-files",
+     "summary": "decision.md removed; card CLAUDE.md of 11 named rules with each escape tied to its rule; why.md a bullet a rule (reason, scope, limit, instead); history.md as decisions weighed each from its named source; ident.json summary (93 chars), measured self_assessment and a share-of-tasks trigger; one measurements run; refs.json regenerated.",
+     "class": "within",
+     "why": "The layout the GM's reviews set: decision.md split into a CLAUDE.md card and why.md (talk-through C, 2026-12-08), named rules (2026-12-10), measurements/ standard with results/<timestamp>/ and a CLAUDE.md for its tooling (2026-12-09), a measured self_assessment (2026-12-09 answer), share-of-tasks thresholds (2026-12-11), refs.json mechanically assembled (2026-12-09); the summary sits inside FR-006's 120-character bar. The card's size is held by process-format's judged rules, which the session runs."
+    },
+    {
+     "id": "T33-code-comments",
+     "summary": "The guard's module doc names the card's rules as NO_POLLING.<rule> (comment only) and its two citations carry the summary via make process-cite; no guard behavior changes.",
+     "class": "within",
+     "why": "The GM 2026-12-07 (483#0/#2): the rule reaches the code that cites it, held by a mechanical check; FR-022's DECISION.rule form outside the decision's own files. No other ident's directory is touched, so FR-001 holds with its trial exception."
+    },
+    {
+     "id": "T33-producer-elsewhere",
+     "summary": "Proof of life, ceiling and self-matching refusal stay WAIT_BOUNDED_BY_PRODUCER's; NO_POLLING carries a producer_elsewhere rule pointing there and a history entry weighing it.",
+     "class": "within",
+     "why": "Nothing is dropped: the content stays in the ident whose summary it is, and this one points to it. The GM 2026-12-10 asked that a decision's files not duplicate what is held elsewhere; moving it would also change another ident's directory, which FR-001 forbids before the roll-out."
+    },
+    {
+     "id": "T33-295-other-guards",
+     "summary": "Feature 295's fixes to other guards in the same row are left to those guards' idents.",
+     "class": "within",
+     "why": "They are other decisions' rules, not NO_POLLING's; converting one decision (the GM 2026-12-12) does not reach them, and FR-001 keeps other ident directories unchanged."
+    },
+    {
+     "id": "T33-history-omissions",
+     "summary": "Left out of history.md as no decision weighed: 481's verbatim moves, 451 T170/T177 message wording, 451 T306 and 470 T165 spelling and loop-word reader fixes.",
+     "class": "within",
+     "why": "Applies the GM's 2026-12-09 standard for history.md: it exists so a later change can see 'what was already considered and measured ... and what led us to reject it', not a log of 'we did a thing'. A wording, spelling or verbatim move weighed no option. The trial applies the written rules, which is what the GM asked to test."
+    },
+    {
+     "id": "T33-label",
+     "summary": "The label stays CONVENTION as feature 481 set it.",
+     "class": "within",
+     "why": "Leaves an existing field as it stands; the request asks for a format conversion, not a relabeling."
+    },
+    {
+     "id": "T33-split-of-work",
+     "summary": "The builder's done is make quick green (check process-idents passes NO_POLLING) and the plan review CLEAR; the process-format run under T31's stopping rule and the decision quiz are the session's.",
+     "class": "within",
+     "why": "Who runs a step, not whether: process-format and the blind quiz still run on the trial ident (constraint 2, Choices' last sentence, the task line), and their verdict decides FR-028's sample as the GM asked."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3464,6 +3534,18 @@
   },
   "### T32 Approach (checklist part A)": {
    "sha256": "cd509a73533b843e9652308dbdbc5370ae63147112d49d577a95fcb511ad2eb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the validation trial: one more process decision converted by the written rules alone, before the roll-out; the GM, 2026-12-12, 483 request.md; spec US8 scenario 9)": {
+   "sha256": "e7aeacea1035128280373634d2273ed503afadd2079b9851d5e72e7c7f99b74c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "f0c7232fbbc934ed880d1dcc90720855f58abc12a97ac2eff54a867fb4a79b4a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

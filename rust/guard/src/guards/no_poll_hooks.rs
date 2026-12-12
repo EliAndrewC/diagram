@@ -1,9 +1,14 @@
-//! PROCESS: `NO_POLLING`, `WAIT_BOUNDED_BY_PRODUCER`
+//! PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+//! PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 //! `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
 //! HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
 //! given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
 //! bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron. `POLL_OK` and `CRON_OK`
 //! with a reason stand it aside. The refusals' words are the shell's; the reasons stand in its comments, kept in git history.
+//! Its rules (483 T33): `NO_POLLING.busy_waits` and `NO_POLLING.disguised_sleeps` (`block`), `NO_POLLING.file_waits` (`file_wait`),
+//! `NO_POLLING.patterns_bracketed`, `NO_POLLING.make_waits_scoped` and `NO_POLLING.escape_still_corrects` (`bracket_self_match`),
+//! `NO_POLLING.periodic_reports`, `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`) and
+//! `NO_POLLING.every_session` (the sanitized `scan`); the proof of life and the ceiling, `NO_POLLING.producer_elsewhere`.
 //!
 //! Plan T009's decisions: (a) `hm_shape.py`'s wait half is `shared::wait`; (b) the cron's minute is local, asked of `date +%M` on
 //! that branch alone; (c) a command's own process pattern is compiled by `fancy-regex`.

@@ -1,0 +1,25 @@
+event	case	firings
+blocked	(all)	681
+rewrote	(all)	1227
+escaped	(all)	218
+permitted	(all)	0
+(all)	(all)	2126
+rewrote	self-match	603
+blocked	detached-amp	397
+rewrote	self-match-scoped	301
+escaped	poll-ok	211
+rewrote	escaped-ceiling	174
+blocked	self-match-launch	116
+blocked	busy-wait-loop	108
+rewrote	backgrounded-file-wait	86
+rewrote	proof-of-life	55
+blocked	detached-nohup	55
+rewrote	escaped-self-match	6
+escaped	detach-ok	4
+escaped	cron-ok	3
+blocked	periodic-report	3
+blocked	detached-disown	2
+rewrote	wait-ceiling	1
+rewrote	escaped-self-match-scoped	1
+landed	tasks since 2026-11-28 (main tick commits)	335
+escaped	over the last 50 landed tasks (since 2026-12-09T21:23:13Z)	3

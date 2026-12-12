@@ -1,21 +1,113 @@
-# NO_POLLING: history
+## A written rule to background the gate, or a hook refusing the poll (2026-07-25, commit 638b972aaf)
 
-Append-only: one dated entry a change.
+- **Weighed**: the documented rule to background the final gate, against a PreToolUse hook refusing a `pgrep -f` on a literal
+  pattern, any loop holding a `sleep`, and the `command`, `env` and `/bin/` forms of `sleep`, with `POLL_OK` for a wait on
+  external state.
+- **Rejected**: the written rule alone: the session followed it and then blocked on the gate anyway, the third control of the
+  kind for the same reason.
+- **Taken**: the hook, `busy_waits` and `disguised_sleeps`, for the reason why.md gives. A transcript profile of a 31-minute
+  feature found 10.9 minutes (35%) spent polling two gates that had already finished: its `pgrep -f "make done"` matched its
+  own shell, so both waits ran their full 351 and 401 s budgets against gates of 97 and 98 s.
+- **Reopens**: the escapes used as routine (escapes by `make guard-log GUARD=no-poll` above 10% of the last 50 landed tasks,
+  the tasks by main's tick commits in the same span), or a wait the guard let through found polling harness-tracked work; the
+  share and the window a GUESS (483 T33).
+- **Measurements**:
+  - `measurements/results/2026-12-12T13-33-55Z/` - the guard's firings since 2026-11-28 by event and case (483 T33): 2,126, of
+    them 681 refusals, 1,227 rewrites and 218 escapes (211 `poll-ok`, 4 `detach-ok`, 3 `cron-ok`) over 335 landed tasks; 3
+    escapes over the last 50 landed tasks, 6%, under this entry's Reopens.
 
-## 2026-12-07
+## A literal process pattern: refused, or bracketed for the session (2026-08-30, 164 FR-002)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "no polling. no-poll refuses a busy-wait and" (line 57) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/no_poll_hooks.rs`.
+- **Weighed**: the refusal that named the bracket form in prose, against rewriting the pattern to it.
+- **Taken**: the rewrite, `patterns_bracketed`, run after the busy-wait refusals: the guard's own suite proved the order
+  load-bearing, since in first position the rewrite let the 2026-07-25 loop through (commit f8aee7d079).
+- **Weighed**: matching the shapes as substrings, against matching invocations alone, heredoc bodies and quoted strings blanked.
+- **Rejected**: substrings: the guard refused the command writing 164's own spec, which quoted the shape, the eighth false
+  positive of that kind in the repository.
+- **Taken**: invocations, `every_session`'s reading of the command.
+- **Reopens**: a mention refused, or a loop hidden from the guard by the blanking.
 
-Extended by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**FEATURE 295's FIXES TO FOUR GUARDS AND THE RUNNER** (2026-" (line 10), and a paragraph of its decision. Its part of the row is carried by `rust/guard/src/guards/no_poll_hooks.rs` through `shared::wait`, which cites it already.
+## A backgrounded wait: refused, permitted whenever backgrounded, or permitted on a file read (2026-08-30, 165 FR-002)
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+- **Weighed**: refusing a backgrounded `sleep` loop as before; permitting any loop run in the background; permitting it only
+  where its condition reads a file, in a closed form.
+- **Rejected**: refusing it: it fired twice on 2026-08-30 on the harness's own documented shape, the only way to wait on a run
+  detached with `setsid --fork` (164 research R5); 164 FR-002 left the change to the GM as one of what the guard forbids.
+- **Rejected**: whenever backgrounded: the GM declined it in the message that chose the closed form, as usable as a general
+  bypass (165 FR-002).
+- **Taken**: the file read, `file_waits`, without output redirection, since appending `>/dev/null` to any condition would
+  otherwise pass (the first draft's gap, caught by spec-fidelity's round 1).
+- **Reopens**: a needed wait the closed form refuses, or a wait on something else that passes it.
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 4 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-4: cited, both: the row states both.
+## The file wait's condition: read raw, or normalized; a foreground one refused, or backgrounded (2026-09-08, 212 FR-004)
 
-| guard | what it does | escape |
-|---|---|---|
-| the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) | no busy-wait; refuses a make or cargo run the harness cannot track - one detached by a lone `&` no `wait` covers, or under `nohup`, `setsid` or `disown` (451 T15, FR-008; the Bash call's run_in_background is the route; escape `DETACH_OK="<reason>"`); corrects a self-matching `pgrep`, and scopes a wait on a make run to this tree (`l7r-gate own-make`); refuses a pattern that matches its own command (launch-and-wait); a file-watching loop is backgrounded and given a proof of life; every wait loop gets a 90-minute ceiling (WAIT TIMED OUT, exit 4); a backgrounded periodic report is refused with its exact `CronCreate` call | `POLL_OK`, `CRON_OK`, `DETACH_OK`, `SLOW_POLL_OK` (a main-session wait loop checking less often than every `POLL_CHECK_S`, 451 T16) |
+- **Weighed**: the condition read raw, against normalized in stated steps.
+- **Rejected**: raw: of the eight backgrounded log-watching waits on record, it refused seven, each the shape 165 permitted - a
+  `|` inside a quoted regex read as a pipeline, `2>/dev/null` as an output redirect, and `[ -s f ] && grep -q x f` as no form.
+- **Taken**: five steps, the substitution test on the raw condition first and each `&&` or `||` part held to a form, tighter
+  than before, where `[ -f x ] && curl -sf https://h` passed on its first part.
+- **Weighed**: refusing a foreground loop of the permitted shape, against returning it with `run_in_background` set.
+- **Taken**: returning it backgrounded, told that its output arrives as a notification, `file_waits`.
+- **Reopens**: a qualifying wait still refused, or a backgrounded rewrite the session did not expect.
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+## `POLL_OK`: past the corrections, or past the wait alone (2026-09-08, commit 7cb721e11f)
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `POLL_CHECK_S` (line 15). Cited now by `rust/guard/src/guards/no_poll_hooks/pace.rs` `POLL_CHECK_S`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `POLL_CHECK_S` 60 (at `rust/guard/src/guards/no_poll_hooks/pace.rs:POLL_CHECK_S`). No knob's value moved.
+- **Weighed**: the escape skipping the self-match correction, as it did, against correcting the pattern on the escaped path too.
+- **Rejected**: skipping it: an escaped waiter on a detached page-check carried a literal `pgrep -f`, matched its own shell and
+  looped for hours on a gate that had finished in 7 s.
+- **Taken**: `escape_still_corrects`, ruled by the GM the same day; every literal pattern bracketed, not the first, and both
+  firings logged (`poll-ok`, `escaped-self-match`).
+- **Reopens**: an escaped wait that a correction breaks.
+
+## A wait on a make run: bracketed, or scoped to the asking tree (2026-09-28, commit 937960da3b)
+
+- **Weighed**: the bracket form alone, against counting only the asking tree's runs.
+- **Rejected**: the bracket alone: a bracketed `[m]ake done` matched other sessions' gates and held a waiter six hours past its
+  own failed gate.
+- **Taken**: `make_waits_scoped`, approved by the GM that day; 12 suite cases, red without it. On 2026-09-30 a target with a
+  path joined it and `own-make` came to count only a process whose first argument is make (commit 535223b811).
+- **Reopens**: a make wait in the asking tree that `own-make` misses.
+
+## A periodic report: a backgrounded watcher, or a cron; a `sleep` anywhere, or in a loop (2026-09-30, 295 items 5 and 7)
+
+- **Weighed**: a periodic report kept as a backgrounded watcher, as the session wrote it (`POLL_OK='hourly progress report on
+  ...' bash watch.sh 3600`), against a cron.
+- **Rejected**: the watcher: it loses its schedule across a usage-limit window (295 item 5).
+- **Taken**: the cron, `periodic_reports`, refused with the exact `CronCreate` call and `CRON_OK` (295 FR-006); an event-driven
+  wait never caught.
+- **Weighed**: a `sleep` anywhere in a command holding a loop, against one inside the loop.
+- **Rejected**: anywhere: a command with a `for` loop and an unrelated `sleep 1` before it was refused (295 item 7).
+- **Taken**: a `sleep` inside a loop, `busy_waits`.
+- **Reopens**: a periodic report that passes as an event wait, or an event wait refused as a report.
+
+## A detached make or cargo run: let through, or refused unless a `wait` covers it (2026-11-20, 451 T15)
+
+- **Weighed**: runs detached inside one call left to the session, against refusing them where no `wait` covers the job.
+- **Rejected**: leaving them: since 2026-11-12, 3 such runs had no `wait`, T225's two `make static` among them, sitting
+  untracked (451 research R4).
+- **Taken**: `untracked_runs`, with `DETACH_OK`, plan D12; `nohup`, `setsid` and `disown` read at a command position only,
+  since one hit of the 3 was `setsid` as a word of a `for` list. Of R4's five waits re-read, three bare `wait` and one `wait
+  $!` pass as written.
+- **Rejected**: following `P=$!; ... wait $P` to its job: more parsing for one observed run; the plan review's fix named the
+  three covering forms (451 T01 round 1).
+- **Reopens**: a needed detached run the covering forms refuse, or a detached run that passes them.
+
+## A main-session wait's pace: free, or bounded by a knob (2026-11-20, 451 T16)
+
+- **Weighed**: leaving a permitted wait's checks to the session, against refusing one that checks less often than a knob.
+- **Rejected**: leaving them: every main-session wait in the window was a `POLL_OK` loop checking an agent's output every 45 or
+  60 s and, when it had not grown, sleeping 300 to 1,500 s more before calling the agent idle (451 research R5).
+- **Taken**: `slow_waits`, the longest `sleep` in the loop over `POLL_CHECK_S`, main session alone, `SLOW_POLL_OK`, plan D13;
+  `POLL_CHECK_S` (60) a GUESS, FR-008's knob.
+- **Reopens**: the main session's waits, as FR-004's data records them, setting a different knob; or an idle agent missed
+  under it.
+
+## The guard's other waits: in this decision, or `WAIT_BOUNDED_BY_PRODUCER`'s (2026-12-12, 483 T33)
+
+- **Weighed**: one decision for everything `no_poll_hooks.rs` does, against splitting at the wait's end; both idents carried
+  the same guard-table row from 481 T06.
+- **Rejected**: one decision: `WAIT_BOUNDED_BY_PRODUCER` already stands for every permitted wait ending, bounded by its
+  producer, its proof of life ruled by the GM in feature 227, and a second home for the same rule could drift from it.
+- **Taken**: the split, `producer_elsewhere`; feature 295's fixes to the finished-run guard, the review-round guard and the
+  page-session runner, carried in the same row, belong to those guards and are not this decision's.
+- **Reopens**: a change to the guard that one of the two decisions cannot hold alone.

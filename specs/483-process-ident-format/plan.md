@@ -79,33 +79,56 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/09-t30-to-t32.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T33 (<why: the finding or measurement that files it>)
+### T33 (the validation trial: one more process decision converted by the written rules alone, before the roll-out; the GM, 2026-12-12, 483 request.md; spec US8 scenario 9)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: `NO_POLLING` converted to the new layout from `docs/process/process-format.md` (T14's rules, T29's capture rules)
+  with the pilot `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` as the example of the form, no quiz file read: `decision.md`
+  removed; a card `CLAUDE.md` of 11 named rules (`every_session`, `untracked_runs`, `periodic_reports`, `busy_waits`,
+  `disguised_sleeps`, `slow_waits`, `file_waits`, `patterns_bracketed`, `make_waits_scoped`, `escape_still_corrects`,
+  `producer_elsewhere`) with each escape tied to its rule; `why.md` a bullet a rule giving its reason, scope, limit and what to do
+  instead; `history.md` rewritten as ten decisions weighed, each from its named source - commits 638b972aaf, f8aee7d079,
+  7cb721e11f, 937960da3b, 535223b811 (the changes no feature carried), 164 FR-002 and research R5, 165 FR-002, 212 FR-004, 295
+  items 5 to 7 and FR-006, 451 T15 (plan D12, research R4), 451 T16 (plan D13, research R5) and this task; `ident.json` given a
+  `summary` (cut to 93 characters, the check's 120 bar), a measured `self_assessment` and a share-of-tasks trigger;
+  `measurements/CLAUDE.md` and one run, `measurements/results/2026-12-12T13-33-55Z/` (`make guard-log GUARD=no-poll
+  SINCE=2026-11-28`: 2,126 firings, 681 refusals, 1,227 rewrites, 218 escapes over 335 landed tasks; 3 escapes over the last 50
+  landed tasks, 6%, observed 2026-12-12, method: its `commands.txt`); the guard's module doc names the card's rules
+  (`NO_POLLING.<rule>`, comment only) and its two citations carry the summary (`make process-cite`); `refs.json` regenerated last;
+  `make quick` green.
+- **Choices**: the decision is `NO_POLLING`, unlike the pilot: its guard mostly CORRECTS (1,227 rewrites of 2,126 firings) where
+  the pilot's refuses, it holds every session and not the main one alone, it has four escapes each opening its own rule
+  (`POLL_OK` 211 uses, `DETACH_OK` 4, `CRON_OK` 3, `SLOW_POLL_OK`) and a knob, and its history runs from 2026-07-25 across
+  features 164, 165, 212, 295 and 451 and three GM rulings no feature recorded - the long history and many escapes the task line
+  asks for. Its proof of life, ceiling and self-matching refusal stay `WAIT_BOUNDED_BY_PRODUCER`'s (`producer_elsewhere`, a
+  history entry weighing it), since that ident's summary is exactly that and both carried the same row; feature 295's fixes to
+  other guards in the same row are left to them. The label stays `CONVENTION` as 481 set it. Left out of history as no decision
+  weighed: 481's verbatim moves, 451 T170 and T177 (message wording), 451 T306 and 470 T165 (spellings and loop-word readers
+  fixed, the rule unchanged). The run's process-format and decision quiz are the session's (the brief).
 
 ### T33 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A second ident in the new layout, written from the rules alone, for the quiz to test whether the
+   rules generalize.
+2. **The constraints.** `docs/process/process-format.md` (every checked, judged and capture rule; the stopping rule is the
+   session's); spec US8 scenario 9; the brief: no quiz file read.
+3. **Where each comes from.** G: 483 T33's line; R: process-format.md and the pilot; O: the guard log run above, and each
+   history entry's named source.
+4. **Do they describe the world here?** `make quick`'s `check process-idents` green on the new directory; each rule read
+   against `no_poll_hooks.rs` and `pace.rs`.
+5. **The order.** After T29 and T31; before T30's quiz runs on it.
+6. **The exits.** Green: `make quick` green and the plan review CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `check process-idents` passes `NO_POLLING` (observed 2026-12-12, method: `make quick`, exit 0).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect: a format conversion; no map changes, no guard behavior changed.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no - the run under `docs/process/NO_POLLING/measurements/results/` is the ident's own self-assessment, named in its history.
 
 ### T34 (<why: the finding or measurement that files it>)
 

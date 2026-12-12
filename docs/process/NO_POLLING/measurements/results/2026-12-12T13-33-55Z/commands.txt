@@ -1,0 +1,5 @@
+make guard-log GUARD=no-poll SINCE=2026-11-28 > nopoll.log
+awk '$4 ~ /\// {split($4, a, "/"); print a[1] "\t" a[2]}' nopoll.log | sort | uniq -c | sort -rn
+awk '$4 ~ /^escaped/ && $1 >= "2026-12-09T21:23:13"' nopoll.log | awk '{print $4}' | sort | uniq -c
+git log main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p'
+git log main --since=2026-11-28 --format=%s | grep -cE '^[0-9]+ T[0-9]+.* ticked'

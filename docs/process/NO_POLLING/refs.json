@@ -1,0 +1,103 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "//! PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
+      "citation": "/// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    }
+  ],
+  "named_by": [
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/src/guards/no_poll_hooks.rs",
+    "rust/guard/src/guards/no_poll_hooks/pace.rs",
+    "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
+    "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NO_POLLING/CLAUDE.md",
+      "name": "rust/guard/src/guards/no_poll_hooks.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "451 T01"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "451 T15"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "483 T33"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/guard/src/guards/no_poll_hooks.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "rust/guard/src/guards/no_poll_hooks/pace.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.disguised_sleeps"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.escape_still_corrects"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.every_session"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.file_waits"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.make_waits_scoped"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.patterns_bracketed"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.periodic_reports"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.slow_waits"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.untracked_runs"
+    }
+  ]
+}
