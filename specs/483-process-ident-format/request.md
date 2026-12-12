@@ -138,3 +138,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > And yes please do those new tasks now that you've identified as needing to happen before the roll out.
 
 (the GM, 2026-12-12: the pre-roll-out tasks - close the quiz's Q7 and Q10 gaps; a comprehension quiz with scenario questions on the rules, renamed from the history quiz; the three capture rules written down; process-format's new ground measured and its stopping rule)
+
+> I think it is worth the complexity to only do it for decisions naming files changed in the batch, because we need to get that validation time down eventually, and part of that is not making it unnecessarily worse. Let's regenerate at landing with the efficiency - please add that as a task. I guess that has to go after the roll-out though, since the files in question don't exist yet.
+
+(the GM, 2026-12-12: answers 483 T09 - refs.json regenerated at landing, only for the idents whose naming files the batch changed)
