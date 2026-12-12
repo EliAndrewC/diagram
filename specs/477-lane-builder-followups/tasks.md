@@ -23,7 +23,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/04-t407.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T412 [kind: mechanism/tooling] the plan review's bundle (make plan-delta, make decide) carries only its own feature's request.md, so a block answering another feature's GM words (477 T410 cites 483 request.md, the GM's four cuts of 2026-12-12) left the reviewer to read 483 request.md outside the bundle (observed 2026-12-12, method: T410's plan review reply) - put the request a block's heading names into the bundle
+- [x] T412 [kind: mechanism/tooling] the plan review's bundle (make plan-delta, make decide) carries only its own feature's request.md, so a block answering another feature's GM words (477 T410 cites 483 request.md, the GM's four cuts of 2026-12-12) left the reviewer to read 483 request.md outside the bundle (observed 2026-12-12, method: T410's plan review reply) - put the request a block's heading names into the bundle Withdrawn 2026-12-12: duplicate of 477 T414 (handed in 0c10605af6: the plan review's bundle pulls in the request a block or task line cites)
       research: rendering
 - [ ] T411 [kind: structural/tooling] the md-size bar stalls the lane on files that only grow by appending (RN-190; at least seven stalls 2026-12-10 to -12, each a repair or hand split and a lane round): every rolling-series file (request.md, plan.md, tasks.md, a row-index CLAUDE.md) is rolled over where it is written - make task-add, make file-staged, a builder's hand-in and the lane's own landing roll it with the existing tools instead of refusing - and a non-rolling .md over the bar is refused at commit time in the writer's tree, never first at the lane
       research: rendering
@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T426 [kind: local/tooling] an integrate repair superseded by a later one stays open and wakes the session every 30 minutes as 'owed with no builder' (r476, 2026-12-12 21:40: main into staging on segment/active.rs; r477 at 21:44 names the same unit and more, owned by the correctness tier's runner) - close an integrate repair whose units a later open one of the same kind covers, and offer neither to the session while the runner owns the later
       research: rendering
 - [ ] T427 [kind: mechanism/tooling] make file-staged stops on plan.md/tasks.md conflicts where both sides only appended task stubs (### T<n> sections, task lines) - four hand merges by the session on 2026-12-12 (CARRY_HERE_OK, about 10 min each, one of which dropped a plan amendment's text until a three-way redo): resolve an append-only stub conflict by keeping both sides' sections and lines in task order, and stop only on a changed hunk
+      research: rendering
+- [ ] T429 [kind: local/tooling] the archive index merge keeps a part's old name when the other side renamed it in an earlier merge (477 T383's finding, 2026-12-12: the root of T381's dangling 097-T343-T343) - T381's spec-lint check catches the result; fix the merge rule (rust/gate archive merge resolve) so the renamed part's old entry is dropped, red-first; withdraw if T381 (bd37fc6404) already changed the rule
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
