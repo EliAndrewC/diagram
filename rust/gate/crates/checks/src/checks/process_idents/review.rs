@@ -145,7 +145,7 @@ fn common(root: &Path) -> Option<PathBuf> {
 
 /// `--format-bundle [--idents A,B] [ROOT]`.
 fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
-    let names: Vec<String> = match named {
+    let idents: Vec<String> = match named {
         Some(list) => list
             .split([',', ' '])
             .filter(|s| !s.is_empty())
@@ -153,12 +153,12 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
             .collect(),
         None => owed(root),
     };
-    for n in &names {
+    for n in &idents {
         if !new_layout(root, n) {
             return Outcome::usage(&format!("process-format-bundle: {n} is no new-layout ident ({DIR}/{n}/ holding CLAUDE.md and why.md) - an old-layout ident is reviewed once the roll-out rewrites it (483 spec FR-001)\n"));
         }
     }
-    if names.is_empty() {
+    if idents.is_empty() {
         return Outcome::out("process-format-bundle: no new-layout ident in the delta and none named (IDENTS=) - nothing to bundle\n".to_owned());
     }
     let Some(git) = common(root) else {
@@ -178,15 +178,15 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
     }
     let mut said = format!(
         "process-format-bundle: {} bundle(s), one an ident, under {}\n",
-        names.len(),
+        idents.len(),
         out.display()
     );
-    if names.len() >= WAVE {
+    if idents.len() >= WAVE {
         said.push_str("Dispatch them AT ONCE as a check-wave (agentType process-format, a unit an ident), each a fresh agent, never the ident's author:\n");
     } else {
         said.push_str("Dispatch each to a fresh agent, never the ident's author:\n");
     }
-    for n in &names {
+    for n in &idents {
         let path = out.join(format!("{n}.md"));
         if let Err(e) = std::fs::write(&path, bundle_text(root, n, &path)) {
             return Outcome::refuse(format!(

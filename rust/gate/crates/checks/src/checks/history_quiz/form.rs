@@ -15,6 +15,8 @@
 //! A reader writes `answer:` under each question's id (`answer: cannot tell` where its files do not settle it), and the grader one
 //! line a reader, `<reader>: right | cannot tell | confidently wrong`, and an optional `why:`.
 
+use std::fmt::Write as _;
+
 use super::Reader;
 
 /// The grader's three grades (spec US7 scenario 6).
@@ -154,7 +156,7 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
 pub fn blind(ident: &str, questions: &[Question]) -> String {
     let mut out = format!("# {ident}: the history quiz's questions\n");
     for q in questions {
-        out.push_str(&format!("\n## {}\nquestion: {}\n", q.id, q.question));
+        let _ = writeln!(out, "\n## {}\nquestion: {}", q.id, q.question);
     }
     out
 }
