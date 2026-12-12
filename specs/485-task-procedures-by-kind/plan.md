@@ -1,6 +1,6 @@
 # Implementation Plan: task procedures by kind - the framework and the process-decision conversion kind
 
-**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-12 | **Spec**: `spec.md` (FAITHFUL, 2026-12-12 round 3, b502757416; its Affects line rewritten at d83817f29d)
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-12 | **Spec**: `spec.md` (FAITHFUL, 2026-12-12 round 3, b502757416; since then its Affects line rewritten at d83817f29d and three SC citations fixed for spec-lint at bea3db3bcd)
 
 **Input**: `spec.md`; `request.md`, whose GM sections the spec points to. This plan quotes none of his words; it names the spec's ids.
 The first cut only: the framework (US1) and the conversion kind (US2), then US3's list and reading. The GM's later words on nesting
@@ -9,9 +9,9 @@ procedures under categories (request.md at 43ba5b18dd) are the next amendment's 
 ## Summary
 
 A task carries a procedure tag on its line and queue entry (D1); a procedure is one file of three parts (D2); the builder's brief
-prints the tagged procedure in place of the default's opening steps (D3) after its opening check passes (D4). One reader, `l7r-gate
-plan decided`, answers for a task whose procedure replaces the plan review on its close-out record instead of a CLEAR verdict, so
-the gates that call it ask the close-out with no change of their own; the builder-stop hold and the hand-in ask neither (D5). The
+prints the tagged procedure in place of the default's opening steps (D3) after its opening check passes (D4). Where the plan
+crate judges a task's review owed, it judges a task whose procedure replaces the plan review on its close-out record instead of a
+CLEAR verdict, so the gates reading it ask the close-out; the builder-stop hold and the hand-in ask neither (D5). The
 close-out is recorded by one command that checks its evidence (D6). The conversion kind is built first, since 483's next
 single-decision trial waits on it (D8).
 
@@ -64,13 +64,18 @@ TIER saying so.
 **D4 - the opening check (US2 scenario 1, FR-006).** `make builder-brief` runs the procedure's opening check before it takes the
 pool tree, so before any edit; a refusal names the task and the default (re-file without the tag), with no escape (the spec gives
 none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
-directory at the tree's base, and each path of the queue entry's `files=` is under that directory or is a file carrying a
-`PROCESS: <IDENT>` citation. A diff that grows past that scope later is caught by the close-out recorder (D6).
+directory at the tree's base, and each path of the queue entry's `files=` is under that directory, is a file carrying a
+`PROCESS: <IDENT>` citation, or is one of the paths a conversion writes beside them: its source notes (D9) and the
+feature's own `specs/<feature>/` files. A diff that grows past that scope later is caught by the close-out recorder (D6).
 
-**D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** `l7r-gate plan decided <root>
-<feature> <task>` is the one reader: for a task whose procedure replaces the plan review it answers on the task's close-out record
-(D6) and never on a CLEAR verdict. So the tick's hold, the push's hold, `plan-delta` and the landing's first pass
-(`rust/gate/crates/land/src/land/ready.rs`) ask the close-out through it, unchanged. The builder-stop hold returns quiet for such a
+**D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** The change is made where the plan
+crate judges a review owed, `rust/gate/crates/plan/src/plan/status.rs` (`owed_for`, `owed`, its record `plan-review.json`): for a
+task whose procedure replaces the plan review it judges the task's close-out record (D6), never a CLEAR verdict. `l7r-gate plan
+decided`, `scripts/gates/plan-gate.sh` (the push's hold, run also among the landing's cheap checks,
+`rust/gate/crates/land/src/land/cheap.rs`), the tick's hold, `plan-delta` and the landing's first pass
+(`rust/gate/crates/land/src/land/ready.rs`) read it; T04 confirms at its base that each reaches `status.rs`, and changes beside it
+any that reads `plan-review.json` itself (this plan read only `status.rs`'s record constant and plan-gate.sh's header, observed
+2026-12-12, method: grep). The builder-stop hold returns quiet for such a
 task, beside 461 T171's tier return, and the hand-in (`make builder-done`) asks neither: the close-out's process-format runs and
 quiz are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
 make"), so a hold at the stop or the hand-in would wait on what cannot run yet. The hold therefore sits at the tick, the push and
@@ -86,7 +91,9 @@ T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triage
 `plan-review.json` in the verdict's form, `as: procedure` and its evidence paths, after checking each: FORMAT's verdict is the
 last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; QUIZ's summary reads the bar PASS, or
 `unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff touches the ident's directory and, in
-any other file, comment lines alone (lines opening `//`, `#` or `<!--`, a GUESS of what a citing comment is). A refusal names the
+any other file, comment lines alone (lines opening `//`, `#` or `<!--`, a GUESS of what a citing comment is), past the paths
+D4 admits beside them (the source notes, the feature's `specs/<feature>/` files) and `docs/process/claims-index.json`, which the
+triage's record writes. A refusal names the
 evidence missing; there is no escape, as `reviewer_records` has none.
 
 **D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).** 485 FR-005's sample governs
@@ -94,9 +101,9 @@ every conversion run under the kind. 483 FR-028's roll-out sample, and FR-035's 
 the kind existed; the roll-out's conversions run under the kind, so FR-035's pass leaves 485's 1 in 5 standing (this plan's
 reading: the spec, FAITHFUL later on the GM's later order, sets it). Whether a passed FR-035 trial should set the knob to 0 is
 put to the GM with T05's question. The knob is `conversion-quiz-every` (`make tiers`): 1 while the kind is on trial (every
-conversion quizzed, 483's next single-decision trial among them), 5 once the GM moves to batches of five (the session sets it
+conversion quizzed, 483's next single-decision trial among them), 5 (the spec's 1 in 5, a GUESS) once the GM moves to batches of five (the session sets it
 with his words as the REASON). `make procedure-close` refuses `QUIZ=unsampled` where the knob is 1, or where none of the last
-knob-1 conversions recorded under the kind was quizzed; so the quizzed one of a batch is the session's pick, the first unquizzed
+conversions, the knob's value less one, recorded under the kind was quizzed; so the quizzed one of a batch is the session's pick, the first unquizzed
 past the window by default.
 
 **D8 - the order (the GM: the conversion kind first; 483's trial waits on it).** T01 (the procedure file) and T02 (the tag) first,
