@@ -115,7 +115,7 @@ impl Done {
         }
         format!(
             "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n{}",
-            held::Held::said_all(&self.held),
+            self.held.iter().map(held::Held::said).collect::<Vec<_>>().join("; "),
             self.fixes
         )
     }
@@ -565,49 +565,26 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             onto(tree, &to, head)?;
             return Ok(Err(Stop::Taken(taken)));
         }
-        // what the landing's first pass would refuse once on `staging`, held back (468 T13)
-        let mut held_back = held::held(tree, &tip, &to)?;
-        let merged = to;
-        let subject = format!(
-            "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
-            short(head),
-            short(&tip),
-            held_back.len(),
-            if held_back.len() == 1 { "y" } else { "ies" }
-        );
-        let mut kept = if held_back.is_empty() {
-            Some(merged.clone())
-        } else {
-            held::without(tree, &tip, &merged, &held_back, &subject)?
-        };
-        // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03), judged on the commit
-        // `staging` takes, after the hold-back (477 T415): a note pointing into a held directory waits with it, any other refusal
-        // stops the filing before the swap
-        if let Some(k) = &kept {
-            let refused = coverage::refusals(tree, &tip, k)?;
-            if !refused.is_empty() {
-                if held_back.is_empty() || !coverage::refusals(tree, &tip, &merged)?.is_empty() {
-                    onto(tree, &merged, head)?;
-                    return Ok(Err(Stop::Coverage(refused)));
-                }
-                let pointing = coverage::pointing(tree, &tip, &merged, &held_back, &refused)?;
-                held_back.extend(pointing);
-                kept = held::without(tree, &tip, &merged, &held_back, &subject)?;
-                // that commit judged again: the tip's own notes there may point at a file the filing removes
-                let again = match &kept {
-                    Some(k) => coverage::judged(tree, &tip, k)?,
-                    None => Vec::new(),
-                };
-                if !again.is_empty() {
-                    onto(tree, &merged, head)?;
-                    return Ok(Err(Stop::Coverage(again)));
-                }
-            }
+        // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03): stopped before the swap
+        let coverage = coverage::refusals(tree, &tip, &to)?;
+        if !coverage.is_empty() {
+            onto(tree, &to, head)?;
+            return Ok(Err(Stop::Coverage(coverage)));
         }
+        // what the landing's first pass would refuse once on `staging`, held back (468 T13)
+        let held_back = held::held(tree, &tip, &to)?;
+        let merged = to;
         let to = if held_back.is_empty() {
             merged.clone()
         } else {
-            if let Some(f) = kept {
+            let subject = format!(
+                "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
+                short(head),
+                short(&tip),
+                held_back.len(),
+                if held_back.len() == 1 { "y" } else { "ies" }
+            );
+            if let Some(f) = held::without(tree, &tip, &merged, &held_back, &subject)? {
                 f
             } else {
                 onto(tree, &merged, head)?;

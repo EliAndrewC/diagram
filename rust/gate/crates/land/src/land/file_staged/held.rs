@@ -30,8 +30,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::unfinished::git;
 use super::{must, must_raw};
 
-/// A path a filing holds back: a feature directory `specs/<feature>`, or a file of the reviewer notes or their ledger whose pointer
-/// reaches one (477 T415, [`super::coverage::pointing`]) - and why, naming what owes it.
+/// A feature directory a filing holds back: `specs/<feature>`, and why, naming what owes it.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Held {
     pub(super) dir: String,
@@ -39,19 +38,9 @@ pub(super) struct Held {
 }
 
 impl Held {
-    /// The held paths and their whys, for the filing's line: paths held for one why said together, as `a, b (why)`.
-    pub(super) fn said_all(held: &[Self]) -> String {
-        let mut out: Vec<(Vec<&str>, &str)> = Vec::new();
-        for h in held {
-            match out.last_mut() {
-                Some((dirs, why)) if *why == h.why => dirs.push(&h.dir),
-                _ => out.push((vec![&h.dir], &h.why)),
-            }
-        }
-        out.iter()
-            .map(|(dirs, why)| format!("{} ({why})", dirs.join(", ")))
-            .collect::<Vec<_>>()
-            .join("; ")
+    /// The held directory and its why, for the filing's line.
+    pub(super) fn said(&self) -> String {
+        format!("{} ({})", self.dir, self.why)
     }
 }
 
@@ -178,23 +167,8 @@ pub(super) fn without(
             &h.dir,
         ])?;
         let at = format!("{tip}:{}", h.dir);
-        let (rc, kind) = git(tree, &["cat-file", "-t", &at])?;
-        if rc != 0 {
-            continue; // `tip` has none: held is absent
-        }
-        if kind.trim() == "tree" {
+        if git(tree, &["cat-file", "-e", &at])?.0 == 0 {
             with_index(&["read-tree", &format!("--prefix={}/", h.dir), &at])?;
-        } else {
-            // a held file (477 T415): its entry as `tip` has it, `<mode> blob <sha>\t<path>`
-            let entry = must(tree, &["ls-tree", tip, "--", &h.dir])?;
-            let mut f = entry.split_whitespace();
-            let (mode, sha) = (f.next().unwrap_or_default(), f.nth(1).unwrap_or_default());
-            with_index(&[
-                "update-index",
-                "--add",
-                "--cacheinfo",
-                &format!("{mode},{sha},{}", h.dir),
-            ])?;
         }
     }
     let filtered = with_index(&["write-tree"])?;
@@ -202,7 +176,7 @@ pub(super) fn without(
         return Ok(None);
     }
     let mut msg = format!("{subject}\n\nHeld back, not filed (468 T13):\n");
-    msg.extend(held.iter().map(|h| format!("- {} ({})\n", h.dir, h.why)));
+    msg.extend(held.iter().map(|h| format!("- {}\n", h.said())));
     Ok(Some(must(
         tree,
         &["commit-tree", &filtered, "-p", tip, "-m", &msg],
