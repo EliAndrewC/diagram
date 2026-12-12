@@ -112,6 +112,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "462 T626"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "464 T84"
     },
     {
@@ -129,6 +133,26 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "481 T20"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -701,10 +725,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
       "name": "464 T01"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "docs/process/audits"
     }
   ],
   "rules": [

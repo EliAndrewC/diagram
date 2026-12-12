@@ -51,6 +51,10 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   rule - name it on the card and cite it in the code - or not particular to the ident and cut. A limit of what a rule sees is
   written beside that rule (US7 scenarios 2, 3 and 5).
 - `no_duplication` (judged): nothing is said twice across `CLAUDE.md`, `why.md`, `history.md` and `refs.json`; each fact stands in
-  the file whose job it is (US6 scenario 4).
+  the file whose job it is (US6 scenario 4). Between `why.md` and `history.md` the split is: a rejected option's reason stands only
+  in its `history.md` Rejected bullet; the Taken bullet names the choice, points to `why.md`'s rule for its reason and adds only
+  its figures; `why.md` says why the current rule exists and is built so, never a rejected option or an event (the GM
+  2026-12-09, `request/02-the-gm-s-review-of-the-pilot-2026-12-09.md`: history shows "what led us to reject it"; with
+  `decisions_weighed` and `particular_reasons`).
 - `task_share_thresholds` (judged): a Reopens threshold is a share of tasks over a recent window (the last N landed tasks or
   amendments), never a count per hour, day or week (US7 scenario 1).

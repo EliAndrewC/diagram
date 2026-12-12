@@ -2187,6 +2187,58 @@
      "why": "FR-027: the judged standards are applied by process-format; fixing every finding is what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T23 (process-format's second run on the pilot, 2026-12-12: 16 findings after T22's 12, 11 of them `no_duplication` between why.md and history.md - the rule named no split, so each fix moved a fact from one file to the other; observed 2026-12-12, method: the verdict file counted)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-split-rejected",
+     "summary": "A rejected option's reason stands only in its history.md Rejected bullet, written into no_duplication in process-format.md and the process-format agent",
+     "class": "within",
+     "why": "The GM 2026-12-09: history exists so a later change can see 'whether we had previously considered making that change and what led us to reject it'; 2026-12-10: why.md should not 'duplicate information in the history'. FR-013, FR-021, FR-027 (standards as named rules reviewed by process-format). Rests on his words, not on the unverifiable escalation-check sentence."
+    },
+    {
+     "id": "T23-taken-points",
+     "summary": "The Taken bullet names the choice, points to why.md's rule for its reason and adds only figures",
+     "class": "within",
+     "why": "The GM 2026-12-09 assigns the current rule's reason to why.md ('why we are doing this and why it is implemented this way') and forbids duplication between the two files (2026-12-10). The entry still carries its why for SC-009: the Rejected reasons (the comparative why the GM asked history for) plus a pointer to the taken reason; figures stay in history. His terseness concern (2026-12-11) is tested by the quiz and the session's rerun, not narrowed here."
+    },
+    {
+     "id": "T23-why-no-events",
+     "summary": "why.md says why the current rule exists and is built so, never a rejected option or an event (the heredoc of 2026-11-30, STOP POINT misses, the gate's carry, the re-attachment figure stripped)",
+     "class": "within",
+     "why": "The GM 2026-12-09: why.md 'go[es] on for paragraphs talking about how we got here' instead of why; 2026-12-10: 'we certainly don't need to capture the origin or history' of a rule. FR-014, FR-021."
+    },
+    {
+     "id": "T23-findings-2-4-8",
+     "summary": "Where process-format's FIX for findings 2 (token standing in the file), 4 (Read tool re-attachment) and 8 (a guard seeing some git writes) kept the rejected reason in why.md and cut it from history, the split was followed instead",
+     "class": "within",
+     "why": "Departing from a reviewer agent's proposed fix is not departing from the GM. Each of the three, separately: the rejected alternative (a token in the edited text; reliance on Read re-attachment; a guard covering some git forms) keeps its reason in history's Rejected bullet, as the GM's 'what led us to reject it' places it, and why.md keeps why the current form is built so. The GM's 2026-12-11 questions on the permit and git-writes paragraphs asked for rule idents, not for those reasons to stay in why.md, and the block keeps why.md's reason for the current form. The pilot's resulting text was not in the bundle and was not read."
+    },
+    {
+     "id": "T23-card-cut",
+     "summary": "Card cut (rule preamble, escape preamble, git_discards' reason, the Trigger line ident.json holds)",
+     "class": "within",
+     "why": "The card 'must never hold the rationale' and stays small (the session's 2026-12-08 answer A, which the GM accepted with 'the reference CLAUDE.md looks good' 2026-12-10); a Trigger line ident.json holds is the duplication the GM rejected (2026-12-10) and 'always-true' preamble is the waste he named (2026-12-09, 2026-12-10). The Trigger-on-card placement was the session's layout C, not the GM's words, so cutting it narrows nothing he asked for."
+    },
+    {
+     "id": "T23-additions",
+     "summary": "Session additions: Edit-escape Rejected bullet corrected from 461 T129's plan; four history entries for the quiz's unanswerable Q13, Q14, Q4, Q12; why.md other_writes and small_doc_edits reasons; the card's small_doc_edits saying 'changed or added'",
+     "class": "within",
+     "why": "The GM 2026-12-11: history is good only 'if future sessions are able to learn what they need' - the quiz (FR-028) found what they could not, and filling those gaps serves that purpose; the pilot iterates 'until I like what I see' (FR-001). An addition narrows nothing. The card's 'changed or added' is in scope only as a correction of the card to what the guard does (sourced to 462 T626); a change of the rule's behavior would not be part of T23."
+    },
+    {
+     "id": "T23-order-exits",
+     "summary": "After T22, before the session's third process-format run; exits make quick green and process-idents 0 problems; done measured by the session's rerun, not run here",
+     "class": "within",
+     "why": "The task line has the session rerun process-format; FR-027/SC-016 record process-format's pilot verdict. Nothing asked is deferred past the GM's review (FR-001's gate holds)."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2330,6 +2382,18 @@
   },
   "### T22 Approach (checklist part A)": {
    "sha256": "da5a90e57cef88c9141dfd807656a9d3779e908f3873fcafff10ecd8212cc121",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T23 (process-format's second run on the pilot, 2026-12-12: 16 findings after T22's 12, 11 of them `no_duplication` between why.md and history.md - the rule named no split, so each fix moved a fact from one file to the other; observed 2026-12-12, method: the verdict file counted)": {
+   "sha256": "897669e3d307edd76d67a4c67f963b473676e283dbfda5ec6c79adefe673fa34",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "152b92fe875319b54c725c86161f55d6599577d95164b99aa09604ba51b3486a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

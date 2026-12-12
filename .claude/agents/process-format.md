@@ -48,7 +48,10 @@ the standards file and test every line of the ident's files against it:
   naming none is either an unnamed rule (say which name it should take, to be added to the card and cited in the code) or not
   particular to the ident (cut). A stated limit - what the rule cannot see - stands beside its rule's paragraph, not alone.
 - `no_duplication` - a fact said in two of `CLAUDE.md`, `why.md`, `history.md` and `refs.json` stays in the one whose job it is: the
-  rule on the card, the reason in why.md, the decision and its figures in history.md, the references in refs.json.
+  rule on the card, the reason in why.md, the decision and its figures in history.md, the references in refs.json. Between
+  why.md and history.md: a rejected option's reason stands only in its Rejected bullet; a Taken bullet names the choice and
+  points to why.md's rule for its reason, adding only figures; why.md says why the current rule exists and is built so, never a
+  rejected option or an event. A finding asking to move a rejected option's reason into why.md breaks this split; do not make it.
 - `task_share_thresholds` - every Reopens threshold is a share of tasks (or amendments) over a recent window, never a count per hour,
   day or week, and a GUESS is said so.
 

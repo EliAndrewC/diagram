@@ -124,31 +124,49 @@ only when an ident's history.md changes, and reuses its stored questions.
 
 <!-- plan-archive: T22 to T22 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
 
-### T23 (<why: the finding or measurement that files it>)
+### T23 (process-format's second run on the pilot, 2026-12-12: 16 findings after T22's 12, 11 of them `no_duplication` between why.md and history.md - the rule named no split, so each fix moved a fact from one file to the other; observed 2026-12-12, method: the verdict file counted)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: the split the record already settles, written into `no_duplication` in `docs/process/process-format.md` and the
+  `process-format` agent (`.claude/agents/process-format.md`): a rejected option's reason stands only in its history.md Rejected
+  bullet; the Taken bullet names the choice, points to why.md's rule for its reason and adds only figures; why.md says why the
+  current rule exists and is built so, never a rejected option or an event. Its sources: the GM 2026-12-09 (483
+  `request/02-the-gm-s-review-of-the-pilot-2026-12-09.md` line 30: history shows "what led us to reject it"), `decisions_weighed`
+  and `particular_reasons` (observed 2026-12-12, method: the request file read at line 30); an escalation-check ruled the question not the GM's. Then applied to
+  `docs/process/COORDINATOR_ONLY_ORCHESTRATES/`: all 16 findings of the second run (verdict observed 2026-12-12, method: its findings counted; verdict
+  `/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/process-format-verdict-2.md`), each entry's Taken
+  bullet pointing to its rule's why.md line, each rejected option's reason moved into a Rejected bullet of its own, why.md
+  stripped of rejected options and events (the heredoc of 2026-11-30, the STOP POINT rule's misses, the gate's carry, the
+  re-attachment figure), the card cut from 2,030 to 1,663 bytes (the rule preamble, the escape preamble, git_discards' reason
+  and the Trigger line, which ident.json holds). Where a finding's FIX kept a rejected option's reason in why.md and cut it from
+  history (findings 2, 4 and 8: the token standing in the file, the Read tool's re-attachment, a guard seeing some git writes),
+  the split was followed: the reason stays in history's Rejected bullet and why.md says why the current form is built so.
+  Two additions from the session (the history quiz's grades, observed 2026-12-12, method: the session's message and the quiz key read, `/diagram/.git/l7r-history-quiz/COORDINATOR_ONLY_ORCHESTRATES/grader/grades.md`):
+  the Edit-escape entry's Rejected bullet corrected from 461 T129's plan section (the 12 repairs were shell writes the Edit
+  tool's permit does not cover, so one escape would need a second permit store read on every shell write), and four entries
+  added for the quiz's unanswerable questions - Q13 `make file-staged` (462 T626), Q14 the fold into `WHO_MAY_WRITE_WHERE`
+  (481 T10, T20), Q4 the quotation bar (477 T306, T334), Q12 a tooling fix in code (477 T309) - each from the quiz key's
+  sources, with why.md's `other_writes` and `small_doc_edits` lines carrying the current rule's reasons and the card's
+  `small_doc_edits` saying "changed or added". refs.json regenerated last; `make quick` green, process-idents 0 problems.
 
 ### T23 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A reviewer and an author put each reason in one file, so `no_duplication` converges.
+2. **The constraints.** FR-015, FR-026, FR-027; US6 scenario 4; the judged rules of `process-format.md`.
+3. **Where each comes from.** G: the GM 2026-12-09 (483 request/02, line 30, observed 2026-12-12, method: the file read). R: `decisions_weighed`, `particular_reasons`.
+4. **Do they describe the world here?** The second run's 11 `no_duplication` findings each sit between why.md and history.md, measured 2026-12-12 (the verdict file's findings read one by one).
+5. **The order.** After T22; before the session's third process-format run.
+6. **The exits.** Green: `make quick` green, process-idents 0 problems. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The session's rerun of process-format on the pilot (not run here, by the brief).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of the ident finds each rejected option's reason once, in history, and each rule's reason once, in why.md.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
+
 
