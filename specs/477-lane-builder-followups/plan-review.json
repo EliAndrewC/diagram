@@ -2735,6 +2735,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T389 (RN-187, the GM 2026-12-12: 483 T29-T31's spec-cycle widened to the GM's newer words mid-run and took five rounds)": {
+   "sha256": "4d612f44d7d1cfe0e018da0eab0da00ff19a4d750efa92c26e28a725ef434cf0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T389 Approach (checklist part A)": {
+   "sha256": "c6744528ebacbf6ba298ec3cd1115a6176da23e049f081f695a910d1947d0708",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7662,6 +7674,58 @@
      "summary": "Not run on 483's plan by this task; 483's own repair does that.",
      "class": "within",
      "why": "The task is the tooling fix; applying it to 483's plan is the separate repair (the repair commit c8a119b7a8 already brought 483's plan under the bar). The goal 'so 483 T15 can land' is served by the tool existing; dividing the run from the fix drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T389 (RN-187, the GM 2026-12-12: 483 T29-T31's spec-cycle widened to the GM's newer words mid-run and took five rounds)",
+    "### T389 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T389-1",
+     "summary": "Freeze the ask at the spec-cycle's start (HEAD read once, REQUEST_AT=<START> on every spec-amend and spec-fidelity prompt), over freezing at round 1's draft or not at all.",
+     "class": "within",
+     "why": "The GM approved building 'the spec-cycle's ask frozen at its start' (request.md 2026-12-12, 'sounds good please do that'); the start is exactly the point asked for, and the other two options were weighed as the task line says."
+    },
+    {
+     "id": "D-T389-2",
+     "summary": "The frozen text is the committed request.md and request/ parts at <START>, read by git show; an uncommitted hunk is not part of the ask.",
+     "class": "within",
+     "why": "Defines what 'as it stood at the start' reads; nothing the GM said is dropped, since uncommitted words are named in the reply (D-T389-4) and go to the next amendment, which is what the request's freeze means for words not in the frozen ask."
+    },
+    {
+     "id": "D-T389-3",
+     "summary": "The review-round hook drops request files from a later round's diff only when the prompt carries REQUEST_AT; rounds outside a spec-cycle keep today's diff, pinned by a test.",
+     "class": "within",
+     "why": "The request is about the spec-cycle's ask; leaving other dispatches unchanged keeps the change to what was asked, and the test enforces that boundary."
+    },
+    {
+     "id": "D-T389-4",
+     "summary": "The cycle's reply gains a 'later words' clause (committed or untracked request changes since <START>); the session, not the cycle, runs the next amendment.",
+     "class": "within",
+     "why": "The task line and the approved fix send mid-cycle words to the next amendment, said in the cycle's reply; this is that mechanism, adding no behavior beyond it."
+    },
+    {
+     "id": "D-T389-5",
+     "summary": "PROCESS: GUESS on the new key and agent paragraphs, the missing ident filed as T392.",
+     "class": "within",
+     "why": "The citation rule's own form for a setting with no ident; filing the ident follows the GM's standing direction that process decisions carry idents. Changes nothing of the asked behavior."
+    },
+    {
+     "id": "A-T389-scope",
+     "summary": "This task edits only the request-reading lines of the shared agent files (T390, the second approved fix, edits the rest); spec-fidelity.md is left at its md-size baseline, the first round's frozen reading carried in the cycle's own MODE 2 prompt.",
+     "class": "within",
+     "why": "Placement of the instruction, not a narrowing: the first-round spec-fidelity still receives REQUEST_AT and reads the frozen text, as the approved fix requires."
+    },
+    {
+     "id": "A-T389-after",
+     "summary": "The after-measurement is the first three frozen cycles, filed as T391, rather than taken in this landing.",
+     "class": "within",
+     "why": "A cycle-length effect can only be read on cycles run after the change; filing it as a task keeps the task line's 'measured before and after' rather than dropping it. The GM's approval asked for the fix, not a measurement in the same landing."
     }
    ]
   }

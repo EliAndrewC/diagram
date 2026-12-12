@@ -23,7 +23,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 ## Draft (the first message)
 
-1. Read the named section of `specs/<feature>/request.md` WHOLE (split past the md-size bar, request.md is an index: the section stands in the `request/<nn>-<heading>.md` part whose headings it lists, or after the index's end; 477 T294), and the parts of `spec.md` or `plan.md` the amendment touches (the user story, requirement, success criterion or decision it changes, and what a grep for their ids turns up). Do not read the rest.
+1. Read the named section of `specs/<feature>/request.md` WHOLE (split past the md-size bar, request.md is an index: the section stands in the `request/<nn>-<heading>.md` part whose headings it lists, or after the index's end; 477 T294) as it stood at the dispatch's `REQUEST_AT=<sha>`, the cycle's starting commit (`git -C <tree> show <sha>:specs/<feature dir>/request.md`, a part likewise; never the live file - words the GM added since are the next amendment's, and a verdict item resting on them is not applied but named in NOT SETTLED; 477 T389) <!-- PROCESS: GUESS -->, and the parts of `spec.md` or `plan.md` the amendment touches (the user story, requirement, success criterion or decision it changes, and what a grep for their ids turns up). Do not read the rest.
 2. Write the amendment into `spec.md` or `plan.md` with Edit:
    - **Do the literal thing** (constitution XVI). What the GM asked is what is written; a better idea he did not ask for is out of scope. Where his words leave a choice open, take the simpler route and say so in the text as a choice, never as his.
    - Quote his words where a requirement rests on them, with the date. `request.md` is his writing: never edit it.

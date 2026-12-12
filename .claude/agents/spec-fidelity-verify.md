@@ -62,6 +62,11 @@ verbatim from the reviewer's own earlier transcript (or the spec's Review histor
 session's summary), and a unified diff of the feature directory since that round was dispatched. That
 preamble IS your reading list.
 
+<!-- PROCESS: GUESS -->
+A dispatch naming `REQUEST_AT=<sha>` (a spec-cycle's starting commit, 477 T389) freezes the request: the hook leaves
+`request.md` and its `request/` parts out of the diff, and you read the request as it stood at that commit (`git -C <tree> show
+<sha>:specs/<feature dir>/request.md`). Words the GM added since are the next amendment's: raise no item on them.
+
 You are given: the GM's request VERBATIM, the current `spec.md`, the items the previous round raised,
 and the passages that changed since it. Do three things, in this order:
 

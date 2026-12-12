@@ -4,6 +4,7 @@
 //! THE DIFF, BY THE TOOLING'S HAND (the GM, 2026-09-14: "I want this all to be automatic"). On a later round of a spec review the prompt is rewritten: the round, the previous verdict verbatim, the diff of the
 //! feature directory since the last dispatch, then the session's own prompt, and the dispatch is routed to `spec-fidelity-verify`. A MODE 4 plan review and a MODE 1 exception check pass. The old value of
 //! something changed is looked for before a round is spent; past the round caps the round arbiter rules. `REVIEW_ROUND_OK`, `STALE_TERMS_OK` and `ARBITER_OK`, each with a reason, are the escapes.
+//! A prompt naming `REQUEST_AT=<sha>` (a spec-cycle's starting commit, 477 T389) gets a diff without `request.md` and its parts.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -55,6 +56,9 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 }
 
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"specs/(\d{3}-[a-z0-9][a-z0-9-]*)"));
+/// A spec-cycle's ask frozen at its starting commit (477 T389; RN-187, the GM 2026-12-12): the round's diff leaves the request out.
+// PROCESS: GUESS
+static REQUEST_AT: LazyLock<Regex> = LazyLock::new(|| re(r"\bREQUEST_AT=([0-9a-f]{7,40})\b"));
 static SPEC_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bMODE\s*[23]\b"));
 static PLAN_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bMODE\s*4\b|\bPLAN REVIEW\b"));
 static EXCEPTION_MODE: LazyLock<Regex> =
@@ -293,14 +297,19 @@ fn text_lines(path: &Path) -> String {
         .replace('\r', "\n")
 }
 
-/// The unified diff of the feature directory against its snapshot (T045 decision (c)).
-fn diff_since(snap: &Path, feature_dir: &Path) -> String {
+/// The GM's request files of a feature directory: `request.md` and its `request/` parts (477 T294).
+fn is_request(rel: &Path) -> bool {
+    rel == Path::new("request.md") || rel.starts_with("request")
+}
+
+/// The unified diff of the feature directory against its snapshot (T045 decision (c)); `frozen`, without the request's files.
+fn diff_since(snap: &Path, feature_dir: &Path, frozen: bool) -> String {
     let mut names: Vec<PathBuf> = snap_files(snap);
     names.extend(snap_files(feature_dir));
     names.sort();
     names.dedup();
     let mut out = String::new();
-    for rel in names {
+    for rel in names.into_iter().filter(|r| !(frozen && is_request(r))) {
         let (old, new) = (
             text_lines(&snap.join(&rel)),
             text_lines(&feature_dir.join(&rel)),
@@ -326,6 +335,7 @@ fn preamble(
     verdict_text: &str,
     verdict_from: &str,
     diff: &str,
+    frozen: Option<&str>,
 ) -> String {
     let mut parts = vec![
         format!("MODE 3 (VERIFY) - round {round_no} of feature {feature}, assembled by the tooling at dispatch (rust/guard/src/guards/review_round_hooks.rs, feature 249)."),
@@ -335,6 +345,10 @@ fn preamble(
     if new_pass {
         parts.push(String::new());
         parts.push("This is round 1 of a NEW PASS: the previous verdict was FAITHFUL, so the diff below amends an accepted spec and the five-round cap counts from here (the GM's 2026-09-12 ruling).".to_owned());
+    }
+    if let Some(sha) = frozen {
+        parts.push(String::new());
+        parts.push(format!("The GM's request is frozen at {sha} for this cycle (REQUEST_AT, 477 T389): request.md and its request/ parts are left out of the diff below, and words added since are the next amendment's - raise no item on them."));
     }
     let head = match verdict_from {
         "transcript" => "=== The previous round's verdict, VERBATIM from the reviewer's own transcript ===",
@@ -619,7 +633,8 @@ fn later_round(
             );
         }
     }
-    let diff = diff_since(snap, feature_dir);
+    let frozen = group_of(&REQUEST_AT, prompt);
+    let diff = diff_since(snap, feature_dir, frozen.is_some());
     let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
         .is_empty();
     let new_pass = word == "FAITHFUL" || closed;
@@ -643,7 +658,15 @@ fn later_round(
         }
         note = format!("{note} {ARBITER_TOKEN}: {why}");
     }
-    let new_prompt = preamble(feature, round_no, new_pass, &text, from, &diff) + prompt;
+    let new_prompt = preamble(
+        feature,
+        round_no,
+        new_pass,
+        &text,
+        from,
+        &diff,
+        frozen.as_deref(),
+    ) + prompt;
     take_snapshot(feature_dir, snap);
     write_state(state, round_no);
     write_pass(state, pass_no);
@@ -866,5 +889,7 @@ use count::{block_reviews, rounds_in};
 #[cfg(test)]
 use count::{plan_rounds, READS};
 
+#[cfg(test)]
+mod frozen_tests;
 #[cfg(test)]
 mod tests;

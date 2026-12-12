@@ -61,15 +61,28 @@ already know you need in ONE message.
 - `subagent_type` is the defined agent's name (`spec-amend`, `spec-fidelity`), so each runs on its own pinned tier; no `model`, no
   `run_in_background` (it launches in the background whatever you ask; the wait above is yours).
 
+## The ask, frozen at your start (477 T389)
+
+<!-- PROCESS: GUESS -->
+Before the first dispatch, read once `git -C <TREE> rev-parse HEAD`: `<START>`, the cycle's starting commit. The GM's words for
+this cycle are `request.md` and its `request/` parts as they stood at `<START>`, and EVERY `spec-amend` and `spec-fidelity` prompt
+below ends ` REQUEST_AT=<START>.`: each reads the request there (`git -C <TREE> show <START>:<path>`), and on that key
+`review_round_hooks.rs` leaves the request's files out of a later round's diff. Words the GM adds mid-cycle, committed or not,
+are the NEXT amendment's: never sent on, named in your reply (step 6). WHY (RN-187, the GM 2026-12-12): 483 T29-T31's cycle read
+request.md live; it moved four times in the run (07:03, 07:06, 07:31, 07:37), the amendment widened to T32 and T33 at round 2,
+round 3's reviewer judged an uncommitted request.md hunk the diff carried, and the cycle took five rounds (its saved replies 07:01 to 07:44), the cap's arbiter ruling the fifth. Frozen
+at the start rather than at round 1's draft, so drafter and judge read one text (477 plan, T389).
+
 ## The loop
 
-1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <TREE>: <WHAT>. The GM's words: the request.md section "<HEADING>".`
+1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <TREE>: <WHAT>. The GM's words: the request.md section "<HEADING>". REQUEST_AT=<START>.`
    (and, for a first spec, the Approved and Affects lines as given). Wait for its report with `make wait-reply FORM=spec-amend`
    (above); it opens `COMMIT: <sha> <subject>`. A report whose
    NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 6).
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
    <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
-   "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294).` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
+   "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294). REQUEST_AT=<START>: read the request as it stood there (git -C <TREE> show
+   <START>:<its path>), never the live file; words the GM added since are the next amendment's, raise no item on them.` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
    and, on every round after the first, rewrites the prompt with the previous verdict and the diff and routes it to
    `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
@@ -98,11 +111,13 @@ already know you need in ONE message.
    - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
-6. **Return ONE line** and stop, nothing before or after it:
+6. **Return ONE line** and stop, nothing before or after it. Its `later words` clause: `git -C <TREE> diff --quiet <START> --
+   specs/<feature dir>/request.md specs/<feature dir>/request/` and `git -C <TREE> ls-files --others --exclude-standard --` on the
+   same paths - both silent, `none`; else `request moved since <START>, the next amendment's`.
 
 ```
-spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; ledger <n> written; <your commit shas (the ledger's, the task line's) or "no commit">
-spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | <the guard refusal or error, a clause>>; last commit <sha>
+spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; ledger <n> written; <your commit shas (the ledger's, the task line's) or "no commit">; later words <none|request moved since <START>, the next amendment's>
+spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | <the guard refusal or error, a clause>>; last commit <sha>; later words <none|request moved since <START>, the next amendment's>
 ```
 
 ## What you do NOT do
