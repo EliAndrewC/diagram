@@ -3189,6 +3189,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")": {
+   "sha256": "c6ee6731528c6df11f6918671a3f04754a2edad51e4110207be9470a60d23b15",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 Approach (checklist part A)": {
+   "sha256": "2dc1b2c5b23d2e2020a0d9cefafed6b75364e8bc41af0ab6a98ca0787c3c973e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9447,6 +9459,117 @@
      "summary": "Declared performance work (a [perf] task under 451 FR-013, because it makes the builders' loop faster).",
      "class": "within",
      "why": "This is a scheduling classification under the project-wide rule 451 FR-013, and it narrows nothing that was asked. 477 SC-007 limits tags on lines moved into 477, and T407 is a new filing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")",
+    "### T417 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T417-X",
+     "summary": "X stays l7r_shared::builder_queue::builders, the recorded count lowered to the sampler's step, as the line reads today.",
+     "class": "within",
+     "why": "The GM's X is the X of today's 'X build slots'; it is carried over unchanged."
+    },
+    {
+     "id": "T417-Y-registry",
+     "summary": "Y is read from the pool registry (builder-pool.json): the trees a task holds.",
+     "class": "within",
+     "why": "The GM named Y but did not define its source; a definition is owed and a held tree is the pool's record of a builder at work."
+    },
+    {
+     "id": "T417-Y-reserved-out",
+     "summary": "The lane's reserved trees, the correctness tier, the coordinator and the tools' roles are left out of Y.",
+     "class": "within",
+     "why": "Those trees are not builders; leaving them out serves 'builders active'."
+    },
+    {
+     "id": "T417-Y-repairs-in",
+     "summary": "The lane runners' repair trees are counted in Y.",
+     "class": "within",
+     "why": "A repair tree is worked by a builder, and the task line carries 'the runner's repairs included'. It widens Y rather than narrowing the request. Note: Y then differs from make builder-next's N, and nothing in the block says Y cannot exceed X; not a fidelity finding."
+    },
+    {
+     "id": "T417-no-liveness",
+     "summary": "A held tree counts as an active builder without asking whether its builder still runs; the transcript read is called too slow for a 15 s redraw.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked for 'Y / X builders active'; a builder whose run has ended but whose tree is still held is not active, and the session's own task line reads Y as 'trees held by a live builder', which this decision drops. Read on the GM's words, 'active' means builders working now, not slots occupied, so the decision answers a different question in exactly the case the GM cares about: on 2026-12-12 he asked what catches a stopped coordinator after a 16-hour stall and read 'nor are there any active builders' as a sign nothing would move, and a dead builder whose tree the stopped session never freed would show here as active work. That is a wrong number to the reader, so it is a defect left rather than a harmless difference. The only justification is cost, which does not legitimize a narrowing, and the cost is unmeasured (the block answers 'Decided by a measurement? no'; the transcript read is not timed). It is not physically impossible and is not implied by the GM's words. Fix: count only builders that are running, by a signal cheap enough for the redraw, or measure the cost and, if no such signal exists, put the narrowing to the arbiter (make arbiter-ask) instead of deciding it in the plan."
+    },
+    {
+     "id": "T417-plural",
+     "summary": "'builders' stays plural at any count ('1 / 1 builders active').",
+     "class": "within",
+     "why": "It is the GM's literal wording."
+    },
+    {
+     "id": "T417-rest",
+     "summary": "The rest of the line is unchanged; the module's doc comment and example and scripts/statusline-segment's example read the new head; 470 T150/T155 history is kept; the tests pin Y, X and the wording red-first.",
+     "class": "within",
+     "why": "Follows from the requested change; the tests check only the requested head."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")",
+    "### T417 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T417-wording",
+     "summary": "The head reads '<Y> / <X> builders active', with 'builders' plural at any count (1 / 1 builders active).",
+     "class": "within",
+     "why": "It is the GM's own form, word for word: 'it will say Y / X builders active'."
+    },
+    {
+     "id": "T417-x-unchanged",
+     "summary": "X stays l7r_shared::builder_queue::builders, the recorded count lowered to the living sampler's step, as the line reads today.",
+     "class": "within",
+     "why": "The GM's X is the X of 'X build slots'; the request changes the wording and adds Y, not what X counts."
+    },
+    {
+     "id": "T417-y-liveness",
+     "summary": "Y counts registry trees held by a task (reserved lane, correctness, coordinator and tool trees left out; runner repair trees included) whose task wrote an event-log line within LIVE_S. A tree held by a dead builder or a stopped session drops out of Y.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: 'builders active' now asks whether the holder is working, not only whether a tree is held. Reserved trees are not builders, and the runner's repairs are builders, so both choices follow the GM's 'builders active'."
+    },
+    {
+     "id": "T417-event-log-not-transcript",
+     "summary": "Liveness comes from the event log (<git common dir>/l7r-events/<feature>.jsonl), not from make builder-status's transcript read, because the status line's refresh has no session to find a transcript by.",
+     "class": "within",
+     "why": "This is the mechanism chosen to measure the thing asked for. The block says every builder, the session's and the runner's, writes a line naming its task at each tool call, observed in this builder's own PreToolUse lines."
+    },
+    {
+     "id": "T417-live-s-900",
+     "summary": "LIVE_S is 900 s, a GUESS knob above the 600 s foreground cap on a builder's call. A builder blocked longer than that between lines reads as inactive until its next line.",
+     "class": "within",
+     "why": "The block gives a measured reason why no such gap happens (the guard caps foreground calls at 600,000 ms; background waits are repeated bounded calls). The window is tuned so it does not narrow what Y counts."
+    },
+    {
+     "id": "T417-feature-file-matching",
+     "summary": "A session builder's line is looked for only in its own feature's file (<feature> or <feature>-<name>); a repair's line (main, r<n>) counts from any file.",
+     "class": "within",
+     "why": "Task ids repeat across features, so matching on the feature file stops another feature's T417 from counting this one. Repairs are filed under several features' files (6, measured), so looking in every file keeps them counted, as the task line asks."
+    },
+    {
+     "id": "T417-bounded-read",
+     "summary": "Only event files modified within LIVE_S are opened, and only their last TAIL = 4 MiB is read (a GUESS knob). The busiest file grew 98,240 bytes in 15 minutes with five builders, measured.",
+     "class": "within",
+     "why": "This keeps the 10 s redraw cheap without losing a live line: the measured growth over the window is about 2% of TAIL."
+    },
+    {
+     "id": "T417-y-above-x",
+     "summary": "Y may stand above X after the count is lowered, because a step down stops no builder (470 T66).",
+     "class": "within",
+     "why": "Y reports the builders really at work, which is what 'builders active' asks. Clamping it to X would misreport."
     }
    ]
   }
