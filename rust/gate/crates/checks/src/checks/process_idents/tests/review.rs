@@ -159,3 +159,34 @@ fn a_bundle_outside_a_repository_is_refused() {
         out.stderr
     );
 }
+
+/// `--idents` with no list and no root after it, and a bundle directory or a bundle that cannot be written (lane-411's r458: the
+/// three were reached by no test).
+#[test]
+fn a_bare_idents_flag_and_an_unwritable_bundle_are_refused() {
+    let bare = super::super::cli(&["--format-bundle".to_owned(), "--idents".to_owned()]);
+    assert_eq!(bare.code, 2, "{}", bare.stdout);
+    assert!(
+        bare.stderr.contains("usage: l7r-gate check process-idents"),
+        "{}",
+        bare.stderr
+    );
+    // the bundles' directory blocked by a file
+    let root = repo("pf-bundle-blocked");
+    new_ident(&root, "NEW_RULE");
+    put(&root, ".git/l7r-process-format", "a file\n");
+    let out = run(&root, &["--format-bundle", "--idents", "NEW_RULE"]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(out.stderr.contains("cannot be made"), "{}", out.stderr);
+    // a name holding a directory writes into one the bundle never made
+    let root = repo("pf-bundle-unwritable");
+    put(&root, &format!("{DIR}/SUB/X/CLAUDE.md"), "the rule\n");
+    put(&root, &format!("{DIR}/SUB/X/why.md"), "why\n");
+    let out = run(&root, &["--format-bundle", "--idents", "SUB/X"]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(
+        out.stderr.contains("SUB/X.md cannot be written"),
+        "{}",
+        out.stderr
+    );
+}

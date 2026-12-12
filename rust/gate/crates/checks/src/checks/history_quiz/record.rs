@@ -1,6 +1,7 @@
 //! A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
 //! (`l7r_shared::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::ledger::cost::{cost, read_segments, transcript, Cost};
@@ -63,8 +64,9 @@ pub(super) fn tokens(
         let parts = read_segments(&path)?;
         let all: Vec<String> = parts.concat();
         let c = cost(&all)?;
-        out.tsv.push_str(&format!(
-            "{role}\t{id}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+        let _ = writeln!(
+            out.tsv,
+            "{role}\t{id}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             c.calls,
             c.input,
             c.cache_read,
@@ -72,7 +74,7 @@ pub(super) fn tokens(
             c.output,
             c.input + c.output,
             c.wall_s
-        ));
+        );
         out.rows.push((role.to_owned(), (*id).to_owned(), c));
     }
     Ok(out)
@@ -104,16 +106,17 @@ pub(super) fn summary(
                     .to_string()
             })
             .collect();
-        out.push_str(&format!("| {} | {} |\n", r.word(), counts.join(" | ")));
+        let _ = writeln!(out, "| {} | {} |", r.word(), counts.join(" | "));
     }
     out.push_str("\nTokens by agent (input counts cache reads and writes; `tokens.tsv` holds each column):\n\n| role | agent | input | output | total |\n|---|---|---|---|---|\n");
     for (role, id, c) in &tokens.rows {
-        out.push_str(&format!(
-            "| {role} | {id} | {} | {} | {} |\n",
+        let _ = writeln!(
+            out,
+            "| {role} | {id} | {} | {} | {} |",
             c.input,
             c.output,
             c.input + c.output
-        ));
+        );
     }
     out
 }

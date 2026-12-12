@@ -90,3 +90,30 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
         "{text}"
     );
 }
+
+/// The ident's own subdirectories are read too, and an id with no task number or one running on into a word is no id (lane-411's
+/// r458: the recursion and the skip were reached by no test).
+#[test]
+fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
+    let root = repo("hq-trace-sub");
+    let dir = format!("{DIR}/DEEP_RULE");
+    put(&root, &format!("{dir}/history.md"), "- none\n");
+    put(
+        &root,
+        &format!("{dir}/notes/more.md"),
+        "Weighed in 470 T13; not 471 T, nor 472 T5b.\n",
+    );
+    put(&root, "specs/470-b/tasks.md", "- [x] T13 the coordinator\n");
+    commit(&root);
+    let out = root.join("bundles");
+    let text = std::fs::read_to_string(writer(&root, "DEEP_RULE", &out, false).unwrap()).unwrap();
+    let traced = text
+        .split("## Before it had a name")
+        .nth(1)
+        .unwrap_or_default();
+    assert!(traced.contains("- 470 T13: specs/470-b/tasks.md"), "{text}");
+    assert!(
+        !traced.contains("471 T") && !traced.contains("472 T5"),
+        "{text}"
+    );
+}

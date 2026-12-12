@@ -82,6 +82,7 @@ pub(super) fn number(path: &str) -> Option<usize> {
 }
 
 /// The first task id a unit's first line leads with (a heading's or a box's), "" where none.
+#[must_use]
 pub fn led(unit: &str) -> String {
     let first = unit.lines().next().unwrap_or("");
     let title = first
