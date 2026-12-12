@@ -86,12 +86,14 @@ choice of reach: `make history-quiz` becomes `make decision-quiz`, the gate's `c
 `checks/history_quiz.rs` and `history_quiz/` become `decision-quiz`, `decision_quiz.rs` and `decision_quiz/`, the bundles' `l7r-history-quiz/` becomes `l7r-decision-quiz/`;
 no alias is kept (US8 scenario 1: the old name goes). The question-writer's bundle tells it to write about half scenario questions
 (a GUESS, the session's): a situation, then what the guard does, which escape applies and what to do instead, keyed to the
-rule's exit in the code (a `path:line` the ident's refs.json lists as a citation) and its task line; it is given those code files
+rule's exit in the code (a citing file refs.json lists, with the exit's line as found there) and its task line; it is given those code files
 and no file of the ident's directory but refs.json, which is generated (the plan's choice). History questions stay as D14 has
 them. `READERS="reader [no-history] [full-source]"` names a run's readers: unset, an ident's first run has D14's three; a rerun
 names only `reader`, and the grader grades the readers it has; `AGENTS=` records the named roles alone. A run is owed when
-CLAUDE.md, why.md, history.md or a `measurements/quiz/questions*.md` has changed since the last run (the plan's test: those files'
-blob ids, kept in `run.json`), replacing D14's history.md alone. The summary states the bar: PASS at no answer confidently wrong, else the questions that are.
+any file of the decision (CLAUDE.md, why.md, history.md, ident.json, `measurements/CLAUDE.md`) or a
+`measurements/quiz/questions*.md` has changed since the last run (the plan's test: those files' blob ids, kept in `run.json`;
+refs.json, generated, and the run directories are not the decision's files, the plan's reading of US8 scenario 3), replacing
+D14's history.md alone. The summary states the bar: PASS at no answer confidently wrong, else the questions that are.
 The pilot: scenario questions written into `measurements/quiz/questions-3.md` (the plan's name, as `questions-2.md` stands)
 until about half the set (14 history questions stand, observed 2026-12-12, method: the `## Q` headings of `questions.md` and
 `questions-2.md`); then, for each confidently wrong answer, the pilot's files edited from the key's named source (never from the
@@ -111,18 +113,19 @@ Rejected bullet, taken from the source Q7's key names; Q10's (`scratchpad_reads`
 is often an earlier session's) goes on the card's `scratchpad_reads` line and why.md's paragraph on it, likewise; `make
 process-refs` reruns and `check process-idents` passes.
 
-**D17 - process-format's new ground and stopping rule (US8 scenario 6, FR-033; T31; amends D13).** The pilot's four bundles,
+**D17 - process-format's new ground and stopping rule (US8 scenario 6, FR-033; T31).** The pilot's four bundles,
 in order, are `/diagram/.git/l7r-process-format/` `20261212T052330Z`, `20261212T053751Z`, `20261212T055225Z` and
-`20261212T060047Z`; `20261211T121357Z` is not the pilot's (the session's word, 2026-12-12). Their verdicts (12, 16, 5 and 10
-findings, 43 in all, T31's line) were never ledger rows; they stand in
+`20261212T060047Z`; `20261211T121357Z` is not the pilot's (the session's word, 2026-12-12). Their verdicts (13, 16, 5 and 10
+findings, 44 in all, observed 2026-12-12, method: one finding per BROKEN entry of each verdict file, run 2's `no_duplication`
+items 1 to 10, its eleventh marked "counted with 4" and counted as part of item 4; run 1's header says 12, its entries are 13)
+were never ledger rows; they stand in
 `/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/process-format-verdict-1.md` to `-4.md`. T31's
-builder first copies each into the pilot's `measurements/results/<UTC>Z/`, its bundle's stamp in the runs' form there (the
-plan's), as a measured run kept, amending D13's "kept nowhere under `results/`" for these four. Each finding is read there and
-classed by a fixed-string search of its quoted words in each earlier bundle: found in the same file of an earlier bundle, old
+builder first copies each verdict into `docs/records/measurements/2026-12-12/483-t31/` (`verdict-1.md` to `verdict-4.md`),
+beside `findings.tsv` and `summary.md`, and reads each finding there. Each finding is classed by a fixed-string search of its quoted words in each earlier bundle: found in the same file of an earlier bundle, old
 text an earlier run saw; that file in an earlier bundle but the words not, text a fix introduced; the file in no earlier bundle,
 a file new to the bundle; the words overlapping an earlier finding that a fix answered, a finer reading of a fixed finding,
-which is judged by hand. Where two classes fit, the first in that order is taken, and a finding quoting no words is classed by
-hand and marked so (the plan's choices). The rows (run, finding, file, class, words) and a count of each class a run are saved
+which is judged by hand. Where two classes fit, the first in that order is taken (the plan's choice); every finding's row
+carries its quoted words, as all 44 quote some (observed 2026-12-12, the same count). The rows (run, finding, file, class, words) and a count of each class a run are saved
 as `docs/records/measurements/2026-12-12/483-t31/findings.tsv` and `summary.md`, named by the entry the task's "Decided by a
 measurement?" writes. The stopping rule is written from those counts as a section of process-format.md and a line of the agent's
 contract, each of its numbers a GUESS against them; T31's example (at most two fix rounds an ident, a third run's findings on
