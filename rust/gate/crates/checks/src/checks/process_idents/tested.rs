@@ -1,5 +1,5 @@
 //! The test-derived scenario check's bundle part (feature 483 T44; the GM 2026-12-12, 483 request.md, after the pilot's quiz of
-//! 2026-12-12T14-37-41Z left four behaviors its files never stated - a replace_all Edit refused, a rewrap passing, a diff then an
+//! 2026-12-12T14-37-41Z left four behaviors its files never stated - a `replace_all` Edit refused, a rewrap passing, a diff then an
 //! apply judged by the diff's paths, the git directory not held against a subagent - each one the guard's tests assert): the
 //! `process-format` bundle lists the tests of the code citing the ident, so the judged rule `tested_behaviors_stated` asks of each
 //! tested behavior whether the card or why.md states it. An ident citing no code, or code with no test found, is told the rule
@@ -109,8 +109,8 @@ fn literals(body: &str) -> Vec<String> {
     let chars: Vec<char> = body.chars().collect();
     let mut out = Vec::new();
     let mut i = 0;
-    while i < chars.len() {
-        match chars[i] {
+    while let Some(&c) = chars.get(i) {
+        match c {
             '\'' if chars.get(i + 1) == Some(&'"') => i += 3,
             '\'' if chars.get(i + 1) == Some(&'\\') => i += 4,
             '"' => {
@@ -156,7 +156,7 @@ fn case(lit: &str) -> bool {
         && !lit.contains("\\n")
         && !lit.contains('{')
         && !lit.starts_with('-')
-        && !(lit.contains('/') && !lit.contains(' '))
+        && (!lit.contains('/') || lit.contains(' '))
 }
 
 /// Each `#[test]` of a Rust file's `text`: its name, doc comment, body comments and its cases.
@@ -204,7 +204,7 @@ fn rust_tests(rel: &str, text: &str, md: &mut String) {
         let code: String = body
             .iter()
             .filter(|l| !l.trim_start().starts_with("//"))
-            .map(|l| format!("{l}\n"))
+            .flat_map(|l| [*l, "\n"])
             .collect();
         let mut cases: Vec<String> = Vec::new();
         for lit in literals(&code) {
@@ -267,9 +267,9 @@ pub(super) fn section(root: &Path, dir: &Path) -> String {
         let _ = writeln!(md, "The code citing it - {} - has no test found: `tested_behaviors_stated` reads history.md's decided cases instead, says so and names that code untested.", code.join(", "));
         return md;
     }
-    let _ = write!(
+    let _ = writeln!(
         md,
-        "For `tested_behaviors_stated`. The code citing it: {}. Its tests, found from each: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, and a guard's suite `tests/hooks/test-<guard>.sh`: {}. Each Rust test: its name, file and doc comment, its body's comments (says) and the string literals it asserts on (cases, at most {MOST_CASES} of {} to {} characters); each suite: its header, its sections and each case with the outcome it expects.\n",
+        "For `tested_behaviors_stated`. The code citing it: {}. Its tests, found from each: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, and a guard's suite `tests/hooks/test-<guard>.sh`: {}. Each Rust test: its name, file and doc comment, its body's comments (says) and the string literals it asserts on (cases, at most {MOST_CASES} of {} to {} characters); each suite: its header, its sections and each case with the outcome it expects.",
         code.join(", "),
         found.join(", "),
         CASE_CHARS.0,
@@ -277,7 +277,10 @@ pub(super) fn section(root: &Path, dir: &Path) -> String {
     );
     for rel in &found {
         let text = std::fs::read_to_string(root.join(rel)).unwrap_or_default();
-        if rel.ends_with(".sh") {
+        if Path::new(rel)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("sh"))
+        {
             suite(rel, &text, &mut md);
         } else {
             rust_tests(rel, &text, &mut md);
