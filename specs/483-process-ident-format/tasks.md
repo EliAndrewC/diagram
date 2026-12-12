@@ -44,6 +44,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T44 [kind: mechanism/tooling] the test-derived scenario check (the GM, 2026-12-12): make process-format-bundle adds, for an ident whose rules cite code, the list of its tests' names and asserted behaviors (the guard's tests.rs and suites under tests/hooks/ found through refs.json's citations), and process-format gains a judged rule tested_behaviors_stated - each tested behavior is stated by the card or why.md, or is a code-level edge a session would rightly look up (say which); for an ident with no code, the rule reads the record's decided cases instead and says so; it would have flagged the pilot's four last gaps (replace_all refused, a rewrap passes, diff-then-apply judged by its paths, .git not held against a subagent) - pin that as its test; then tried on 483 T40's decision and judged by one decision quiz
       research: rendering
+- [ ] T45 [kind: docs/tooling] the third trial's first process-format fix round on PLAN_REVIEWED_BEFORE_TICK (483 T40; stopping rule: at most two): the 26 findings of run 1 with 483 T44's test-derived check, 9 of them tested behaviors the files did not state (/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/prbt-pf-verdict-1.md) - each from its source; then the session reruns process-format and, after the last round, one decision quiz judges whether the cheaper process caught what the quiz would (the GM, 2026-12-12)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
