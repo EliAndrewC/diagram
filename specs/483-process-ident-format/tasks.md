@@ -42,6 +42,10 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T41 [kind: local/tooling] the decision quiz's blindness leaks: reading any file under docs/process/<IDENT>/ attaches that directory's CLAUDE.md card to the agent (the harness's auto-load), so the question-writer saw the pilot's card (2026-12-12) - the writer's bundle should copy the sources it may read elsewhere, never point into the ident's directory
       research: rendering
+- [ ] T42 [kind: docs/tooling] the builder-stop hold (rust/guard/src/guards/builder_stop_hooks.rs, 451 T84, T83's background rule 464 T83) and make decide's deferral form (rust/gate/crates/plan/src/plan/lint/deferral.rs, 451 T17, DEFER_FORM_OK: 36 escapes logged under plan-gate since 2026-11-28) cite no process ident; 481 T16 sorted their guard-table rows into PLAN_REVIEWED_BEFORE_TICK's history, which 483 T40's conversion ruled out of that decision (its other_holds rule) - give each its own ident or home at the roll-out
+      research: rendering
+- [ ] T43 [kind: local/tooling] make quick red on staging since e76843b9ec: specs/477-lane-builder-followups/request.md is 20,323 bytes, over md-size's 20,000 bar, and the fix it prints (make request-split F=477) moves its dated sections into request/ parts, after which check process-coverage refuses docs/process/reviewer-notes/part-15.md:32 and :46 (RN-186, RN-188 pointers name request.md's headings 'The GM on a process design made without review (2026-12-12)' and 'The GM on what catches a stopped coordinator (2026-12-12)', now in a part): process-coverage's pointer reader (rust/gate/crates/checks) should read request.md's parts as the GM-quote lint does (observed 2026-12-12 by 483 T40, method: make request-split then make quick in pool tree b3, put back)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

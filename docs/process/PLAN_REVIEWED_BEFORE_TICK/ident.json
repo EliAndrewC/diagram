@@ -1,5 +1,6 @@
 {
   "label": "CONVENTION",
+  "summary": "A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for",
   "values": [
     {
       "name": "TEXTS_CAP",
@@ -9,23 +10,10 @@
       "at": "rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1"
     }
   ],
-  "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
-  ],
+  "triggers": [{"kind": "event", "case": "landed tasks with a PLAN_REVIEW_OK escape (make guard-log GUARD=plan-gate) above 10% of the last 50, or a narrowing of the spec found landed in a plan block the gate let through"}],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/plan/src/plan.rs cites it"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/plan/src/plan/history/index.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan.rs refuses the tick, the landing's first pass and the hand-in, and answers the push for scripts/gates/plan-gate.sh"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/history/index.rs cites it at its knob constant(s)"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=plan-gate counts each event since 2026-11-28, recorded under measurements/results/"}]
 }

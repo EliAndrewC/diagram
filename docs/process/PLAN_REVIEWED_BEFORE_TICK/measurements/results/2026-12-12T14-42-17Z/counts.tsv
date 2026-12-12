@@ -1,0 +1,13 @@
+event	case	firings
+blocked	tier-review-red	72
+blocked	plan-review-stale	56
+escaped	defer-form-ok	36
+blocked	plan-review-missing	17
+escaped	plan-review-ok	3
+escaped	approach-withdraw	1
+blocked	plan-review-blocked	1
+fixture	the suites' rows (461-x, oops, 999-x), left out above	5947
+landed	tasks since 2026-11-28 (main tick commits)	338
+blocked	plan-review-stale over the last 50 landed tasks (since 2026-12-09T22:45:37Z)	28
+escaped	defer-form-ok over the last 50 landed tasks (since 2026-12-09T22:45:37Z)	19
+escaped	plan-review-ok over the last 50 landed tasks (since 2026-12-09T22:45:37Z)	0

@@ -1,9 +1,13 @@
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
 //!
 //! A plan's decisions are reviewed before its tasks are ticked (feature 243; feature 449 T066, from `scripts/gates/plan_gate.py` and
 //! what it imports). Constitution XVI puts an independent check in front of every exception, and a plan is written after the spec's
 //! verdict: a plan decision that narrowed the spec reached ticked tasks and main unchecked (feature 239's P2). So `make tick` asks this
 //! before it ticks, and the push asks it over the features its delta touches. Both take `PLAN_REVIEW_OK="<reason>"`.
+//! Its rules (483 T40): `PLAN_REVIEWED_BEFORE_TICK.tick_held` and `PLAN_REVIEWED_BEFORE_TICK.escape_when_held` ([`tick_gate_in`]),
+//! `PLAN_REVIEWED_BEFORE_TICK.push_held` (`push`, for `scripts/gates/plan-gate.sh`), `PLAN_REVIEWED_BEFORE_TICK.tick_scope` and
+//! `PLAN_REVIEWED_BEFORE_TICK.push_scope` (`status::cited_scope`, `status::push_scope`), `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+//! (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
 //!
 //! `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate, feature 449 T131,
 //! `ask:449-phase3-remainder`), where Python reached it through `scripts/plan_door.py`, deleted with them.

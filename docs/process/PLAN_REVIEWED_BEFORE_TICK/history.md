@@ -1,20 +1,142 @@
-# PLAN_REVIEWED_BEFORE_TICK: history
+## The plan's decisions: as the author labels them, or as a reviewer finds them (2026-09-13, 243 D1, D2)
 
-Append-only: one dated entry a change.
+- **Weighed**: the gate as the session proposed it and the GM approved it (243's `request.md`), over the decisions the author
+  marks as narrowing the spec, against a reviewer reading the whole plan and finding them itself; the review keyed on the
+  decisions alone, against the whole plan's digest.
+- **Rejected**: the author's labels: feature 239's plan framed its narrowing P2 as a question the spec left open, so a gate over
+  marked decisions would have passed it untouched (243 D1, research R1).
+- **Rejected**: keying on the decisions alone: a script would have to find them, which the reviewer's finding rules out (243 D2).
+- **Taken**: `reviewer_records` and `tick_held`, keyed on the whole plan, for the reasons why.md gives; the escape with a
+  reason (243 FR-008). The narrowing loop it answered was about a quarter of feature 239's 42 minutes (243's `request.md`).
+- **Reopens**: the escapes used as routine (landed tasks with a `PLAN_REVIEW_OK` escape above 10% of the last 50, the tasks
+  by main's tick commits, the escapes in their span by `make guard-log GUARD=plan-gate`, each escape taken as a task of its
+  own, so a bound), or a narrowing found landed in a block the gate let through; the share and the window a GUESS (483 T40).
+- **Measurements**:
+  - `measurements/results/2026-12-12T14-42-17Z/` - the plan gate's firings since 2026-11-28 by event and case, the suites'
+    5,947 fixture rows left out (483 T40): 56 `plan-review-stale`, 17 `plan-review-missing` and 1 `plan-review-blocked`
+    refusals, 72 `tier-review-red` refusals of the push at develop-to-main, 3 `plan-review-ok` escapes, all on 2026-11-28,
+    over 338 landed tasks; 0 escapes in the span of the last 50 landed tasks, so 0 of 50 (0%), under this entry's Reopens.
+    The same guard name logs the deferral form's 36 `defer-form-ok` escapes and 1 `approach-withdraw`, which are not this
+    decision's.
 
-## 2026-12-07
+## Where the gate holds: at the tick alone, or at the push too; a draft plan; a feature with no plan (2026-09-13, 243 D3 to D5)
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a plan's decisions are reviewed before its tasks are ticke" (line 1). Cited by `rust/gate/crates/plan/src/plan.rs`.
+- **Weighed**: the tick alone, against the push as well.
+- **Rejected**: the tick alone: no hook refuses a hand edit of `tasks.md`, so the edit the tick command replaced walks around
+  it (243 D4, research R3).
+- **Taken**: `push_held` beside `review-gate.sh`.
+- **Weighed**: refusing every push of an unreviewed plan, against refusing only once a task is ticked.
+- **Rejected**: every push: it would refuse the milestone push of a plan still being written (243 D3).
+- **Taken**: a ticked task first, as `push_held` gives it.
+- **Weighed**: passing a feature with tasks and no `plan.md`, reviewing its `tasks.md` in the plan's place, or refusing it.
+- **Rejected**: passing it: skipping the plan would be the way around the gate (243 D5).
+- **Rejected**: reviewing `tasks.md`: every tick rewrites it, so its digest cannot key a review without normalizing away the
+  text a tick writes (243 D5).
+- **Taken**: refusing it, in `tick_held`; the cost, a short `plan.md` for a small feature.
+- **Reopens**: a ticked box that reaches main past both, or a draft plan's push refused.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## Older features: a number cutoff, an exemption once fully ticked, or held as any other (2026-09-13, 243's Out of scope)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 39 of `docs/process/guards/10-old-claude-md.md`; line 2 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 10-39: sorted: deferral.rs cites no ident; its crate's plan.rs cites PLAN_REVIEWED_BEFORE_TICK, the make decide step it runs in; 11-2: sorted: builder_stop_hooks.rs cites no ident; its CLEAR-verdict hold and its background-shell hold.
+- **Weighed**: a feature-number cutoff, an exemption for a fully ticked feature, or no exemption.
+- **Rejected**: the cutoff: that scoping was ruled NOT LEGITIMATE on feature 239 (239 T17).
+- **Rejected**: the fully ticked exemption: feature 239 was fully ticked when its narrowings were pushed, so it would let
+  through the incident the gate exists for (243 research R1).
+- **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day, his words in 239's
+  `request.md`.
+- **Reopens**: pushes of older features held often enough to cost more than their reviews.
 
-| guard | what it does | escape |
-|---|---|---|
-| the deferral form (`rust/gate/crates/plan/src/plan/lint/deferral.rs`, at `make decide` and `make plan-delta`) | a found-and-left item that defers a defect without `Not fixed here: <why>`, `filed as T<n>` and `lands before T<m>`, or whose ids name no box (at `make decide`, no OPEN box), refused; `none`, `fixed here` and `not a defect` pass; a class fix carries how every instance was found (451 T17, FR-009) | `DEFER_FORM_OK="<reason>"`, recorded by the tool |
-| the builder-stop guard (`rust/guard/src/guards/builder_stop_hooks.rs`, feature 451 T84) | a builder the session dispatched for a started, open task (its brief `<feature> T<n>: ...`, its meta `spawnDepth` 1) may not end while its task's plan section carries no current CLEAR verdict or a found-and-left deferral in it names no filed open task - read by the gate itself (`l7r-gate plan decided <root> <feature> <task>`, the verdict store `make plan-verdict` writes); the `SubagentStop` is answered `decision: block` naming `make decide F= T=` and the MODE 4 review to dispatch, so it keeps working. WHY: the night of 2026-11-20/21 left about 16 builders' 'file this task' asks and every MODE 4 review to the session; builders can dispatch their own (27 of 205 did, every call launched). Passes: a defined agent, a builder's own helper, a brief naming no task, a builder past `CONTEXT_CAP_TOKENS` (its handoff is its exit), a spec-fidelity review it launched still running (its notification wakes it), a gate that cannot answer in 40 s (recorded). FIRST (464 T83, `builder_stop_hooks/background.rs`): any builder the session dispatched, whatever its task's state, may not end while a background shell it launched still runs - a launch its transcript names (`Output is being written to: <dir>/tasks/<id>.output`) whose file a live process holds as fd 1 or 2 (`/proc`) - and is told `timeout 170 tail --pid=<pid> -f /dev/null` in the foreground, repeated; WHY: each interim stop woke the coordinating session for nothing (T617, T214, T219, r58, T621 on 2026-11-29), and a subagent's foreground call is moved to the background at 180 s whatever its timeout (93 of 93 moves over 400 transcripts), so the wait stays under it; past the cap passes, recorded | `STOP_OK="<reason>"` in its final message, recorded; the background rule's own `BACKGROUND_STOP_OK="<reason>"` (STOP_OK does not pass it), recorded |
+## A plan's verdict: one for the whole plan, or one per block (2026-10-13, 375 amendment 11, FR-043, D60)
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+- **Weighed**: one verdict staled by any edit of the plan, against a verdict per block, a block owed only when it changes.
+- **Rejected**: the whole plan: on feature 374, sixteen whole-plan reviews, run after nearly every batch because an edit
+  outside a task's section staled the plan's verdict, cost 13.7 million input tokens, each re-judging every earlier decision
+  (375 plan, Amendment 11; the GM's question in 375's `request.md`).
+- **Taken**: `blocks_judged`, per block at its digest, a typo-scale change forgiven; a removed block owed unless the archive
+  moved it.
+- **Reopens**: a narrowing passed because its block's digest matched, or a block owed on a change no reviewer would rule on.
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `TEXTS_CAP` (line 38). Cited now by `rust/gate/crates/plan/src/plan/history/index.rs` `TEXTS_CAP`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `TEXTS_CAP` 4 (at `rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1`). No knob's value moved.
+## A section that decides nothing new: reviewed, or declared wording only (2026-10-19, 385 T118, D137)
+
+- **Weighed**: reviewing every task section, against a section whose Decisions block declares `**Wording only.**` owing none.
+- **Rejected**: reviewing it: a claim relabel, a comment or a glossary entry decides nothing new for the reviewer to rule on
+  (385 T118).
+- **Taken**: the declaration, in `blocks_judged`, undone by a `**D<n> - ` line beside it (385 D137).
+- **Reopens**: a decision landed under a wording-only declaration.
+
+## What a tick and a push answer for: the whole feature, or the tasks ticked (2026-11-21, 451 T84)
+
+- **Weighed**: judging the feature's whole plan at each tick and push, against the blocks outside every task's section and
+  the sections of the task ticked and those ticked before it, never an open task's.
+- **Rejected**: the whole feature: every one of 451's 16 landings of 2026-11-20/21 took `PLAN_REVIEW_OK`; replayed, 14 were
+  owed on the whole feature, of which 6 owed nothing of their own and 4 only a filled template's old heading (451 T84's plan
+  section, part 4).
+- **Taken**: the tasks ticked, the scope 477 T311 and T317 later narrowed further (below).
+- **Reopens**: an open task's section landing unreviewed.
+
+## An escape where the gate owes nothing: honored and recorded, or dropped (2026-11-26, 451 T262)
+
+- **Weighed**: honoring `PLAN_REVIEW_OK` before the gate is asked, against asking the gate first and dropping an escape it does
+  not need.
+- **Rejected**: honoring it first: a standing reason carried from push to push was recorded where the gate owed nothing in 7
+  of 12 replays, and 155 of the 160 escape records of 2026-11-25/26 named a cause the gate never had (451 T262).
+- **Taken**: `escape_when_held`, an honored escape's record carrying the blocks held.
+- **Reopens**: an escape needed where the gate reports nothing owed.
+
+## An unwritten task stub: owed in every review, or at its own tick alone (2026-11-27, 451 T462)
+
+- **Weighed**: a `make task-add` stub owed in every judgment like any block, against owed only by its own task's tick.
+- **Rejected**: every judgment: T448's stub rode in other tasks' `make plan-delta` bundles, and four CLEAR rounds reviewing
+  nothing tripped the round cap, holding every plan-delta dispatch of feature 451 (451 T462).
+- **Taken**: the stub unwritten until its text differs, in `blocks_judged`.
+- **Reopens**: a written section read as a stub.
+
+## Earlier block texts: kept without limit, or capped (2026-11-27, 451 T478)
+
+- **Weighed**: the plan index keeping every earlier text it answers with, against pruning the least recently read past a cap.
+- **Rejected**: no limit: 60 files, 728 KB after one 35-task landing check and plan push, growing with each answer (451 T478).
+- **Taken**: `TEXTS_CAP`, 4 MiB, a GUESS, in `blocks_judged`.
+- **Reopens**: refetches of pruned texts showing in a tick's time.
+
+## A build half's hand-in: owes its section, or leaves it to its closing half (2026-11-27, 461 T44)
+
+- **Weighed**: asking a build half's hand-in for its plan section like any hand-in, against putting that ask off.
+- **Rejected**: asking it: the section is the closing half's to write, so a build half's hand-in was refused by its own first
+  pass whoever ran it (461 T44).
+- **Taken**: `build_half_later`, every other ask kept.
+- **Reopens**: a closing half that lands without its section reviewed.
+
+## Where the plan review is asked: by each builder, or at a later tier (2026-11-28, 461 T171, T173)
+
+- **Weighed**: each builder's plan section reviewed before its hand-in, against a builder's commit carrying a `Decisions:`
+  list and the review batched at a later tier, a knob `review-tier` choosing.
+- **Taken**: the knob, the GM's choice of develop-to-main as its start (461 T171, FR-012 as amended 2026-11-28); the plan gate
+  read at `builder` alone, `builder_tier` (461 T173). The 3 escapes of 2026-11-28 carried that ruling through the gate before
+  it read the setting (the run above).
+- **Reopens**: the pre-review trial's measurements (`BUILDER_PRE_REVIEW`) moving the knob.
+
+## A tier switch: read at the tick, or from the task's brief (2026-12-09, 477 T309)
+
+- **Weighed**: the tier in force when a task is ticked, against the tier its brief was written at.
+- **Rejected**: the tier at the tick: the switch to `builder` refused 477 T307's promotion tick for a plan review its brief had
+  told its builder not to ask, ruled a process fault (`ask:pre-review-switch-blocks-old-ticks`).
+- **Taken**: the brief's tier, in `builder_tier`.
+- **Reopens**: a task briefed twice across a switch judged by the wrong brief.
+
+## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)
+
+- **Weighed**: 451 T84's scope, every ticked task's section and every block outside a section, against a tick answering for
+  its own section and what it cites, and a push for what it lands and what it changes.
+- **Rejected**: 451 T84's scope: other builders' sections, written in parallel, staled it, so check-2132 refused 477 T308's
+  tick on 3 blocks though T308's own section was CLEAR in round 1 (477 T311), and every push of a busy feature was held on
+  blocks no landing task touched, 477's plan.md 33 KB (477 T317).
+- **Taken**: `tick_scope` and `push_scope`, the rest named and left to `make plan-delta`.
+- **Reopens**: a shared block's narrowing that lands because no tick cites it and no push changes it.
+
+## The builder-stop hold and the deferral form: in this decision, or not (2026-12-12, 483 T40)
+
+- **Weighed**: keeping here the two rows 481 T16 sorted beside this decision's (the builder-stop guard, 451 T84; `make
+  decide`'s deferral form, 451 T17), against leaving them out.
+- **Rejected**: keeping them: neither refuses a tick or a push, and neither cites this decision; one is a builder stopping
+  ready to land, the other a found defect filed.
+- **Taken**: `other_holds`; their own home filed as 483 T42.
+- **Reopens**: a change to the gate that one of them must follow.

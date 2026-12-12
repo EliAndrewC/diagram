@@ -701,6 +701,76 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "a518c8c1b6eb4cec13e111a43c24172a5c09e03db1b572d941d26c66f919acc6",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "trial-ident",
+     "summary": "The trial decision is PLAN_REVIEWED_BEFORE_TICK, chosen as unlike both NO_POLLING and the pilot (a review hold on tick/land/push, not a command hook)",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'let's do it on one additional process decision and see how it goes'; FR-035 one more ident converted then quizzed blind; SC-022 wants the trial ident named with why, which Choices gives. Picking one unlike the earlier two tests whether the rules generalize, the trial's purpose."
+    },
+    {
+     "id": "written-rules-only",
+     "summary": "Converted from process-format.md as T39 tightened it, read at staging's tip, with the pilot and NO_POLLING as examples, no quiz file read",
+     "class": "within",
+     "why": "The GM: 'convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'; FR-035 'converted to the rules unquizzed, then quizzed blind'. Not reading the quiz keeps the quiz blind."
+    },
+    {
+     "id": "layout-content",
+     "summary": "decision.md removed; CLAUDE.md card of 10 named rules each read against its code; why.md one bullet a rule; history.md as 14 decisions weighed from named sources; ident.json summary, measured self_assessment, share-of-tasks trigger; measurements/CLAUDE.md and one results run; refs.json regenerated",
+     "class": "within",
+     "why": "The new layout the GM shaped across his 2026-12-09/10/11 reviews (named rules, history as decisions weighed, measurements/results/<time>, thresholds as a share of tasks not calendar time) and FR-013, FR-016, FR-018, FR-020, FR-021, D2."
+    },
+    {
+     "id": "history-leaves-out-non-decisions",
+     "summary": "481's verbatim moves, 449 T066/T131 ports, 451 T464/T466 speed work, 477 T238/T330 left out of history as no decision weighed",
+     "class": "within",
+     "why": "The GM 2026-12-09: history entries that 'are mostly saying what, like we did a thing' are not wanted; history is what was considered and rejected. FR-013: history records decisions weighed, never what was done."
+    },
+    {
+     "id": "other-holds-out",
+     "summary": "The builder-stop hold and make decide's deferral form, which 481 T16 sorted into this ident's old history, ruled out of this ident (rule other_holds, a history entry); their home filed as T42",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated each item separately: neither the builder-stop hold nor the decide deferral refuses a tick or a push or cites this decision, so neither is this decision's content; keeping them would make the trial ident describe holds it does not own, against the GM's purpose that a reader not misunderstand the decision. Re-homing them now would change another ident's directory, which FR-001 forbids before the roll-out; the removal is recorded in the card and history and the re-home is filed (T42), so nothing is silently dropped."
+    },
+    {
+     "id": "label-convention",
+     "summary": "The ident's label stays CONVENTION as 481 set it",
+     "class": "within",
+     "why": "A conversion of format; nothing asked a label change."
+    },
+    {
+     "id": "code-comments",
+     "summary": "plan.rs module doc names the card's rules (comment only); its two citations carry the summary via make process-cite; no gate behavior changed",
+     "class": "within",
+     "why": "483#0/#2 answer: the rule reaches the code that cites it; D5 citation summary; the GM 2026-12-10 rule idents referenced from code comments."
+    },
+    {
+     "id": "measurement-run",
+     "summary": "One run of make guard-log GUARD=plan-gate since 2026-11-28, fixture rows excluded, as the measured self_assessment",
+     "class": "within",
+     "why": "The GM 2026-12-09 'shouldn't every one of these idents have measurements'; FR-016/FR-018 require a run under measurements/results/. Figures carry an observed date and method."
+    },
+    {
+     "id": "quiz-by-session",
+     "summary": "The process-format run and the decision quiz on the trial are the session's, after this task, not the builder's",
+     "class": "within",
+     "why": "Who runs them, not whether: both still run in order (Approach 5), and the quiz stays blind to the writer, which FR-035 asks. The result goes to the GM per the T40 line."
+    },
+    {
+     "id": "md-size-red-left",
+     "summary": "Done is check process-idents green and every make quick step green except md-size, red on staging's own 477 request.md; fix filed as T43, lands before T42",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM 2026-12-12: 'move on and still do the next trial with the one additional process decision, even if you aren't done with these tasks yet, as long as you're done with the other tasks that are prerequisites for that' (T40 goes out once T38 and T39 are in). The red is staging's, predates T40, touches no file this task writes, and its printed fix breaks another check in another crate and moves the GM's words file; holding the trial for it is exactly the hold the GM declined. It is filed with an order (T43 before T42), not left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -3659,6 +3729,78 @@
      "why": "Verification that only checks the requested addition took effect; no narrowing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T40 (the next single-decision trial: a third decision converted by the written rules alone, the GM, 2026-12-12, 483 request.md)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "trial-ident",
+     "summary": "The trial decision is PLAN_REVIEWED_BEFORE_TICK, chosen as unlike both NO_POLLING and the pilot (a review hold on tick/land/push, not a command hook)",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'let's do it on one additional process decision and see how it goes'; FR-035 one more ident converted then quizzed blind; SC-022 wants the trial ident named with why, which Choices gives. Picking one unlike the earlier two tests whether the rules generalize, the trial's purpose."
+    },
+    {
+     "id": "written-rules-only",
+     "summary": "Converted from process-format.md as T39 tightened it, read at staging's tip, with the pilot and NO_POLLING as examples, no quiz file read",
+     "class": "within",
+     "why": "The GM: 'convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'; FR-035 'converted to the rules unquizzed, then quizzed blind'. Not reading the quiz keeps the quiz blind."
+    },
+    {
+     "id": "layout-content",
+     "summary": "decision.md removed; CLAUDE.md card of 10 named rules each read against its code; why.md one bullet a rule; history.md as 14 decisions weighed from named sources; ident.json summary, measured self_assessment, share-of-tasks trigger; measurements/CLAUDE.md and one results run; refs.json regenerated",
+     "class": "within",
+     "why": "The new layout the GM shaped across his 2026-12-09/10/11 reviews (named rules, history as decisions weighed, measurements/results/<time>, thresholds as a share of tasks not calendar time) and FR-013, FR-016, FR-018, FR-020, FR-021, D2."
+    },
+    {
+     "id": "history-leaves-out-non-decisions",
+     "summary": "481's verbatim moves, 449 T066/T131 ports, 451 T464/T466 speed work, 477 T238/T330 left out of history as no decision weighed",
+     "class": "within",
+     "why": "The GM 2026-12-09: history entries that 'are mostly saying what, like we did a thing' are not wanted; history is what was considered and rejected. FR-013: history records decisions weighed, never what was done."
+    },
+    {
+     "id": "other-holds-out",
+     "summary": "The builder-stop hold and make decide's deferral form, which 481 T16 sorted into this ident's old history, ruled out of this ident (rule other_holds, a history entry); their home filed as T42",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated each item separately: neither the builder-stop hold nor the decide deferral refuses a tick or a push or cites this decision, so neither is this decision's content; keeping them would make the trial ident describe holds it does not own, against the GM's purpose that a reader not misunderstand the decision. Re-homing them now would change another ident's directory, which FR-001 forbids before the roll-out; the removal is recorded in the card and history and the re-home is filed (T42), so nothing is silently dropped."
+    },
+    {
+     "id": "label-convention",
+     "summary": "The ident's label stays CONVENTION as 481 set it",
+     "class": "within",
+     "why": "A conversion of format; nothing asked a label change."
+    },
+    {
+     "id": "code-comments",
+     "summary": "plan.rs module doc names the card's rules (comment only); its two citations carry the summary via make process-cite; no gate behavior changed",
+     "class": "within",
+     "why": "483#0/#2 answer: the rule reaches the code that cites it; D5 citation summary; the GM 2026-12-10 rule idents referenced from code comments."
+    },
+    {
+     "id": "measurement-run",
+     "summary": "One run of make guard-log GUARD=plan-gate since 2026-11-28, fixture rows excluded, as the measured self_assessment",
+     "class": "within",
+     "why": "The GM 2026-12-09 'shouldn't every one of these idents have measurements'; FR-016/FR-018 require a run under measurements/results/. Figures carry an observed date and method."
+    },
+    {
+     "id": "quiz-by-session",
+     "summary": "The process-format run and the decision quiz on the trial are the session's, after this task, not the builder's",
+     "class": "within",
+     "why": "Who runs them, not whether: both still run in order (Approach 5), and the quiz stays blind to the writer, which FR-035 asks. The result goes to the GM per the T40 line."
+    },
+    {
+     "id": "md-size-red-left",
+     "summary": "Done is check process-idents green and every make quick step green except md-size, red on staging's own 477 request.md; fix filed as T43, lands before T42",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM 2026-12-12: 'move on and still do the next trial with the one additional process decision, even if you aren't done with these tasks yet, as long as you're done with the other tasks that are prerequisites for that' (T40 goes out once T38 and T39 are in). The red is staging's, predates T40, touches no file this task writes, and its printed fix breaks another check in another crate and moves the GM's words file; holding the trial for it is exactly the hold the GM declined. It is filed with an order (T43 before T42), not left."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3988,6 +4130,18 @@
   },
   "### T38 Approach (checklist part A)": {
    "sha256": "7949c5a88319a6f2e2ef654aa691301c8de9c80af97b920ea24103c953e89d21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T40 (the next single-decision trial: a third decision converted by the written rules alone, the GM, 2026-12-12, 483 request.md)": {
+   "sha256": "00ff0efef444c7ab9c1b8e5aa88c7f877ef64c2fc93e7b05b4823ef93a3201ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "8b5fa2a16e2a7e7e382b0583fcdc3c16db9fd1fbe83389fab913e21bdc0d87e7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
