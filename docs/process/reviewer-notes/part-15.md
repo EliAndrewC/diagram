@@ -53,3 +53,10 @@ One procedure for every kind of task (the GM, 2026-12-12):
 The GM's words: `specs/483-process-ident-format/request.md`, "The GM on one procedure for every kind of task (2026-12-12)", from "Okay. So, of that process, how much of it do we think is necessary".
 
 Context, measured (2026-12-12, the 483 T33 trial, 50.5 min: transcripts and the event log): writing the decision's files 3.7 min (7%); reading sources 15.0 (30%); make quick, process-refs, builder-checks 8.6 (17%); idle after a reply had come 7.2 (14%); three plan reviews with decide, claims-triage and hand-in 6.6 (13%); the quiz 6.0 (12%); the session's gaps 4.0 (8%); process-format 2.6 (5%). Every task, of every kind, runs the same opening (a plan section, make decide, a spec-fidelity plan review) and the same close (claims-triage, the lane's gate); a process-decision conversion's real check is process-format and the decision quiz, a research entry's its quote-check and source-reader. The GM's proposal: each category of task defines its own opening check (the plan review by default), its working checklist with its pitfalls, and its own close-out (implementation, tooling, documentation, research, each its own).
+
+The md-size bar keeps stalling the lane (the GM, 2026-12-12):
+
+<!-- item: RN-190 -->
+The GM's words: `specs/485-task-procedures-by-kind/request.md`, "The GM on nesting procedures under categories (2026-12-12)", from "Also, I keep seeing you describe this snag about file sizes".
+
+Context, from the session's log (2026-12-10 to -12): the 20,000-byte md-size bar stalled or ejected work at least seven times - lane-382 (rust/gate/crates/lane/CLAUDE.md, T151 ejected), r438 (477 tasks.md), lane-403/404/406 (483 plan.md, a deadlock the round arbiter broke), 483 T25 (the quiz's own files), lane-424 (477 request.md), lane-430 (483 request.md) - each found at the lane, late, after the work was done, each costing a repair or a hand split and a lane round (about 20-60 min). Most are files that only grow by appending (request.md, plan.md, tasks.md, a CLAUDE.md of rows) whose roll-over is a known tool step; the bar refuses them instead of rolling them over where they are written.
