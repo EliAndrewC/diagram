@@ -110,33 +110,35 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T43 (<why: the finding or measurement that files it>)
+### T43 (a pointer into a split request.md resolves through its parts; staging's make quick red on 477's oversized request.md)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the pointer reader both coverage readers share, `l7r_gate_core::quoted::words` (`rust/gate/crates/core/src/quoted.rs`; `check process-coverage`'s `notes.rs` and `make coverage-checked`'s `reviews/coverage/words.rs` both call it), reads a split `request.md` whole before it looks for the heading: the index to its end mark, each part the index lists (`` - `request/<nn>-<slug>.md` ``, read beside the request by the same `read`) in order, then what was appended after the end mark - the order `l7r_shared::speckit::archive::request::full_with` gives the plan lint's GM-quote rules. Then 477's request.md is split by `make request-split F=477` (4,851-byte index, one 16,828-byte part). Measured 2026-12-12: the old code failed the new case `quoted::tests::a_pointer_into_a_split_request_reads_its_parts` (1 failed of 4, "specs/477-x/request.md has no heading \"B (2026-12-12)\""); the new code passes it, and `check process-coverage` over the split tree reads all 188 items with no problem (RN-186 and RN-188 resolve into `request/01-2026-12-08-a-task-s-box-ticks-when-it.md`).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the reader follows the parts | the new core test, red on the old code | `quoted.rs`'s `unsplit` | none (gate tooling) | the pointer lines rewritten to name the part's path |
+| 477's request.md split | `check process-coverage` clean over the split tree | the index and one part, written by `make request-split` | none | - |
 
 ### T43 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A request.md past the md-size bar is split and every reviewer-notes pointer naming its headings still finds the GM's words, so `make quick` is green on staging again.
+2. **The constraints.** 484 T53's pointer form (path, heading, opening) unchanged; 477 T294's split (whole dated sections, the index listing every part, a part never edited); a part is the GM's writing, so the notes' pointers are not rewritten to chase it.
+3. **Where each comes from.** G: the brief's note (the reader follows a heading into the request/ parts as the GM-quote lint reads them); O: 483 T40's observation (make request-split then make quick, pool tree b3, 2026-12-12) and this task's red run.
+4. **Do they describe the world here?** Yes: 477's request.md is 20,323 bytes on this tree's base, measured 2026-12-12 (`wc -c` in pool tree b1). After the split `check process-coverage` reports 188 items and no problem, measured 2026-12-12 (`l7r-gate check process-coverage` in pool tree b1).
+5. **The order.** The reader first (red-first), then the split, in one commit so no tree holds the split without the reader.
+6. **The exits.** Green: the new core test and `check process-coverage` clean over the split 477 request. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the part list is read from the index's own lines, so the reader needs no directory listing and works on any `read` (the working tree, a test's map).
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/core"` green; `check process-coverage` and md-size clean over the tree.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The check it breaks: `make quick` red on md-size today, and red on process-coverage (RN-186, RN-188) once the printed fix is run.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
 
 ### T44 (<why: the finding or measurement that files it>)
 

@@ -12,7 +12,8 @@
 //! [`words`] finds the heading (any level) in that file, then within its section (to the next heading of its level or above) the
 //! first line holding the opening; his words are that line and the lines after it to the `<!-- END SOURCE -->` of the GM block it
 //! stands in (blank lines between his paragraphs kept), or, in no block, the blockquote lines after it (a line opening `>`), or,
-//! where it is no blockquote, its paragraph. A part of the record a pointer cannot find is said so, never guessed.
+//! where it is no blockquote, its paragraph. A part of the record a pointer cannot find is said so, never guessed. A split
+//! `request.md` is read whole, its `request/` parts where its index lists them (483 T43), so a pointer outlives `make request-split`.
 
 /// `text` as words: each line's blockquote marks dropped, every run of whitespace one space.
 #[must_use]
@@ -61,15 +62,60 @@ fn heading(line: &str) -> Option<(usize, &str)> {
     (level > 0).then_some((level, text.trim()))
 }
 
+/// A split `request.md`'s `text` (483 T43) read whole as `make request-split` left it: the index to its end mark, each part its
+/// index lists (`` - `request/<nn>-<slug>.md` ``, beside `path`) in order, then what was appended after the end mark - so a pointer
+/// naming a heading that moved into a part still finds it, as the plan lint's GM-quote rules read the parts
+/// (`l7r_shared::speckit::archive::request::full_with`); none where `text` is no split request.
+fn unsplit(
+    path: &str,
+    text: &str,
+    read: &dyn Fn(&str) -> Option<String>,
+) -> Result<Option<String>, String> {
+    use l7r_shared::speckit::archive::request::{DIR, END, MARK, REQUEST};
+    let Some(dir) = path.strip_suffix(REQUEST) else {
+        return Ok(None);
+    };
+    let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
+        return Ok(None);
+    };
+    let end = text[end..].find('\n').map_or(text.len(), |n| end + n + 1);
+    let mut whole = text[..end].to_owned();
+    for line in text[mark..end].lines() {
+        let Some(part) = line
+            .trim()
+            .strip_prefix("- `")
+            .and_then(|r| r.split_once('`'))
+            .map(|(p, _)| p)
+            .filter(|p| p.starts_with(&format!("{DIR}/")))
+        else {
+            continue;
+        };
+        let part = format!("{dir}{part}");
+        let Some(body) = read(&part) else {
+            return Err(format!("{part} cannot be read"));
+        };
+        whole += &body;
+        if !whole.ends_with('\n') {
+            whole.push('\n');
+        }
+    }
+    whole += &text[end..];
+    Ok(Some(whole))
+}
+
 /// The GM's words `at` points to, their lines as the file writes them, `read` a file's text by its path from the root; or why there
 /// are none.
 ///
 /// # Errors
 ///
-/// Where the file cannot be read, holds no such heading, or no line of its section holds the opening.
+/// Where the file (or a part its split request's index lists) cannot be read, holds no such heading, or no line of its section holds the opening.
 pub fn words(at: &Pointer<'_>, read: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
     let Some(text) = read(at.path) else {
         return Err(format!("{} cannot be read", at.path));
+    };
+    let (text, split) = match unsplit(at.path, &text, read)? {
+        Some(whole) => (whole, true),
+        None => (text, false),
     };
     let lines: Vec<&str> = text.lines().collect();
     let Some((top, level)) = lines.iter().enumerate().find_map(|(i, l)| {
@@ -77,7 +123,15 @@ pub fn words(at: &Pointer<'_>, read: &dyn Fn(&str) -> Option<String>) -> Result<
             .filter(|(_, t)| *t == at.heading)
             .map(|(lv, _)| (i, lv))
     }) else {
-        return Err(format!("{} has no heading \"{}\"", at.path, at.heading));
+        let parts = if split {
+            " (its request/ parts read too)"
+        } else {
+            ""
+        };
+        return Err(format!(
+            "{} has no heading \"{}\"{parts}",
+            at.path, at.heading
+        ));
     };
     let end = lines[top + 1..]
         .iter()
@@ -237,6 +291,56 @@ mod tests {
             )
             .unwrap(),
             "> So the stray"
+        );
+    }
+
+    #[test]
+    fn a_pointer_into_a_split_request_reads_its_parts() {
+        let index = "# 477\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\nLoad this file when: ...\n\n- `request/01-a.md` (9 bytes)\n  - A (2026-12-01)\n- `request/02-b.md` (9 bytes)\n  - B (2026-12-12)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n\n## C (2026-12-13)\n\n> So the tail.\n";
+        let one = "<!-- part 1 of specs/477-x/request.md -->\n\n## A (2026-12-01)\n\n> So the first part.";
+        let two = "<!-- part 2 of specs/477-x/request.md -->\n\n## B (2026-12-12)\n\n> So the second part\n> goes on.\n\n## B2 (2026-12-12)\n\n> So the next.\n";
+        let read = |p: &str| match p {
+            "specs/477-x/request.md" => Some(index.to_owned()),
+            "specs/477-x/request/01-a.md" => Some(one.to_owned()),
+            "specs/477-x/request/02-b.md" => Some(two.to_owned()),
+            _ => None,
+        };
+        let at = |heading, opening| Pointer {
+            path: "specs/477-x/request.md",
+            heading,
+            opening,
+        };
+        assert_eq!(
+            words(&at("B (2026-12-12)", "So the second"), &read).unwrap(),
+            "> So the second part\n> goes on."
+        );
+        assert_eq!(
+            words(&at("A (2026-12-01)", "So the first"), &read).unwrap(),
+            "> So the first part."
+        );
+        // a section appended after the index's end is read where it stands
+        assert_eq!(
+            words(&at("C (2026-12-13)", "So the tail"), &read).unwrap(),
+            "> So the tail."
+        );
+        // a part's section ends at the next part's or section's heading
+        assert_eq!(
+            words(&at("A (2026-12-01)", "So the second"), &read).unwrap_err(),
+            "specs/477-x/request.md, \"A (2026-12-01)\", holds no line with \"So the second\""
+        );
+        assert_eq!(
+            words(&at("Gone", "So"), &read).unwrap_err(),
+            "specs/477-x/request.md has no heading \"Gone\" (its request/ parts read too)"
+        );
+        // a part the index lists but that cannot be read is said so
+        let lost = |p: &str| {
+            (p != "specs/477-x/request/02-b.md")
+                .then(|| read(p))
+                .flatten()
+        };
+        assert_eq!(
+            words(&at("B (2026-12-12)", "So the second"), &lost).unwrap_err(),
+            "specs/477-x/request/02-b.md cannot be read"
         );
     }
 }

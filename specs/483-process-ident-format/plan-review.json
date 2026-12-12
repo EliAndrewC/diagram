@@ -3801,6 +3801,52 @@
      "why": "The GM 2026-12-12: 'move on and still do the next trial with the one additional process decision, even if you aren't done with these tasks yet, as long as you're done with the other tasks that are prerequisites for that' (T40 goes out once T38 and T39 are in). The red is staging's, predates T40, touches no file this task writes, and its printed fix breaks another check in another crate and moves the GM's words file; holding the trial for it is exactly the hold the GM declined. It is filed with an order (T43 before T42), not left."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T43 (a pointer into a split request.md resolves through its parts; staging's make quick red on 477's oversized request.md)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-reader",
+     "summary": "The shared pointer reader l7r_gate_core::quoted::words reads a split request.md whole (index to its end mark, each listed part in order, then what follows the end mark) before looking for a heading, in the order speckit::archive::request::full_with gives the GM-quote lint.",
+     "class": "within",
+     "why": "Fixes a known defect (make quick red on staging; process-coverage refusing RN-186/RN-188 once the printed md-size fix is run) at the function both coverage readers pass through; the task line asks for exactly this (the reader should read request.md's parts as the GM-quote lint does). Fixing it in the shared core function rather than only in the checks crate reaches make coverage-checked too, which is the same defect in the same reader, not new behavior."
+    },
+    {
+     "id": "T43-split-477",
+     "summary": "477's request.md split by make request-split F=477 (index plus one part), the fix md-size itself prints.",
+     "class": "within",
+     "why": "Mechanical split by the project's own tool under 477 T294's rules (whole dated sections, parts never edited); no GM word is altered, and it is what turns make quick green."
+    },
+    {
+     "id": "T43-pointers-unchanged",
+     "summary": "484 T53's pointer form (path, heading, opening) is kept and the reviewer-notes pointers are not rewritten to name parts; rewriting them is only the last resort.",
+     "class": "within",
+     "why": "Preserves existing forms the GM's words and the accepted work rely on; narrows nothing asked."
+    },
+    {
+     "id": "T43-one-commit",
+     "summary": "Reader fix first (red-first test), then the split, in one commit so no tree holds the split without the reader.",
+     "class": "within",
+     "why": "Ordering only."
+    },
+    {
+     "id": "T43-no-dir-listing",
+     "summary": "The part list is read from the index's own lines, not a directory listing, so the reader works on any read (working tree or a test's map).",
+     "class": "within",
+     "why": "Implementation choice inside the fix; leaves nothing asked unreached."
+    },
+    {
+     "id": "T43-exits",
+     "summary": "Green: the new core test and check process-coverage clean over the split 477 request, builder-checks on the core crate, md-size clean; red: recorded and set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Checks that only fail when the requested fix is absent: enforcement of the task, not new scope."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4142,6 +4188,18 @@
   },
   "### T40 Approach (checklist part A)": {
    "sha256": "8b5fa2a16e2a7e7e382b0583fcdc3c16db9fd1fbe83389fab913e21bdc0d87e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (a pointer into a split request.md resolves through its parts; staging's make quick red on 477's oversized request.md)": {
+   "sha256": "a73eaa1e693d5f8029538f536c6caa044b9b083e16afde33547d4302fdf7c029",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "e98c5a7b6a659509091c00264d2e0d77dbff9527249c7302634ea0d70136f634",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
