@@ -32,6 +32,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
       research: rendering
+- [ ] T22 [kind: docs/tooling] the pilot's 12 process-format findings (first run, 2026-12-12, bundle /diagram/.git/l7r-process-format/20261212T052330Z): terse_card (CLAUDE.md about 3 KB vs 1-1.5 KB, 'The rule.' paragraph repeats the rule lines and misreads small doc edits); decisions_weighed x4 (Edit-escape entry's Rejected argues for one escape, no Taken; a sentence about 461 T92's watch; unbriefed-builder Taken gives no reason; every-session entry has no Taken); no_always_true (the calendar-counts reason); behavior_named (the git-discard exemption has no rule - add git_discards or fold it into git_writes, cite it in code); no_duplication x5 (why.md's file list, the six-turns figure, pool_required's sentence, unbriefed_edits' sentence, the knob values and GUESS labels); task_share_thresholds (scratchpad Reopens 'used often') - fix each, then rerun process-format to HOLDS
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
