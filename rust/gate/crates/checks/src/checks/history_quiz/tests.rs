@@ -178,31 +178,51 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_
     let blind = std::fs::read_to_string(out.join("reader/questions.md")).unwrap();
     assert!(blind.contains("## Q2\nquestion: Which git writes are judged?"));
 
+    answers_then_grades(&root, &out, first);
+    recorded(&root, &out, first, &run);
+
+    // a rerun only once history.md changes, its questions reused
+    let again = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap_err();
+    assert!(again.contains("already quizzed this history.md"), "{again}");
+    put(
+        &root,
+        &format!("{DIR}/SOME_RULE/history.md"),
+        "- 2026-12-12: changed.\n",
+    );
+    let said = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap();
+    assert!(said.contains("2026-12-12T10-00-00Z/ started") && !said.contains("taken in"));
+    // a new run's bundles start empty
+    let stale = out.join("reader/answers.md");
+    assert!(!stale.exists());
+}
+
+/// Steps (3) and (4) of the flow above: the readers' answers, then the grades, taken in.
+fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     // (3) a reader still owed is named again, its bundle written again where it went
     std::fs::remove_file(out.join("no-history/bundle.md")).unwrap();
-    let said = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap();
+    let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(said.contains("dispatch the reader on") && said.contains("dispatch the no-history on"));
     assert!(out.join("no-history/bundle.md").exists());
-    let owed = step(&at(&root, "SOME_RULE", &out, first, Some("reader=a"))).unwrap_err();
+    let owed = step(&at(root, "SOME_RULE", out, first, Some("reader=a"))).unwrap_err();
     assert!(owed.contains("still owes 2 reader(s)' answers"), "{owed}");
-    put(&out, "reader/answers.md", "## Q1\nanswer: cannot tell\n");
-    let incomplete = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap_err();
+    put(out, "reader/answers.md", "## Q1\nanswer: cannot tell\n");
+    let incomplete = step(&at(root, "SOME_RULE", out, first, None)).unwrap_err();
     assert!(incomplete.contains("is not complete") && incomplete.contains("Q2 is not answered"));
     put(
-        &out,
+        out,
         "reader/answers.md",
         "## Q1\nanswer: READER-ONE\n\n## Q2\nanswer: every form\n",
     );
-    let said = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap();
+    let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(
         said.contains("answers-reader.md taken in") && said.contains("dispatch the no-history on"),
     );
     put(
-        &out,
+        out,
         "no-history/answers.md",
         "## Q1\nanswer: cannot tell\n\n## Q2\nanswer: cannot tell\n",
     );
-    let said = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap();
+    let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(
         said.contains("answers-no-history.md taken in") && said.contains("dispatch the grader on"),
     );
@@ -212,45 +232,62 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_
             && grader.iter().any(|(_, t)| t.contains("READER-ONE"))
     );
     assert!(grader.iter().all(|(p, _)| !p.contains("/ident/")));
-    let ungraded = step(&at(&root, "SOME_RULE", &out, first, Some("reader=a"))).unwrap_err();
+    let ungraded = step(&at(root, "SOME_RULE", out, first, Some("reader=a"))).unwrap_err();
     assert!(ungraded.contains("has no grades yet"), "{ungraded}");
 
     // (4) the grades taken in once complete
-    put(&out, "grader/grades.md", "## Q1\nreader: right\n");
-    let bad = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap_err();
+    put(out, "grader/grades.md", "## Q1\nreader: right\n");
+    let bad = step(&at(root, "SOME_RULE", out, first, None)).unwrap_err();
     assert!(bad.contains("no-history grade is \"\"") && bad.contains("Q2 is not graded"));
-    put(&out, "grader/grades.md", "## Q1\nreader: confidently wrong\nno-history: cannot tell\n\n## Q2\nreader: right\nno-history: cannot tell\n");
-    let said = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap();
+    put(out, "grader/grades.md", "## Q1\nreader: confidently wrong\nno-history: cannot tell\n\n## Q2\nreader: right\nno-history: cannot tell\n");
+    let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(said.contains("grades.md taken in") && said.contains("AGENTS=\"writer=<agent id> reader=<agent id> no-history=<agent id> grader=<agent id>\""), "{said}");
+}
 
+/// Step (5) of the flow above: the run recorded, each agent's tokens and the scores.
+fn recorded(root: &Path, out: &Path, first: &str, run: &Path) {
     // (5) recorded: each agent's tokens and the scores
-    let wrong = step(&at(&root, "SOME_RULE", &out, first, Some("reader"))).unwrap_err();
+    let wrong = step(&at(root, "SOME_RULE", out, first, Some("reader"))).unwrap_err();
     assert!(wrong.contains("AGENTS= names \"reader\""), "{wrong}");
     let short = step(&at(
-        &root,
+        root,
         "SOME_RULE",
-        &out,
+        out,
         first,
         Some("reader=a no-history=b"),
     ))
     .unwrap_err();
     assert!(short.contains("names no agent for grader"), "{short}");
-    let lost = step(&at(
-        &root,
+    // grades edited after they were taken in are refused at the record
+    let kept = run.join("grades.md");
+    let before = std::fs::read_to_string(&kept).unwrap();
+    std::fs::write(&kept, "## Q1\nreader: right\n").unwrap();
+    let edited = step(&at(
+        root,
         "SOME_RULE",
-        &out,
+        out,
+        first,
+        Some("writer=w reader=a no-history=b grader=c"),
+    ))
+    .unwrap_err();
+    assert!(edited.contains("grades.md is not complete"), "{edited}");
+    std::fs::write(&kept, before).unwrap();
+    let lost = step(&at(
+        root,
+        "SOME_RULE",
+        out,
         first,
         Some("reader=a no-history=b grader=c"),
     ))
     .unwrap_err();
     assert!(lost.contains("no transcript for the reader's agent a"));
     for id in ["w", "a", "b", "c"] {
-        transcript(&out, id);
+        transcript(out, id);
     }
     let said = step(&at(
-        &root,
+        root,
         "SOME_RULE",
-        &out,
+        out,
         first,
         Some("writer=w reader=a no-history=b grader=c"),
     ))
@@ -267,20 +304,6 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_
             && summary.contains("| no-history | 0 | 2 | 0 |"),
     );
     assert!(summary.contains("| grader | c | 115 | 7 | 122 |"));
-
-    // a rerun only once history.md changes, its questions reused
-    let again = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap_err();
-    assert!(again.contains("already quizzed this history.md"), "{again}");
-    put(
-        &root,
-        &format!("{DIR}/SOME_RULE/history.md"),
-        "- 2026-12-12: changed.\n",
-    );
-    let said = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap();
-    assert!(said.contains("2026-12-12T10-00-00Z/ started") && !said.contains("taken in"));
-    // a new run's bundles start empty
-    let stale = out.join("reader/answers.md");
-    assert!(!stale.exists());
 }
 
 #[test]
@@ -470,4 +493,13 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
     let nowhere = crate::checks::scratch("hq-nogit");
     let lost = cli(&words(&["SOME_RULE", &nowhere.display().to_string()]));
     assert!(lost.code == 1 && lost.stderr.contains("is in no git repository"));
+}
+
+/// A file whose directory cannot be made is refused with its path (lane-411's r458: the error was reached by no test).
+#[test]
+fn a_file_that_cannot_be_written_is_named() {
+    let root = repo("hq-write");
+    put(&root, "plain", "a file\n");
+    let said = super::write(&root.join("plain/under.md"), "x").unwrap_err();
+    assert!(said.contains("plain/under.md cannot be written"), "{said}");
 }

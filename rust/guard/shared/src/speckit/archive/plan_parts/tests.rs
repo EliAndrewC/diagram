@@ -1,5 +1,7 @@
 //! The open plan's roll-over (477 T238) over scratch feature directories. `GUARD_EDIT_OK`: 477 T238 the roll-over's own tests.
 
+use std::fmt::Write as _;
+
 use super::*;
 use crate::plan_text::task_sections;
 use crate::tempdir::TempDir;
@@ -222,13 +224,14 @@ fn heavy() -> String {
         "word ".repeat(800)
     );
     for n in 1..=14 {
-        t += &format!("**D{n} - a choice.** {}\n\n", "word ".repeat(235));
+        let _ = write!(t, "**D{n} - a choice.** {}\n\n", "word ".repeat(235));
         if n == 5 {
             // an amendment's paragraph stays with its decision
             t += "Amended 2026-12-10: a later word.\n\n";
         }
     }
-    t += &format!(
+    let _ = write!(
+        t,
         "## Review history\n\nround 1 CLEAR\n\n{MARK}\n- `plan/01-t09.md`\n{END}\n\n{}",
         section(18, 2_450)
     );
@@ -296,9 +299,10 @@ fn a_head_rolled_again_moves_only_the_decisions_after_its_list_and_numbers_on() 
     let first = write(&d).unwrap();
     let mut now = std::fs::read_to_string(d.join(PLAN)).unwrap();
     // decisions D15 to D30 filed after D14, before the section's end
-    let more: String = (15..=30)
-        .map(|n| format!("**D{n} - a choice.** {}\n\n", "word ".repeat(235)))
-        .collect();
+    let mut more = String::new();
+    for n in 15..=30 {
+        let _ = write!(more, "**D{n} - a choice.** {}\n\n", "word ".repeat(235));
+    }
     now = now.replacen("## Review history", &format!("{more}## Review history"), 1);
     std::fs::write(d.join(PLAN), &now).unwrap();
     let whole = full(&d);
@@ -341,4 +345,13 @@ fn a_decision_is_a_bold_paragraph_or_a_heading_led_by_its_id_in_the_decisions_se
         .map(|&a| &text[a..a + 6])
         .collect();
     assert_eq!(cut, vec!["### D2", "### D3"]);
+}
+
+/// The head's decisions' parts leave no line behind a decision taken out (lane-411's r458: `HEAD.left` was reached by no test):
+/// only a blank part is emptied, never one holding a task section's leftover archive comment.
+#[test]
+fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
+    assert!(!(HEAD.left)("<!-- plan-archive: T1 -->"));
+    assert!(!(HEAD.left)("**D3** a decision"));
+    assert!((SERIES.left)("<!-- plan-archive: T1 -->"));
 }

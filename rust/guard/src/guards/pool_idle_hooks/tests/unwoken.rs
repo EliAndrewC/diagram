@@ -98,3 +98,22 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
     std::fs::remove_file(none.join(".git/l7r-owed.jsonl")).unwrap();
     assert_eq!(judge_lane(&stop("done"), Some(&none), &proc3), Lane::Quiet);
 }
+
+/// The whole hook over an unwoken Stop (lane-411's r458: its log line was reached by no test): the Stop blocked, naming the wait.
+#[test]
+fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
+    crate::shared::log::quiet();
+    let rows = [row("land a repair", "its line reaching develop", "open")];
+    let (_dir, clone, proc) = owed_world("run", &rows);
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    let mut event = crate::protocol::Event {
+        name: "Stop".to_owned(),
+        input: stop("done"),
+    };
+    let out = crate::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_PROC");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    let held = out.contains("\"decision\":\"block\"") && out.contains("lane-wait");
+    assert!(held, "{out}");
+}
