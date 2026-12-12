@@ -40,6 +40,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T36 [kind: local/tooling] the pilot's decision quiz rerun with scenario questions (T30's last part, FR-031, SC-019; agent dispatches a builder may not make): make decision-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES asks the question-writer for about 14 scenario questions (at least 10, from Q15) beside the 14 history ones, then a reader-alone run (READERS=reader) and the grader; each confidently wrong answer: the pilot's files edited from the key's named source, make process-refs, a rerun, until the summary's bar reads PASS
       research: rendering
+- [ ] T37 [kind: docs/tooling] the validation trial's second and last process-format fix round on NO_POLLING (483 T33, ticked; stopping rule: at most two): the 5 findings of process-format's second run (/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/np-pf-verdict-2.md) - a build event in a Taken bullet, feature 227's ruling named by feature alone, why.md repeating the card's file_waits parts, 'five steps' with no five steps, and whether file_waits' correction has an escape - each from its source; then the session runs the decision quiz
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
