@@ -15,6 +15,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/review-ledger/2026-12-21.md",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
     "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
