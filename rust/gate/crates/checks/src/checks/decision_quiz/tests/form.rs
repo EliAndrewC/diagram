@@ -14,7 +14,7 @@ fn well_formed_questions_are_read_with_their_continuation_lines() {
     assert_eq!(qs.len(), 2);
     assert_eq!(qs[0].id, "Q1");
     assert_eq!(
-        qs[0].question,
+        qs[0].text,
         "Why may the session not edit a file itself, as it once did?"
     );
     let r = read(QUESTIONS, &["question", "answer", "source"]);

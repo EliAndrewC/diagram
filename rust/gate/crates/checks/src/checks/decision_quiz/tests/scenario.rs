@@ -11,7 +11,7 @@ use crate::checks::tests::{put, repo};
 const CODE: &str = "rust/guard/src/guards/some.rs";
 const RULED: &str = "rust/guard/src/guards/some/held.rs";
 
-/// SOME_RULE with a refs.json naming its citing file twice.
+/// `SOME_RULE` with a refs.json naming its citing file twice.
 fn cited(root: &Path) {
     ident(root, "SOME_RULE");
     let one =

@@ -120,3 +120,19 @@ fn a_refs_json_that_cannot_be_written_is_said() {
     let want = format!("{} could not be written: ", path("NEW_RULE"));
     assert!(said.starts_with(&want), "{said}");
 }
+
+/// A file a stored citation or rule reference lists touches its ident when changed, gone or not: here a citer deleted.
+#[test]
+fn a_file_a_stored_citation_lists_touches_its_ident() {
+    let root = repo("pi-refresh-cited");
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        &path("NEW_RULE"),
+        "{\"citations\": [{\"file\": \"rust/gone.rs\"}], \"rules\": [{}]}\n",
+    );
+    commit(&root);
+    let written = refresh_refs(&root, &changed(&["rust/gone.rs"])).unwrap();
+    assert_eq!(written, vec![path("NEW_RULE")]);
+    assert!(!refs(&root, "NEW_RULE").contains("rust/gone.rs"));
+}

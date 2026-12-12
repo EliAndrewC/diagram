@@ -496,6 +496,8 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
         &out,
         "--agents",
         "",
+        "--readers",
+        "",
         "--transcripts",
         &out,
     ]));
@@ -520,4 +522,29 @@ fn a_file_that_cannot_be_written_is_named() {
     put(&root, "plain", "a file\n");
     let said = super::write(&root.join("plain/under.md"), "x").unwrap_err();
     assert!(said.contains("plain/under.md cannot be written"), "{said}");
+}
+
+/// A run whose `run.json` names no blind reader (a hand-edited readers list) is summed with no bar line: the bar is the blind
+/// reader's answers alone.
+#[test]
+fn a_run_without_the_blind_reader_states_no_bar() {
+    let questions = [super::form::Question {
+        id: "Q1".to_owned(),
+        text: "Why?".to_owned(),
+        kind: super::form::Kind::History,
+    }];
+    let tokens = super::record::Tokens {
+        rows: Vec::new(),
+        tsv: String::new(),
+    };
+    let graded = [vec![super::form::GRADES[2]]];
+    let said = super::record::summary(
+        "SOME_RULE",
+        "q/2026-12-12T00-00-00Z",
+        (&[Reader::NoHistory], &questions),
+        &graded,
+        &tokens,
+    );
+    assert!(said.contains("| no-history |"), "{said}");
+    assert!(!said.contains("The bar"), "{said}");
 }

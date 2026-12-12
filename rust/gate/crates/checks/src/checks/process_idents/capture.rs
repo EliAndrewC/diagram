@@ -39,10 +39,13 @@ static MARKER: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
+/// One id `ids` reads: the feature, the number and the id as written.
+type HistoryRow = (String, u32, String);
+
 /// Each `<feature> T<n>` id of `text`, in order, each once by its number: the feature, the number and the id as written
 /// (`483 T06`).
-pub(super) fn ids(text: &str) -> Vec<(String, u32, String)> {
-    let mut out: Vec<(String, u32, String)> = Vec::new();
+pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
+    let mut out: Vec<HistoryRow> = Vec::new();
     for c in IDS.captures_iter(text).map_while(Result::ok) {
         let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
         for t in group(2).split(", ") {
@@ -107,7 +110,11 @@ fn task_files(root: &Path, dir: &str) -> Vec<String> {
         .flatten()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|f| f.ends_with(".md"))
+        .filter(|f| {
+            Path::new(f)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+        })
         .map(|f| format!("{archive}/{f}"))
         .collect();
     parts.sort();
@@ -117,7 +124,7 @@ fn task_files(root: &Path, dir: &str) -> Vec<String> {
 
 /// `history_on_change`: each ticked, marked task line whose task the marked ident's history.md does not name.
 pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
-    let mut histories: BTreeMap<String, Option<Vec<(String, u32, String)>>> = BTreeMap::new();
+    let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
         for file in task_files(root, &dir) {
             let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
