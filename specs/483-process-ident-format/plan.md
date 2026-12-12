@@ -105,14 +105,16 @@ run stays under `measurements/quiz/<UTC>Z/` as D14 keeps it.
 
 **D16 - the capture rules and the pilot's two gaps (US8 scenario 5, FR-031 and FR-032; T29; amends D13).** Four judged rules
 added to `docs/process/process-format.md` in D13's form, each with its scenario; the names are the plan's:
-`history_on_change` (every change to a rule's behavior adds a history.md entry; 483 T19 checks a cited exit with the roll-out, the check below the task line), `reasons_sourced`
+`history_on_change` (every change to a rule's behavior adds a history.md entry; 483 T19 checks a cited exit with the roll-out, the check below a task line), `reasons_sourced`
 (each entry's reasons taken from its named source, the feature and task or ruling it names; `--format-bundle` adds to each
 ident's bundle the text each entry names - the task's line from that feature's tasks.md or tasks-done.md, the request.md
 section or ruling - and the agent judges each reason against it), `rules_testable` (the plan's reading of "every rule has a scenario the quiz can test": each named rule gives, on the card
 or in why.md, what happens when it fires, its escape and what to do instead, enough to answer a scenario question) and
 `scope_and_reason` (each named rule states what it covers and why, on the card or in why.md). The check is `process_idents`'
-(the plan's place): a ticked line of a `specs/*/tasks.md` or `tasks-done.md` citing `<IDENT>.<rule>` of a new-layout ident is
-ticked after the check lands is refused unless that ident's history.md names its `<feature> T<n>`, with scenario 5's reach.
+(the plan's place): a ticked line of a `specs/*/tasks.md` or `tasks-done.md`, ticked after the check lands, that declares a
+change to `<IDENT>.<rule>` of a new-layout ident is refused unless that ident's history.md names its `<feature> T<n>`. The
+marker that declares the change is the plan's choice: `changes <IDENT>.<rule>` on the task line, which `history_on_change`
+has a task that changes a rule's behavior carry; a line citing a rule without it is not read (scenario 5, FR-013).
 `.claude/agents/process-format.md` names the four among the rules it reads. The pilot: Q7's reason (the first amendment agent
 only drafted because a subagent cannot dispatch) goes into the history.md entry on that agent as a reason of its Weighed or
 Rejected bullet, taken from the source Q7's key names; Q10's (`scratchpad_reads` covers any Claude scratchpad, since a handover
