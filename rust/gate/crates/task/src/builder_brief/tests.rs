@@ -660,6 +660,7 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         repair: "r3",
         sweep: false,
         procedure: None,
+        plan: None,
     }
 }
 
@@ -679,6 +680,8 @@ mod runner;
 // 477 T410: a fix round of a conversion reads the conversion's source notes
 mod sources;
 mod taskless;
+// 477 T396: an alone repair names the feature its reds trace to, the plan steps' form
+mod traced;
 
 /// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
 /// may send the block to a builder that has reported; the block itself is the same, so its length under the cap does not move.

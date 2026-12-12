@@ -85,6 +85,8 @@ struct Ask<'a> {
     sweep: bool,
     /// The procedure its task line's tag names, its opening check passed (485 T03); none for the default.
     procedure: Option<&'a Procedure>,
+    /// A `main` repair's plan steps, in the feature its reds trace to (477 T396, `traced.rs`); none for any other brief.
+    plan: Option<&'a str>,
 }
 
 /// The line of `task` in a feature's tasks, open or archived.
@@ -435,7 +437,15 @@ fn block(
     let tier = l7r_shared::tiers::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
-        format!("the plan section, `make decide`, the plan review (`make plan-delta F={key}`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.")
+        format!(
+            "{} and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.",
+            a.plan.map_or_else(
+                || format!(
+                    "the plan section, `make decide`, the plan review (`make plan-delta F={key}`)"
+                ),
+                str::to_owned
+            )
+        )
     } else {
         listed.clone()
     };
@@ -699,6 +709,7 @@ pub(crate) fn hinted(
         repair: arg(9),
         sweep,
         procedure: None,
+        plan: None,
     };
     let key = builder_tree::feature_key(a.feature);
     if a.task.is_empty() || key.is_empty() || a.kind.is_empty() {
@@ -796,8 +807,14 @@ pub(crate) fn hinted(
     } else {
         None
     };
+    // 477 T396: a `main` repair's plan steps, named in the feature its reds trace to
+    let planned = repair
+        .as_ref()
+        .filter(|_| main)
+        .map(|r| traced::plan_steps(r, &clone, &common));
     let a = Ask {
         procedure: ran.as_ref(),
+        plan: planned.as_deref(),
         ..a
     };
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
@@ -937,7 +954,9 @@ mod repair_lines;
 mod repair_of;
 #[cfg(test)]
 mod tests;
+// 477 T396: a `main` repair's plan steps in the feature its reds trace to
 mod tools;
+mod traced;
 mod waits;
 
 use handoffs::{handoff_of, sources_of};

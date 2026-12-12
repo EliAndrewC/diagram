@@ -3261,6 +3261,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T396 (r461, 2026-12-12: a `main` lane repair's brief named `make plan-delta F=main`, which the plan steps refuse)": {
+   "sha256": "898a6313740aceca26d1dfb5ac3648f39861769451da0693fe7b83bbe5d3b010",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T396 Approach (checklist part A)": {
+   "sha256": "1109d80aae78959e4406ddc1ef41d616b4a9d6d5df8d2e33881507d5b062423d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10186,6 +10198,52 @@
      "summary": "green on the red-first tests and builder-checks; done when this section's own plan-delta bundle holds request-483.md",
      "class": "within",
      "why": "Verification of the asked behavior only; this very bundle carries request-483.md, the whole request through its 2026-12-12 sections."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T396 (r461, 2026-12-12: a `main` lane repair's brief named `make plan-delta F=main`, which the plan steps refuse)",
+    "### T396 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T396-D1",
+     "summary": "Trace a main lane repair to its feature by the `<feature> T<n>:` subject of the commits the repair reads (ejected changes, else the alone batch's review_only commits); prefer a commit touching a red unit's crate, latest of those, else latest named.",
+     "class": "within",
+     "why": "This is the task line's first branch, 'name the feature whose task's commit the reds trace to'; the preference order only decides which traced commit is named and narrows nothing."
+    },
+    {
+     "id": "T396-D2",
+     "summary": "The STOP POINT's plan steps take fix.md's ticked-task repair form: `### T<n> repair r<m> (<why>)` plus its Approach in specs/<feature>'s plan, `make decide F=<key> T=T<n>`, `make plan-delta F=<key>`.",
+     "class": "within",
+     "why": "This is the form r461's builder used by hand and the one the task line asks the brief to name instead of F=main."
+    },
+    {
+     "id": "T396-D3",
+     "summary": "Where no commit subject names a task, the brief says how to find the feature (`git log -1 --format=%s -- <path>`) in the same form.",
+     "class": "within",
+     "why": "This is the task line's second branch, 'or a form the plan steps take'. The untraced case still gets steps that run, never F=main."
+    },
+    {
+     "id": "T396-D4",
+     "summary": "The hand-in stays `T=r<m> F=main`; only the plan steps move.",
+     "class": "within",
+     "why": "The task line reports only that the plan steps refuse F=main, not the hand-in, and the constraints name the hand-in under main as settled (465 T03, 477 T108). Leaving it alone carves nothing out of what was asked."
+    },
+    {
+     "id": "T396-D5",
+     "summary": "The change applies at review-tier builder; past it the Decisions list stands unchanged.",
+     "class": "within",
+     "why": "By the block, the plan-step STOP POINT that named `make plan-delta F=main` exists only at review-tier builder; past it the brief carries a Decisions list, not those steps, so the refused command the task line reports does not arise there. This decision restricts where the fix lands, not what it fixes."
+    },
+    {
+     "id": "T396-D6",
+     "summary": "Done when three traced cases (traced on a red crate, traced off it to a feature with no specs directory, untraced) assert the STOP POINT's words with no F=main, and the block stays under its 2,000-character cap, with builder-checks on the task crate green.",
+     "class": "within",
+     "why": "These tests only enforce the requested behavior (no F=main, plan steps that run). If the requested behavior is removed, nothing is left for them to check."
     }
    ]
   }
