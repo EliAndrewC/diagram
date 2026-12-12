@@ -521,34 +521,7 @@ fn block(
     } else {
         listed.clone()
     };
-    // TWO TIERS (451 T308; the GM 2026-11-26, docs/process/process-decisions.md "Two tiers of checking"): every kind that changes source runs
-    // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
-    // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.
-    // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
-    // half's block with every option given ran past the 2,000-character cap once it carried the hand-in line)
-    // ...and in a repair's own brief only where a red it names is coverage (464 T86, for the cap: its REPAIR line says what it mends)
-    let covers = fixing.is_none_or(|r| r.units.iter().any(|u| u.contains("cover")));
-    let repair = if a.kind == "fix" && covers {
-        " (a batch gate's coverage repair: `make crate-checks`)"
-    } else {
-        ""
-    };
-    // 464 T153: lint is NOT the builder's - BUILDER_LINT=1 is named only on a lint-repair brief, whose REPAIR line names a lint red
-    // (464 T123's default reversed). The GM for feature 462 (request.md): "any amount of time that we spend fixing lint errors in the
-    // builders affects our task throughput ..."; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea".
-    // The correctness tier reports a lint red without ejecting it (lane's snapshot::REPORTED) and the develop-to-main batch's one
-    // fix-up mends it; docs/process/audits/check-tier-checks.md (the why stays here, not in the line: the block sits at its 2,000-character cap)
-    let lint = if fixing.is_some_and(|r| r.units.iter().any(|u| u.ends_with(" lint"))) {
-        "BUILDER_LINT=1 "
-    } else {
-        ""
-    };
-    // 464 T86: the wait a check run is given, in both CHECKS lines that run one. A subagent's foreground Bash call is moved to the
-    // background at 180 s whatever its timeout (93 moves in 400 transcripts on 2026-11-29, all at 180 s, 79 asked 600000 ms), so a
-    // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
-    let wait =
-        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{wait}");
+    let (first_tier, wait) = checks_line::first_tier(a.kind, tier.at_builder(), fixing, crates);
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
@@ -970,6 +943,8 @@ pub(crate) fn hinted(
 
 mod arbiter;
 mod by_repair;
+// 477 T407: the first tier's CHECKS line and its waits
+mod checks_line;
 // 477 T410: the build half's handoff and a conversion's source notes
 mod handoffs;
 // 477 T159: a task whose line names its standing evidence of being built

@@ -77,6 +77,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T417 [kind: local/tooling] the status line's head reads '<Y> / <X> builders active' in place of '<X> build slots' (the GM, 2026-12-12: 'instead of X build slots, it will say Y / X builders active'): Y the builders working now (trees held by a live builder, the runner's repairs included), X the count it reads today (l7r_shared::builder_queue::builders); rust/gate/crates/lane/src/segment.rs slots(), its tests segment/tests/slots.rs, the doc comment's example and 470 T150/T155's history kept
       research: rendering
+- [ ] T413 [kind: mechanism/tooling] a builder's fixed sleep while its plan review is unanswered is told by rule alone (scripts/container/builder/common.md FOREGROUND, the brief's Long runs line, 477 T407): over 151 plan reviews to 2026-12-12, 48 fixed sleeps (timeout 170 tail -f /dev/null, sleep 150, tail --pid=$$) outlasted the reply, 4,636 s idle - a builder guard (builder_confine_hooks) naming make wait-reply FORM=plan-review on a Bash call that only sleeps while the builder's plan-review dispatch has no reply
+      research: rendering
+- [ ] T418 [kind: local/tooling] a plan review's bundle (make plan-delta, rust/gate/crates/plan/src/plan/bundle.rs) carries only its own feature's request.md, so a block citing another feature's request (477 T407 cites 483 request.md, 2026-12-12) is judged against the task line alone - spec-fidelity's caveat on 477 T407's review, 2026-12-12: bring in the request a block cites
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -3177,6 +3177,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)": {
+   "sha256": "bc93ae374b9a25c43a8ab68042c1d5f9b7667d960df920ecaf32009e31e54dff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T407 Approach (checklist part A)": {
+   "sha256": "7ddd35c4ebf31974c87e27cd8dfe8efb9e9974bf6acdf9a2f387918d7cc09709",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9377,6 +9389,64 @@
      "summary": "Two new red-first tests (a 0.3 s child holding the freed lock's file; the child clearing under its own lock), and done is measured as 50 of 50 green module runs under load (load average 38 to 71 on 22 cores) plus builder-checks clean on the land crate.",
      "class": "within",
      "why": "The tests only fail when the requested fix is absent, so they enforce what was asked ('pin it') and add no scope. The load run is the measurement the task needs, since the failure appeared only under load."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)",
+    "### T407 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T407-D1",
+     "summary": "A new wait-reply form plan-review (Form::PlanReview) closes on a line opening CLEAR or BLOCKED, markup and 'Verdict:' lead stripped by the shared verdict_opens; builders wait on their plan review with make wait-reply FORM=plan-review.",
+     "class": "within",
+     "why": "This is the task as filed: wait on the plan review's reply itself instead of a fixed timer. The form closes on the reply's own verdict line."
+    },
+    {
+     "id": "T407-D2",
+     "summary": "WAIT and STEP are unchanged; WAIT stays a call's backstop ceiling and no new setting is added.",
+     "class": "within",
+     "why": "The wait still ends when the reply lands, and the ceiling applies only if no reply comes. Keeping the 160 s per call (464 T86) does not bring back the idle time the task removes."
+    },
+    {
+     "id": "T407-D3",
+     "summary": "The builder rules (common.md, FOREGROUND) name the reply wait in full and refuse a fixed sleep.",
+     "class": "within",
+     "why": "The rule states the requested behavior for every builder. It enforces what was asked and adds no scope."
+    },
+    {
+     "id": "T407-D4",
+     "summary": "The brief's Long runs line names the plan-review wait in short form only in the blocks where a plan review stands (a fix, or a closing half at review-tier builder). Every other block keeps its line, because the full command in every block went past the 2,000-character cap.",
+     "class": "within",
+     "why": "Every builder reads common.md, and it carries the rule in full, so no builder that dispatches a plan review is left uninstructed. The brief line is a second, local reminder where a plan review happens. Leaving it out of blocks that have no plan review narrows nothing that was asked."
+    },
+    {
+     "id": "T407-D5",
+     "summary": "No guard refuses an improvised fixed sleep in this task. The guard is filed as T413 and ordered after T407.",
+     "class": "within",
+     "why": "The task as filed asks that the wait end on the reply. The mechanism and the rule deliver that. A guard would be extra enforcement on top, and it is filed and ordered rather than dropped. This is not a defect left in place, because the cause of the idle time (no form closed on CLEAR/BLOCKED, and no rule named the wait) is fixed here."
+    },
+    {
+     "id": "T407-D6",
+     "summary": "The CHECKS-line composition moves from builder_brief.rs into checks_line.rs (the 1,000-line bar), and the Makefile help, make-targets.html and the reviews crate's CLAUDE.md name the new form.",
+     "class": "within",
+     "why": "Housekeeping and documentation of the requested change. It changes no behavior beyond the change itself."
+    },
+    {
+     "id": "T407-D7",
+     "summary": "Done is the two red-first tests and make builder-checks on the reviews and task crates. The field measure is the idle time of the next builders' plan reviews, compared with 4,636 s over 151.",
+     "class": "within",
+     "why": "The exits test the requested behavior. The field measure checks that the wait now ends on the reply, which is the request's own purpose."
+    },
+    {
+     "id": "T407-D8",
+     "summary": "Declared performance work (a [perf] task under 451 FR-013, because it makes the builders' loop faster).",
+     "class": "within",
+     "why": "This is a scheduling classification under the project-wide rule 451 FR-013, and it narrows nothing that was asked. 477 SC-007 limits tags on lines moved into 477, and T407 is a new filing."
     }
    ]
   }
