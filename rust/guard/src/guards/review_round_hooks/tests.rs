@@ -82,7 +82,7 @@ fn rewrite_of(o: &Outcome) -> Option<Value> {
     })
 }
 
-fn rewritten(o: &Outcome) -> Value {
+pub(super) fn rewritten(o: &Outcome) -> Value {
     rewrite_of(o).unwrap()
 }
 

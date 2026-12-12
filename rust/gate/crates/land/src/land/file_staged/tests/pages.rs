@@ -412,3 +412,48 @@ fn no_pages_tree_reply_names_make_file_staged() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     names_its_own_door(&said, "moved under the filing");
 }
+
+/// A filing from the pages door whose tree's move to the tip stops on a session's untracked file the tip adds (477 T355 left the
+/// pages tree alone moving): the tree left at its own commit and the move named - to `staging` where nothing was held, to its own
+/// merge with the tip where a page session's draft spec was held back.
+#[test]
+fn a_pages_filing_whose_move_stops_leaves_the_tree_and_names_where_to_go() {
+    for (tag, held) in [
+        ("file-pages-move-stops", false),
+        ("file-pages-held-move-stops", true),
+    ] {
+        let w = World::new(tag, STAGED);
+        let pages = pages_tree(&w);
+        let mut files = vec![(PAGE, "<p>one</p>\n")];
+        if held {
+            files.push((
+                "specs/467-a/spec.md",
+                "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n",
+            ));
+        }
+        let head = commit_on(&pages, "HEAD", &files, "a page session's commit");
+        w.hand_in(&[("docs/a.md", "a hand-in\n")]);
+        put(&pages, "docs/a.md", "a session's own\n");
+        let said = file_pages(&pages);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let then = if held {
+            "checkout --detach "
+        } else {
+            "checkout --detach refs/heads/staging"
+        };
+        assert!(
+            said.stdout
+                .contains(&format!("left at its commit {}", &head[..10]))
+                && said.stdout.contains(then),
+            "{}",
+            said.stdout
+        );
+        assert_eq!(
+            said.stdout.contains("which keeps what was held"),
+            held,
+            "{}",
+            said.stdout
+        );
+        assert_eq!(git(&pages, &["rev-parse", "HEAD"]), head);
+    }
+}

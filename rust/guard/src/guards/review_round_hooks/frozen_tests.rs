@@ -6,46 +6,44 @@
 use serde_json::json;
 
 use super::{verdict, Ctx};
-use crate::protocol::Answer;
 
 /// The prompt a later round is rewritten to, its feature's request changed since the first round; `frozen` is appended to both
 /// rounds' prompts.
 fn later_prompt(tag: &str, frozen: &str) -> String {
     crate::shared::log::quiet();
     let held = crate::shared::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
-    let d = held.canonicalize().unwrap();
-    let f = d.join("specs/301-x");
-    std::fs::create_dir_all(f.join("request")).unwrap();
-    std::fs::create_dir_all(d.join(".git")).unwrap();
-    std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    crate::guards::write_executable(&d.join("scripts/gates/l7r-gate.sh"), "#!/bin/sh\ntrue\n");
-    std::fs::write(f.join("spec.md"), "# 301\n\nFR-001 stands.\n").unwrap();
-    std::fs::write(f.join("request.md"), "# Request\n\n> the ask\n").unwrap();
-    std::fs::write(f.join("request/01-a.md"), "> part a\n").unwrap();
-    let c = Ctx { tree: d.clone() };
+    let dir = held.canonicalize().unwrap();
+    let feat = dir.join("specs/301-x");
+    std::fs::create_dir_all(feat.join("request")).unwrap();
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
+    crate::guards::write_executable(&dir.join("scripts/gates/l7r-gate.sh"), "#!/bin/sh\ntrue\n");
+    std::fs::write(feat.join("spec.md"), "# 301\n\nFR-001 stands.\n").unwrap();
+    std::fs::write(feat.join("request.md"), "# Request\n\n> the ask\n").unwrap();
+    std::fs::write(feat.join("request/01-a.md"), "> part a\n").unwrap();
+    let ctx = Ctx { tree: dir.clone() };
     let send = |prompt: &str| {
         let input = json!({"session_id": "t", "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
-        verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap()
+        verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap()
     };
     send(&format!("MODE 2 of specs/301-x{frozen}"));
     std::fs::write(
-        f.join("spec.md"),
+        feat.join("spec.md"),
         "# 301\n\nFR-001 stands.\nFR-002 added.\n",
     )
     .unwrap();
     std::fs::write(
-        f.join("request.md"),
+        feat.join("request.md"),
         "# Request\n\n> the ask\n> the GM's later words\n",
     )
     .unwrap();
-    std::fs::write(f.join("request/01-a.md"), "> part a, widened\n").unwrap();
-    std::fs::write(f.join("request/02-b.md"), "> a new part\n").unwrap();
-    let o = send(&format!("MODE 3 round 2 of specs/301-x{frozen}"));
-    let rewrite = o.answer.iter().find_map(|a| match a {
-        Answer::Rewrite(v) => v["prompt"].as_str().map(str::to_owned),
-        _ => None,
-    });
-    rewrite.unwrap()
+    std::fs::write(feat.join("request/01-a.md"), "> part a, widened\n").unwrap();
+    std::fs::write(feat.join("request/02-b.md"), "> a new part\n").unwrap();
+    let out = send(&format!("MODE 3 round 2 of specs/301-x{frozen}"));
+    super::tests::rewritten(&out)["prompt"]
+        .as_str()
+        .unwrap()
+        .to_owned()
 }
 
 #[test]
