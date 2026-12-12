@@ -130,3 +130,13 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > So that decision you made that I just found a flaw in: how do we make it so that in the future (not necessarily next time, since the process reviewer is still being built), that kind of change goes through the review process we're designing?
 
 (The decision: 477 T355's first design, filings that wait while a spec-cycle runs, written straight into a task line by the session; the GM's better design, filings taken by ref as hand-ins are.)
+
+> and that includes the fix for how we put tasks into staging, right?
+
+(the GM, 2026-12-12: 477 T355, filings taken by ref as hand-ins are, goes out with the pre-roll-out tasks)
+
+> Do you think we should implemnent any of those now, in advance of the process reviewer doing a formal review?  Considering that we're now at 45 minutes for a spec-cycle this seems like a pretty big deal
+
+> sounds good please do that, thanks
+
+(the GM, 2026-12-12: build two of RN-187's fixes now - the spec-cycle's ask frozen at its start, and one spec-amend agent kept across rounds)
