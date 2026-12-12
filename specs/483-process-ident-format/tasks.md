@@ -32,8 +32,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
       research: rendering
-- [ ] T25 [kind: local/tooling] make quick red on md-size since 159503c5b7 (the pilot's first history quiz run): docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md 22,678 bytes and quiz/2026-12-12T05-37-51Z/answers-full-source.md 20,629, over the 20,000-byte bar; make history-quiz writes and rereads both, so a hand split would break it - make history-quiz splits its own outputs (or md-size exempts a quiz run's files), observed 2026-12-12 by make -k _quick in 483 T24's tree, every other quick check clean
-      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
