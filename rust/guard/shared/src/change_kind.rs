@@ -171,6 +171,13 @@ pub fn follow(line: Option<&str>, default: (u64, u64)) -> (u64, u64) {
 /// `title` with `tag` written after its leading bracketed tags, as the regression tag is.
 #[must_use]
 pub fn tagged(title: &str, tag: &Tag) -> String {
+    placed(title, &format!("{OPEN}{}]", tag.written()))
+}
+
+// GUARD_EDIT_OK: feature 485 T02 - the placing shared with the procedure tag (`crate::procedure::tagged`)
+/// `title` with the written tag `tag` placed after its leading bracketed tags: the kind tag's place, and the procedure tag's (485 T02).
+#[must_use]
+pub fn placed(title: &str, tag: &str) -> String {
     let mut rest = title;
     while let Some(after) = rest
         .strip_prefix('[')
@@ -183,8 +190,7 @@ pub fn tagged(title: &str, tag: &Tag) -> String {
         rest = after.trim_start_matches(' ');
     }
     let head = title[..title.len() - rest.len()].trim_end();
-    let tag = format!("{OPEN}{}]", tag.written());
-    [head, tag.as_str(), rest]
+    [head, tag, rest]
         .into_iter()
         .filter(|p| !p.is_empty())
         .collect::<Vec<_>>()

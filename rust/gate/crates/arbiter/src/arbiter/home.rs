@@ -96,6 +96,21 @@ pub(super) fn name_of(d: &Path) -> String {
 ///
 /// The trigger names a feature or a task that does not resolve.
 pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option<PathBuf>, String> {
+    named_given(root, trigger, review, owed_in(root, trigger).as_deref())
+}
+
+/// [`named`] with the feature an ask was given (`given`: `make arbiter-ask F=`, 477 T379) - its owed row's once filed - standing
+/// before the active one as the feature whose tasks a REVIEW=plan ask names.
+///
+/// # Errors
+///
+/// As [`named`].
+pub(super) fn named_given(
+    root: &Rooted,
+    trigger: &str,
+    review: &str,
+    given: Option<&Path>,
+) -> Result<Option<PathBuf>, String> {
     let home = home_of(root, trigger, review);
     if let Some(rest) = trigger.strip_prefix(PLAN_ROUND) {
         let unit = rest.rsplit_once('@').map_or(rest, |(u, _)| u);
@@ -134,9 +149,12 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
         None => None,
     };
     if review == "plan" {
-        let fd = d.clone().or_else(|| {
-            core::feature_dir_in(root, "", root.reader()).map(|a| at_home(root, &home, a))
-        });
+        let fd = d
+            .clone()
+            .or_else(|| given.map(Path::to_path_buf))
+            .or_else(|| {
+                core::feature_dir_in(root, "", root.reader()).map(|a| at_home(root, &home, a))
+            });
         // read as the accept reads them, in either case ("t377" is T377)
         let stray: Vec<String> = crate::plan::task_ids(subject)
             .into_iter()
@@ -162,34 +180,70 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
 ///
 /// No feature resolves, or the trigger names one that is not there.
 pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
-    let row = core::owed(root)
-        .get(trigger)
-        .cloned()
-        .unwrap_or(Value::Null);
-    let field = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
-    let review = field("review");
+    let review = owed_review(root, trigger);
     let home = home_of(root, trigger, &review);
-    if let Some(d) = named(root, trigger, &review)? {
+    let owed = owed_in(root, trigger);
+    if let Some(d) = named_given(root, trigger, &review, owed.as_deref())? {
         return Ok(d);
     }
-    // the feature its owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there would
-    // scope which feature's gates it holds)
-    for owed_in in [field("feature"), field("home")] {
-        if owed_in.contains('/') {
-            continue;
-        }
-        let found = [home.clone(), root.to_path_buf()]
-            .into_iter()
-            .map(|r| r.join("specs").join(&owed_in))
-            .find(|d| !owed_in.is_empty() && d.is_dir());
-        if let Some(d) = found {
-            return Ok(d);
-        }
+    if let Some(d) = owed {
+        return Ok(d);
     }
     // the active feature, as the tree it ran in names it, in the home tree where that tree has it
     core::feature_dir_in(root, trigger, root.reader()).map(|d| at_home(root, &home, d)).ok_or_else(|| {
         format!("no active feature (.specify/feature.json), and neither {trigger} nor its owed row names one, to record the ruling in")
     })
+}
+
+/// The `review` of `trigger`'s owed row, "" where it has none.
+fn owed_review(root: &Path, trigger: &str) -> String {
+    core::owed(root)
+        .get(trigger)
+        .and_then(|r| r.get("review"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned()
+}
+
+/// The feature `trigger`'s owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there
+/// would scope which feature's gates it holds), in the home tree where that tree has it.
+fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
+    let row = core::owed(root)
+        .get(trigger)
+        .cloned()
+        .unwrap_or(Value::Null);
+    let field = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+    let home = home_of(root, trigger, &field("review"));
+    [field("feature"), field("home")]
+        .into_iter()
+        .filter(|f| !f.is_empty() && !f.contains('/'))
+        .find_map(|f| {
+            [home.clone(), root.to_path_buf()]
+                .into_iter()
+                .map(|r| r.join("specs").join(&f))
+                .find(|d| d.is_dir())
+        })
+}
+
+/// The feature directory `make arbiter-ask F=` names (477 T379): its directory name or its number, under `specs/` of `home`, else
+/// of `root`.
+///
+/// # Errors
+///
+/// No one directory has it.
+pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String> {
+    if let Some(d) = feature(root, home, f) {
+        return Ok(d);
+    }
+    let prefix = format!("{f}-");
+    let mut dirs = core::spec_dirs(home, &prefix);
+    if dirs.is_empty() {
+        dirs = core::spec_dirs(root, &prefix);
+    }
+    match dirs.as_slice() {
+        [one] if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => Ok(one.clone()),
+        _ => Err(format!("--feature {f} names no feature under specs/ - F= is the number or directory name of the feature the ask is filed and ruled under")),
+    }
 }
 
 /// `{trigger: its ruling}` of feature `d`'s `arbiter.jsonl`, read as `core::rulings_in` reads the active feature's.

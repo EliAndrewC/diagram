@@ -605,3 +605,54 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
     assert_eq!(super::delta_keys(&dir, &history), Vec::<String>::new());
     assert_eq!(super::owed_for(&dir, &["T02"]), None);
 }
+
+/// RED FIRST (477 T388): `make plan-delta` and a tick read what a plan owes through one reader ([`super::read_base`], [`super::owed_in`]):
+/// a record of the whole plan's era (`plan_sha256`, no `blocks`), CLEAR at the plan's digest, owes neither. Before, plan-delta read
+/// the record without the blocks [`super::base`] gives it, and owed every block a tick held CLEAR.
+#[test]
+fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
+    let dir = feature(Some(PLAN_TASKS), Some(&current(&[], "CLEAR", PLAN_TASKS)));
+    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n- [ ] T06 b\n").unwrap();
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    assert_eq!(super::owed_for(&dir, &["T05"]), None);
+    assert_eq!(super::delta_keys(&dir, &history), Vec::<String>::new());
+    // a feature with no plan.md: plan-delta owes nothing, the tick is held for the plan stage
+    let bare = feature(None, None);
+    let history = History::new(&bare.join("plan.md"), "HEAD");
+    assert_eq!(super::delta_keys(&bare, &history), Vec::<String>::new());
+    assert_eq!(super::owed_for(&bare, &["T05"]).unwrap().0, "plan-missing");
+}
+
+/// RED FIRST (477 T388, from 483 T17's refused tick of 2026-12-12): a tick of a task whose section is the unfilled `make task-add`
+/// stub is held for it and says so - never that `make plan-delta` builds the review, which bundles no unwritten section (451 T462)
+/// and owes nothing there.
+#[test]
+fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing() {
+    let [_, plain, ..] = super::super::template::stubs("T07");
+    let dir = feature(Some(&plain), Some(&json!({})));
+    std::fs::write(dir.join("tasks.md"), "- [ ] T07 a\n").unwrap();
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    assert_eq!(super::delta_keys(&dir, &history), Vec::<String>::new());
+    let (rule, reason) = super::owed_for(&dir, &["T07"]).unwrap();
+    assert_eq!(rule, "plan-review-stale");
+    let named = reason.contains("T07's section is the unfilled `make task-add` stub");
+    let sent = reason.contains("builds the review");
+    assert!(named && !sent, "{reason}");
+}
+
+/// 477 T388: a tick held on changed blocks and on two unfilled stubs names each apart - the changed ones plan-delta's to bundle, the
+/// stubs their own tasks' to write.
+#[test]
+fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
+    let [_, t07, ..] = super::super::template::stubs("T07");
+    let [_, t08, ..] = super::super::template::stubs("T08");
+    let plan = format!("## T05 the bath\n\n- a tub\n\n{t07}{t08}");
+    let dir = feature(Some(&plan), Some(&json!({})));
+    let tasks = "- [ ] T05 a\n- [ ] T07 b\n- [ ] T08 c\n";
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let (_, reason) = super::owed_for(&dir, &["T05", "T07", "T08"]).unwrap();
+    let changed = reason.starts_with("1 block(s) of plan.md changed since their review");
+    let stubs = "; and T07's and T08's sections are the unfilled `make task-add` stubs (### T07";
+    let (bath, both) = (reason.contains("## T05 the bath"), reason.contains(stubs));
+    assert!(changed && bath && both, "{reason}");
+}

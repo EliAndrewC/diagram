@@ -150,13 +150,42 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("arbiter-ask: REVIEW= is spec, plan or claims:<key>;<key> (the review whose verdict the ruling stands as), or left out - not {}\n", py_repr(review)), 2);
     }
     let trigger = format!("ask:{subject}");
-    // an ask is filed in the feature it names, or the active one, or refused - never feature "" (feature 451 T179)
-    let named = match home::named(root, &trigger, review) {
+    // THE FEATURE IT WAS GIVEN (477 T379, `make arbiter-ask F=`): `make arbiter-ask F=483 SUBJECT=refs-json-cascade` dropped F=, so
+    // its ruling's open fix went into the active 477's log and refused every 477 tick until 483 T12 settled it (r452)
+    let given = match args.get(3).map(String::as_str) {
+        None => None,
+        Some("--feature") if args.len() == 5 => {
+            let home = home::home_of(root, &trigger, review);
+            match home::given(root, &home, args[4].trim()) {
+                Ok(d) => Some(d),
+                Err(why) => return fail(format!("arbiter-ask: refused - {why}\n"), 2),
+            }
+        }
+        Some(other) => {
+            return fail(
+                format!(
+                    "arbiter-ask: takes --feature <feature> after REVIEW, not {}\n",
+                    py_repr(other)
+                ),
+                2,
+            );
+        }
+    };
+    // an ask is filed in the feature it names, or the one it was given, or the active one, or refused - never feature "" (451 T179)
+    let named = match home::named_given(root, &trigger, review, given.as_deref()) {
         Ok(d) => d,
         Err(why) => return fail(format!("arbiter-ask: refused - {why}\n"), 2),
     };
-    let by_words = named.is_some() || core::lane_ask(&trigger);
-    let Some(d) = named.or_else(|| {
+    if let Some(g) = &given {
+        let words = named
+            .clone()
+            .or_else(|| core::asked_feature(root, &trigger));
+        if let Some(w) = words.filter(|w| home::name_of(w) != home::name_of(g)) {
+            return fail(format!("arbiter-ask: refused - {trigger} names {} and --feature {}: name its feature once, in SUBJECT or F=\n", home::name_of(&w), home::name_of(g)), 2);
+        }
+    }
+    let by_words = named.is_some() || given.is_some() || core::lane_ask(&trigger);
+    let Some(d) = named.or_else(|| given.clone()).or_else(|| {
         let home = home::home_of(root, &trigger, review);
         core::feature_dir_in(root, &trigger, root.reader()).map(|d| home::at_home(root, &home, d))
     }) else {
@@ -165,7 +194,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     // an ask filed under a closed active feature holds its folder back from filing (477 T282: the coordinator's pointer still named
     // closed 484 on 2026-12-09, and ask:staging-tip-does-not-compile's open fix went into 484's arbiter.jsonl)
     if !by_words && l7r_shared::speckit::closed_by_status(&d).unwrap_or(false) {
-        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or point .specify/feature.json at it\n", home::name_of(&d)), 2);
+        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .specify/feature.json at it\n", home::name_of(&d)), 2);
     }
     if home::ruled_in(&d).contains_key(&trigger) {
         return fail(format!("arbiter-ask: {trigger} is already ruled - one ruling per trigger, binding; ask a new SUBJECT for a new question\n"), 1);
@@ -176,6 +205,14 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         format!("(REVIEW={review}: an accept stands as the {review} review's verdict)")
     };
     let detail = format!("{why} {stands}");
+    // filed under the feature it was given: its directory read as the tree's own pointer, which a trigger naming its feature
+    // (refused above where it differs) still stands before
+    let pointed = given.as_ref().map(|g| g.to_string_lossy().into_owned());
+    let base = root.reader();
+    let reader = |name: &str| match &pointed {
+        Some(g) if name == "L7R_FEATURE_DIRECTORY" => Some(g.clone()),
+        _ => base(name),
+    };
     if let Err(why) = core::try_trip_in(
         root,
         &trigger,
@@ -184,7 +221,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         detail.trim(),
         &Value::Null,
         review,
-        root.reader(),
+        &reader,
     ) {
         return fail(format!("arbiter-ask: {trigger} was not filed - {why}\n"), 1);
     }

@@ -3179,7 +3179,7 @@
    "declared": "spec-fidelity"
   },
   "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)": {
-   "sha256": "bc93ae374b9a25c43a8ab68042c1d5f9b7667d960df920ecaf32009e31e54dff",
+   "sha256": "6bcc5ff2ad6cfb10fa7991f86f936ff7ac9992db881affeb1679bb9aa931cc63",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -3258,6 +3258,66 @@
   },
   "### T414 Approach (checklist part A)": {
    "sha256": "e928982127b88501dd889b7c9f34fce5b5f84a663c01bc61b57ae291e644147f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T396 (r461, 2026-12-12: a `main` lane repair's brief named `make plan-delta F=main`, which the plan steps refuse)": {
+   "sha256": "898a6313740aceca26d1dfb5ac3648f39861769451da0693fe7b83bbe5d3b010",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T396 Approach (checklist part A)": {
+   "sha256": "1109d80aae78959e4406ddc1ef41d616b4a9d6d5df8d2e33881507d5b062423d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)": {
+   "sha256": "2751370123c5eef01473336a9715fd1ff2e14bfac7ee3d1f442e0724ea07d03f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T415 Approach (checklist part A)": {
+   "sha256": "888f8108bc08881fcbb6ba427409e51b7d41932a352f6f8655b1a40b6418ea28",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T379 (2026-12-10: `make arbiter-ask F=483 SUBJECT=refs-json-cascade` filed the ask, its process-fault ruling and its open tooling fix under the active 477 - every 477 tick refused until 483 T12 settled it; 477 T352 refused at check-2274 and ejected from lane-396 as r452)": {
+   "sha256": "c5c12c6b6d272989e4fbae920c7d6ad02d01e6f0ae2df42cb00add0afab31fa7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T379 Approach (checklist part A)": {
+   "sha256": "053479e838e2d4dcfedf55cf1ab62a75d5148a9001ad1b7fb6dd8ff9673a49a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T380 (an eject's untick left the ticked task's plan section archived, so its repair's re-tick was refused: 477 T363 under r450, T373 under r451, 2026-12-10)": {
+   "sha256": "52e6302cc381d06be7f2913a59ea5c5150a21d812dca72f29f8d009268ba64da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T380 Approach (checklist part A)": {
+   "sha256": "86b31918c959fe1eed3d0ab78417989878fe3d2d90c8e21045deff5a96b82eb0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T388 (make plan-delta and the tick read what a plan owes through two readers: 483 T17's tick refused on its stub's two blocks while plan-delta owed nothing, 2026-12-12)": {
+   "sha256": "6a9cc9d868d52297c38a628d5156b24ad8aad22a93dbf8f658d3a5b6d2ffef54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T388 Approach (checklist part A)": {
+   "sha256": "171f06a0f3e706cbb31b136376578bec6c76226a7ee8cb38c09f5fa56e0f5a43",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -10186,6 +10246,383 @@
      "summary": "green on the red-first tests and builder-checks; done when this section's own plan-delta bundle holds request-483.md",
      "class": "within",
      "why": "Verification of the asked behavior only; this very bundle carries request-483.md, the whole request through its 2026-12-12 sections."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T396 (r461, 2026-12-12: a `main` lane repair's brief named `make plan-delta F=main`, which the plan steps refuse)",
+    "### T396 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T396-D1",
+     "summary": "Trace a main lane repair to its feature by the `<feature> T<n>:` subject of the commits the repair reads (ejected changes, else the alone batch's review_only commits); prefer a commit touching a red unit's crate, latest of those, else latest named.",
+     "class": "within",
+     "why": "This is the task line's first branch, 'name the feature whose task's commit the reds trace to'; the preference order only decides which traced commit is named and narrows nothing."
+    },
+    {
+     "id": "T396-D2",
+     "summary": "The STOP POINT's plan steps take fix.md's ticked-task repair form: `### T<n> repair r<m> (<why>)` plus its Approach in specs/<feature>'s plan, `make decide F=<key> T=T<n>`, `make plan-delta F=<key>`.",
+     "class": "within",
+     "why": "This is the form r461's builder used by hand and the one the task line asks the brief to name instead of F=main."
+    },
+    {
+     "id": "T396-D3",
+     "summary": "Where no commit subject names a task, the brief says how to find the feature (`git log -1 --format=%s -- <path>`) in the same form.",
+     "class": "within",
+     "why": "This is the task line's second branch, 'or a form the plan steps take'. The untraced case still gets steps that run, never F=main."
+    },
+    {
+     "id": "T396-D4",
+     "summary": "The hand-in stays `T=r<m> F=main`; only the plan steps move.",
+     "class": "within",
+     "why": "The task line reports only that the plan steps refuse F=main, not the hand-in, and the constraints name the hand-in under main as settled (465 T03, 477 T108). Leaving it alone carves nothing out of what was asked."
+    },
+    {
+     "id": "T396-D5",
+     "summary": "The change applies at review-tier builder; past it the Decisions list stands unchanged.",
+     "class": "within",
+     "why": "By the block, the plan-step STOP POINT that named `make plan-delta F=main` exists only at review-tier builder; past it the brief carries a Decisions list, not those steps, so the refused command the task line reports does not arise there. This decision restricts where the fix lands, not what it fixes."
+    },
+    {
+     "id": "T396-D6",
+     "summary": "Done when three traced cases (traced on a red crate, traced off it to a feature with no specs directory, untraced) assert the STOP POINT's words with no F=main, and the block stays under its 2,000-character cap, with builder-checks on the task crate green.",
+     "class": "within",
+     "why": "These tests only enforce the requested behavior (no F=main, plan steps that run). If the requested behavior is removed, nothing is left for them to check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)",
+    "### T415 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T415-D1",
+     "summary": "The hold-back (held::without) runs before the coverage judgment, which reads the commit staging takes rather than the merged commit.",
+     "class": "within",
+     "why": "This is the task line's own fix ('judge the commit staging actually moves to, after the hold-back') for a defect in the filing tool, filed into 477 as a follow-up (request.md l.15, l.110)."
+    },
+    {
+     "id": "T415-D2",
+     "summary": "A refusal is attributed to the hold-back when the merged commit does not have it, since the two commits differ only in the held directories.",
+     "class": "within",
+     "why": "This is a mechanism for telling the hold-back's refusals from others. It narrows nothing that was asked."
+    },
+    {
+     "id": "T415-D3",
+     "summary": "Notes and ledger files a hold-back-caused refusal names are held back with the directory and filed with it next time, and the reply names them and why. The alternative, refusing and naming them, is not chosen.",
+     "class": "within",
+     "why": "The task line offers 'hold back (or refuse naming)'. The plan picks one of the two."
+    },
+    {
+     "id": "T415-D4",
+     "summary": "Holding is done per file. A changed notes or ledger file is held whole, so other notes the filing adds to the same file wait too.",
+     "class": "within",
+     "why": "The other notes wait a filing and are then filed. That delay is a difference, not a lost item or a wrong outcome. It also feeds T415-D7, because a held file is held as the tip has it."
+    },
+    {
+     "id": "T415-D5",
+     "summary": "held::without restores a held file as staging's tip has it (update-index --cacheinfo from ls-tree), where before it read only trees.",
+     "class": "within",
+     "why": "This is the mechanism D3 needs."
+    },
+    {
+     "id": "T415-D6",
+     "summary": "Every other refusal stops the filing as before (479 T03), and there is no new setting.",
+     "class": "within",
+     "why": "It keeps the existing stop and adds nothing that was not asked for."
+    },
+    {
+     "id": "T415-D7",
+     "summary": "The commit staging actually takes once notes or ledger files are held back is not judged again (Approach 'Found and left? none', which still describes a case it leaves to the batch gate).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks to 'judge the commit staging actually moves to'. On the notes-held path that commit is never judged, so the block's 'Found and left? none' is wrong. The block itself names a refusal that can occur there: a held notes file goes back to the tip's text, which can point to a file the filing removes or renames. The block's two-case list is argued, not measured. For example, a non-note file in the filing (a task line, a plan section) that cites a note now held back would also dangle. The block hands this to 'the batch gate's own run', but that late catch is the defect T415 fixes: a coverage-red commit reaches staging and the batch is ejected (repair r471). The new hold-back opens a new route to that wrong outcome, a check passing bad work. This is a defect left, not a mere difference, and under the GM's fix-as-we-go rule (request.md l.110, 'actually done instead of only partially done') it is not carried forward. None of the three grounds holds. A further judgment is plainly possible, since the plan already runs a second one and a third costs one run only on this path. No GM words exempt this commit. Judging it does not defeat the request's purpose; it is the purpose. Fix: judge the commit staging takes after the notes and ledger are held back, and stop on any refusal there as 479 T03 does (or hold more back, by the same attribution rule). Add a red-first fixture for the removed-file case, and correct 'Found and left?'."
+    },
+    {
+     "id": "T415-D8",
+     "summary": "filed() is asserted as the one place both filing doors (make file-staged, land --file-onto-staging) judge coverage, and that sets the reach of the change.",
+     "class": "within",
+     "why": "This states where the change applies; it narrows nothing. No search space is shown for the 'one place' claim, and I cannot check it from the bundle. That is worth stating with its grep, but it does not block on its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)",
+    "### T415 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T415-D1",
+     "summary": "The hold-back (held::without) runs before the coverage judgment, which reads the commit staging actually takes rather than the merged commit.",
+     "class": "within",
+     "why": "The task line's own remedy, verbatim: 'judge the commit staging actually moves to, after the hold-back'. A finding on 477's filing tooling, filed here under FR-006."
+    },
+    {
+     "id": "T415-D2",
+     "summary": "A refusal the merged commit lacks (caused only by the hold-back) holds back the notes' and ledger's files the filing changes beside the held directory, one held::Held each, named in the reply with the refusal; the next filing files them together.",
+     "class": "within",
+     "why": "The task line offers 'hold back (or refuse naming)' a note or ledger row pointing into a held-back directory; this takes the first branch. Holding a whole changed notes file (so other notes in it wait too) delays notes, it loses none and makes no check pass bad work, so it is a design choice inside the task, not a defect left."
+    },
+    {
+     "id": "T415-D3",
+     "summary": "The commit staging takes once notes/ledger files are held back is judged again (coverage::judged, whatever the commit changes); a refusal there stops the filing with staging unmoved, pinned by a second red-first test (a tip's note pointing at a file this filing removes).",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE T415-D7 exactly: the commit staging takes is now judged, not left to the batch gate. This is the task line's 'judge the commit staging actually moves to' carried through to the final commit."
+    },
+    {
+     "id": "T415-D4",
+     "summary": "Any refusal not caused by the hold-back stops the filing as before (479 T03's coverage stop stands); no new setting.",
+     "class": "within",
+     "why": "Preserves existing protective behavior the task does not ask to change; adds nothing unrequested."
+    },
+    {
+     "id": "T415-D5",
+     "summary": "held::without restores a held FILE as staging's tip has it (update-index --cacheinfo from ls-tree), where it read only trees before.",
+     "class": "within",
+     "why": "The mechanism needed to hold back a file beside a directory; serves D2 and nothing beyond it."
+    },
+    {
+     "id": "T415-D6",
+     "summary": "Search space: filed() is the one place both filing doors judge coverage, from `grep -rn \"coverage::refusals\" rust/gate/crates/land/src`, 2026-12-12; file_from and filing both call filed().",
+     "class": "within",
+     "why": "The enumeration now carries its search space and is derived from the waist (the coverage call both doors pass through)."
+    },
+    {
+     "id": "T415-D7",
+     "summary": "Found and left: a task line or plan section citing a held note's RN- id is left as it is; no check reads RN- ids outside the notes' own check (grep stated, 2026-12-12).",
+     "class": "within",
+     "why": "A transient reference whose target note arrives with the next filing of its directory; no check passes bad work or refuses good work and no gate goes red, so by the constitution XIV definition it is a difference, not a defect, and leaving it is within what was asked. The earlier 'Found and left' that was ruled NOT LEGITIMATE (the unjudged final commit) is gone, fixed by D3."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T407-a",
+     "summary": "A builder waits on its plan review by its reply: make wait-reply FORM=plan-review OUTPUT=<output_file> REPLY=<scratch>.",
+     "class": "within",
+     "why": "The cut is a builder sleeping a fixed timer after its plan review replied; waiting on the reply itself is the fix asked."
+    },
+    {
+     "id": "T407-b",
+     "summary": "New Form::PlanReview closes on a line opening CLEAR or BLOCKED, markup and a Verdict: lead stripped by the shared verdict_opens.",
+     "class": "within",
+     "why": "The mechanism by which the wait ends when the reply lands; CLEAR/BLOCKED is what a MODE 4 reply ends with."
+    },
+    {
+     "id": "T407-c",
+     "summary": "WAIT stays unchanged as each call's backstop (468 T26's knob); STEP read every call.",
+     "class": "within",
+     "why": "Leaves an existing ceiling alone; it no longer decides when the wait ends, the reply does."
+    },
+    {
+     "id": "T407-d",
+     "summary": "Builder rules (common.md, FOREGROUND) name the reply wait whole and refuse a fixed sleep, pinned by a common.md test.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: delete the reply wait and the rule and its test have nothing to check."
+    },
+    {
+     "id": "T407-e",
+     "summary": "The brief's Long runs line names the wait in short only where a plan review stands (a fix or closing half at review-tier builder); other kinds' blocks keep their line, because the whole command ran past the 2,000-character block cap.",
+     "class": "within",
+     "why": "Blocks with no plan review have no plan-review wait to name; the full rule reaches every builder via common.md, so nothing asked is left uncovered."
+    },
+    {
+     "id": "T407-f",
+     "summary": "The CHECKS line's composition moves from builder_brief.rs to builder_brief/checks_line.rs, the change having taken builder_brief.rs past the 1,000-line bar.",
+     "class": "within",
+     "why": "A structural move to satisfy a project size check; no behavior narrowed."
+    },
+    {
+     "id": "T407-g",
+     "summary": "Makefile help line, docs/generated/make-targets.html and reviews CLAUDE.md name the new form.",
+     "class": "within",
+     "why": "Documentation of the requested form."
+    },
+    {
+     "id": "T407-h",
+     "summary": "Tests: a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands and the task crate's fix, closing-half, wait and length tests, red first.",
+     "class": "within",
+     "why": "Verification that the requested behavior happens; fails only when it is absent."
+    },
+    {
+     "id": "T407-i",
+     "summary": "Repair r474: the new index row in rust/gate/crates/task/CLAUDE.md cut from 294 to 132 bytes so the file stays under the 20,000-byte md-size bar on origin/main, develop and staging.",
+     "class": "within",
+     "why": "A repair of the lane's own gate failure (check md-size, 20,027 bytes observed); shortening a doc index row narrows nothing the GM asked and the wait behavior is untouched. Figures carry date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T379 (2026-12-10: `make arbiter-ask F=483 SUBJECT=refs-json-cascade` filed the ask, its process-fault ruling and its open tooling fix under the active 477 - every 477 tick refused until 483 T12 settled it; 477 T352 refused at check-2274 and ejected from lane-396 as r452)",
+    "### T379 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T379-remedy",
+     "summary": "Take the task line's first remedy (record the fix under the feature the ask names) and make no change for the second (a fix's ARBITER_FIX on another feature's task settling it), because fixes.rs's fix_home already searches every feature's log, shown by 483 T12's done row landing in 477's log on 2026-12-10.",
+     "class": "within",
+     "why": "The task line offers the two remedies as alternatives ('or'). The plan builds one and shows by an observed row that the other already holds. Nothing either remedy covers is dropped, and the hold on the active feature that the second cannot undo is prevented at filing."
+    },
+    {
+     "id": "T379-mechanism",
+     "summary": "make arbiter-ask passes F= on as --feature; ask_cli resolves it by directory name or number and files the owed row there, so the ruling, tooling_fix and open-fix hold land in F's arbiter.jsonl and hold only F's ticks; a REVIEW=plan ask's tasks are checked against F.",
+     "class": "within",
+     "why": "This is the first remedy itself, applied to the exact failing case (F=483 given and ignored). Checking a plan ask's tasks against F keeps the bundle and the ruling on the feature the ask names, as the remedy requires."
+    },
+    {
+     "id": "T379-refusals",
+     "summary": "Refuse a SUBJECT naming one feature with F= naming another, an F= no directory holds, and any flag other than --feature. The closed-active-feature refusal (477 T282) names F= as a third way out.",
+     "class": "within",
+     "why": "Each refusal stops an ask from being filed under a feature the asker did not name or under no real feature, which is the defect the task fixes, and it keeps the 451 T179 constraint (filed under a feature or refused). The refusal message only points to the new route. No behavior the task asked for is left out."
+    },
+    {
+     "id": "T379-unchanged-default",
+     "summary": "An ask with no F= and no feature in its SUBJECT is still filed under the active feature, as before.",
+     "class": "within",
+     "why": "The task line is about an ask given F= being filed elsewhere. It does not ask to change where an ask with no named feature goes, so leaving that path alone is the task's scope and not a carve-out from it."
+    },
+    {
+     "id": "T379-done",
+     "summary": "Done is the red-first test (filed under 483-other with its open fix there and none in the active 999-x; by directory name with REVIEW=plan; the five refusals) green and make builder-checks clean for the arbiter crate.",
+     "class": "within",
+     "why": "These are tests that enforce the requested behavior. Each case fails if the ask goes to the wrong feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T380 (an eject's untick left the ticked task's plan section archived, so its repair's re-tick was refused: 477 T363 under r450, T373 under r451, 2026-12-10)",
+    "### T380 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T380-D1",
+     "summary": "The eject's untick calls a new untick/plan.rs back() per unticked task, moving the task's archived plan sections back to the open plan",
+     "class": "within",
+     "why": "Exactly the task line's fix: 'move the plan section back to the open plan with the untick'."
+    },
+    {
+     "id": "T380-D2",
+     "summary": "Only where the tick commit took the task's own section out of the open plan (heading at the tick's parent, none at the tick); a tick that archived nothing is left alone (pinned as the control case)",
+     "class": "within",
+     "why": "Restores the open state the untick undoes; a tick that moved nothing has nothing to put back. No case the task names is excluded."
+    },
+    {
+     "id": "T380-D3",
+     "summary": "Every own section the archive holds is taken: index-named parts under plan-done.md first, then the flat plan-done.md; cut via l7r_shared archive::take_out, index and note rewritten, archive markers left in place",
+     "class": "within",
+     "why": "Covers both archive forms the defect can arise in and keeps the archive consistent; implementation of the requested move, not a narrowing."
+    },
+    {
+     "id": "T380-D4",
+     "summary": "Sections appended at the end of the open plan as the archive held them, a later edit kept, then rolled over at the md-size bar like other plan writers",
+     "class": "within",
+     "why": "Puts the section where approach::refusal reads it; the roll-over keeps the open plan inside its existing size rule. Placement differing from the original position is a difference, not a defect."
+    },
+    {
+     "id": "T380-D5",
+     "summary": "Ordering: after the box goes back, before arbiter rows reopen, all in the one revert commit staged by the untick's git add",
+     "class": "within",
+     "why": "Sequencing inside the existing untick; settles nothing the request or task left open in a narrowing direction."
+    },
+    {
+     "id": "T380-D6",
+     "summary": "Module doc's 'the archived plan section stays archived' replaced",
+     "class": "within",
+     "why": "The doc stated the defective behavior being fixed; restating it follows the fix."
+    },
+    {
+     "id": "T380-D7",
+     "summary": "Found and left: the tick's one-line plan-archive marker stays in the open plan where the section stood",
+     "class": "within",
+     "why": "Per the plan, no tool reads it for a task (run_before reads only a run at the file's end, and the restored section is appended after it), so it is a stale comment with no wrong outcome - a difference, not a defect (constitution XIV v2.36.0). The task asked for the section back, which the plan delivers in full."
+    },
+    {
+     "id": "T380-D8",
+     "summary": "Found and left: 477 T381 (index entry with no part file) and T382 (revert conflicting on the tick's archive moves) not handled here; a missing part read as holding nothing",
+     "class": "within",
+     "why": "Both are already filed as their own tasks with other roots; the task line asks for neither, and the untick tolerating a missing part means T381 does not defeat this fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T388 (make plan-delta and the tick read what a plan owes through two readers: 483 T17's tick refused on its stub's two blocks while plan-delta owed nothing, 2026-12-12)",
+    "### T388 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T388-D1 one reader",
+     "summary": "delta_keys (make plan-delta) stops reading the plan, record and plan-done.md itself and judging by its own copy; it reads through the tick's read_base and judges through owed_in, the scoping step finish (tick, push) runs.",
+     "class": "within",
+     "why": "This is the task line's ask verbatim in substance: 'plan-delta and the tick read what is owed through one reader'. It serves the request's standing purpose that the tooling's own bugs are fixed (the GM 2026-12-09 on tooling fixes) and nothing more."
+    },
+    {
+     "id": "T388-D2 missing record",
+     "summary": "A missing or unparsed plan-review record is read as {}: a first review owes every block, as before.",
+     "class": "within",
+     "why": "Preserves existing first-review behavior; adds no scope and narrows nothing."
+    },
+    {
+     "id": "T388-D3 whole-plan records",
+     "summary": "A whole-plan record (plan_sha256, no blocks, CLEAR at the plan's digest) no longer owes plan-delta a review of blocks it holds CLEAR, matching the tick, which owed none.",
+     "class": "within",
+     "why": "The direct consequence of one reader; the red-first case shows the two readers disagreed here and the plan makes plan-delta agree with the gate that actually holds ticks and pushes."
+    },
+    {
+     "id": "T388-D4 stub kept apart",
+     "summary": "The one difference kept by design (451 T462): an unwritten stub section rides in no bundle, yet its own task's tick still owes it. Instead of making the outputs identical, stale_reason now names such a held block as the task's unfilled stub ('write it, or Built here: in a host') rather than sending the reader to a plan-delta that owes nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, 'never disagree' would mean either bundling an unwritten stub for review or letting a tick pass on a section never written. The first is not possible: an unwritten section has no text for a review to judge. The second defeats the purpose of the hold, which is that a task's plan section is written before its tick. The owed-review set is now computed by one reader for both; the stub hold is a different obligation (write the section), not a review plan-delta could build, and the plan's goal (item 1) states it that way. The recorded failure, a builder sent to plan-delta and told 'no block is owed', is what the message change removes. One case, adjudicated alone."
+    },
+    {
+     "id": "T388-D5 inside.rs clause",
+     "summary": "The task line's second clause (a task built inside another's section ticks by that section, 451 T307) is not built here: it is cited as mended by 483 T27 (166c67372b, in this tree's base), and the task line itself records the NARROWED scope.",
+     "class": "within",
+     "why": "Resting on the task line's NARROWED note and the plan's citation of 483 T27 (166c67372b, in this tree's base) as having mended it (not verified in the repository, per the bundle's instruction): the clause is recorded as built by another landed commit rather than dropped, and the remaining ask is carried whole by D1."
+    },
+    {
+     "id": "T388-D6 no plan.md",
+     "summary": "plan-delta on a feature with no plan.md now owes nothing; before, a record's blocks would have been owed as removed.",
+     "class": "within",
+     "why": "The block states the change only for plan-delta; it follows from D1, since plan-delta now reads through the tick's read_base and owed_in, so whatever the shared reader owes on a feature with no plan.md, both now owe alike. That agreement is the task line's ask; the plan changes no tick behavior and adds no carve-out of its own. Resting on the plan's implication that the shared reader owes nothing there."
+    },
+    {
+     "id": "T388-D7 485 T02 left",
+     "summary": "485 T02's 'Why 9 blocks were judged and not 2' is recorded as not this root (a tree whose base lacked 485 T01's plan-review.json; both readers would agree) and left to a hand-in onto staging.",
+     "class": "within",
+     "why": "Outside T388's ask (the two-reader disagreement); the plan states why both readers would judge alike there, so it is not a known instance of this defect carried forward."
+    },
+    {
+     "id": "T388-D8 wording unchanged",
+     "summary": "The message's rule (plan-review-stale) and every other wording are unchanged; tests pinned in status/tests.rs; one landing; no pool manifests moved.",
+     "class": "within",
+     "why": "Keeps scope to the asked fix; the three tests only fail if the one-reader agreement or the stub message is absent, so they enforce the request."
     }
    ]
   }

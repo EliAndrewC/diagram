@@ -14,8 +14,10 @@
 //!
 //! Not text reverts of the tick: tasks.md moves between the tick and the eject (477 T343's kind tags did, and the reverse of
 //! fe913f3c0f's tasks.md hunk did not apply at the eject's tip 27ff9e48f4). A task whose tick or blocks cannot be found is left
-//! ticked, as before, and named `ticked` (477 T264). The archived plan section stays archived: a repair of a ticked task writes its
-//! own section (477 T342).
+//! ticked, as before, and named `ticked` (477 T264). The plan section the tick archived goes back to the open plan with the box
+//! ([`plan`], 477 T380), so the repair's re-tick finds its Approach block there.
+
+mod plan;
 
 use std::path::Path;
 
@@ -250,6 +252,7 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
         };
         let paths = touched(tree, &k)?;
         if one(tree, &dir, &k, &paths, id)? {
+            plan::back(tree, &dir, &k, id)?;
             let mine = (dir, id.to_owned());
             out.tasks.push(task.clone());
             match ticks.iter_mut().find(|(c, _, _)| *c == k) {

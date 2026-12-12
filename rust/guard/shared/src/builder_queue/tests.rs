@@ -103,6 +103,18 @@ fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
 }
 
 #[test]
+fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
+    // 485 T02: the procedure its task's line names, copied by make queue-add
+    let line =
+        "T7 fix crates=- files=docs/a.md procedure=process-decision-conversion waits=T1 note=x";
+    let q = parse(line).unwrap();
+    assert_eq!(q[0].procedure, "process-decision-conversion");
+    assert_eq!(q[0].text(), line);
+    let refused = parse("T7 fix files=- procedure=Big").unwrap_err();
+    assert!(refused.contains("`procedure=Big` is no field of an entry"));
+}
+
+#[test]
 fn an_entry_s_command_is_the_brief_it_asks_for() {
     let q = parse(QUEUE).unwrap();
     assert_eq!(

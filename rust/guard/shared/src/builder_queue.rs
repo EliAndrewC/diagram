@@ -10,7 +10,7 @@
 //! THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //!
 //! ```text
-//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 //! ```
 //!
 //! WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
@@ -111,7 +111,7 @@ pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"
 pub const SESSION: &str =
     "the coordinating session (waits=session: it runs this itself, never a builder)";
 
-const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
+const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
 /// One entry: a dispatch of `tasks` as `kind`.
@@ -143,6 +143,11 @@ pub struct Entry {
     pub alone: bool,
     /// The coordinating session runs it itself, never a builder (470 T72): it waits on [`SESSION`] until the word is edited out.
     pub session: bool,
+    // GUARD_EDIT_OK: feature 485 T02 - the procedure a task's line names, copied onto its entry (plan D1)
+    /// The procedure its task's line names (`[procedure: <name>]`, [`crate::procedure`]), copied by `make queue-add`; empty for the
+    /// default (485 T02).
+    #[serde(default)]
+    pub procedure: String,
     pub note: String,
     /// ITS NAME AMONG ITS FIRST TASK'S LINES, from 1 (451 T313's review, round 1): `make builder-brief ENTRY=` records it and
     /// `make builder-done` writes it on its `done` line, so an entry is built when a done line names it. Stable while lines stay
@@ -208,6 +213,9 @@ impl Entry {
             or_none(&self.crates),
             or_none(&self.files)
         );
+        if !self.procedure.is_empty() {
+            let _ = write!(out, " procedure={}", self.procedure);
+        }
         let mut waits = self.waits.clone();
         waits.extend(gm::word(self));
         waits.extend(lane::words(self));
@@ -293,6 +301,7 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
             "load" if value == "1" => e.load = true,
             "crates" => e.crates = waits,
             "files" => e.files = waits,
+            "procedure" if crate::procedure::is_name(value) => value.clone_into(&mut e.procedure),
             "waits"
                 if waits.iter().all(|t| {
                     is_task(t)

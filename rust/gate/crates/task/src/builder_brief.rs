@@ -85,6 +85,8 @@ struct Ask<'a> {
     sweep: bool,
     /// The procedure its task line's tag names, its opening check passed (485 T03); none for the default.
     procedure: Option<&'a Procedure>,
+    /// A `main` repair's plan steps, in the feature its reds trace to (477 T396, `traced.rs`); none for any other brief.
+    plan: Option<&'a str>,
 }
 
 /// The line of `task` in a feature's tasks, open or archived.
@@ -435,38 +437,19 @@ fn block(
     let tier = l7r_shared::tiers::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
-        format!("the plan section, `make decide`, the plan review (`make plan-delta F={key}`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.")
+        format!(
+            "{} and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.",
+            a.plan.map_or_else(
+                || format!(
+                    "the plan section, `make decide`, the plan review (`make plan-delta F={key}`)"
+                ),
+                str::to_owned
+            )
+        )
     } else {
         listed.clone()
     };
-    // TWO TIERS (451 T308; the GM 2026-11-26, docs/process/process-decisions.md "Two tiers of checking"): every kind that changes source runs
-    // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
-    // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.
-    // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
-    // half's block with every option given ran past the 2,000-character cap once it carried the hand-in line)
-    // ...and in a repair's own brief only where a red it names is coverage (464 T86, for the cap: its REPAIR line says what it mends)
-    let covers = fixing.is_none_or(|r| r.units.iter().any(|u| u.contains("cover")));
-    let repair = if a.kind == "fix" && covers {
-        " (a batch gate's coverage repair: `make crate-checks`)"
-    } else {
-        ""
-    };
-    // 464 T153: lint is NOT the builder's - BUILDER_LINT=1 is named only on a lint-repair brief, whose REPAIR line names a lint red
-    // (464 T123's default reversed). The GM for feature 462 (request.md): "any amount of time that we spend fixing lint errors in the
-    // builders affects our task throughput ..."; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea".
-    // The correctness tier reports a lint red without ejecting it (lane's snapshot::REPORTED) and the develop-to-main batch's one
-    // fix-up mends it; docs/process/audits/check-tier-checks.md (the why stays here, not in the line: the block sits at its 2,000-character cap)
-    let lint = if fixing.is_some_and(|r| r.units.iter().any(|u| u.ends_with(" lint"))) {
-        "BUILDER_LINT=1 "
-    } else {
-        ""
-    };
-    // 464 T86: the wait a check run is given, in both CHECKS lines that run one. A subagent's foreground Bash call is moved to the
-    // background at 180 s whatever its timeout (93 moves in 400 transcripts on 2026-11-29, all at 180 s, 79 asked 600000 ms), so a
-    // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
-    let wait =
-        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{wait}");
+    let (first_tier, wait) = checks_line::first_tier(a.kind, tier.at_builder(), fixing, crates);
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
@@ -699,6 +682,7 @@ pub(crate) fn hinted(
         repair: arg(9),
         sweep,
         procedure: None,
+        plan: None,
     };
     let key = builder_tree::feature_key(a.feature);
     if a.task.is_empty() || key.is_empty() || a.kind.is_empty() {
@@ -796,8 +780,14 @@ pub(crate) fn hinted(
     } else {
         None
     };
+    // 477 T396: a `main` repair's plan steps, named in the feature its reds trace to
+    let planned = repair
+        .as_ref()
+        .filter(|_| main)
+        .map(|r| traced::plan_steps(r, &clone, &common));
     let a = Ask {
         procedure: ran.as_ref(),
+        plan: planned.as_deref(),
         ..a
     };
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
@@ -926,6 +916,8 @@ pub(crate) fn hinted(
 
 mod arbiter;
 mod by_repair;
+// 477 T407: the first tier's CHECKS line and its waits
+mod checks_line;
 // 477 T410: the build half's handoff and a conversion's source notes
 mod handoffs;
 // 477 T159: a task whose line names its standing evidence of being built
@@ -937,7 +929,9 @@ mod repair_lines;
 mod repair_of;
 #[cfg(test)]
 mod tests;
+// 477 T396: a `main` repair's plan steps in the feature its reds trace to
 mod tools;
+mod traced;
 mod waits;
 
 use handoffs::{handoff_of, sources_of};

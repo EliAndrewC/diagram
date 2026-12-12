@@ -35,3 +35,7 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T10 [kind: local/tooling] 485 T03's opening check (rust/gate/crates/task/src/builder_brief/procedure.rs) accepts any file under specs/<feature>/ for a conversion; narrow it to the record paths the amended D4 names (the ident directory and the conversion's own records), red-first
       research: rendering
+- [ ] T08 [kind: docs/tooling] rust/gate/crates/checks/CLAUDE.md (19,875 bytes) and rust/gate/crates/task/CLAUDE.md (19,734 bytes) stand within 300 bytes of the 20,000-byte md-size bar, so 485 T02 could add no row for check procedures (checks/procedures.rs), task_add/procedure.rs or builder_queue/procedure.rs: split each by whole lines into a second part as rust/guard/guide/05-shared-more.md was, and add those three rows (observed 2026-12-12, method: wc -c)
+      research: rendering
+- [ ] T09 [kind: local/tooling] rust/guard/src/guards/escalation_hooks/owed/wait_tests.rs:91 a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already failed once under 485 T02's builder-checks dependents run (left 1, right 0: the ref did not hold within the 1 s L7R_WAIT_FOR_CEILING_S) and passed alone (6 of 6) - a timing flake under load; raise the test's ceiling or drive the condition without wall-clock sleep (observed 2026-12-12, method: /diagram/.git/l7r-events/rust-failed/1797109990-rust-guard-3773829.txt and a rerun)
+      research: rendering

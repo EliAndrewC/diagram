@@ -409,15 +409,16 @@ fn cli_into(
     if args.len() != 1 || title.is_empty() {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
+    let root = repo_root(cwd);
     let estimated = match regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
+        .and_then(|m| procedure::written(&m, &root, env))
         .and_then(|m| benefit(&m, performance, env))
     {
         Ok(t) => t,
         Err(refused) => return refused,
     };
     let title = estimated.as_str();
-    let root = repo_root(cwd);
     // a finding of a batch already carried as a task (468 T117): that line named, nothing written
     if let Some(refused) = carried::refusal(&root, title, env) {
         return refused;
@@ -986,6 +987,7 @@ mod id;
 pub mod in_flight;
 mod kind;
 mod parents;
+mod procedure;
 mod quick;
 mod released;
 pub mod trivial;

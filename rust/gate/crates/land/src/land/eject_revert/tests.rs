@@ -680,6 +680,7 @@ mod ledger_readers;
 mod moved;
 mod task_branch;
 mod untick;
+mod untick_plan;
 
 #[test]
 fn a_foreign_path_no_stacked_revert_touches_is_named_against_the_change() {

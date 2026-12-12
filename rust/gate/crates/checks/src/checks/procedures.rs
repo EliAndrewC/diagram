@@ -1,0 +1,40 @@
+//! Every task procedure file is whole (feature 485 T02, plan D2): each `docs/process/procedures/<name>.md` holds its three parts
+//! in order, its `replaces:` line under the first, a step in each, and a `replaces: plan review` close-out naming its recorder
+//! (`l7r_shared::procedure::check`, the one reader `make task-add`, `make queue-add` and `make builder-brief` share). `make quick`
+//! runs it, so a broken file is refused before a task's brief can carry it. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+
+use std::path::Path;
+
+use super::Outcome;
+
+pub(super) const USAGE_LOG_TOOL: &str = "check-procedures";
+const USAGE: &str = "usage: l7r-gate check procedures [ROOT]\n";
+
+/// `l7r-gate check procedures [ROOT]`.
+pub(super) fn cli(args: &[String]) -> Outcome {
+    if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
+        return Outcome::usage(USAGE);
+    }
+    let root = Path::new(args.first().map_or(".", String::as_str));
+    match l7r_shared::procedure::check(root) {
+        Ok(names) => Outcome::out(format!(
+            "check-procedures: {} procedure file(s) whole{}\n",
+            names.len(),
+            if names.is_empty() {
+                String::new()
+            } else {
+                format!(": {}", names.join(", "))
+            }
+        )),
+        Err(refused) => Outcome::refuse(
+            refused
+                .iter()
+                .map(|why| format!("check-procedures: {why}\n"))
+                .collect::<String>()
+                + &format!("check-procedures: {} file(s) refused - each line above says the fix (485 T02, plan D2)\n", refused.len()),
+        ),
+    }
+}
+
+#[cfg(test)]
+mod tests;
