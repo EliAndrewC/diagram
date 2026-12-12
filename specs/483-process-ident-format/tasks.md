@@ -32,6 +32,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
       research: rendering
+- [ ] T24 [kind: docs/tooling] the pilot's 5 remaining process-format findings (third run 2026-12-12, bundle /diagram/.git/l7r-process-format/20261212T055225Z; 12, then 16, then 5): history.md's 477 T309 entry Taken states the action not the choice (code_writes holds against an arbiter's ruling); 461 T255's log-scripts entry has no Rejected bullets for its two options; ident.json's triggers line is always-true (name this ident's own: the escapes above 10% of the last 50 landed tasks, or a held file written unseen); why.md git_discards holds an event (move to 461 T260's entry as a Rejected bullet); why.md escapes_separate repeats the card's rule text (cut) - then the session reruns process-format to HOLDS
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
