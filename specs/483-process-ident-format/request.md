@@ -138,3 +138,19 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > And yes please do those new tasks now that you've identified as needing to happen before the roll out.
 
 (the GM, 2026-12-12: the pre-roll-out tasks - close the quiz's Q7 and Q10 gaps; a comprehension quiz with scenario questions on the rules, renamed from the history quiz; the three capture rules written down; process-format's new ground measured and its stopping rule)
+
+> I think it is worth the complexity to only do it for decisions naming files changed in the batch, because we need to get that validation time down eventually, and part of that is not making it unnecessarily worse. Let's regenerate at landing with the efficiency - please add that as a task. I guess that has to go after the roll-out though, since the files in question don't exist yet.
+
+(the GM, 2026-12-12: answers 483 T09 - refs.json regenerated at landing, only for the idents whose naming files the batch changed)
+
+> Also, do your findings suggest that a quiz is necessary literally every time?  If we had so many findings from the quizzes, then that implies it is NOT safe to consider a process decision done without a quiz, unless the lessons learned from the quizzes have explained the generalized rules we need to follow in order to do things right next time.  Though even then it sounds like we don't need a sample per se - before the rollout we should convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons we believe should let someone pass a quiz, then see if it worked by measuring whether the quiz was passed.  Certainly we shoujld do some version of that before the rollout, right?
+
+(the GM, 2026-12-12: the validation trial before the roll-out - one more decision converted by the written rules alone, then quizzed; filed as 483 T33)
+
+> Okay, so going back to the findings from our quiz, what general lessons learned about how to write process decisions did we capture, and are they integrated into the general procedures for writing a process decision or the adversarial subagent reviews which validate it?
+
+(the GM, 2026-12-12; answered: not yet integrated - T29 writes them; the session adds a fourth lesson (a rule's scope and its reason), the reviewer's bundle carrying each entry's named source so drift is checkable, and a mechanical check that every task citing a rule has its history entry)
+
+## The GM on the spec-cycle's round time (2026-12-12)
+
+> why does each round take 10-12 minutes?  Can we add this to the process reviewer notes?

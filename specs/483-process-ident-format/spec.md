@@ -49,29 +49,13 @@ building anything 482's proposal names; 482's own files are not edited here.
 Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 idents wait (FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
 Amended 2026-12-10: the pilot revised to the GM's second review (US6). Out, the rollout's too: its watch for clone-era wording.
 Amended 2026-12-11: the pilot's third revision, a format review, a history quiz (US7); the clone-era watch now a check.
+Amended 2026-12-12: the decision quiz, capture rules, a stopping rule, one trial ident (US8). Out, the roll-out's: process-format's wave.
 
 ## User Scenarios & Testing
 
 ### User Story 1 - The pilot ident, restyled (Priority: P1)
 
-The GM opens `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` in the morning and finds the layout proposed for every ident, filled in for
-this one, beside a note of what was moved where.
-
-**Acceptance Scenarios**:
-
-1. **Given** the pilot's directory, **When** it is restyled, **Then** it holds (the talk-through's answer C and "The overnight
-   plan"): `CLAUDE.md`, a terse rule card opening with the ident's one-line summary word for word ("The citation summary"), then the
-   rule (1-3 sentences), enforced by (bullets), escape (when fair), and trigger; about 1-1.5 KB and never holding the rationale (answer A); `ident.json` with a `summary`; `why.md`; `history.md`; and its `measurements/`, which 484 T10 moved
-   into the folder. decision.md is gone, split into CLAUDE.md and why.md (answer C).
-2. Superseded 2026-12-09 by US5 scenario 4.
-3. Superseded 2026-12-09 by US5 scenario 9.
-4. **Given** material about this ident tracked outside its directory (the GM: "Perhaps even pull in some things that are currently
-   being tracked elsewhere"), **When** the pilot looks at the candidates the talk-through's answer D names (the ident's entry in
-   docs/process/process-decisions.md, its rows in docs/gm-rulings.md and docs/process/audits/, and the arbiter rulings that name it),
-   and a search for the ident's name over docs/, dev/ and specs/ (the spec's choice, to catch what D did not name), **Then** each is
-   either moved into the directory or pointed to from it, and the note lists each with how much exists and why it was moved or
-   pointed to (answer D: "the pilot will show ... whether moving it or pointing to it is better"); a hit in a request.md, his words,
-   is never moved.
+Its scenarios are in `spec-us1-pilot.md` (kept apart for the bar).
 
 ### User Story 2 - The summary on every citation (Priority: P1)
 
@@ -97,6 +81,10 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 
 Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend US6 where they differ.
 
+### User Story 8 - The decision quiz, the capture rules and process-format's stopping rule (Priority: P1)
+
+Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend US7.
+
 ### Edge Cases
 
 - Adding a summary to ident.json, rewriting a citation and restyling the pilot each change what the process-claims fingerprint reads
@@ -115,7 +103,7 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 
 - **FR-001**: The pilot ident is restyled to the new layout of US1 scenario 1; no other ident's files change until the GM has
   reviewed the pilot and agreed it (request.md, "The direction he gave"; 2026-12-09, "keep iterating until I like what I
-  see"): no commit of 483 before then changes another ident's directory.
+  see"): no commit of 483 before then changes another ident's directory, FR-035's trial ident excepted.
 - **FR-002**: Superseded 2026-12-09 by FR-019.
 - **FR-003**: Superseded 2026-12-09 by FR-013.
 - **FR-004**: Superseded 2026-12-09 by FR-014 and FR-015.
@@ -169,13 +157,22 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
   its two exceptions).
 - **FR-028**: A history quiz, its questions from the source (transcripts only for the pilot or as an answer's only record), a
   blind reader, a control without history.md and, on the pilot alone, one with the full source, and a separate grader, in
-  `measurements/quiz/`, run on the pilot before he decides, on a sample at the roll-out (US7 scenario 6, its exceptions).
+  `measurements/quiz/`, run on the pilot before he decides, on a sample at the roll-out unless FR-035's trial passes (US7 scenario 6, its exceptions).
 - **FR-029**: pilot.md lists each 2026-12-11 note's change; the pilot returns to the GM, FR-001 holding (US7 scenario 7).
+- **FR-030**: The decision quiz (`make decision-quiz`): about half scenario questions on the rules, keyed from outside
+  the decision; a run names its readers, a rerun the reader and grader alone, amending FR-028 (US8 scenarios 1-3, its exception).
+- **FR-031**: The pilot is edited and its quiz rerun until none is confidently wrong, Q7 and Q10 closed (US8 scenarios 4, 5).
+- **FR-032**: process-format.md and its agent hold the four capture rules, amending FR-027 (US8 scenario 5).
+- **FR-033**: process-format's pilot findings classed by new ground; its stopping rule set from them (US8 scenario 6).
+- **FR-034**: pilot.md lists each 2026-12-12 note's change, answering his questions, the quiz's need by FR-035's verdict;
+  FR-001 holds, its trial exception aside (US8 scenarios 7, 8).
+- **FR-035**: After T29-T31, one more ident is converted to the rules unquizzed, then quizzed blind; a pass drops FR-028's
+  roll-out sample; FR-001's exception (US8 scenario 9, its exceptions).
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-005): the pilot's directory holds exactly US1 scenario 1's files; no commit of 483 touches another
-  ident's directory; the note lists every block of the old decision.md as kept, rewritten or cut (SC-012), and each item US1 scenario 4 found
+  ident's directory but FR-035's trial ident; the note lists every block of the old decision.md as kept, rewritten or cut (SC-012), and each item US1 scenario 4 found
   outside the directory with how much exists and why it was moved or pointed to. FR-002's part: SC-012.
 - **SC-002** (FR-004): Superseded 2026-12-09 by SC-010.
 - **SC-003** (FR-003): Superseded 2026-12-09 by SC-009.
@@ -217,6 +214,14 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
   recorded.
 - **SC-017** (FR-028, FR-029): the pilot's quiz run holds each question's source (none history.md), the three readers' answers,
   the grader's and token counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
+- **SC-018** (FR-030): `make decision-quiz` replaces `make history-quiz`; about half the pilot's questions are scenarios,
+  keyed outside its directory; a `READERS=reader` run bundles only the reader and grader.
+- **SC-019** (FR-031): the pilot's last quiz run: none confidently wrong, Q7 and Q10 right.
+- **SC-020** (FR-032, FR-033): process-format.md and its agent hold the four capture rules and the stopping rule; every BROKEN
+  entry of the four verdicts has a class and its words.
+- **SC-021** (FR-034): pilot.md lists each 2026-12-12 note's change, answers his questions (the quiz's need too), gives both
+  figures and the trial's.
+- **SC-022** (FR-035): the plan names the trial ident with why; its quiz run is stored and judged.
 
 ## Review history
 
@@ -224,12 +229,7 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 - 2026-12-08, round 2: FAITHFUL.
 - 2026-12-08, the plan's round 1 (25a4d67abd): FAITHFUL, SC-001's last clause and SC-008 judged with the plan.
 - 2026-12-09, round 1 (8e9362c06c, D10 refs.json amendment): FAITHFUL.
-- 2026-12-10, round 1 (d910852e54, US6 second-review amendment): CHANGES REQUIRED, 3 items (D11 refuses malformed rule names;
-  SC-014 measures all four refusals; SC-014 measures history.md clone wording), applied.
-- 2026-12-10, round 2 (562e5f8309, the settlements lost off-branch): CHANGES REQUIRED, 4 items (scenario 9 session's answer
-  restored; `PROCESS:` rule lines restored, SC-014 merged; scenarios 2, 4, 8 credits restored; round 1 entry made true), applied
-  by restoring 54994cc07d and d910852e54 onto 562e5f8309.
-- 2026-12-10, round 3 (dffc8d3049, US6 second-review amendment): FAITHFUL.
+- 2026-12-10, rounds 1 to 3 (US6 second-review amendment): in `spec-2026-12-10.md`.
 
 ## Assumptions
 
