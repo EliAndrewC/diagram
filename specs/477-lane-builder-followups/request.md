@@ -118,3 +118,5 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > okay, please proceed with that overnight, I guess
 
 (the GM, 2026-12-12: T384, the pilot's repair, process-format and the quiz on the pilot, the summary, and T385)
+
+> Is your fix itself for the lane waking and not ending a turn and whatnot, is that involving updating an existing process decision in some way by adding a rule to it or otherwise making sure it's built into our process decision documentation? And in general, is this kind of task something that will automatically do that going forward?
