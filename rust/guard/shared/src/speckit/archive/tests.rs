@@ -137,6 +137,36 @@ fn plan_done_is(d: &Path, before: &[(String, String)]) -> bool {
     own(&plan_done(d)) == before
 }
 
+/// 477 T383: a tick numbers its part after the highest number the index or the disk holds, never by the count of parts. On 2026-12-12
+/// the merge f01e2e0a06 renumbered 142-T403 to 144 (a gap at 142), and the next tick, at `parts.len() + 1`, wrote 144-T407 beside
+/// it; ten numbers stood twice in 477's plan-done by then.
+#[test]
+fn a_tick_numbers_its_part_after_the_highest_held_never_by_the_count() {
+    let (_t, d) = scratch("gap");
+    fold(&d, true).unwrap();
+    let mut idx = index(&files(&d));
+    let parts = strings(&idx["parts"][PLAN_DONE]);
+    let last = parts.last().unwrap().clone();
+    assert!(last.starts_with("plan-done/009-"));
+    // the merge's renumbering: the last part moved one on, a gap left behind it
+    let moved = last.replacen("/009-", "/010-", 1);
+    std::fs::rename(d.join(DIR).join(&last), d.join(DIR).join(&moved)).unwrap();
+    let text = serde_json::to_string(&idx).unwrap().replace(&last, &moved);
+    idx = serde_json::from_str(&text).unwrap();
+    std::fs::write(d.join(INDEX), serde_json::to_string(&idx).unwrap()).unwrap();
+    // a part on disk the index does not list (477 T381's kind) is a number taken too
+    std::fs::write(d.join(DIR).join("plan-done/011-T98-T98.md"), "stray\n").unwrap();
+    std::fs::write(
+        d.join(PLAN_DONE),
+        "# 999-scratch - the plan's finished sections\n\n### T11 (late)\n\nlate\n",
+    )
+    .unwrap();
+    let written = fold(&d, false).unwrap();
+    assert_eq!(written, ["archive/plan-done/012-T11-T11.md"]);
+    let head = std::fs::read_to_string(d.join(DIR).join("plan-done/012-T11-T11.md")).unwrap();
+    assert!(head.contains(", part 12 (T11 to T11)"), "{head}");
+}
+
 #[test]
 fn a_tail_written_after_the_split_is_folded_into_new_parts_and_read_with_them() {
     let (_t, d) = scratch("tail");

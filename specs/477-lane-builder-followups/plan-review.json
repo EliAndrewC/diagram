@@ -3345,6 +3345,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T383 (ten part numbers stood twice in 477's archive/plan-done of 117 files, observed 2026-12-10, method: T373's repair r451's listing of the archive)": {
+   "sha256": "43c833fbb8f1c874c2c69d48b482c068bd509fd8f7846592c458ebd858cef0b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T383 Approach (checklist part A)": {
+   "sha256": "3ad6a3c4c40fe287d8e782cff7c8a5768de84830ef354a2a427b736cd33dfff6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10727,6 +10739,46 @@
      "summary": "Found and left: the working-tree resolver's own listed-over-merged test leaves a twice-archived task's box twice when the incoming side added no part; not fixed in T372, filed as T428 to land before T347",
      "class": "within",
      "why": "T372 was asked to fix the fast track's merge (task line), not the working-tree resolver, so leaving the resolver's pre-existing defect to its own task narrows nothing T372 was asked. It is a real defect (a wrong outcome: a box twice), and per the block it is filed as T428 with an ordering, not dropped. This ruling rests on that filing as the block states it; T428 is not in the bundle. The fix-before-the-next-step rule is written for a port's steps, and T372 is not a port step, so it does not reach this task. T372's own goal on the fast track is met: item 7 avoids the same misreading."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T383 (ten part numbers stood twice in 477's archive/plan-done of 117 files, observed 2026-12-10, method: T373's repair r451's listing of the archive)",
+    "### T383 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T383-D1",
+     "summary": "The tick numbers a new part after the highest number held, in the index or among the record's files on disk, in place of parts.len()+1.",
+     "class": "within",
+     "why": "Fixes the cause the finding asks for (a tick reusing a number already taken); the task line names 'make the tick's numbering read the files on disk' as a remedy, and the request files findings on this tooling into 477."
+    },
+    {
+     "id": "T383-D2",
+     "summary": "The merge's own renaming (merge.rs, numbered after the highest either side holds) is left unchanged.",
+     "class": "within",
+     "why": "The plan shows the merge already numbers correctly; the reuse came from the tick counting parts after a gap. Leaving correct code alone narrows nothing."
+    },
+    {
+     "id": "T383-D3",
+     "summary": "The duplicated numbers already in plan-done (ten numbers, twenty files) are not renamed; only the cause is fixed.",
+     "class": "within",
+     "why": "The task line offers 'renumber OR make the tick's numbering read the files on disk' and the plan takes the second. Tools find a part through the index alone, so no lookup fails: two files sharing a number in a finished-sections archive no review reads (FR-044) is a difference from convention, not a wrong outcome under the defect definition, so it is not a defect left. Renaming would also rewrite the index T381 is changing in the same archive."
+    },
+    {
+     "id": "T383-D4",
+     "summary": "The root cause of T381's lost part (merge 1c5a609aa4 losing 097-T343) is reported here and its index check left to T381.",
+     "class": "within",
+     "why": "Hand-off to the task that owns that check, not a defect dropped: T381 is open and builds it."
+    },
+    {
+     "id": "T383-D5",
+     "summary": "Done is a red-first test (gap plus a stray file on disk, tick writes 012 not 010) and builder-checks clean on rust/guard/shared; one landing; independent of T381.",
+     "class": "within",
+     "why": "Verification of exactly the fix asked for; enforcement of the request, not added scope."
     }
    ]
   }

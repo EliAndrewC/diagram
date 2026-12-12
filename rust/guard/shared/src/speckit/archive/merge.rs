@@ -1,6 +1,6 @@
 //! THE ARCHIVE'S MERGE RULE (464 T133): two ticks on two branches each number their new parts after the parts they see
-//! ([`super::place`]: `parts.len() + 1`), so both make the same sequence number - their files apart (`093-T240-T240.md`,
-//! `093-T92-T92.md`), the index and the note conflicting. Resolved here, for a merge or a pick stopped on a feature's
+//! ([`super::place`]: after the highest number either holds, 477 T383), so both make the same sequence number - their files
+//! apart (`093-T240-T240.md`, `093-T92-T92.md`), the index and the note conflicting. Resolved here, for a merge or a pick stopped on a feature's
 //! `archive/index.json` or `archive/INDEX.md`: the INCOMING side's parts (stage 3 - `origin/main` in every merge of main: the handout's
 //! base, the take into `staging`, the lane's prefix, the pulls) keep their names, since main has published them; each part the
 //! stopped side (stage 2) added, in a record where the incoming side added parts too, is renamed (`git mv`) to the next sequence
@@ -60,8 +60,9 @@ fn record_of(part: &str) -> &'static str {
         .unwrap_or(super::TASKS_DONE)
 }
 
-/// A part's sequence number (`tasks-done/093-T92-T92.md` -> 93), 0 for a name with none.
-fn seq(part: &str) -> usize {
+/// A part's sequence number (`tasks-done/093-T92-T92.md` -> 93), 0 for a name with none; a tick numbers its parts after the highest
+/// (477 T383).
+pub(super) fn seq(part: &str) -> usize {
     part.rsplit('/')
         .next()
         .and_then(|f| f.split('-').next())
