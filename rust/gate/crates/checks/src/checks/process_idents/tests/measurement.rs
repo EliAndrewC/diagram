@@ -109,7 +109,7 @@ fn a_value_whose_code_cannot_be_read_is_judged_by_its_history_alone() {
     refs(&root);
     passes(&root);
     let mut v: serde_json::Value = serde_json::from_str(&new_json()).unwrap();
-    v["values"] = serde_json::json!([{"name": "CAP", "value": 4, "date": "2026-12-07", "measurement": null, "at": "no colon"}, {"name": "CAP"}]);
+    v["values"] = serde_json::json!([{"name": "CAP", "value": 4, "date": "2026-12-07", "measurement": null, "at": "no colon"}, {"name": "CAP"}, {"measurement": 9}]);
     put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &v.to_string());
     refs(&root);
     let out = run(&root, &[]);

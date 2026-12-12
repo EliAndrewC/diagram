@@ -14,8 +14,8 @@ use super::Ctx;
 use crate::protocol::Answer;
 
 /// The notice of the rewrite.
-pub(super) const WAITER: &str = "This conditional wait was BACKGROUNDED for you (run_in_background): its notice wakes you when its \
-condition holds - at once if it already does. Spend the turn on the next thing.";
+pub(super) const WAITER: &str = "Your conditional wait was backgrounded (run_in_background); a notice wakes you when its condition \
+holds, at once if it already does.";
 
 /// A `WHEN=` word's value: double-quoted, single-quoted or bare.
 static WHEN: LazyLock<Regex> = LazyLock::new(|| {

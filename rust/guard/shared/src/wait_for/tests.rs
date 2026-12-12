@@ -7,7 +7,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{holds, knobs, parse, row_holds, wait, Cond, Ended, MAIN};
+use super::{holds, knobs, parse, row_holds, run, wait, Cond, Ended, MAIN};
 use crate::tempdir::TempDir;
 
 fn git(repo: &Path, args: &[&str]) -> String {
@@ -71,6 +71,7 @@ fn each_form_parses_and_anything_else_is_no_condition() {
             commit: "1f4f7bdfe5".into()
         }
     );
+    assert_eq!(r.to_string(), "ref:develop 1f4f7bdfe5");
     assert_eq!(
         parse("batch:lane-423").unwrap().unwrap().to_string(),
         "batch:lane-423"
@@ -262,13 +263,6 @@ fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling()
     let clock = Cell::new(1000u64);
     let slept = Cell::new(0u32);
     let now = || clock.get();
-    let never = |_: u64| panic!("slept on a condition that held at once");
-    // already holding: at once, no sleep
-    let ended = wait(&common, &cond, (15, 60), &now, &never);
-    let at_once = matches!(ended, Ended::Holds { at_once: true, .. });
-    assert!(at_once, "{ended:?}");
-    // not yet: it comes on the third reading after the start
-    set(&tree, "refs/heads/develop", &a);
     let tick = |s: u64| {
         clock.set(clock.get() + s);
         slept.set(slept.get() + 1);
@@ -276,6 +270,13 @@ fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling()
             set(&tree, "refs/heads/develop", &b);
         }
     };
+    // already holding: at once, no sleep
+    let ended = wait(&common, &cond, (15, 60), &now, &tick);
+    let at_once = matches!(ended, Ended::Holds { at_once: true, .. });
+    assert!(at_once, "{ended:?}");
+    assert_eq!(slept.get(), 0);
+    // not yet: it comes on the third reading after the start
+    set(&tree, "refs/heads/develop", &a);
     let ended = wait(&common, &cond, (15, 0), &now, &tick);
     let later = matches!(ended, Ended::Holds { at_once: false, .. });
     assert!(later, "{ended:?}");
@@ -284,19 +285,25 @@ fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling()
     set(&tree, "refs/heads/develop", &a);
     let start = clock.get();
     let ended = wait(&common, &cond, (0, 5), &now, &|s| {
-        clock.set(clock.get() + s)
+        clock.set(clock.get() + s);
     });
     assert_eq!(ended, Ended::Ceiling(5));
     assert_eq!(clock.get() - start, 5);
     // unreadable at its start
     let unknown = Cond::Ref {
         name: "nowhere".into(),
-        commit: b,
+        commit: b.clone(),
     };
+    slept.set(0);
     assert!(matches!(
-        wait(&common, &unknown, (1, 1), &now, &never),
+        wait(&common, &unknown, (1, 1), &now, &tick),
         Ended::Unreadable(_)
     ));
+    assert_eq!(slept.get(), 0);
+    // a git that cannot start reads as no exit code, its error said
+    let (code, out, err) = run("/nonexistent/l7r-git", &common, &["--version"]);
+    assert_eq!((code, out.as_str()), (None, ""));
+    assert!(!err.is_empty());
 }
 
 #[test]

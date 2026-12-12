@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::super::{judge, Ctx};
 use super::WAITER;
@@ -26,7 +26,7 @@ fn run(cmd: &str, background: bool) -> Vec<Answer> {
         cmd: cmd.to_owned(),
         scan: strip_quotes(&strip_heredocs(cmd)),
         lib: PathBuf::from("/lib"),
-        minute: || 0,
+        minute: super::super::local_minute,
     })
 }
 
@@ -39,15 +39,11 @@ fn a_foreground_wait_is_backgrounded_and_told() {
         "make owe NOTE=x WHEN='ref:develop 1f4f7bdfe5'",
         "make owe NOTE=x WHEN=batch:lane-423",
     ] {
-        let a = run(cmd, false);
-        let [Answer::Rewrite(ti), Answer::Notice(said)] = &a[..] else {
-            panic!("{cmd}: {a:?}");
-        };
-        assert_eq!(ti["run_in_background"], Value::Bool(true), "{cmd}");
-        assert_eq!(ti["command"], cmd, "{cmd}");
-        assert_eq!(said, WAITER);
+        let ti = json!({"command": cmd, "run_in_background": true});
+        let told = vec![Answer::Rewrite(ti), Answer::Notice(WAITER.to_owned())];
+        assert_eq!(run(cmd, false), told, "{cmd}");
     }
-    assert!(WAITER.contains("BACKGROUNDED") && WAITER.len() <= 200);
+    assert!(WAITER.contains("backgrounded") && WAITER.len() <= 200);
 }
 
 #[test]

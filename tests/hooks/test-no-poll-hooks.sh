@@ -55,7 +55,7 @@ bgcheck() { # label, expected, command, background(1|0)
 backgrounded() { # label, command
   local out; out=$(bgrun "$2" 0 2>/dev/null); local rc=$?
   local flag; flag=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.run_in_background // empty' 2>/dev/null)
-  if [ "$rc" -eq 0 ] && [ "$flag" = "true" ] && seen out -q "BACKGROUNDED"; then
+  if [ "$rc" -eq 0 ] && [ "$flag" = "true" ] && seen out -qi "backgrounded"; then
     echo "  ok      $1"; PASS=$((PASS+1))
   else
     echo "  FAIL    $1 (rc=$rc, run_in_background='${flag:-<unset>}')"; FAIL=$((FAIL+1))
