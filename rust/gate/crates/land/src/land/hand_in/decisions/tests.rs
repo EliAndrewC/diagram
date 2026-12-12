@@ -54,7 +54,7 @@ fn a_list_is_a_decisions_line_and_an_item_or_words_on_its_own_line() {
 
 #[test]
 fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_accepted() {
-    for tier in [None, Some("develop-to-main"), Some("staged-to-develop")] {
+    for tier in [None, Some("develop-to-main")] {
         let t = tree(tier);
         assert_eq!(refusal(&asked(t.path(), LISTED, "fix")), None);
         let why = refusal(&asked(t.path(), "461 T171: the knob\n", "fix")).unwrap();
@@ -94,7 +94,7 @@ fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
         brief("461 T08", None, after),
         // T10 briefed at builder, then again past it: the later brief decides
         brief("461 T10", Some("builder"), after),
-        brief("461 T10,T11", Some("staged-to-develop"), after),
+        brief("461 T10,T11", Some("develop-to-main"), after),
         // T12's only brief is another feature's
         brief("462 T12", Some("builder"), after),
     ]

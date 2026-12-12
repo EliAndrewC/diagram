@@ -51,6 +51,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T54 [kind: mechanism/tooling] make tick's wording-only check (rust/gate/crates/task/src/wording.rs changed_in_what_runs) reads every non-merge commit on HEAD since the task's make task-start (git rev-list --since), so in a lane batch a started wording-only task is refused for any other task's hand-in committed after its start; read the task's own hand-in commit (its done line on the pool log) in place of the window (seen 2026-12-12 by 483 T49, reading the code)
       research: rendering
+- [ ] T55 [kind: structural/tooling] Wire a staged-to-develop tier review into the correctness tier's check batch (rust/gate/crates/lane/src/runner/check.rs), as runner/run/snapshot/review.rs asks it at develop-to-main (owed line, gate beside, fix-up check, spent), plus plan.rs tier_review_owed_for's push refusal - then let review-tier take staged-to-develop again (refused by 483 T51: no tier asked its review)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

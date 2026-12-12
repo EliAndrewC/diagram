@@ -148,13 +148,11 @@ fn past_the_builder_review_tier_no_section_is_owed() {
         asks.set(asks.get() + 1);
         (0, String::new())
     };
-    for record in [
+    put(
+        &w.tree.join("docs/settings/switches.json"),
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
-        "{\"review-tier\": {\"state\": \"staged-to-develop\"}}\n",
-    ] {
-        put(&w.tree.join("docs/settings/switches.json"), record);
-        assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    }
+    );
+    assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
     std::fs::remove_file(w.tree.join("docs/settings/switches.json")).unwrap();
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
     // the one ask is this line's own: no case above asked the gate

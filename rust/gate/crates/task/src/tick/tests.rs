@@ -759,12 +759,10 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
             .refusal
     };
     assert!(asked().contains("plan decisions have no current CLEAR review"));
-    for tier in ["develop-to-main", "staged-to-develop"] {
-        crate::tests::at_tier(&root, tier);
-        let got = asked();
-        let asks = got.contains("CLEAR review") || got.contains("Approach");
-        assert!(!asks, "{got}");
-    }
+    crate::tests::at_tier(&root, "develop-to-main");
+    let got = asked();
+    let asks = got.contains("CLEAR review") || got.contains("Approach");
+    assert!(!asks, "{got}");
 }
 
 /// 461 T136, plan D21 step 3's rule (i): a task whose newest hand-in the lane's log reads ejected is not ticked; a later hand-in of

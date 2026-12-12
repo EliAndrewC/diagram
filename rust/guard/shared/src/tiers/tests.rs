@@ -342,6 +342,25 @@ fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_secon
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
 }
 
+/// 483 T51, RED FIRST: no tier asks a review at `staged-to-develop` - the snapshot batch asks it at develop-to-main alone
+/// (`runner::run::snapshot::review::asked_here`), the check batch at none, and a builder past `builder` writes no plan section - so
+/// the value is refused when set, and a record holding it reads `builder`, the stricter reading; its wiring is 483 T55.
+#[test]
+fn staged_to_develop_is_refused_until_a_tier_asks_its_review() {
+    let (t, common) = recorded("tiers-staged-review", &json!({}));
+    let err = set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap_err();
+    let said = "review-tier takes builder, develop-to-main, not \"staged-to-develop\"";
+    assert!(err.starts_with(said), "{err}");
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    assert!(knob(REVIEW_TIER).unwrap().sets.contains("483 T55"));
+    write(
+        t.path(),
+        &json!({REVIEW_TIER: {"state": "staged-to-develop"}}).to_string(),
+    );
+    assert!(review_tier(&common).is_err());
+    assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
+}
+
 #[test]
 fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read(
 ) {
@@ -350,7 +369,6 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     assert_eq!(review_tier_at(t.path()), ReviewTier::DevelopToMain);
     for (word, tier) in [
         ("builder", ReviewTier::Builder),
-        ("staged-to-develop", ReviewTier::StagedToDevelop),
         ("develop-to-main", ReviewTier::DevelopToMain),
     ] {
         write(t.path(), &json!({REVIEW_TIER: {"state": word}}).to_string());
@@ -365,7 +383,7 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     );
     assert!(review_tier(&common)
         .unwrap_err()
-        .contains("review-tier takes builder, staged-to-develop, develop-to-main"));
+        .contains("review-tier takes builder, develop-to-main"));
     assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
     // no git directory above: the default, as a missing record
     assert_eq!(review_tier_at(Path::new("/")), ReviewTier::DevelopToMain);

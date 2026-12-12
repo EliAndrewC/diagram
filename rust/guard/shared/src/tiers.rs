@@ -150,9 +150,12 @@ pub const KNOBS: [Knob; 16] = [
     // FR-012 as amended 2026-11-28 (late evening); the GM: "I agree that develop to main is the correct place to put this"
     Knob {
         name: REVIEW_TIER,
-        takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
+        // 483 T51: `staged-to-develop` refused - no tier asked its review (the snapshot batch asks at develop-to-main alone, the
+        // check batch at none), so a builder past `builder` went unreviewed; its wiring is 483 T55. PROCESS: `BUILDER_PRE_REVIEW` -
+        // the knob's two values left, each asking a review
+        takes: Takes::Words(&["builder", "develop-to-main"]),
         default: "develop-to-main",
-        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at that tier's run",
+        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the landing tier's run (develop-to-main); staged-to-develop is refused until the correctness tier asks a review (483 T55)",
     },
     // 461 T161: a running session cannot raise an environment knob for its hooks, so the count is recorded; its default is the
     // settled count, `builder_queue::BUILDERS` (and `builder_pool::CAP`), both 4 - a test pins the three equal
@@ -409,8 +412,6 @@ pub enum ReviewTier {
     /// `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
     /// process before the amendment.
     Builder,
-    /// `staged-to-develop`: nothing of the review is a builder's; it is batched at the correctness tier's run.
-    StagedToDevelop,
     /// `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
     DevelopToMain,
 }
@@ -427,7 +428,6 @@ impl ReviewTier {
     pub fn word(self) -> &'static str {
         match self {
             Self::Builder => "builder",
-            Self::StagedToDevelop => "staged-to-develop",
             Self::DevelopToMain => "develop-to-main",
         }
     }
@@ -440,7 +440,6 @@ impl ReviewTier {
 pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
         "builder" => ReviewTier::Builder,
-        "staged-to-develop" => ReviewTier::StagedToDevelop,
         _ => ReviewTier::DevelopToMain,
     })
 }
