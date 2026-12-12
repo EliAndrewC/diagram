@@ -125,10 +125,8 @@ pub(super) fn of(v: &Value) -> Option<Run> {
             .unwrap_or_default(),
         joined: words("joined"),
         cap: r["cap"].as_u64().unwrap_or_default(),
-        lifted: r["lifted"]["reason"].as_str().map(|reason| super::Pause {
-            reason: reason.to_owned(),
-            utc: r["lifted"]["utc"].as_str().unwrap_or_default().to_owned(),
-        }),
+        // 477 T401: the pause kept whole, a soft cap's record with it
+        lifted: super::pause_of(&r["lifted"]),
         kind: words_by(r, "kind"),
         counted: words_by(r, "counted"),
     })
@@ -138,7 +136,7 @@ pub(super) fn of(v: &Value) -> Option<Run> {
 pub(super) fn value(r: &Run) -> Value {
     json!({"tasks": r.tasks, "reason": r.reason, "utc": r.utc, "follow": r.follow, "depth": r.depth, "joined": r.joined,
         "cap": r.cap, "kind": r.kind, "counted": r.counted,
-        "lifted": r.lifted.as_ref().map(|z| json!({"reason": z.reason, "utc": z.utc}))})
+        "lifted": r.lifted.as_ref().map(super::pause_value)})
 }
 
 /// The run standing under `common`, if any.

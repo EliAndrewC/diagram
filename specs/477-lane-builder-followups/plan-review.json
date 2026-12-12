@@ -3069,7 +3069,7 @@
    "declared": "spec-fidelity"
   },
   "### T401 Approach (checklist part A)": {
-   "sha256": "8f3d9492e91c6e5ac44c3ef94fcfd1f9313cad91f61a135e8083e9f903fbe1e5",
+   "sha256": "560137a3e158744f43d46fc45b78e23fc470d0e784c1e48ff04d0186bb9de295",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -8974,6 +8974,57 @@
      "summary": "found and left: a soft cap's pause does not lift on the week's reset; filed as T404, ordered after T401",
      "class": "within",
      "why": "The task line and the brief ask for a lift on the GM raising the cap. A reset is a second trigger outside this task's ask. It is filed and ordered to land next, not dropped, and T401 leaves nothing of what it was asked undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T401 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A soft-cap pause records the cap it was made at and lifts itself, said once, when the GM raises that account's cap above it; a pause the GM made stands until make pool-resume",
+     "class": "within",
+     "why": "Exactly the defect the task line names (a soft-cap pause not lifted when the GM raises the cap, he having raised it as asked 2026-12-10) and its fix; the GM's own pause is untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "~/.claude/hooks/usage_cap.py and its state are read, never written; new settings carry a PROCESS: citation",
+     "class": "within",
+     "why": "A constraint on how the fix is built, removing nothing the request or task asks for."
+    },
+    {
+     "id": "D3",
+     "summary": "The standing 2026-12-10T00:18:39Z pause is resumed by the session at landing, recorded; done when make pool-hold lists no pause",
+     "class": "within",
+     "why": "The round-1 finding (D3b) was answered in round 2 and the text is unchanged: the named defect's own pause is cleared, not classed with the GM's stop."
+    },
+    {
+     "id": "D4",
+     "summary": "Order after 477 T400, before T404; one landing; exits and done-measures as stated",
+     "class": "within",
+     "why": "Scheduling and verification of the requested fix only."
+    },
+    {
+     "id": "D5",
+     "summary": "A soft cap's pause not lifting at its week's reset is left, filed as T404 to land after T401",
+     "class": "within",
+     "why": "Unchanged from the CLEAR round; a second trigger the task line does not name, filed into 477 rather than dropped (FR-006)."
+    },
+    {
+     "id": "D6",
+     "summary": "Repair r468: an audit entry docs/process/audits/soft-cap-pause-lift.md covering the new constant DEFAULT_CAP (unmeasured, first audit and falsifier named) so the push-check passes; the guide row T401 added shortened to bring rust/guard/guide/02-shared.md under its 20,000-byte bar",
+     "class": "within",
+     "why": "Both make the requested fix pass the project's standing checks; neither adds behavior or narrows the fix. Figures carry one-shot labels (observed 2026-12-12, method named)."
+    },
+    {
+     "id": "D7",
+     "summary": "The staged hand-in's audit-register delta check cleared T401 though a replay refuses DEFAULT_CAP; not fixed here, filed as T406 to land after T401",
+     "class": "within",
+     "why": "A fault found in another component (land/hand_in/audit_register.rs), outside this task's files; filed into 477 as a finding per FR-006, not left unrecorded and not an exception to anything T401 was asked to do."
     }
    ]
   }

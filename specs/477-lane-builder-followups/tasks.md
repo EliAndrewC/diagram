@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T405 [kind: local/tooling] the no-poll notice for a backgrounded conditional wait (477 T397, key cd591f2bc3ef339e) failed message-check on BREVITY: cut 'Spend the turn on the next thing.' - its wording: 'Your conditional wait was backgrounded (run_in_background); a notice wakes you when its condition holds, at once if it already does.'
       research: rendering
+- [ ] T406 [kind: mechanism/tooling] the staged hand-in's audit-register delta check (474 T40, rust/gate/crates/land/src/land/hand_in/audit_register.rs) let 477 T401 through: its builder-done at 2026-12-12T17:07:58Z (builder-pool.log, base staged, commit 4f10ca6fd7) handed in, yet l7r-gate check audit-register --range 15a612a074 4f10ca6fd7 refuses the new numeric constant DEFAULT_CAP (rust/guard/shared/src/pool_hold/soft_cap.rs) and the lane's push-checks refused batch lane-429 on it (r468, ejected) - find why the hand-in's run cleared it (its base, its tool, or its tree read) and pin it with a hand-in test that refuses a new threshold constant
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

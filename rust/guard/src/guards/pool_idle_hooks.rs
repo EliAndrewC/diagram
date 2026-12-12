@@ -35,6 +35,9 @@
 //! by the pool or hold rule, the pass recorded (`pool-paused`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
 //! 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
 //! The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
+// GUARD_EDIT_OK: feature 477 T401 - the module's doc: a soft cap's pause lifted at the Stop once its cap passes its usage
+//! A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
+//! and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
 //!
 //! A REFUSED BASE (470 T108; `shared::base_refused`): where `make builder-tree` recorded that `origin/main` does not merge onto
 //! `develop`'s tip and both tips are unchanged, every handout at `develop` would be refused, so a free tree and a pick that must
@@ -307,26 +310,6 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
     Some(why.trim_matches(['"', '\'']).to_owned())
 }
 
-// GUARD_EDIT_OK: feature 468 T140 - the pool's pause (make pool-pause): the pool, lane and hold rules say nothing while it stands, recorded; the handover rule still holds
-/// The pool's pause standing under the coordinator's `clone` (none for a subagent), its pass recorded.
-fn paused(event: &Event, session: &Session, clone: Option<&Path>) -> Option<pool_hold::Pause> {
-    let coordinator = field(&event.input, "agent_id").is_empty();
-    let paused = clone
-        .filter(|_| coordinator)
-        .and_then(|c| pool_hold::paused(&common_of(c)));
-    if let Some(z) = &paused {
-        fire(
-            "pool-idle",
-            "passed",
-            &z.reason,
-            "pool-paused",
-            &event.input,
-            session,
-        );
-    }
-    paused
-}
-
 /// The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
 /// outgrew clippy's line bar: lane-161's fix-up r210.)
 fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
@@ -368,7 +351,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         answers.extend(amending::decide(event, session));
         return answers;
     }
-    let paused = paused(event, session, clone);
+    // GUARD_EDIT_OK: feature 477 T401 - the pause read in its own module, a soft cap's lifted there once its cap passes its usage
+    let (paused, lifted) = paused::read(event, session, clone);
     // GUARD_EDIT_OK: feature 477 T400 - the pause silences the pool and hold rules alone (each quiet with no clone); the lane rule reads it
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
@@ -469,6 +453,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(one) = named.filter(|_| !block.is_empty()) {
         let _ = writeln!(block, "{one}");
     }
+    // GUARD_EDIT_OK: feature 477 T401 - a soft cap's pause lifted this Stop ends its block, else is printed
+    let lifted = lifted.filter(|one| block.is_empty() || writeln!(block, "{one}").is_err());
     // GUARD_EDIT_OK: feature 470 T108 - the wait named once a pair of tips (printed: a passing Stop's line forces no turn)
     let wait = waits_once(&event.input, &said).map(Answer::Print);
     // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading left to the process's exit, its decisions unchanged
@@ -479,6 +465,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .then_some(Answer::StopBlock(block))
         .into_iter()
         .chain(wait)
+        .chain(lifted.map(Answer::Print))
         .collect()
 }
 
@@ -773,6 +760,8 @@ pub(crate) use lane::{lane_refusal, Lane};
 // GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
 mod handover;
 use handover::note_stop;
+// GUARD_EDIT_OK: feature 477 T401 - the pause's reading, its own module, the soft cap's lift beside it
+mod paused;
 
 #[cfg(test)]
 mod tests;
