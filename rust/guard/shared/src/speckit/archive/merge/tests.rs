@@ -508,3 +508,71 @@ fn a_same_name_part_with_nothing_ticked_twice_is_split_out_whole() {
     assert!(moved.starts_with("# 461-x - tasks-done.md, part 3 ("));
     assert!(moved.ends_with("- [x] T5 ticked\n"));
 }
+
+/// 477 T381: a part the base held and one side renamed away (an earlier merge's renumbering) leaves the merged index; the side that
+/// still holds it unchanged does not bring it back. WHY: merge 1c5a609aa4 kept `plan-done/097-T343-T343.md`, which staging had
+/// renamed to 099 (then 102), in 477's index from the clone's side, a part with no file.
+#[test]
+fn a_part_one_side_renamed_away_leaves_the_merged_index() {
+    let (p96, p97, p98) = (
+        "plan-done/096-T151-T151.md",
+        "plan-done/097-T343-T343.md",
+        "plan-done/098-T151-T151.md",
+    );
+    let (p97b, p99) = ("plan-done/097-T342-T342.md", "plan-done/099-T343-T343.md");
+    let base = json!({
+        "parts": {"plan-done.md": [p96, p97]},
+        "tasks": {"plan-done.md": {"T151": [p96], "T343": [p97]}}
+    });
+    // the stopped side took main's 097 and renamed its own 097 to 099
+    let ours = json!({
+        "parts": {"plan-done.md": [p96, p97b, p99]},
+        "tasks": {"plan-done.md": {"T151": [p96], "T342": [p97b], "T343": [p99]}}
+    });
+    // the incoming side kept 097 as the base had it and added 098
+    let theirs = json!({
+        "parts": {"plan-done.md": [p96, p97, p98]},
+        "tasks": {"plan-done.md": {"T151": [p96, p98], "T343": [p97]}}
+    });
+    let (out, renamed, _) = merged(&base, &ours, &theirs);
+    let (to97, to99) = (&renamed[p97b], &renamed[p99]);
+    assert_eq!(out["parts"]["plan-done.md"], json!([p96, p98, to97, to99]));
+    assert_eq!(out["tasks"]["plan-done.md"]["T343"], json!([to99]));
+    // the other way about: the incoming side renamed the base's part away, and the stopped side's index still names it
+    let (out, _, _) = merged(&base, &theirs, &ours);
+    assert_eq!(
+        out["parts"]["plan-done.md"],
+        json!([p96, p97b, p99, "plan-done/100-T151-T151.md"])
+    );
+    assert_eq!(out["tasks"]["plan-done.md"]["T343"], json!([p99]));
+}
+
+/// 477 T381: a part one side dropped with its task (an eject's untick, 477 T380) takes the task's entry with it, whichever side
+/// dropped it; an entry naming no part to begin with stands.
+#[test]
+fn a_part_one_side_dropped_with_its_task_takes_the_tasks_entry_with_it() {
+    let (p1, p2, p3) = (
+        "tasks-done/001-T1-T1.md",
+        "tasks-done/002-T2-T2.md",
+        "tasks-done/003-T3-T3.md",
+    );
+    let base = json!({
+        "parts": {"tasks-done.md": [p1, p2]},
+        "tasks": {"tasks-done.md": {"T0": [], "T1": [p1], "T2": [p2]}}
+    });
+    let ejected = json!({
+        "parts": {"tasks-done.md": [p1]},
+        "tasks": {"tasks-done.md": {"T0": [], "T1": [p1]}}
+    });
+    let ticked = json!({
+        "parts": {"tasks-done.md": [p1, p2, p3]},
+        "tasks": {"tasks-done.md": {"T0": [], "T1": [p1], "T2": [p2], "T3": [p3]}}
+    });
+    for (ours, theirs) in [(&ejected, &ticked), (&ticked, &ejected)] {
+        let (out, _, _) = merged(&base, ours, theirs);
+        assert_eq!(out["parts"]["tasks-done.md"], json!([p1, p3]));
+        let tasks = out["tasks"]["tasks-done.md"].as_object().unwrap();
+        assert_eq!(tasks.keys().collect::<Vec<_>>(), ["T0", "T1", "T3"]);
+        assert_eq!(tasks["T0"], json!([]));
+    }
+}

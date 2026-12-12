@@ -7,7 +7,8 @@
 //! Check 1 is a measured figure with no pointer to the research; check 2 a withdrawn figure still standing anywhere in the tree (the reach is the
 //! tree, feature 236's amendment: *"You should do the tree wide scan instead of leaving this half done"*); check 3 an orphaned
 //! requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
-//! numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines.
+//! numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
+//! archive index entry with no file (477 T381).
 //!
 //! Checks 1, 3, 4 and 7 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
 
@@ -424,6 +425,55 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     bad
 }
 
+/// Check 8's fix for an archive index entry with no file (477 T381).
+const NO_PART: &str = "- a merge kept a part one side had renamed or removed (477 T381) - remove the name from the index's `parts` and from every task's list (a task left with none goes too), and its row's count in archive/INDEX.md";
+
+/// Check 8 (477 T381): every part a feature's archive index names - among a record's parts or a task's - stands as a file under
+/// `archive/`. WHY: on 2026-12-10 merges 1c5a609aa4 and b7f5055353 kept four entries of 477's index (`plan-done/097-T343-T343.md`
+/// among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
+/// repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
+fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
+    let at = spec_dir.join(l7r_shared::speckit::archive::INDEX);
+    let text = read(&at);
+    let Ok(index) = serde_json::from_str::<Value>(&text) else {
+        return Vec::new();
+    };
+    let names = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    };
+    let mut named: Vec<String> = Vec::new();
+    let records = index["parts"].as_object().into_iter().flatten();
+    let tasks = index["tasks"].as_object().into_iter().flatten();
+    for list in records
+        .map(|(_, ps)| ps)
+        .chain(tasks.flat_map(|(_, ts)| ts.as_object().into_iter().flatten().map(|(_, ps)| ps)))
+    {
+        for p in names(list) {
+            if !named.contains(&p) {
+                named.push(p);
+            }
+        }
+    }
+    let dir = spec_dir.join(l7r_shared::speckit::archive::DIR);
+    named
+        .into_iter()
+        .filter(|p| !dir.join(p).is_file())
+        .map(|p| {
+            let quoted = format!("\"{p}\"");
+            let line = text.find(&quoted).map_or(1, |i| line_at(&text, i));
+            format!(
+                "{}:{line}: the archive index names {p}, which is no file {NO_PART}",
+                at.display()
+            )
+        })
+        .collect()
+}
+
 /// Check 6: a feature numbered 377 or above carries a well-formed approval line.
 fn check_approval(spec_dir: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
@@ -501,6 +551,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     }
     bad.extend(check_measured_figures(spec_dir));
     bad.extend(check_approval(spec_dir));
+    bad.extend(check_archive_parts(spec_dir));
     bad
 }
 

@@ -145,8 +145,38 @@ pub fn merged(
     let mut folded: Vec<Folded> = Vec::new();
     for record in RECORDS.into_iter().chain([REVIEW]) {
         let had = strings(&base["parts"][record]);
-        let mut parts = strings(&theirs["parts"][record]);
         let mine = strings(&ours["parts"][record]);
+        // a base part either side dropped (renamed away by an earlier merge's renumbering, or folded) is gone from the merged
+        // index, as git's merge of the files leaves it gone (477 T381: merge 1c5a609aa4 kept `plan-done/097-T343-T343.md`, which
+        // staging had renamed to 099, from the clone's side, an index entry with no file)
+        let theirs_parts = strings(&theirs["parts"][record]);
+        let dropped: Vec<String> = had
+            .iter()
+            .filter(|p| !mine.contains(p) || !theirs_parts.contains(p))
+            .cloned()
+            .collect();
+        let mut parts: Vec<String> = theirs_parts
+            .into_iter()
+            .filter(|p| !dropped.contains(p))
+            .collect();
+        // a task left naming no part (its one part dropped: an eject's untick, 477 T380) leaves the index with it
+        if let Some(tasks) = out
+            .get_mut("tasks")
+            .and_then(|t| t.get_mut(record))
+            .and_then(Value::as_object_mut)
+        {
+            tasks.retain(|_, named| {
+                let was = strings(named);
+                let kept: Vec<String> = was
+                    .iter()
+                    .filter(|p| !dropped.contains(p))
+                    .cloned()
+                    .collect();
+                let keep = was.is_empty() || !kept.is_empty();
+                *named = json!(kept);
+                keep
+            });
+        }
         let collide = parts.iter().any(|p| !had.contains(p));
         let mut next = parts.iter().chain(&mine).map(|p| seq(p)).max().unwrap_or(0);
         // a part of the same name both sides added (465 T06: the same next number and task range) counts as the stopped side's
@@ -181,12 +211,12 @@ pub fn merged(
             out["parts"][record] = json!(parts);
         }
         for (task, named) in ours["tasks"][record].as_object().into_iter().flatten() {
-            let slot = &mut out["tasks"][record][task];
-            let mut list = strings(slot);
+            let mut list = strings(&out["tasks"][record][task]);
             for p in strings(named) {
                 if folded
                     .iter()
                     .any(|(f, ids, whole)| *f == p && (*whole || ids.contains(task)))
+                    || dropped.contains(&p)
                 {
                     continue;
                 }
@@ -195,7 +225,10 @@ pub fn merged(
                     list.push(p);
                 }
             }
-            *slot = json!(list);
+            // a task whose every part here was dropped, and the incoming side names none, gets no empty entry
+            if !list.is_empty() || strings(named).is_empty() {
+                out["tasks"][record][task] = json!(list);
+            }
         }
     }
     if let (Some(o), Some(m)) = (out.as_object_mut(), ours.as_object()) {

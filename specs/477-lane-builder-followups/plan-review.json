@@ -3321,6 +3321,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T381 (477's archive index named parts with no file: 097-T343-T343.md among them, found by T363's repair r450 on 2026-12-10)": {
+   "sha256": "3225e4a82f4ab5912d7139e11f40f5b80cc95529f33bda62060d3409657161fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T381 Approach (checklist part A)": {
+   "sha256": "9db81191ccabb551e6d576e64f3eb1d954234af59b2b2f6773a8431d10ac25f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10623,6 +10635,40 @@
      "summary": "The message's rule (plan-review-stale) and every other wording are unchanged; tests pinned in status/tests.rs; one landing; no pool manifests moved.",
      "class": "within",
      "why": "Keeps scope to the asked fix; the three tests only fail if the one-reader agreement or the stub message is absent, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T381 (477's archive index named parts with no file: 097-T343-T343.md among them, found by T363's repair r450 on 2026-12-10)",
+    "### T381 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T381-merge-rule",
+     "summary": "The archive merge rule (merge.rs merged) now drops from the merged parts and every task's list a base part that either side renamed away or removed, and a task left naming no part leaves with it.",
+     "class": "within",
+     "why": "The task asks to find which merge dropped the part; the trace found the merge rule as the cause, and fixing the defect that lays dead index entries is the plain reading of a filed finding (FR-006, FIX AS WE GO). It covers T380's eject untick as the other way a part is dropped, the same defect, not new behavior."
+    },
+    {
+     "id": "T381-remove-dead-entries",
+     "summary": "The four dead entries found in 477's index (plan-done 097-T343, 115-T363, 118-T373; tasks-done 148-T343) are removed, 8 lines, with INDEX.md's counts corrected (147 to 144, 190 to 189).",
+     "class": "within",
+     "why": "Repairs the defect the task names; the scan of every specs/*/archive/index.json found these four and none elsewhere, so nothing found is left."
+    },
+    {
+     "id": "T381-lint-check-8",
+     "summary": "Spec lint gains check 8: each part an index names, in a record's parts or a task's list, must exist as a file under archive/, a missing one named at its index line with its fix; it runs over every spec file a tree touches (builder-checks, hand-in, push).",
+     "class": "within",
+     "why": "The task line asks that the archive check catch an index entry with no file. Running on touched spec files is not a narrowing: a merge that lays such an entry touches that index and is refused where it lands, and the one-off scan showed no existing dead entry elsewhere. The check only refuses an index entry with no file, the exact thing asked."
+    },
+    {
+     "id": "T381-exits-and-done",
+     "summary": "Red-first test replaying 1c5a609aa4's three indexes in small (fails on the old code), check 8's test, builder-checks clean; done measured by the jq scan of every archive index finding no entry without a file.",
+     "class": "within",
+     "why": "Verification that enforces the requested fix and its check; no new behavior or unrequested scope."
     }
    ]
   }
