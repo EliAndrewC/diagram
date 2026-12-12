@@ -36,7 +36,7 @@ fn a_quiz_past_the_bar_is_stored_in_parts_and_its_run_goes_on_reading_them_whole
     ident(&root, "SOME_RULE");
     let first = "2026-12-11T10-00-00Z";
     let questions = format!(
-        "sources:\n- specs/461-x/tasks.md\n\n## Q1\nquestion: Why?\n{}answer: KEY-ONE.\nsource: 461 T129\n\n## Q2\nquestion: Which?\n{}answer: KEY-TWO.\nsource: 461 T148\n",
+        "sources:\n- specs/461-x/tasks.md\n\n## Q1\nquestion: Why?\n{}answer: KEY-ONE.\nsource: 461 T129\n\n## Q2\nkind: scenario\nquestion: Which?\n{}answer: KEY-TWO.\nsource: 461 T148\n",
         long("q1", 12_000),
         long("q2", 12_000),
     );

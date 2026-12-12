@@ -56,7 +56,8 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         .output()
         .unwrap();
     let out = root.join("bundles");
-    let text = std::fs::read_to_string(writer(&root, "OLD_RULE", &out, false).unwrap()).unwrap();
+    let text =
+        std::fs::read_to_string(writer(&root, "OLD_RULE", &out, false, None).unwrap()).unwrap();
     let traced = text
         .split("## Before it had a name")
         .nth(1)
@@ -80,11 +81,13 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
     put(&root, &format!("{dir}/history.md"), "- none\n");
     commit(&root);
     let out = root.join("bundles");
-    let text = std::fs::read_to_string(writer(&root, "LONE_RULE", &out, false).unwrap()).unwrap();
+    let text =
+        std::fs::read_to_string(writer(&root, "LONE_RULE", &out, false, None).unwrap()).unwrap();
     assert!(text.contains("- 999 T1: no task box found"), "{text}");
     let lone = repo("hq-trace-bare");
     put(&lone, &format!("{DIR}/BARE_RULE/history.md"), "- none\n");
-    let text = std::fs::read_to_string(writer(&lone, "BARE_RULE", &out, false).unwrap()).unwrap();
+    let text =
+        std::fs::read_to_string(writer(&lone, "BARE_RULE", &out, false, None).unwrap()).unwrap();
     assert!(
         text.contains("## Before it had a name\n\n- none found"),
         "{text}"
@@ -106,7 +109,8 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
     put(&root, "specs/470-b/tasks.md", "- [x] T13 the coordinator\n");
     commit(&root);
     let out = root.join("bundles");
-    let text = std::fs::read_to_string(writer(&root, "DEEP_RULE", &out, false).unwrap()).unwrap();
+    let text =
+        std::fs::read_to_string(writer(&root, "DEEP_RULE", &out, false, None).unwrap()).unwrap();
     let traced = text
         .split("## Before it had a name")
         .nth(1)

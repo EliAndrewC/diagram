@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::form::{blind, Question, GRADES};
-use super::{git, write, Reader, PILOT};
+use super::form::{blind, scenarios, wanted, Question, GRADES};
+use super::{git, write, Reader};
 use crate::checks::process_idents::DIR;
 
 /// How many questions the writer is asked for (plan D14).
@@ -55,11 +55,87 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
     kinds
 }
 
-/// The question-writer's bundle: the sources to read, in order, and the form to write (spec US7 scenario 6, plan D14).
-pub(super) fn writer(root: &Path, ident: &str, out: &Path, pilot: bool) -> Result<PathBuf, String> {
+/// The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
+/// question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
+/// is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
+pub(super) fn citing(dir: &Path) -> Vec<String> {
+    let refs: Value = std::fs::read_to_string(dir.join("refs.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(Value::Null);
+    let mut files: Vec<String> = Vec::new();
+    let list = |key: &str| {
+        refs.get(key)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let code =
+        |f: &&str| (f.starts_with("rust/") || f.starts_with("scripts/")) && !f.ends_with(".md");
+    let cited = list("citations")
+        .into_iter()
+        .filter_map(|c| c.get("file")?.as_str().map(str::to_owned));
+    let ruled = list("rules")
+        .into_iter()
+        .filter_map(|c| c.get("file")?.as_str().filter(code).map(str::to_owned));
+    for f in cited.chain(ruled) {
+        if !files.contains(&f) {
+            files.push(f);
+        }
+    }
+    files
+}
+
+/// What the writer is asked to write: a whole set, or (`stored`, a set short of scenarios) more scenarios beside it.
+fn ask(ident: &str, stored: Option<&[Question]>, to: &Path) -> String {
+    let form = |id: &str| {
+        format!(
+            "```\nsources:\n- <each path you read, one a line>\n\n## {id}\nkind: <scenario or history>\nquestion: <the question>\nanswer: \
+             <the key: what a right answer says>\nsource: <where the answer is: for a scenario the citing file and its exit's line \
+             and the task; else the task and file, the request's note, the ruling, or the transcript>\n```"
+        )
+    };
+    let Some(stored) = stored else {
+        return format!(
+            "Write about {QUESTIONS} questions, about half of them scenario questions (`kind: scenario`) and the rest history \
+             (`kind: history`), to {} in this form, then report:\n\n{}",
+            to.display(),
+            form("Q1")
+        );
+    };
+    let s = scenarios(stored);
+    let h = stored.len() - s;
+    let next = stored
+        .iter()
+        .filter_map(|q| q.id.strip_prefix('Q')?.parse::<usize>().ok())
+        .max()
+        .unwrap_or(0)
+        + 1;
+    format!(
+        "The stored set holds {s} scenario and {h} history question(s), below without their keys. Write about {} more scenario \
+         questions (at least {}), none asking what a stored one asks, numbered on from Q{next}, to {} with their own `sources:` \
+         list, in this form, then report; they are added beside the stored ones:\n\n{}\n\n## The stored questions\n\n{}",
+        h.saturating_sub(s).max(1),
+        wanted(h, s),
+        to.display(),
+        form(&format!("Q{next}")),
+        blind(ident, stored)
+    )
+}
+
+/// The question-writer's bundle: the sources to read, in order, and the form to write (spec US7 scenario 6, US8 scenarios 1-2;
+/// plan D14, D15); with `stored`, a set short of scenarios, more scenarios asked beside it.
+pub(super) fn writer(
+    root: &Path,
+    ident: &str,
+    out: &Path,
+    pilot: bool,
+    stored: Option<&[Question]>,
+) -> Result<PathBuf, String> {
     let dir = fresh(out, "writer");
     let [tasks, request, arbiter, other] = sources(root, ident);
     let traced = super::trace::traced(root, ident);
+    let code = citing(&root.join(DIR).join(ident));
     let list = |l: &[String]| {
         if l.is_empty() {
             "- none found".to_owned()
@@ -76,12 +152,17 @@ pub(super) fn writer(root: &Path, ident: &str, out: &Path, pilot: bool) -> Resul
     };
     let text = format!(
         "# {ident}: the question-writer's bundle\n\n\
-         You write the history quiz of {DIR}/{ident}/history.md (spec US7 scenario 6) - WITHOUT reading history.md. Write about \
-         {QUESTIONS} questions a later session needs answered to work under the decision: why each choice was made, what was weighed \
-         and turned down and why, what reopens it, and above all a choice someone proposed again after it was settled. Each \
-         question's answer must be one the source settles. Write them, and their answer key, from the source alone - never from \
-         history.md, or the quiz measures history.md against itself. You may read the ident's other files to word a question, but \
-         take no answer from them.\n\n\
+         You write the decision quiz of {DIR}/{ident}/ (spec US7 scenario 6, US8 scenarios 1-2): does the decision's directory \
+         convey the decision and its rules well enough not to be misunderstood. Read no file of {DIR}/{ident}/ but refs.json, \
+         which is generated: its other files are what the quiz tests, and a key written from them measures them against \
+         themselves. Each question's answer must be one the source settles; write the questions and their key from the source alone.\n\n\
+         ## Scenario questions\n\n\
+         About half test the rules themselves: given a situation, what the guard does, which escape applies, and what to do \
+         instead. Key each to the rule's exit in the code - one of the files citing the decision, with the exit's line as you find \
+         it there - and its task line, and name that file in its source. The files citing it:\n\n{}\n\n\
+         ## History questions\n\n\
+         The rest ask what a later session needs to work under the decision: why each choice was made, what was weighed and \
+         turned down and why, what reopens it, and above all a choice someone proposed again after it was settled.\n\n\
          Read in this order, the cheap sources first:\n\n\
          ## 1. The task lines naming it\n\n{}\n\n## 2. The GM's words (request.md)\n\n{}\n\n## 3. Arbiter rulings\n\n{}\n\n\
          ## Other files naming it\n\n{}\n\n\
@@ -89,17 +170,15 @@ pub(super) fn writer(root: &Path, ident: &str, out: &Path, pilot: bool) -> Resul
          The tasks above were traced from the commits and text of the code citing it and from its own files but history.md: its \
          early decisions, made before the ident existed, name it nowhere. Read each one's task line, and its plan section where the \
          line leaves the why open.\n\n## Transcripts\n\n{transcripts}\n\n\
-         ## What to write\n\n\
-         Write {} in this form, then report:\n\n\
-         ```\nsources:\n- <each path you read, one a line>\n\n## Q1\nquestion: <the question>\nanswer: <the key: what a right answer \
-         says>\nsource: <where the answer is: the task and file, the request's note, the ruling, or the transcript>\n```\n\n\
-         The session runs make history-quiz IDENT={ident} again to take it in, refused with each problem while it is not well formed.\n",
+         ## What to write\n\n{}\n\n\
+         The session runs make decision-quiz IDENT={ident} again to take it in, refused with each problem while it is not well formed.\n",
+        list(&code.iter().map(|c| format!("- {c}")).collect::<Vec<_>>()),
         list(&tasks),
         list(&request),
         list(&arbiter),
         list(&other),
         list(&traced),
-        dir.join("questions.md").display(),
+        ask(ident, stored, &dir.join("questions.md")),
     );
     write(&dir.join("bundle.md"), &text)?;
     Ok(dir.join("bundle.md"))
@@ -178,8 +257,8 @@ pub(super) fn reader(
         "Read this bundle's files alone - not the repository, not git, not the web"
     };
     let text = format!(
-        "# {ident}: the history quiz, the {word}'s bundle\n\n\
-         You answer the history quiz of {ident} (spec US7 scenario 6). {what}\n\n\
+        "# {ident}: the decision quiz, the {word}'s bundle\n\n\
+         You answer the decision quiz of {ident} (spec US7 scenario 6). {what}\n\n\
          {reads}. Answer each question of questions.md from what you read. Where it does not settle a question, write `cannot tell` - \
          never guess past what it says: a confident wrong answer is graded worse than cannot tell. Write {answers} in this form, \
          every question under its own id, then report:\n\n\
@@ -213,14 +292,14 @@ pub(super) fn grader(
         .iter()
         .map(|r| format!("{}: <grade>", r.word()))
         .collect();
-    let note = if ident == PILOT {
+    let note = if readers.contains(&Reader::FullSource) {
         " full-source read the source itself: its score is the ceiling the others are read against."
     } else {
         ""
     };
     let text = format!(
-        "# {ident}: the history quiz, the grader's bundle\n\n\
-         You grade the history quiz of {ident} (spec US7 scenario 6). questions.md holds each question with its answer key and \
+        "# {ident}: the decision quiz, the grader's bundle\n\n\
+         You grade the decision quiz of {ident} (spec US7 scenario 6). questions.md holds each question with its answer key and \
          source; answers/ holds each reader's answers, one file a reader ({}).{note} Grade each answer against the key alone, one of \
          {}: right where it says what the key says (other words, the same substance), cannot tell where the reader said so, \
          confidently wrong where it answered and the key contradicts it or it misses the key's substance. Write {} in this form, \

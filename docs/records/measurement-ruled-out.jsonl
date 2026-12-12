@@ -100,7 +100,7 @@
 {"target":"guard-messages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"guards","reason":"a view of what is enforced, each citing file's idents and their ident.json, not a figure"}
 {"target":"hamlet","reason":"it acts and prints a figure only beside its own work"}
-{"target":"history-quiz","reason":"bundles a quiz's agents and takes in their work; the grades and token counts it records are that run's record in the ident's measurements/quiz/, not a figure of the tree"}
+{"target":"decision-quiz","reason":"bundles a quiz's agents and takes in their work; the grades and token counts it records are that run's record in the ident's measurements/quiz/, not a figure of the tree"}
 {"target":"hookbench","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"hooks-changed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"idle-tests","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}

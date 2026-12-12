@@ -77,7 +77,7 @@ pub struct Verdict {
 /// A figure trigger's reader: a make target's output, none where it did not run clean.
 pub type Figure<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (483 T16's history quiz): its `refs.json`
+/// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (483 T16's decision quiz): its `refs.json`
 /// lists what the ident's own files name, so it is written again after them; an old-layout ident exits 2 and is left as it stands.
 pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
     refs::run(root, name)

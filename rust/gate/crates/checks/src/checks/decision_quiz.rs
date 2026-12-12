@@ -1,5 +1,6 @@
-//! `l7r-gate check history-quiz <IDENT> <ROOT>` behind `make history-quiz IDENT=` (feature 483 T16; spec US7 scenario 6, FR-028,
-//! SC-017; plan D14): the history quiz of one ident's history.md, each run of the command taking it one step on.
+//! `l7r-gate check decision-quiz <IDENT> <ROOT>` behind `make decision-quiz IDENT=` (feature 483 T16, T30; spec US7 scenario 6,
+//! US8 scenarios 1-3, FR-028, FR-030, SC-017, SC-018; plan D14, D15): the decision quiz of one ident, each run of the command taking it
+//! one step on.
 //!
 //! WHY: the GM, 2026-12-11, of the pilot's terse history.md: "that's only good if future sessions are able to learn what they need.
 //! How would we test whether they are, do you think? Spin up a subagent and ask it to answer questions we believe are answerable by
@@ -10,17 +11,25 @@
 //! tell; a separate grader scores each answer right, cannot tell or confidently wrong. The agents are the session's dispatches, as
 //! any check bundle's are: this tool writes each one's bundle, takes in what it wrote and records the run.
 //!
+//! RENAMED BY 483 T30, the GM, 2026-12-12: "the goal is to have a quiz which determines whether or not our process decision conveys
+//! enough information about the process decision and its associated rules to not be misunderstood". The history quiz became the
+//! decision quiz, no alias kept: about half its questions are scenarios on the rules themselves (given a situation, what the guard
+//! does, which escape applies, what to do instead), keyed to the rule's exits in its citing code and its task lines, never the
+//! decision's own files (`form.rs`, `intake.rs`); a run names its readers and a rerun takes the reader and the grader alone
+//! (`runs.rs`, 483 T28 folded in).
+//!
 //! The steps, one a run of the command: (1) with no `measurements/quiz/questions.md`, the writer's bundle (its source the `specs/`
 //! files naming the ident and the tasks `trace.rs` traces from before it had a name), or its questions taken in
-//! once written and well formed (`form.rs`); (2) a run started, `measurements/quiz/<UTC>Z/` holding `run.json` (the history.md and
+//! once written and well formed (`form.rs`); (2) a run started, `measurements/quiz/<UTC>Z/` holding `run.json` (the decision's files and
 //! questions.md it read, by blob, and its readers), and the readers' bundles written; (3) each reader's answers taken in, complete,
 //! as `answers-<reader>.md`, then the grader's bundle; (4) its `grades.md` taken in; (5) with `AGENTS=`, each agent's token counts
 //! (`tokens.tsv`, its transcript read as `make review-cost` reads one) and the scores (`summary.md`) recorded, closing the run. A run
 //! is outside `results/` and no history.md entry lists it (US7 scenario 6's exception: a quiz tests history.md, a record, and informs
-//! no decision an entry weighs). A closed run is followed by another only once history.md changes, its stored questions reused.
+//! no decision an entry weighs). A closed run is followed by another once a file of the decision or its questions change (`runs.rs`), its stored questions
+//! reused, more scenarios first asked beside a set short of them (`intake.rs`).
 //! The questions, answers and grades are stored in parts within the md-size bar and read back whole (`parts.rs`, 483 T25).
 //!
-//! Every bundle is written outside the tree, under the git common directory (`l7r-history-quiz/<IDENT>/<role>/`), so no reader's
+//! Every bundle is written outside the tree, under the git common directory (`l7r-decision-quiz/<IDENT>/<role>/`), so no reader's
 //! files sit beside the answer key and no copy of the directory is committed; each agent writes into its own bundle and the next run
 //! of the command takes the file in. A new-layout ident's `refs.json` is written again after each change to its directory, as `make
 //! process-refs` writes it, since the quiz's files are its own files.
@@ -37,11 +46,15 @@ use super::Outcome;
 
 mod bundles;
 pub mod form;
+mod intake;
 mod parts;
 mod record;
+mod runs;
 mod trace;
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-history-quiz";
+use runs::owed;
+
+pub(super) const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 
 /// The pilot, the one ident whose quiz has the full-source control (spec FR-028: "on the pilot alone", for the GM's cost concern).
 pub const PILOT: &str = "COORDINATOR_ONLY_ORCHESTRATES";
@@ -58,6 +71,8 @@ pub enum Reader {
 }
 
 impl Reader {
+    const ALL: [Self; 3] = [Self::Blind, Self::NoHistory, Self::FullSource];
+
     /// Its role's word: its bundle's directory, its grade's key, its answers' file.
     #[must_use]
     pub fn word(self) -> &'static str {
@@ -69,9 +84,7 @@ impl Reader {
     }
 
     fn parse(word: &str) -> Option<Self> {
-        [Self::Blind, Self::NoHistory, Self::FullSource]
-            .into_iter()
-            .find(|r| r.word() == word)
+        Self::ALL.into_iter().find(|r| r.word() == word)
     }
 
     /// The readers of `ident`'s quiz.
@@ -92,6 +105,7 @@ pub(super) struct Step<'a> {
     pub out: PathBuf,
     pub stamp: String,
     pub agents: Option<&'a str>,
+    pub readers: Option<&'a str>,
     pub transcripts: PathBuf,
 }
 
@@ -181,19 +195,20 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
     let stored = quiz.join("questions.md");
     let mut said = String::new();
     let mut touched = false;
+    let citing = bundles::citing(&dir);
     if !stored.is_file() {
         let drafted = s.out.join("writer").join("questions.md");
         let Ok(text) = std::fs::read_to_string(&drafted) else {
             if s.agents.is_some() {
                 return Err(format!("{ident}'s quiz has no run to record - AGENTS= closes a run once its grades are in"));
             }
-            let bundle = bundles::writer(root, ident, &s.out, pilot)?;
+            let bundle = bundles::writer(root, ident, &s.out, pilot, None)?;
             return Ok(format!(
-                "history-quiz: {ident} has no questions - dispatch the question-writer on {}; then make history-quiz IDENT={ident} again\n",
+                "decision-quiz: {ident} has no questions - dispatch the question-writer on {}; then make decision-quiz IDENT={ident} again\n",
                 bundle.display()
             ));
         };
-        form::questions(&text, pilot).map_err(|p| {
+        intake::check(&text, pilot, ident, &citing).map_err(|p| {
             problems(
                 &format!(
                     "{} is not yet well formed - the question-writer mends it in its bundle",
@@ -203,18 +218,30 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
             )
         })?;
         parts::write(&stored, &text)?;
+        let _ = std::fs::remove_file(&drafted);
         // before the readers' bundles copy the directory: its refs.json names what the questions name
         said.push_str(&refresh(root, ident));
         let _ = writeln!(
             said,
-            "history-quiz: {quiz_rel}/questions.md taken in from {}",
+            "decision-quiz: {quiz_rel}/questions.md taken in from {}",
             drafted.display()
         );
     }
-    let text = parts::read(&stored).unwrap_or_default();
-    let questions = form::questions(&text, pilot)
+    let mut text = parts::read(&stored).unwrap_or_default();
+    let mut questions = form::questions(&text, pilot)
         .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))?;
     let run = latest(&quiz).filter(|(_, d, _)| !d.join("summary.md").exists());
+    if run.is_none() && form::short(&questions).is_some() {
+        let at = (stored.as_path(), quiz_rel.as_str());
+        match intake::more(s, pilot, &citing, at, &text, &questions)? {
+            intake::More::Asked(next) => return Ok(said + &next),
+            intake::More::Taken(took) => said.push_str(&took),
+        }
+        said.push_str(&refresh(root, ident));
+        text = parts::read(&stored).unwrap_or_default();
+        questions = form::questions(&text, pilot)
+            .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))?;
+    }
     let result = match run {
         None => start(s, &dir, &quiz, &quiz_rel, &questions, &mut touched),
         Some((name, run_dir, record)) => {
@@ -228,7 +255,8 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
     result.map(|next| said + &next)
 }
 
-/// A new run started, its readers' bundles written - refused where the last run read this same history.md.
+/// A new run started with its readers, their bundles written - refused where no file of the decision and none of its questions
+/// changed since the last run (`runs.rs`).
 fn start(
     s: &Step<'_>,
     dir: &Path,
@@ -241,29 +269,30 @@ fn start(
     if s.agents.is_some() {
         return Err(format!("{ident}'s quiz has no open run to record - AGENTS= closes a run once its grades are in"));
     }
-    let history = blob(s.root, &dir.join("history.md"));
-    if let Some((name, _, record)) = latest(quiz) {
-        if record.get("history_md").and_then(Value::as_str) == Some(history.as_str()) {
-            return Err(format!("{quiz_rel}/{name} already quizzed this history.md - a rerun only when its history.md changes (spec US7 scenario 6)"));
-        }
+    let last = latest(quiz);
+    let readers = runs::chosen(s.readers, ident, last.is_none())?;
+    let text = parts::read(&quiz.join("questions.md")).unwrap_or_default();
+    let record = json!({
+        "files": runs::files(s.root, dir),
+        "history_md": blob(s.root, &dir.join("history.md")),
+        "questions_md": parts::blob(s.root, &text),
+        "readers": readers.iter().map(|r| r.word()).collect::<Vec<_>>(),
+    });
+    if let Some((name, _, _)) = last.filter(|(_, _, before)| !owed(before, &record)) {
+        return Err(format!("{quiz_rel}/{name} already quizzed these files - a rerun once a file of the decision (its CLAUDE.md, why.md, history.md, ident.json, decision.md or measurements/CLAUDE.md) or its questions change (spec US8 scenario 3)"));
     }
     let run_rel = format!("{quiz_rel}/{}", s.stamp);
     let run_dir = quiz.join(&s.stamp);
     if run_dir.exists() {
         return Err(format!("{run_rel}/ already stands - run again in a second"));
     }
-    let readers = Reader::of(ident);
-    let text = parts::read(&quiz.join("questions.md")).unwrap_or_default();
-    let record = json!({
-        "history_md": history,
-        "questions_md": parts::blob(s.root, &text),
-        "readers": readers.iter().map(|r| r.word()).collect::<Vec<_>>(),
-    });
     write(&run_dir.join("run.json"), &format!("{record}\n"))?;
+    // a new run's grader starts empty: an earlier run's grades.md left in its bundle would be taken in as this run's
+    let _ = std::fs::remove_dir_all(s.out.join("grader"));
     *touched = true;
     let sources = form::read(&text, &[]).sources;
     let mut said = format!(
-        "history-quiz: {run_rel}/ started - {} question(s), {} reader(s)\n",
+        "decision-quiz: {run_rel}/ started - {} question(s), {} reader(s)\n",
         questions.len(),
         readers.len()
     );
@@ -271,14 +300,14 @@ fn start(
         let bundle = bundles::reader(ident, dir, &s.out, reader, questions, &sources)?;
         let _ = writeln!(
             said,
-            "history-quiz: dispatch the {} on {}",
+            "decision-quiz: dispatch the {} on {}",
             reader.word(),
             bundle.display()
         );
     }
     let _ = writeln!(
         said,
-        "history-quiz: then make history-quiz IDENT={ident} again"
+        "decision-quiz: then make decision-quiz IDENT={ident} again"
     );
     Ok(said)
 }
@@ -317,6 +346,12 @@ fn go_on(
         return Err(format!("questions.md changed since {at} began - its answers are graded on the questions they answered: put it and its parts back (git checkout -- {}), or remove {at}/ and run again", stored.with_file_name("questions*.md").display()));
     }
     let readers = readers_of(record, ident);
+    if let Some(words) = s.readers {
+        if runs::named(words)? != readers {
+            let words: Vec<&str> = readers.iter().map(|r| r.word()).collect();
+            return Err(format!("{at} is open with its readers ({}) - READERS= names a new run's readers: leave it off, or name the same", words.join(" ")));
+        }
+    }
     let dir = s.root.join(DIR).join(ident);
     let mut said = String::new();
     let mut owed = Vec::new();
@@ -340,7 +375,7 @@ fn go_on(
             parts::write(&kept, &text)?;
             *touched = true;
             let word = reader.word();
-            let _ = writeln!(said, "history-quiz: {at}/answers-{word}.md taken in");
+            let _ = writeln!(said, "decision-quiz: {at}/answers-{word}.md taken in");
             continue;
         }
         let mut bundle = s.out.join(reader.word()).join("bundle.md");
@@ -349,7 +384,7 @@ fn go_on(
             bundle = bundles::reader(ident, &dir, &s.out, *reader, questions, &sources)?;
         }
         owed.push(format!(
-            "history-quiz: dispatch the {} on {}\n",
+            "decision-quiz: dispatch the {} on {}\n",
             reader.word(),
             bundle.display()
         ));
@@ -371,7 +406,7 @@ fn go_on(
                 ));
             }
             let bundle = bundles::grader(ident, stored, run_dir, &s.out, &readers)?;
-            return Ok(said + &format!("history-quiz: dispatch the grader on {}; then make history-quiz IDENT={ident} again\n", bundle.display()));
+            return Ok(said + &format!("decision-quiz: dispatch the grader on {}; then make decision-quiz IDENT={ident} again\n", bundle.display()));
         };
         form::grades(&text, questions, &readers).map_err(|p| {
             problems(
@@ -384,7 +419,7 @@ fn go_on(
         })?;
         parts::write(&grades, &text)?;
         *touched = true;
-        let _ = writeln!(said, "history-quiz: {at}/grades.md taken in");
+        let _ = writeln!(said, "decision-quiz: {at}/grades.md taken in");
     }
     let Some(agents) = s.agents else {
         let roles: Vec<String> = ["writer"]
@@ -393,7 +428,7 @@ fn go_on(
             .chain(["grader"])
             .map(|r| format!("{r}=<agent id>"))
             .collect();
-        return Ok(said + &format!("history-quiz: {at} graded - record it: make history-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
+        return Ok(said + &format!("decision-quiz: {at} graded - record it: make decision-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
     };
     let text = parts::read(&grades).unwrap_or_default();
     let marks = form::grades(&text, questions, &readers)
@@ -402,12 +437,12 @@ fn go_on(
     write(&run_dir.join("tokens.tsv"), &tokens.tsv)?;
     write(
         &run_dir.join("summary.md"),
-        &record::summary(ident, at, &readers, &marks, &tokens),
+        &record::summary(ident, at, (&readers, questions), &marks, &tokens),
     )?;
     *touched = true;
     Ok(said
         + &format!(
-            "history-quiz: {at} recorded - tokens.tsv and summary.md written; commit the run\n"
+            "decision-quiz: {at} recorded - tokens.tsv and summary.md written; commit the run\n"
         ))
 }
 
@@ -419,19 +454,20 @@ fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
     )
     .ok_or_else(|| format!("{} is in no git repository", root.display()))?;
     // PROCESS: NONE - where a quiz's bundles are written
-    Ok(PathBuf::from(common).join("l7r-history-quiz").join(ident))
+    Ok(PathBuf::from(common).join("l7r-decision-quiz").join(ident))
 }
 
-const USAGE: &str = "usage: l7r-gate check history-quiz <IDENT> <ROOT> [--agents \"<role>=<agent id> ...\"] [--out <dir>] [--transcripts <dir>]\n";
+const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--out <dir>] [--transcripts <dir>]\n";
 
-/// `check history-quiz <IDENT> <ROOT> ...`.
+/// `check decision-quiz <IDENT> <ROOT> ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let mut words: Vec<&str> = Vec::new();
-    let (mut agents, mut out, mut transcripts) = (None, None, None);
+    let (mut agents, mut readers, mut out, mut transcripts) = (None, None, None, None);
     let mut rest = args.iter();
     while let Some(a) = rest.next() {
         match a.as_str() {
             "--agents" => agents = rest.next().map(String::as_str),
+            "--readers" => readers = rest.next().map(String::as_str),
             "--out" => out = rest.next().map(PathBuf::from),
             "--transcripts" => transcripts = rest.next().map(PathBuf::from),
             _ if a.starts_with("--") => return Outcome::usage(USAGE),
@@ -444,7 +480,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let root = Path::new(root);
     let out = match out.map_or_else(|| default_out(root, ident), Ok) {
         Ok(o) => o,
-        Err(why) => return Outcome::refuse(format!("check-history-quiz: {why}\n")),
+        Err(why) => return Outcome::refuse(format!("check-decision-quiz: {why}\n")),
     };
     let transcripts = transcripts.unwrap_or_else(|| {
         PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".claude/projects")
@@ -456,11 +492,12 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         out,
         stamp,
         agents: agents.filter(|a| !a.is_empty()),
+        readers: readers.filter(|r| !r.is_empty()),
         transcripts,
     };
     match step(&s) {
         Ok(said) => Outcome::out(said),
-        Err(why) => Outcome::refuse(format!("check-history-quiz: {why}\n")),
+        Err(why) => Outcome::refuse(format!("check-decision-quiz: {why}\n")),
     }
 }
 

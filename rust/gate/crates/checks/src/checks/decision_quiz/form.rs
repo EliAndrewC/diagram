@@ -90,10 +90,19 @@ pub fn read(text: &str, keys: &[&str]) -> Read {
     r
 }
 
+/// A question's kind (483 T30, spec US8 scenario 2): a scenario tests a rule itself, history the choices behind it. A question with
+/// no `kind:` line is history: the pilot's first fourteen were written before scenarios were asked for.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    Scenario,
+    History,
+}
+
 /// One question as the writer wrote it.
 pub struct Question {
     pub id: String,
     pub question: String,
+    pub kind: Kind,
 }
 
 /// Whether `text` names history.md: a question so sourced would test history.md against itself.
@@ -109,7 +118,7 @@ fn transcript(source: &str) -> bool {
 
 /// `questions.md` checked: its questions, or each problem with its line. `pilot` lets a transcript stand as any source.
 pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> {
-    let r = read(text, &["question", "answer", "source"]);
+    let r = read(text, &["kind", "question", "answer", "source"]);
     let mut problems = Vec::new();
     if r.sources.is_empty() {
         problems.push("names no source read - a `sources:` list above the first question, each path the writer read, one a `- ` line (the pilot's full-source control reads them)".to_owned());
@@ -140,9 +149,20 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
         if !pilot && transcript(source) && !source.to_lowercase().contains("only record") {
             problems.push(format!("{at}'s source is a transcript - outside the pilot a transcript is read only where it is the answer's only record: say so in the source, \"only record\", or source it from the task lines, request.md or an arbiter ruling (spec US7 scenario 6)"));
         }
+        let kind = match s.get("kind") {
+            "scenario" => Kind::Scenario,
+            "" | "history" => Kind::History,
+            other => {
+                problems.push(format!(
+                    "{at}'s kind is \"{other}\" - `kind: scenario` or `kind: history`"
+                ));
+                Kind::History
+            }
+        };
         out.push(Question {
             id: s.id.clone(),
             question: s.get("question").to_owned(),
+            kind,
         });
     }
     if problems.is_empty() {
@@ -152,9 +172,102 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
     }
 }
 
+/// The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: plan D15's "about half" (spec US8 scenario 2).
+pub const SHARE: (usize, usize) = (2, 5); // PROCESS: GUESS
+
+/// How many of `questions` are scenarios.
+pub fn scenarios(questions: &[Question]) -> usize {
+    questions
+        .iter()
+        .filter(|q| q.kind == Kind::Scenario)
+        .count()
+}
+
+/// The fewest scenario questions to add to a set of `history` and `scenario` ones for it to reach [`SHARE`].
+pub fn wanted(history: usize, scenario: usize) -> usize {
+    (0..)
+        .find(|n| (scenario + n) * SHARE.1 >= (history + scenario + n) * SHARE.0)
+        .unwrap_or(0)
+}
+
+/// The set's problem where its scenarios fall short of [`SHARE`].
+pub fn short(questions: &[Question]) -> Option<String> {
+    let s = scenarios(questions);
+    let h = questions.len() - s;
+    (wanted(h, s) > 0).then(|| format!(
+        "holds {s} scenario question(s) of {} - about half are scenarios (at least {} in {}, a GUESS; spec US8 scenario 2): {} more, \
+         each `kind: scenario`, given a situation, what the guard does, which escape applies, what to do instead",
+        questions.len(),
+        SHARE.0,
+        SHARE.1,
+        wanted(h, s)
+    ))
+}
+
+/// Each scenario question of `text` keyed outside the decision (spec US8 scenario 2, plan D15): its source names no file of
+/// `ident`'s directory but `refs.json`, and, where `citing` lists the files citing it, one of them.
+pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
+    let own = format!("{}/{ident}/", crate::checks::process_idents::DIR);
+    let r = read(text, &["kind", "question", "answer", "source"]);
+    let mut problems = Vec::new();
+    for s in r.sections.iter().filter(|s| s.get("kind") == "scenario") {
+        let source = s.get("source");
+        let at = format!("{}: {}", s.line, s.id);
+        for (i, _) in source.match_indices(&own) {
+            let rest = &source[i + own.len()..];
+            let file: String = rest
+                .chars()
+                .take_while(|c| !c.is_whitespace() && !";,)`".contains(*c))
+                .collect();
+            if file != "refs.json" {
+                problems.push(format!("{at}'s source names a file of the decision ({own}{file}) - a scenario's key comes from the rule's exit in its citing code and its task line, never the decision's own files, or the quiz measures them against themselves (spec US8 scenario 2)"));
+            }
+        }
+        if !citing.is_empty() && !citing.iter().any(|c| source.contains(c.as_str())) {
+            problems.push(format!(
+                "{at}'s source names no file citing it - key a scenario to the rule's exit in one of refs.json's citing files: {}",
+                citing.join(", ")
+            ));
+        }
+    }
+    problems
+}
+
+/// Where `text`'s first question begins.
+fn body_at(text: &str) -> usize {
+    if text.starts_with("## ") {
+        return 0;
+    }
+    text.find("\n## ").map_or(text.len(), |i| i + 1)
+}
+
+/// The stored set with a writer's further questions beside it: their sources it lacks added to its `sources:` list, the questions
+/// after its own.
+pub fn merge(stored: &str, more: &str) -> String {
+    let (head, body) = stored.split_at(body_at(stored));
+    let have = read(stored, &[]).sources;
+    let added: String = read(more, &[])
+        .sources
+        .into_iter()
+        .filter(|s| !have.contains(s))
+        .map(|s| format!("- {s}\n"))
+        .collect();
+    let lines: Vec<&str> = head.split_inclusive('\n').collect();
+    let at = lines
+        .iter()
+        .rposition(|l| l.trim_start().starts_with("- "))
+        .map_or(lines.len(), |i| i + 1);
+    let mut out = lines[..at].concat() + &added + &lines[at..].concat() + body;
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+    out.push('\n');
+    out + &more[body_at(more)..]
+}
+
 /// The questions as a reader sees them: each id and its question, never its answer or its source.
 pub fn blind(ident: &str, questions: &[Question]) -> String {
-    let mut out = format!("# {ident}: the history quiz's questions\n");
+    let mut out = format!("# {ident}: the decision quiz's questions\n");
     for q in questions {
         let _ = writeln!(out, "\n## {}\nquestion: {}", q.id, q.question);
     }

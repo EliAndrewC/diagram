@@ -32,8 +32,8 @@
     "docs/records/measurements/2026-12-12/483-t31/verdict-2.md",
     "docs/records/measurements/2026-12-12/483-t31/verdict-3.md",
     "docs/records/measurements/2026-12-12/483-t31/verdict-4.md",
-    "rust/gate/crates/checks/src/checks/history_quiz.rs",
-    "rust/gate/crates/checks/src/checks/history_quiz/trace.rs",
+    "rust/gate/crates/checks/src/checks/decision_quiz.rs",
+    "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/shared/src/tree/written.rs",
     "rust/guard/src/guards/coordinator_hooks.rs",
@@ -64,6 +64,7 @@
     "specs/483-process-ident-format/archive/plan-done/011-T22-T22.md",
     "specs/483-process-ident-format/archive/plan-done/012-T23-T23.md",
     "specs/483-process-ident-format/archive/plan-done/013-T24-T24.md",
+    "specs/483-process-ident-format/archive/plan-done/018-T31-T31.md",
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/archive/tasks-done/010-T25-T25.md",
     "specs/483-process-ident-format/pilot.md",
@@ -456,6 +457,18 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
       "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/summary.md",
+      "name": "483 T23"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/summary.md",
+      "name": "483 T28"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/summary.md",
+      "name": "483 T30"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions-2.md",

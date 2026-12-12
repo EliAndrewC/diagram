@@ -1,4 +1,4 @@
-//! The history quiz from its writer's bundle to its recorded run on a scratch repository (483 T16; spec US7 scenario 6, FR-028,
+//! The decision quiz from its writer's bundle to its recorded run on a scratch repository (483 T16; spec US7 scenario 6, FR-028,
 //! SC-017; plan D14).
 
 use std::path::{Path, PathBuf};
@@ -9,10 +9,12 @@ use crate::checks::tests::{put, repo};
 
 mod form;
 mod parts;
+mod rerun;
+mod scenario;
 mod trace;
 
 /// Two questions, their key's first answer a string no reader's bundle may hold.
-const QUESTIONS: &str = "# SOME_RULE: the history quiz
+const QUESTIONS: &str = "# SOME_RULE: the decision quiz
 
 sources:
 - specs/461-x/tasks.md
@@ -25,6 +27,7 @@ answer: KEY-ONE the GM wanted it to orchestrate.
 source: 461 T129's task line
 
 ## Q2
+kind: scenario
 question: Which git writes are judged?
 answer: Every git form.
 source: 461 T148's task line
@@ -77,6 +80,7 @@ fn at<'a>(
         out: out.to_path_buf(),
         stamp: stamp.to_owned(),
         agents,
+        readers: None,
         transcripts: out.join("transcripts"),
     }
 }
@@ -110,12 +114,22 @@ fn transcript(out: &Path, id: &str) {
     );
 }
 
+/// A reader's answers to QUESTIONS' two, written in its bundle.
+fn answers_for(out: &Path, reader: &str) {
+    put(
+        out,
+        &format!("{reader}/answers.md"),
+        "## Q1\nanswer: x\n\n## Q2\nanswer: y\n",
+    );
+}
+
 fn quiz(root: &Path, name: &str) -> PathBuf {
     root.join(format!("{DIR}/{name}/measurements/quiz"))
 }
 
 #[test]
-fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_history() {
+fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_history_with_its_reader_alone(
+) {
     let root = repo("hq-flow");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
@@ -184,7 +198,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_
 
     // a rerun only once history.md changes, its questions reused
     let again = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap_err();
-    assert!(again.contains("already quizzed this history.md"), "{again}");
+    assert!(again.contains("already quizzed these files"), "{again}");
     put(
         &root,
         &format!("{DIR}/SOME_RULE/history.md"),
@@ -192,6 +206,9 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_only_on_a_changed_
     );
     let said = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap();
     assert!(said.contains("2026-12-12T10-00-00Z/ started") && !said.contains("taken in"));
+    // a rerun's readers: the reader alone (spec US8 scenario 3)
+    let alone = said.contains("1 reader(s)") && !said.contains("no-history");
+    assert!(alone, "{said}");
     // a new run's bundles start empty
     let stale = out.join("reader/answers.md");
     assert!(!stale.exists());
@@ -488,9 +505,9 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
     let done = cli(&words(&["SOME_RULE", &r]));
     assert!(done
         .stdout
-        .contains(".git/l7r-history-quiz/SOME_RULE/writer/bundle.md"));
+        .contains(".git/l7r-decision-quiz/SOME_RULE/writer/bundle.md"));
     let refused = cli(&words(&["lower", &r, "--out", &out]));
-    assert!(refused.code == 1 && refused.stderr.starts_with("check-history-quiz: "));
+    assert!(refused.code == 1 && refused.stderr.starts_with("check-decision-quiz: "));
     let nowhere = crate::checks::scratch("hq-nogit");
     let lost = cli(&words(&["SOME_RULE", &nowhere.display().to_string()]));
     assert!(lost.code == 1 && lost.stderr.contains("is in no git repository"));

@@ -4,7 +4,7 @@
 //! `PROCESS:` citation of it, those files' text, and the ident's own files but history.md, `refs.json` (whose `names` carry
 //! history.md's ids) and `measurements/` - each `<three digits> T<digits>` id resolved to the files holding its task box.
 //!
-//! Measured 2026-12-11 on `COORDINATOR_ONLY_ORCHESTRATES` (`make history-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES OUT=<scratch>`,
+//! Measured 2026-12-11 on `COORDINATOR_ONLY_ORCHESTRATES` (`make history-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES OUT=<scratch>`, the target since renamed `make decision-quiz` by 483 T30,
 //! each of the 12 task ids its history.md names looked up in the writer's bundle): 9 are traced here with their boxes and 2 (483
 //! T06, T10) are reached by name alone; the 12th, 461 T92, is a case a measurement counted, not a decision of the rule. 38 tasks
 //! are traced in all, a reading list.

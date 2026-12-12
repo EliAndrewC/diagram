@@ -621,6 +621,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "3cd797f34e21c7b163ad298df660aa2f57934ad81bdd2cf1961bdd5e3b6afeac",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T30-rename",
+     "summary": "history-quiz renamed whole to decision-quiz (make target, gate check, module, bundle dir, messages, CLAUDE.md rows, generated docs, pilot refs.json), no alias; specs, archives, tasks.md lines and stored runs' titles kept as records",
+     "class": "within",
+     "why": "The GM 2026-12-12 asked for the quiz 'renamed from the history quiz'; D15 and FR-030/SC-018 settle the whole rename with no alias. Leaving records as written is not a carve-out from the rename: they are history, not the tool's name."
+    },
+    {
+     "id": "T30-readers",
+     "summary": "READERS= takes reader, no-history, full-source: unset gives a first run D14's three and a rerun the reader alone; named, reader required, full-source the pilot's alone, a first run keeps no-history, an open run's READERS= must match its own; grader bundle and AGENTS= take the run's readers",
+     "class": "within",
+     "why": "FR-030 and D15: a run names its readers, a rerun the reader and grader alone (T28 folded in, answering the GM's 2026-12-11 token-cost concern). Requiring reader and keeping no-history on a first run preserves FR-028's blind reader and control; full-source on the pilot alone is FR-028 and the GM's 2026-12-11 answer. Nothing the GM asked for is removed."
+    },
+    {
+     "id": "T30-owed",
+     "summary": "A run is owed when the blobs run.json keeps of CLAUDE.md, why.md, history.md, ident.json, decision.md (old layout), measurements/CLAUDE.md or the questions differ from the last run's; a pre-T30 run with no files owes one",
+     "class": "within",
+     "why": "D15's test (those files' blob ids in run.json, refs.json and scripts excluded). Adding an old-layout ident's decision.md widens the decision's files to the one that layout has, serving the same purpose; a legacy run with no recorded blobs owing a run errs toward quizzing."
+    },
+    {
+     "id": "T30-kind",
+     "summary": "Questions carry kind: scenario|history, a missing kind read as history",
+     "class": "within",
+     "why": "Needed to count D15's half and half; the 14 stored questions are all history, so the default matches what they are."
+    },
+    {
+     "id": "T30-writer-bundle",
+     "summary": "The writer's bundle asks for about half scenarios (situation, what the guard does, which escape, what to do instead), gives no file of the ident's directory but refs.json, and lists the citing code files, rules code files included",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'scenario questions on the rules'; FR-030 'keyed from outside the decision'; D15 fixes the writer's sources. Taking refs.json's rules files too is what makes the pilot's exits (scratch.rs, unbriefed.rs, logs.rs) reachable at all, so it widens toward the request."
+    },
+    {
+     "id": "T30-share-floor",
+     "summary": "intake.rs refuses a first draft below SHARE (2 in 5 scenario, a GUESS, D15's 'about half' read as a floor) and a scenario whose source names an ident file other than refs.json or names no citing file",
+     "class": "within",
+     "why": "Enforcement of FR-030's 'about half scenario questions ... keyed from outside the decision' (GM 2026-09-20: a guard whose only effect is to make the requested thing happen serves the request). The writer is still asked for about half; the refusal floor sits below it and catches a draft that ignores the ask. 'About half' was the session's GUESS (D15), not the GM's figure."
+    },
+    {
+     "id": "T30-topup",
+     "summary": "With the stored set short of SHARE and no run open, the step asks the writer for more scenario questions beside the stored set (ids numbered on), merged by form::merge",
+     "class": "within",
+     "why": "D15: the pilot's scenario questions are written beside its 14 history questions until about half the set; this is the mechanism for that."
+    },
+    {
+     "id": "T30-summary-bar",
+     "summary": "record.rs's summary counts scenario and history and states the bar from the reader's column: PASS, or FAIL naming the confidently wrong questions",
+     "class": "within",
+     "why": "D15 and the GM 2026-12-12 ('at least none confidently wrong'). Judging the bar on the blind reader, not on the no-history or full-source controls, is the reading of the GM's purpose: whether the decision's files convey the rules to someone who reads them."
+    },
+    {
+     "id": "T30-parts-recut",
+     "summary": "Deviation: parts::write re-cuts the merged set by the md-size bar, so new questions need not land in D15's questions-3.md",
+     "class": "within",
+     "why": "questions-3.md was 'the plan's name' (D15), not the GM's; where the cut falls changes no question and no outcome the GM asked for."
+    },
+    {
+     "id": "T30-T36-rerun",
+     "summary": "The pilot's rerun with scenario questions (the task line's last part) is moved to T36 because a builder may not dispatch agents; T30 precedes T33 and T36",
+     "class": "within",
+     "why": "Nothing asked is dropped: FR-031 and SC-019 still bind the pilot's rerun until none is confidently wrong, Q7 and Q10 right, now carried by T36, ordered after this mechanism and before T33's trial uses it. The task line is the session's build, not the GM's words; moving work between tasks of the feature narrows neither the request nor the spec."
+    },
+    {
+     "id": "T30-stale-grades",
+     "summary": "start removes the grader bundle dir so a new run cannot read an earlier run's grades.md as its own",
+     "class": "within",
+     "why": "A defect fix (a rerun could be summarized from the last run's grading, a wrong outcome); fixing found defects as we go is the standing rule."
+    },
+    {
+     "id": "T30-close-hand-run",
+     "summary": "The 2026-12-12T11-40-17Z run, graded by hand, closed with a hand-written summary.md from its grades-reader.md (12/2/0, PASS, no tokens recorded); run.json left as written",
+     "class": "within",
+     "why": "A defect fix: the tool held a finished run open owing answers no one will give, which would block the next run. The summary transcribes that run's own grades and is a record of a history-only run; it does not stand in for FR-031's scenario rerun, which T36 still owes."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -3271,6 +3351,88 @@
      "why": "Who runs a step, not whether: process-format and the blind quiz still run on the trial ident (constraint 2, Choices' last sentence, the task line), and their verdict decides FR-028's sample as the GM asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T30 (the GM, 2026-12-12: the history quiz becomes the decision quiz, half its questions testing the rules themselves; T28 folded in: a rerun names its readers)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-rename",
+     "summary": "history-quiz renamed whole to decision-quiz (make target, gate check, module, bundle dir, messages, CLAUDE.md rows, generated docs, pilot refs.json), no alias; specs, archives, tasks.md lines and stored runs' titles kept as records",
+     "class": "within",
+     "why": "The GM 2026-12-12 asked for the quiz 'renamed from the history quiz'; D15 and FR-030/SC-018 settle the whole rename with no alias. Leaving records as written is not a carve-out from the rename: they are history, not the tool's name."
+    },
+    {
+     "id": "T30-readers",
+     "summary": "READERS= takes reader, no-history, full-source: unset gives a first run D14's three and a rerun the reader alone; named, reader required, full-source the pilot's alone, a first run keeps no-history, an open run's READERS= must match its own; grader bundle and AGENTS= take the run's readers",
+     "class": "within",
+     "why": "FR-030 and D15: a run names its readers, a rerun the reader and grader alone (T28 folded in, answering the GM's 2026-12-11 token-cost concern). Requiring reader and keeping no-history on a first run preserves FR-028's blind reader and control; full-source on the pilot alone is FR-028 and the GM's 2026-12-11 answer. Nothing the GM asked for is removed."
+    },
+    {
+     "id": "T30-owed",
+     "summary": "A run is owed when the blobs run.json keeps of CLAUDE.md, why.md, history.md, ident.json, decision.md (old layout), measurements/CLAUDE.md or the questions differ from the last run's; a pre-T30 run with no files owes one",
+     "class": "within",
+     "why": "D15's test (those files' blob ids in run.json, refs.json and scripts excluded). Adding an old-layout ident's decision.md widens the decision's files to the one that layout has, serving the same purpose; a legacy run with no recorded blobs owing a run errs toward quizzing."
+    },
+    {
+     "id": "T30-kind",
+     "summary": "Questions carry kind: scenario|history, a missing kind read as history",
+     "class": "within",
+     "why": "Needed to count D15's half and half; the 14 stored questions are all history, so the default matches what they are."
+    },
+    {
+     "id": "T30-writer-bundle",
+     "summary": "The writer's bundle asks for about half scenarios (situation, what the guard does, which escape, what to do instead), gives no file of the ident's directory but refs.json, and lists the citing code files, rules code files included",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'scenario questions on the rules'; FR-030 'keyed from outside the decision'; D15 fixes the writer's sources. Taking refs.json's rules files too is what makes the pilot's exits (scratch.rs, unbriefed.rs, logs.rs) reachable at all, so it widens toward the request."
+    },
+    {
+     "id": "T30-share-floor",
+     "summary": "intake.rs refuses a first draft below SHARE (2 in 5 scenario, a GUESS, D15's 'about half' read as a floor) and a scenario whose source names an ident file other than refs.json or names no citing file",
+     "class": "within",
+     "why": "Enforcement of FR-030's 'about half scenario questions ... keyed from outside the decision' (GM 2026-09-20: a guard whose only effect is to make the requested thing happen serves the request). The writer is still asked for about half; the refusal floor sits below it and catches a draft that ignores the ask. 'About half' was the session's GUESS (D15), not the GM's figure."
+    },
+    {
+     "id": "T30-topup",
+     "summary": "With the stored set short of SHARE and no run open, the step asks the writer for more scenario questions beside the stored set (ids numbered on), merged by form::merge",
+     "class": "within",
+     "why": "D15: the pilot's scenario questions are written beside its 14 history questions until about half the set; this is the mechanism for that."
+    },
+    {
+     "id": "T30-summary-bar",
+     "summary": "record.rs's summary counts scenario and history and states the bar from the reader's column: PASS, or FAIL naming the confidently wrong questions",
+     "class": "within",
+     "why": "D15 and the GM 2026-12-12 ('at least none confidently wrong'). Judging the bar on the blind reader, not on the no-history or full-source controls, is the reading of the GM's purpose: whether the decision's files convey the rules to someone who reads them."
+    },
+    {
+     "id": "T30-parts-recut",
+     "summary": "Deviation: parts::write re-cuts the merged set by the md-size bar, so new questions need not land in D15's questions-3.md",
+     "class": "within",
+     "why": "questions-3.md was 'the plan's name' (D15), not the GM's; where the cut falls changes no question and no outcome the GM asked for."
+    },
+    {
+     "id": "T30-T36-rerun",
+     "summary": "The pilot's rerun with scenario questions (the task line's last part) is moved to T36 because a builder may not dispatch agents; T30 precedes T33 and T36",
+     "class": "within",
+     "why": "Nothing asked is dropped: FR-031 and SC-019 still bind the pilot's rerun until none is confidently wrong, Q7 and Q10 right, now carried by T36, ordered after this mechanism and before T33's trial uses it. The task line is the session's build, not the GM's words; moving work between tasks of the feature narrows neither the request nor the spec."
+    },
+    {
+     "id": "T30-stale-grades",
+     "summary": "start removes the grader bundle dir so a new run cannot read an earlier run's grades.md as its own",
+     "class": "within",
+     "why": "A defect fix (a rerun could be summarized from the last run's grading, a wrong outcome); fixing found defects as we go is the standing rule."
+    },
+    {
+     "id": "T30-close-hand-run",
+     "summary": "The 2026-12-12T11-40-17Z run, graded by hand, closed with a hand-written summary.md from its grades-reader.md (12/2/0, PASS, no tokens recorded); run.json left as written",
+     "class": "within",
+     "why": "A defect fix: the tool held a finished run open owing answers no one will give, which would block the next run. The summary transcribes that run's own grades and is a record of a history-only run; it does not stand in for FR-031's scenario rerun, which T36 still owes."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3546,6 +3708,18 @@
   },
   "### T33 Approach (checklist part A)": {
    "sha256": "f0c7232fbbc934ed880d1dcc90720855f58abc12a97ac2eff54a867fb4a79b4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T30 (the GM, 2026-12-12: the history quiz becomes the decision quiz, half its questions testing the rules themselves; T28 folded in: a rerun names its readers)": {
+   "sha256": "2ebc7ff53521d78e09624247c6b6b6847ca574e06f7117bceceaf832ae1694f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "616e9cdf8913668bfc26492b0ad93bbc8832c0d82c62319c0146fd82a05b5fdb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

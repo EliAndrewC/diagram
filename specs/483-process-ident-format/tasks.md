@@ -38,6 +38,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T35 [kind: local/tooling] make file-staged regenerates an ident's refs.json from the clone's working tree (483 T32, rust/gate/crates/land/src/land/process_refs.rs filed, checks' process_idents/refs/refresh.rs): another agent's uncommitted or untracked draft in that ident's own directory, or an untracked file its own files name, enters the committed names list, so staging's check process-idents refuses the ident stale once filed - skip (and say) an ident whose directory holds a change the filing does not commit, or regenerate in the tree 477 T355's by-ref filing takes the commits from
       research: rendering
+- [ ] T36 [kind: local/tooling] the pilot's decision quiz rerun with scenario questions (T30's last part, FR-031, SC-019; agent dispatches a builder may not make): make decision-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES asks the question-writer for about 14 scenario questions (at least 10, from Q15) beside the 14 history ones, then a reader-alone run (READERS=reader) and the grader; each confidently wrong answer: the pilot's files edited from the key's named source, make process-refs, a rerun, until the summary's bar reads PASS
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

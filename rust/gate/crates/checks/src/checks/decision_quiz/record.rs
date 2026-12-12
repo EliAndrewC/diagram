@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_shared::ledger::cost::{cost, read_segments, transcript, Cost};
 
-use super::form::GRADES;
+use super::form::{scenarios, Question, GRADES};
 use super::Reader;
 
 /// The recorded counts: each role with its agent and cost, and the TSV written.
@@ -80,18 +80,21 @@ pub(super) fn tokens(
     Ok(out)
 }
 
-/// The run's `summary.md`: each reader's grades counted, then each agent's tokens.
+/// The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (spec US8 scenario 4: PASS at no answer of
+/// the reader confidently wrong, else the questions that are), then each agent's tokens.
 pub(super) fn summary(
     ident: &str,
     at: &str,
-    readers: &[Reader],
+    (readers, questions): (&[Reader], &[Question]),
     graded: &[Vec<&'static str>],
     tokens: &Tokens,
 ) -> String {
+    let s = scenarios(questions);
     let mut out = format!(
-        "# {ident}: the history quiz, run {}\n\n{} question(s). Grades by reader:\n\n| reader | {} |\n|---|{}\n",
+        "# {ident}: the decision quiz, run {}\n\n{} question(s), {s} scenario, {} history. Grades by reader:\n\n| reader | {} |\n|---|{}\n",
         at.rsplit('/').next().unwrap_or(at),
         graded.len(),
+        questions.len() - s,
         GRADES.join(" | "),
         "---|".repeat(GRADES.len()),
     );
@@ -107,6 +110,23 @@ pub(super) fn summary(
             })
             .collect();
         let _ = writeln!(out, "| {} | {} |", r.word(), counts.join(" | "));
+    }
+    if let Some(i) = readers.iter().position(|r| *r == Reader::Blind) {
+        let wrong: Vec<&str> = questions
+            .iter()
+            .zip(graded)
+            .filter(|(_, row)| row.get(i) == Some(&GRADES[2]))
+            .map(|(q, _)| q.id.as_str())
+            .collect();
+        let verdict = if wrong.is_empty() {
+            "PASS - none confidently wrong".to_owned()
+        } else {
+            format!("FAIL - confidently wrong: {}", wrong.join(", "))
+        };
+        let _ = writeln!(
+            out,
+            "\nThe bar (spec US8 scenario 4), the reader's answers: {verdict}"
+        );
     }
     out.push_str("\nTokens by agent (input counts cache reads and writes; `tokens.tsv` holds each column):\n\n| role | agent | input | output | total |\n|---|---|---|---|---|\n");
     for (role, id, c) in &tokens.rows {
