@@ -36,6 +36,7 @@ mod since_base;
 mod staged;
 mod stray;
 mod tools;
+mod wording;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
@@ -50,7 +51,7 @@ fn with_line(line: &str) -> String {
 
 /// A checkout and a pool tree beside it, detached at the checkout's HEAD and held by 9001 T01, as a handout leaves it; the registry
 /// names the checkout the coordinator's tree ([`register`]).
-fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+pub(super) fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     let tree = dir.join("t01");
     git(

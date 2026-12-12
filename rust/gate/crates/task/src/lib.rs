@@ -30,7 +30,7 @@ pub mod task_tag;
 pub mod task_unstart;
 pub mod task_withdraw;
 pub mod tick;
-mod wording;
+pub mod wording;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

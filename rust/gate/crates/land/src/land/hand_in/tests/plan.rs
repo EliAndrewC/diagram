@@ -92,3 +92,48 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     });
     assert_eq!(whole, grown);
 }
+
+/// 477 T411 (RN-190), RED FIRST: the hand-in's feature's request.md past the md-size bar is split into its `request/` parts as its plan
+/// and tasks roll over, so the commit holds it within the bar and the GM's words read back whole. Old code: committed past the bar.
+#[test]
+fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
+    const REQUEST: &str = "specs/9001-x/request.md";
+    let (_dir, root, tree) = pool("hand-in-request-split");
+    commit(
+        &root,
+        "the tasks",
+        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n")],
+    );
+    handed_out(&root, &tree);
+    let whole: String = std::iter::once("# Feature 9001 request\n\n".to_owned())
+        .chain((1..=3).map(|n| {
+            format!(
+                "## 2026-12-0{n}: the GM's words\n\n{}\n\n",
+                "He said a thing worth keeping. ".repeat(290)
+            )
+        }))
+        .collect();
+    assert!(whole.len() > MD_BOUND, "{}", whole.len());
+    put(&tree, REQUEST, &whole);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    assert!(said.stdout.contains("hand-in: specs/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/9001-x/request/01-"), "{}", said.stdout);
+    let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{REQUEST}")]);
+    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
+    // every dated section of the GM's words in the commit, the index or a part
+    let held = git(
+        &root,
+        &["grep", "-c", "the GM's words", DONE, "--", "specs/9001-x/"],
+    );
+    let n: usize = held
+        .lines()
+        .filter_map(|l| l.rsplit(':').next()?.parse::<usize>().ok())
+        .sum();
+    assert!(n >= 3, "{held}");
+    assert!(git(
+        &root,
+        &["ls-tree", "--name-only", DONE, "specs/9001-x/request/"]
+    )
+    .contains("request/01-"));
+}

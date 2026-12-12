@@ -5,7 +5,7 @@ use super::{feature_at, git, repo, repo_at, run, PLAN, TASKS};
 
 #[test]
 fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_section() {
-    for tier in ["develop-to-main", "staged-to-develop"] {
+    for tier in ["develop-to-main"] {
         let root = repo_at(tier);
         std::fs::write(root.join("README"), "x").unwrap();
         git(&root, &["add", "-A"]);
@@ -84,8 +84,7 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     assert!(owed(Some("lane-2")).is_empty());
     assert!(owed(None).is_empty());
     assert!(
-        super::super::tier_review_owed_for(&root, ReviewTier::StagedToDevelop, Some("lane-1"))
-            .is_empty()
+        super::super::tier_review_owed_for(&root, ReviewTier::Builder, Some("lane-1")).is_empty()
     );
     record("origin");
     assert!(owed(Some("lane-1")).is_empty());

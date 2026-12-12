@@ -111,20 +111,24 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 /// The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
+    free_verdict(common).map(named).unwrap_or_default()
+}
+
+/// [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it);
+/// none where [`free_pick`] names none for its tree, its pause or a refusal.
+#[must_use]
+pub fn free_verdict(common: &Path) -> Option<l7r_shared::builder_queue::Verdict> {
     let trees = l7r_shared::builder_pool::read(common);
     let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
     if !free || l7r_shared::pool_hold::paused(common).is_some() {
-        return Vec::new();
+        return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let count = |read: &l7r_shared::lane_wake::Reading, builders: usize| {
         l7r_shared::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let walk = walked(common, &held, &count);
-    if walk.refused.is_some() {
-        return Vec::new();
-    }
-    named(walk.verdict)
+    walk.refused.is_none().then_some(walk.verdict)
 }
 
 /// The ranking walked in the coordinator's tree ([`super::pool_tree`]) over the pool's `held` trees - their count by `counted`, given

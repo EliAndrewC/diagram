@@ -1,0 +1,12 @@
+Load this file when: working on the `lane` crate's runner taking the run list (`make pool-run`) itself - its dispatch of the
+run list's next task into a freed pool tree, its read of a run builder's end and the run list's landing (`dispatch/run.rs`).
+
+# `rust/gate/crates/lane/` - the run list taken by the lane's runner
+
+These rows of the `lane` crate's table live here, not in [`../CLAUDE.md`](../CLAUDE.md) (477 T416), which stands at its make
+quick md-size baseline; that file is the index and lists this part. A path a row names bare is under the crate's `src/` unless
+it says otherwise; one entry a line, as there.
+
+| crate | look here when | builds on |
+|---|---|---|
+|  | `dispatch/run.rs` (477 T416, RN-191): at the knob `run-dispatch=runner` the runner's sweep hands a freed tree the run list's next task (`make pool-run`) - `make builder-next`'s pick as a free tree is offered it (`wake/offer.rs`'s `free_verdict`), its `make builder-brief` run as an ordinary brief (no `L7R_LANE_AGENT`: the count and memory checks hold) and a headless builder started in its tree, marker `run-<feature>-<task>`, one `run-dispatch` move; its end read from its report - `nothing owed` after a hand-in an `info` line, anything else a waking `owed` line (`why` `run`); a refused brief or failed start wakes once, not retried under that list; the list ticked whole on `develop`, then on `origin/main`, said once each (`run-landed`); a live run builder holds the runner's idle clock |  |

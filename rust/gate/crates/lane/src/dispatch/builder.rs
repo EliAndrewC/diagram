@@ -169,21 +169,52 @@ pub fn brief(
     brief: &str,
     marker: &str,
 ) -> Option<(String, PathBuf)> {
+    brief_as(common, env, brief, Some(marker)).ok()
+}
+
+/// [`brief`] under the agent's marker `marker`, or none (477 T416: the run list's brief is an ordinary one, so `make builder-brief`
+/// holds it to the count and the memory line as it holds the session's, `env.lane_agent` unset): its block and tree, or what
+/// it printed where it refused or printed no marker.
+///
+/// # Errors
+///
+/// The brief's own words (its last line of output or error), where it refused, printed no marker or did not start.
+pub fn brief_as(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    brief: &str,
+    marker: Option<&str>,
+) -> Result<(String, PathBuf), String> {
     let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(brief)
         .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
-        .env(agent::ENV, marker)
         .process_group(0);
+    match marker {
+        Some(m) => c.env(agent::ENV, m),
+        None => c.env_remove(agent::ENV),
+    };
     for k in crate::runner::run::STRIPPED {
         c.env_remove(k);
     }
-    let out = l7r_gate_core::spawn::output(&mut c).ok()?;
+    let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     let block = String::from_utf8_lossy(&out.stdout).into_owned();
-    let marker = l7r_shared::builder_brief::parse(&block)?;
-    out.status.success().then_some((block, marker.tree))
+    let said = || {
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        let all = format!("{block}\n{err}");
+        let mut lines = all.lines().map(str::trim).filter(|l| !l.is_empty());
+        let first = lines.clone().find(|l| l.contains("refused"));
+        first
+            .or_else(|| lines.next_back())
+            .unwrap_or("no output")
+            .to_owned()
+    };
+    match l7r_shared::builder_brief::parse(&block) {
+        Some(m) if out.status.success() => Ok((block, m.tree)),
+        _ => Err(said()),
+    }
 }
 
 /// THE DISPATCH, where the knob is `runner`: the brief `brief` run ([`brief`]) and the builder started in its tree on [`prompt`]

@@ -10,7 +10,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::branches::{advance, Swap, STAGING};
 use super::super::unfinished::tests::repo;
 use super::{
-    after_swap, after_swap_with, cli, common, due, push, start_from, try_lock, Pushed, LOCK,
+    after_swap, after_swap_with, cli, common, due, push, start_from, Pushed, LOCK,
     STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
 use l7r_shared::lane_wake::DIR;
@@ -208,10 +208,65 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
     ));
     git(&root, &["push", "-q", "origin", "main"]);
     git(&root, &["fetch", "-q", "origin"]);
-    let held = try_lock(&common(&root).unwrap()).unwrap().unwrap();
+    let held = held_lock(&root);
     assert_eq!(due(&root, "staging", t), Ok(None));
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
     drop(held);
+}
+
+/// The lock of `root`'s clone, taken without waiting.
+fn held_lock(root: &Path) -> std::fs::File {
+    l7r_shared::tool::flock_within(&common(root).unwrap().join(DIR).join(LOCK), 0.0)
+        .unwrap()
+        .unwrap()
+}
+
+/// A clone whose staging was pushed, then main pushed and fetched, so main holds it: the push's time and the state file.
+fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
+    let (dir, root, _origin) = with_origin(tag);
+    let t = now_s() + STAGE_BACKUP_S + 5;
+    ahead(&root, 1);
+    assert!(matches!(
+        push(&root, "staging", t, "u"),
+        Ok(Pushed::Tried { ok: true, .. })
+    ));
+    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["fetch", "-q", "origin"]);
+    let file = common(&root).unwrap().join(DIR).join(STATE);
+    assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
+    (dir, root, t, file)
+}
+
+/// 477 T403: the flake of the test above (1 of 703 under load, 2026-12-12) - the cleanup took the lock with no wait, and a copy of
+/// the push's freed lock that a fork from another test thread holds until its exec read as held, so the entry stayed. A lock free a
+/// moment after the call is waited for, as the push's own is (464 T22).
+#[test]
+fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleared() {
+    let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-moment");
+    let held = held_lock(&root);
+    // the lock's open file in a child a moment, as a forked child holds it until its exec
+    let mut child = std::process::Command::new("sleep")
+        .arg("0.3")
+        .stdin(held.try_clone().unwrap())
+        .spawn()
+        .unwrap();
+    drop(held);
+    assert_eq!(due(&root, "staging", t), Ok(None));
+    assert!(!std::fs::read_to_string(&file).unwrap().contains("staging"));
+    child.wait().unwrap();
+}
+
+/// 477 T403: the child asks [`due`] holding the lock, so a cleanup that took it again read the child's own hold as another's and
+/// never cleared: under its own lock the entry is cleared.
+#[test]
+fn the_child_clears_the_entry_under_its_own_lock() {
+    let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-own");
+    // a child that waited on its own hold would time out and leave the entry: no timing asked, which load would make a flake
+    assert_eq!(
+        push(&root, "staging", t + 2 * STAGE_BACKUP_S, "u"),
+        Ok(Pushed::NotDue)
+    );
+    assert!(!std::fs::read_to_string(&file).unwrap().contains("staging"));
 }
 
 #[test]

@@ -275,17 +275,16 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
         let d = caps_dir.clone();
         move |k: &str| match k {
             "USAGE_CAP_DIR" => Some(d.clone()),
-            "CLAUDE_CODE_SESSION_ID" => Some(sid.to_owned()),
-            _ => None,
+            _ => (k == "CLAUDE_CODE_SESSION_ID").then(|| sid.to_owned()),
         }
     };
-    let none = super::pause_with(&root, "", true, &env("s2"), "t");
+    let none = super::pause_with(&root, "", Some(&env("s2")), "t");
     assert!(
         none.code == 2 && none.stderr.contains("no live reading"),
         "{}",
         none.stderr
     );
-    let paused = super::pause_with(&root, "", true, &env("s1"), "2026-12-10T00:18:39Z");
+    let paused = super::pause_with(&root, "", Some(&env("s1")), "2026-12-10T00:18:39Z");
     assert_eq!(paused.code, 0, "{}", paused.stderr);
     assert!(
         paused
@@ -305,7 +304,7 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     put("caps.json", serde_json::json!({"u": {"cap": 85}}));
     assert_eq!(pool_hold::paused_in(&common, Some(&caps)), None);
     // under the cap: refused; a reason given is kept, and an account with no name said as this account's
-    let under = super::pause_with(&root, "", true, &env("s1"), "t");
+    let under = super::pause_with(&root, "", Some(&env("s1")), "t");
     assert!(
         under.code == 2
             && under
@@ -319,14 +318,14 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
         serde_json::json!({"seven_day": 90, "account": {"uuid": "v"}}),
     );
     assert_eq!(
-        super::pause_with(&root, "the cap stopped us", true, &env("s3"), "t").code,
+        super::pause_with(&root, "the cap stopped us", Some(&env("s3")), "t").code,
         0
     );
     assert_eq!(
         pool_hold::paused_in(&common, None).unwrap().reason,
         "the cap stopped us"
     );
-    assert_eq!(super::pause_with(&root, "", true, &env("s3"), "t").code, 0);
+    assert_eq!(super::pause_with(&root, "", Some(&env("s3")), "t").code, 0);
     assert!(pool_hold::paused_in(&common, None)
         .unwrap()
         .reason

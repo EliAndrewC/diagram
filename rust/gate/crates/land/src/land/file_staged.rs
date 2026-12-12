@@ -407,7 +407,11 @@ fn filed_aside(
     let aside = common_dir(tree)?.join(format!("l7r-file-staged-{}", std::process::id()));
     let place = aside.to_string_lossy().into_owned();
     must(tree, &["worktree", "add", "-q", "--detach", &place, head])?;
-    let done = filed(&aside, head, between);
+    let done = match md_size::md_sized(&aside, head) {
+        Ok(None) => filed(&aside, head, between),
+        Ok(Some(why)) => Err(why),
+        Err(why) => Err(why),
+    };
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
     if door == Door::Clone {
@@ -675,10 +679,15 @@ fn run(
         "make file-staged",
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
-    let (made, left, done, split) = match committed(tree, msg, files)? {
+    let (made, left, done, mut split) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
     };
+    // a rolling file the clone's own commits carried past the bar, rolled over in a commit of its own (477 T411)
+    match rolled::carried(tree)? {
+        Ok(lines) => split.extend(lines),
+        Err(why) => return Ok(said(String::new(), format!("file-staged: {why}\n"), 2)),
+    }
     let mut reply = super::process_refs::filed(tree, || filing(tree, made, between, Door::Clone))?;
     for line in split {
         let _ = writeln!(reply.stdout, "{line}");
@@ -726,7 +735,15 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
+    // the roll-over of a rolling file its commits carried past the bar is a tool's own commit, as the refs' is (477 T411)
+    let split = match rolled::carried(tree)? {
+        Ok(lines) => lines,
+        Err(why) => return Ok(said(String::new(), format!("file-staged: {why}\n"), 2)),
+    };
     let mut reply = super::process_refs::filed(tree, || filing(tree, false, between, Door::Clone))?;
+    for line in split {
+        let _ = writeln!(reply.stdout, "{line}");
+    }
     if !left.is_empty() {
         let _ = writeln!(
             reply.stdout,
@@ -961,6 +978,7 @@ mod coverage;
 mod done_rows;
 mod held;
 mod kept_ref;
+mod md_size;
 mod pages;
 mod rolled;
 mod sections;

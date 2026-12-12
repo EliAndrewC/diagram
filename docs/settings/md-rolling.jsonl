@@ -6,3 +6,4 @@
 {"file": "research/to-download/*.md", "rolls": true, "task": "477 T202"}
 {"file": "specs/*/tasks.md", "rolls": true, "task": "477 T330"}
 {"file": "specs/*/plan.md", "rolls": true, "task": "477 T328"}
+{"file": "specs/*/request.md", "rolls": true, "task": "477 T411"}

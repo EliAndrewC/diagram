@@ -3165,6 +3165,102 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T403 (the flaky `land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch`: 1 of 703 failed in 477 T397's `make builder-checks` under load, 2026-12-12)": {
+   "sha256": "6bdd1d22748b3a3966462c94b215aba3973e24e0b93ba24a02134fb0ec517052",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T403 Approach (checklist part A)": {
+   "sha256": "80441edd9e055e121e95ab284f3af464ac3acfb8bd840bef3b7f72f37ad8c4fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)": {
+   "sha256": "bc93ae374b9a25c43a8ab68042c1d5f9b7667d960df920ecaf32009e31e54dff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T407 Approach (checklist part A)": {
+   "sha256": "7ddd35c4ebf31974c87e27cd8dfe8efb9e9974bf6acdf9a2f387918d7cc09709",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")": {
+   "sha256": "c6ee6731528c6df11f6918671a3f04754a2edad51e4110207be9470a60d23b15",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 Approach (checklist part A)": {
+   "sha256": "2dc1b2c5b23d2e2020a0d9cefafed6b75364e8bc41af0ab6a98ca0787c3c973e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T386 (the builder-brief guard refused four Notes lines that only named another task as asks to build on its commit)": {
+   "sha256": "c2ff64d5ec61ae540b02222dbce27767ff0c99ff7ef2c344f17db520a3a3f685",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T386 Approach (checklist part A)": {
+   "sha256": "0d7fd41a36d08617b30dcaf21ef1ea5a5ce94daa6da72f9dbe4e9b7c7cc8b978",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)": {
+   "sha256": "20d967dca1dbf5a94c3ddd6d71396617c8f6a0b6fd97e64105806138c2eb0e16",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T411 Approach (checklist part A)": {
+   "sha256": "887334751dea00498eace3a0ba545c543da29a25758f595dfae4798c18766f8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 repair r473 (lane-434's push refused LIVE_S, an audit entry owed)": {
+   "sha256": "8241bafbe3fe1cf4b534b6bf117bf8127ede6677778eaf9e074b297a9805ea79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 Approach (checklist part A, repair r473)": {
+   "sha256": "99c34f82c951097b0d9b32e6c8d3c02f59ea62f0cbbd26c0ee4d71ca1d700b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)": {
+   "sha256": "a428c1504b99efdc76cf55be9a8839a61afdafe193ae8778959891b9745d0056",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T416 Approach (checklist part A)": {
+   "sha256": "f1d7ff01a1e522ca5be25dc4081a5cb9e5493ad2bdb9068f1dcc00481156415c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T414 (the plan review of 477 T407, 2026-12-12: its bundle held 477's request alone, and T407 cites 483 request.md)": {
+   "sha256": "5c90e1b67736686ad4a6b6f87be2018ea2016ef90e7b2e55f98859ed9c797fc7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T414 Approach (checklist part A)": {
+   "sha256": "e928982127b88501dd889b7c9f34fce5b5f84a663c01bc61b57ae291e644147f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9325,6 +9421,771 @@
      "summary": "No constant or setting is added; every non-twin pair keeps 451 T23's wait-then-ceiling behavior.",
      "class": "within",
      "why": "Nothing in the request or the task line asks to change the lock for other pairs. Its consequences for (a) and (b) are judged above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T403 (the flaky `land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch`: 1 of 703 failed in 477 T397's `make builder-checks` under load, 2026-12-12)",
+    "### T403 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T403-D1 race in the code",
+     "summary": "The flake is treated as a defect in backup.rs's `due` (a no-wait try_lock read a lock still held by a pre-exec fork as another child's hold), fixed in the code rather than by loosening the test.",
+     "class": "within",
+     "why": "The task line asks to find the race and pin it; fixing the code the test exposes, and keeping the test's assertion as is, is exactly that. It is a defect, not a difference: a branch main already held kept its entry, and the builders' checks refused correct work."
+    },
+    {
+     "id": "T403-D2 cleanup waits LOCK_WAIT_S",
+     "summary": "`due` becomes `due_as(.., held: false)`, whose cleanup waits LOCK_WAIT_S (1.0 s, 464 T22's existing knob) for the lock as the push does; a lock still held past that leaves the entry for a later swap, as before.",
+     "class": "within",
+     "why": "It applies the project's existing lock-wait rule (464 T22) to the one place that skipped it, and reuses the constant without moving it. Leaving the entry when the lock really is held keeps 461 T145's behavior (no swap held), which nothing in the request or the task line asks to change. The bounded wait narrows nothing that was asked."
+    },
+    {
+     "id": "T403-D3 the child's own hold",
+     "summary": "A second fault in the same function, found while diagnosing: `push_with` asks `due` while holding the lock itself, so its cleanup never cleared. Fixed by `due_as(.., held: true)`, which clears under the lock it already holds.",
+     "class": "within",
+     "why": "It is a known defect in the same function and the same cleanup path that the task covers. The standing rule (fix all known bugs in each step before moving on; Found and left: none) means a known defect gets fixed where it is found. It is a wrong outcome (an entry never cleared), not a difference from what was expected."
+    },
+    {
+     "id": "T403-D4 try_lock removed",
+     "summary": "`try_lock` is deleted; its one other use, a test, takes the lock by `flock_within(.., 0.0)`.",
+     "class": "within",
+     "why": "It removes the faulty primitive the fix replaces, and the remaining caller keeps the same behavior (a no-wait take). The removal changes no behavior the GM or the task asked to keep."
+    },
+    {
+     "id": "T403-D5 red-first tests and done measure",
+     "summary": "Two new red-first tests (a 0.3 s child holding the freed lock's file; the child clearing under its own lock), and done is measured as 50 of 50 green module runs under load (load average 38 to 71 on 22 cores) plus builder-checks clean on the land crate.",
+     "class": "within",
+     "why": "The tests only fail when the requested fix is absent, so they enforce what was asked ('pin it') and add no scope. The load run is the measurement the task needs, since the failure appeared only under load."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)",
+    "### T407 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T407-D1",
+     "summary": "A new wait-reply form plan-review (Form::PlanReview) closes on a line opening CLEAR or BLOCKED, markup and 'Verdict:' lead stripped by the shared verdict_opens; builders wait on their plan review with make wait-reply FORM=plan-review.",
+     "class": "within",
+     "why": "This is the task as filed: wait on the plan review's reply itself instead of a fixed timer. The form closes on the reply's own verdict line."
+    },
+    {
+     "id": "T407-D2",
+     "summary": "WAIT and STEP are unchanged; WAIT stays a call's backstop ceiling and no new setting is added.",
+     "class": "within",
+     "why": "The wait still ends when the reply lands, and the ceiling applies only if no reply comes. Keeping the 160 s per call (464 T86) does not bring back the idle time the task removes."
+    },
+    {
+     "id": "T407-D3",
+     "summary": "The builder rules (common.md, FOREGROUND) name the reply wait in full and refuse a fixed sleep.",
+     "class": "within",
+     "why": "The rule states the requested behavior for every builder. It enforces what was asked and adds no scope."
+    },
+    {
+     "id": "T407-D4",
+     "summary": "The brief's Long runs line names the plan-review wait in short form only in the blocks where a plan review stands (a fix, or a closing half at review-tier builder). Every other block keeps its line, because the full command in every block went past the 2,000-character cap.",
+     "class": "within",
+     "why": "Every builder reads common.md, and it carries the rule in full, so no builder that dispatches a plan review is left uninstructed. The brief line is a second, local reminder where a plan review happens. Leaving it out of blocks that have no plan review narrows nothing that was asked."
+    },
+    {
+     "id": "T407-D5",
+     "summary": "No guard refuses an improvised fixed sleep in this task. The guard is filed as T413 and ordered after T407.",
+     "class": "within",
+     "why": "The task as filed asks that the wait end on the reply. The mechanism and the rule deliver that. A guard would be extra enforcement on top, and it is filed and ordered rather than dropped. This is not a defect left in place, because the cause of the idle time (no form closed on CLEAR/BLOCKED, and no rule named the wait) is fixed here."
+    },
+    {
+     "id": "T407-D6",
+     "summary": "The CHECKS-line composition moves from builder_brief.rs into checks_line.rs (the 1,000-line bar), and the Makefile help, make-targets.html and the reviews crate's CLAUDE.md name the new form.",
+     "class": "within",
+     "why": "Housekeeping and documentation of the requested change. It changes no behavior beyond the change itself."
+    },
+    {
+     "id": "T407-D7",
+     "summary": "Done is the two red-first tests and make builder-checks on the reviews and task crates. The field measure is the idle time of the next builders' plan reviews, compared with 4,636 s over 151.",
+     "class": "within",
+     "why": "The exits test the requested behavior. The field measure checks that the wait now ends on the reply, which is the request's own purpose."
+    },
+    {
+     "id": "T407-D8",
+     "summary": "Declared performance work (a [perf] task under 451 FR-013, because it makes the builders' loop faster).",
+     "class": "within",
+     "why": "This is a scheduling classification under the project-wide rule 451 FR-013, and it narrows nothing that was asked. 477 SC-007 limits tags on lines moved into 477, and T407 is a new filing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")",
+    "### T417 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T417-X",
+     "summary": "X stays l7r_shared::builder_queue::builders, the recorded count lowered to the sampler's step, as the line reads today.",
+     "class": "within",
+     "why": "The GM's X is the X of today's 'X build slots'; it is carried over unchanged."
+    },
+    {
+     "id": "T417-Y-registry",
+     "summary": "Y is read from the pool registry (builder-pool.json): the trees a task holds.",
+     "class": "within",
+     "why": "The GM named Y but did not define its source; a definition is owed and a held tree is the pool's record of a builder at work."
+    },
+    {
+     "id": "T417-Y-reserved-out",
+     "summary": "The lane's reserved trees, the correctness tier, the coordinator and the tools' roles are left out of Y.",
+     "class": "within",
+     "why": "Those trees are not builders; leaving them out serves 'builders active'."
+    },
+    {
+     "id": "T417-Y-repairs-in",
+     "summary": "The lane runners' repair trees are counted in Y.",
+     "class": "within",
+     "why": "A repair tree is worked by a builder, and the task line carries 'the runner's repairs included'. It widens Y rather than narrowing the request. Note: Y then differs from make builder-next's N, and nothing in the block says Y cannot exceed X; not a fidelity finding."
+    },
+    {
+     "id": "T417-no-liveness",
+     "summary": "A held tree counts as an active builder without asking whether its builder still runs; the transcript read is called too slow for a 15 s redraw.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked for 'Y / X builders active'; a builder whose run has ended but whose tree is still held is not active, and the session's own task line reads Y as 'trees held by a live builder', which this decision drops. Read on the GM's words, 'active' means builders working now, not slots occupied, so the decision answers a different question in exactly the case the GM cares about: on 2026-12-12 he asked what catches a stopped coordinator after a 16-hour stall and read 'nor are there any active builders' as a sign nothing would move, and a dead builder whose tree the stopped session never freed would show here as active work. That is a wrong number to the reader, so it is a defect left rather than a harmless difference. The only justification is cost, which does not legitimize a narrowing, and the cost is unmeasured (the block answers 'Decided by a measurement? no'; the transcript read is not timed). It is not physically impossible and is not implied by the GM's words. Fix: count only builders that are running, by a signal cheap enough for the redraw, or measure the cost and, if no such signal exists, put the narrowing to the arbiter (make arbiter-ask) instead of deciding it in the plan."
+    },
+    {
+     "id": "T417-plural",
+     "summary": "'builders' stays plural at any count ('1 / 1 builders active').",
+     "class": "within",
+     "why": "It is the GM's literal wording."
+    },
+    {
+     "id": "T417-rest",
+     "summary": "The rest of the line is unchanged; the module's doc comment and example and scripts/statusline-segment's example read the new head; 470 T150/T155 history is kept; the tests pin Y, X and the wording red-first.",
+     "class": "within",
+     "why": "Follows from the requested change; the tests check only the requested head."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 (the GM 2026-12-12: \"instead of X build slots, it will say Y / X builders active\")",
+    "### T417 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T417-wording",
+     "summary": "The head reads '<Y> / <X> builders active', with 'builders' plural at any count (1 / 1 builders active).",
+     "class": "within",
+     "why": "It is the GM's own form, word for word: 'it will say Y / X builders active'."
+    },
+    {
+     "id": "T417-x-unchanged",
+     "summary": "X stays l7r_shared::builder_queue::builders, the recorded count lowered to the living sampler's step, as the line reads today.",
+     "class": "within",
+     "why": "The GM's X is the X of 'X build slots'; the request changes the wording and adds Y, not what X counts."
+    },
+    {
+     "id": "T417-y-liveness",
+     "summary": "Y counts registry trees held by a task (reserved lane, correctness, coordinator and tool trees left out; runner repair trees included) whose task wrote an event-log line within LIVE_S. A tree held by a dead builder or a stopped session drops out of Y.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: 'builders active' now asks whether the holder is working, not only whether a tree is held. Reserved trees are not builders, and the runner's repairs are builders, so both choices follow the GM's 'builders active'."
+    },
+    {
+     "id": "T417-event-log-not-transcript",
+     "summary": "Liveness comes from the event log (<git common dir>/l7r-events/<feature>.jsonl), not from make builder-status's transcript read, because the status line's refresh has no session to find a transcript by.",
+     "class": "within",
+     "why": "This is the mechanism chosen to measure the thing asked for. The block says every builder, the session's and the runner's, writes a line naming its task at each tool call, observed in this builder's own PreToolUse lines."
+    },
+    {
+     "id": "T417-live-s-900",
+     "summary": "LIVE_S is 900 s, a GUESS knob above the 600 s foreground cap on a builder's call. A builder blocked longer than that between lines reads as inactive until its next line.",
+     "class": "within",
+     "why": "The block gives a measured reason why no such gap happens (the guard caps foreground calls at 600,000 ms; background waits are repeated bounded calls). The window is tuned so it does not narrow what Y counts."
+    },
+    {
+     "id": "T417-feature-file-matching",
+     "summary": "A session builder's line is looked for only in its own feature's file (<feature> or <feature>-<name>); a repair's line (main, r<n>) counts from any file.",
+     "class": "within",
+     "why": "Task ids repeat across features, so matching on the feature file stops another feature's T417 from counting this one. Repairs are filed under several features' files (6, measured), so looking in every file keeps them counted, as the task line asks."
+    },
+    {
+     "id": "T417-bounded-read",
+     "summary": "Only event files modified within LIVE_S are opened, and only their last TAIL = 4 MiB is read (a GUESS knob). The busiest file grew 98,240 bytes in 15 minutes with five builders, measured.",
+     "class": "within",
+     "why": "This keeps the 10 s redraw cheap without losing a live line: the measured growth over the window is about 2% of TAIL."
+    },
+    {
+     "id": "T417-y-above-x",
+     "summary": "Y may stand above X after the count is lowered, because a step down stops no builder (470 T66).",
+     "class": "within",
+     "why": "Y reports the builders really at work, which is what 'builders active' asks. Clamping it to X would misreport."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T386 (the builder-brief guard refused four Notes lines that only named another task as asks to build on its commit)",
+    "### T386 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T386-D1 build_on() line by line",
+     "summary": "The single any-position BUILD_ON regex is replaced by a line-by-line build_on() that refuses only a build-on ASKED of the builder (order at a line/clause head, after and/then/first/please, or said of you/your tree/this/it/the builder) whose clause object names a commit, sha, task id or task branch.",
+     "class": "within",
+     "why": "This is the task line's own instruction (refuse only a line that asks the builder to ... build on a named commit or task branch); T386 is a finding on 468-lineage tooling filed here under FR-006."
+    },
+    {
+     "id": "T386-D2 pronoun object counts",
+     "summary": "A pronoun object (build on it, 'the base this builds on.') is refused when the line names a commit.",
+     "class": "within",
+     "why": "Keeps real asks refused (477 T42, 484 T11 measured as true refusals); it narrows nothing the task line asked to keep refused and serves 468 T242's rule held as a constraint."
+    },
+    {
+     "id": "T386-D3 third-party build-on left as naming",
+     "summary": "A third party's 'building on' after a comma, or a subject other than the builder ('T363 ... builds on'), is not refused.",
+     "class": "within",
+     "why": "Exactly the misreads the task line names (a line that merely names another task); dispatching them is the requested outcome."
+    },
+    {
+     "id": "T386-D4 PULLED adds checkout/merge/cherry-pick/rebase",
+     "summary": "PULLED refuses a check-out, merge, cherry-pick or rebase of a named commit or task branch, by git command or order.",
+     "class": "within",
+     "why": "The task line lists check out, merge, cherry-pick as refused; rebase of a named commit moves the tree's HEAD and falls under 468 T242's rule the task keeps. Nothing asked is narrowed."
+    },
+    {
+     "id": "T386-D5 HEAD in capitals only",
+     "summary": "'move|reset ... HEAD' is matched case-sensitively, so a plan's 'head' is no longer refused.",
+     "class": "within",
+     "why": "The measured misread 'move the head's decisions' is a line that asks nothing of the tree; the task line says refuse ONLY real asks, git's ref is HEAD, and T242's pinned lines stay refused as a stated constraint and green exit."
+    },
+    {
+     "id": "T386-D6 refusal wording unchanged",
+     "summary": "The refusal text stays as is, 'build on another task's commit' covering a merge or cherry-pick.",
+     "class": "within",
+     "why": "The task line asks only which lines are refused, not a rewording; leaving the message is no narrowing."
+    },
+    {
+     "id": "T386-D7 order, exits, budget",
+     "summary": "Check stays after the tree-held check and before the coverage ask; green on the corpus test beside T242's pins, red recorded and ruled via make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Procedure inside the task; settles nothing the request or task line left otherwise."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)",
+    "### T411 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T411-lane-landing",
+     "summary": "The lane's own landing rolls nothing; deferred to a new task T422",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line names 'the lane's own landing' among the writers that roll a rolling file instead of refusing. The block leaves it out because it is a third writer in the lane crate and falls 'past the one landing', which is a budget and placement reason, not impossibility. The bundle holds no GM words on md-size, so nothing in the GM's words implies the carve-out. It also guts the stated purpose: items 1 and 12 say no lane batch stalls, yet the block concedes the lane's tick commit and merges can take a rolling file past the bar, and task/CLAUDE.md standing at 20,027 bytes on develop is that failure. Remedy: build the lane landing's roll in T411, or amend T411's task line through the GM's route so it no longer promises it."
+    },
+    {
+     "id": "T411-row-index-claude-md",
+     "summary": "A row-index CLAUDE.md is refused at the hand-in instead of being rolled; the roll is deferred to T423",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line lists 'a row-index CLAUDE.md' as a rolling-series file, rolled 'instead of refusing'. The block says it is 'no rolling series' and refuses it, which is the mechanism the task line rejects. The reason given, that it needs a roll tool and an md-rolling row, is cost. The refusal does keep it off the lane, but the task line asks for the roll so that no writer is stopped. With no GM words in the bundle, the narrowing rests only on the session's say-so. Remedy: build the roll in T411, or amend the task line."
+    },
+    {
+     "id": "T411-uncommitted-edit-left",
+     "summary": "file-staged's carried roll leaves a rolling file with an uncommitted edit to the session",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an unlabeled carve-out inside gap (1)'s fix. The block does not say whether the filing is refused when such a file stands past the bar. If it is not refused, the committed over-bar version reaches staging whole, which is the lane-424/430 failure this gap exists to close, so the carve-out defeats the purpose. Not sweeping a session's uncommitted edit into a roll commit is a fair constraint, but rolling is not the only way to honor the rule. Remedy: in that case, refuse the filing in the writer's tree, naming the file, or state the mechanism that already does."
+    },
+    {
+     "id": "T411-md-size-hand-in-only",
+     "summary": "The non-rolling .md refusal is added at the builder's hand-in (staged) only",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says a non-rolling .md over the bar is 'refused at commit time in the writer's tree, never first at the lane', for any writer. The block adds the refusal only at a builder's hand-in, because the seven stalls it read were builders'. It does not say whether the coordinator's own commits through make file-staged (the small doc edits the GM asked to go straight to staging) already run md-size. A census of past stalls is not impossibility. Remedy: name, with its search, every path that commits to the clone and show each one already refuses, or add the refusal to file-staged too."
+    },
+    {
+     "id": "T411-carried-roll-commit",
+     "summary": "file_staged/rolled.rs carried rolls request/plan/tasks changed staging...HEAD past the bar, as its own commit on HEAD before the by-ref filing",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-hand-in-request-rolled",
+     "summary": "hand_in/plan.rs request_rolled adds request.md to the hand-in's roll-over",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-task-add-unchanged",
+     "summary": "task-add, the hand-in and file-staged already rolled plan.md/tasks.md (477 T328, T330); no change there",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-task-claude-md-split",
+     "summary": "rust/gate/crates/task/CLAUDE.md, over the bar on develop and staging, has its queue/pool-hold/pre-warm rows moved whole into guide/01-pool-and-queue.md",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-no-new-setting",
+     "summary": "No new setting; uses 484's md-size rules and the existing roll tools",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-exits-budget-order",
+     "summary": "Exits, one-landing budget, ordered after T328/T330/T355/T384, red-first tests",
+     "class": "within",
+     "why": "inside the task line's scope"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)",
+    "### T411 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T411-carried-roll",
+     "summary": "file-staged's carried roll: each request.md, plan.md and tasks.md that staging...HEAD changed and stands past the bar is rolled by its own tool, as a commit of its own on HEAD before either clone door's by-ref filing (plain and COMMITTED=1)",
+     "class": "within",
+     "why": "Delivers the task line's 'make file-staged ... roll it with the existing tools instead of refusing' for the gap found (lane-424, lane-430)."
+    },
+    {
+     "id": "T411-hand-in-request",
+     "summary": "The hand-in rolls request.md too (hand_in/plan.rs request_rolled)",
+     "class": "within",
+     "why": "Completes the hand-in's roll-over for every rolling series the task line names."
+    },
+    {
+     "id": "T411-uncommitted-edit-left",
+     "summary": "A carried file with an uncommitted edit is not rolled; where its carried copy stands past the bar the filing is refused, staging unmoved and the edit kept, the refusal naming make file-staged MSG= which commits the edit and rolls it with it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's ruling was against leaving the file to the session, with a past-bar copy still able to reach staging. That is closed: no past-bar copy reaches staging. Rolling under an uncommitted edit means committing or discarding the session's draft without its say, so a roll is not possible there, and the refusal names the one command that rolls it. The purpose (no lane stall, a refusal only at the writer) holds."
+    },
+    {
+     "id": "T411-md-size-hand-in-only",
+     "summary": "md-size is now asked at every path that commits toward staging: the builder's hand-in at staged (hand_in/md_size.rs), both doors of make file-staged in the filing's scratch tree against the merge base with staging (md_sized); task-add writes only rolling files, which it rolls; the landing as T411-lane-landing",
+     "class": "within",
+     "why": "Round 1's finding (hand-in only) is answered: the search space is stated (make help's doors onto staging and land/verbs.rs' dispatch read) and every door is covered. That matches the task line's 'refused at commit time in the writer's tree, never first at the lane'. Judging the committed HEAD in a clean checkout, not uncommitted drafts, still refuses before staging moves."
+    },
+    {
+     "id": "T411-lane-landing",
+     "summary": "The landing does not roll a merged rolling file itself: its tick rolls tasks.md and moves finished plan sections out; its merges are held by md-size's MERGED allowance (two in-bar copies up to twice the bar) for a series declared rolling, the next writer rolling it; request.md declared rolling in md-rolling.jsonl; T422 withdrawn as moot",
+     "class": "within",
+     "why": "Round 1 found the landing left unfixed and deferred. It is now fixed: the one way the landing refused a rolling file (a merged request.md with no rolling row) is gone. The task line asks the landing to stop refusing, not for a specific mechanism. This one puts request.md on the same footing plan.md and tasks.md have had since 484 T40, and the plan's reading of the seven stalls found none from that mechanism. Withdrawing T422 follows. A different mechanism from the task line's wording that does the job is not a narrowing."
+    },
+    {
+     "id": "T411-md-rolling-row",
+     "summary": "A row for specs/*/request.md (rolls: true) added to docs/settings/md-rolling.jsonl",
+     "class": "within",
+     "why": "A data row for a series every writer now rolls, as plan.md and tasks.md have. It is not a new setting, so it is consistent with constraint 2."
+    },
+    {
+     "id": "T411-row-index-claude-md",
+     "summary": "A row-index CLAUDE.md is refused at its writer (hand-in and both file-staged doors), not rolled; a topic-preserving roll tool is filed as T423, landing before T416",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on in-bundle evidence only. The paraphrase of RN-190 and the dispatching brief carry no weight: neither is the GM's words in this bundle. The ruling rests on the purpose test. The task line says to roll 'with the existing tools', and those roll by age. Applied to a topic-indexed CLAUDE.md, an age roll scatters a topic's rows across parts that no 'Load this file when' line can name, so sessions load every part. That defeats the token-efficiency purpose in the GM's own opening words in request.md, not merely awkwardly. What changed since round 1 is that the writer refusal now covers the session's filings as well as builders. A CLAUDE.md past the bar can no longer reach the lane, which meets T411's stated purpose (no stall found at the lane after the work) and its second clause for a .md no tool rolls. The tool that would roll it correctly is new, filed, and ordered before T416, where no session exists to split it by hand."
+    },
+    {
+     "id": "T411-task-claude-md-split",
+     "summary": "rust/gate/crates/task/CLAUDE.md, past the bar on develop and staging, split by topic into guide/01-pool-and-queue.md and listed in the index",
+     "class": "within",
+     "why": "Fixes a known defect (red at the next landing) found during the work, the way the existing guide/ parts are split."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 Approach (checklist part A, repair r473)",
+    "### T417 repair r473 (lane-434's push refused LIVE_S, an audit entry owed)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r473-apply-as-ejected",
+     "summary": "The ejected T417 change is applied as it was, the only code-side change being the doc comment's corrected figure.",
+     "class": "within",
+     "why": "Keeps the GM's requested status-line change ('Y / X builders active', 2026-12-12) intact; the repair only clears the push refusal."
+    },
+    {
+     "id": "r473-own-audit-entry",
+     "summary": "LIVE_S and TAIL get a new audit entry docs/process/audits/status-builders-active.md rather than covers: lines on status-segment-kept.md.",
+     "class": "within",
+     "why": "Where an owed audit entry lives is bookkeeping; it neither narrows nor widens what the GM asked for."
+    },
+    {
+     "id": "r473-cover-tail",
+     "summary": "TAIL is covered as well as LIVE_S, though the gate named only LIVE_S.",
+     "class": "within",
+     "why": "Both are knobs of the mechanism that computes Y for the requested line; auditing them enforces/records that mechanism and adds no behavior."
+    },
+    {
+     "id": "r473-remeasure-figure",
+     "summary": "The window's byte figure is measured again (259,301 bytes, not 98,240) and active.rs's doc comment and TAIL's ratio (sixteen times, not forty) restated to match.",
+     "class": "within",
+     "why": "Corrects a false figure in the record (4 MiB / 259,301 is about 16); no code behavior changes, so it is a restatement, not a new requirement."
+    },
+    {
+     "id": "r473-tail-stays",
+     "summary": "TAIL stays 4 MiB (a GUESS knob), still well past the measured window.",
+     "class": "within",
+     "why": "No constant moves; the requested behavior is unchanged."
+    },
+    {
+     "id": "r473-no-escape",
+     "summary": "No AUDIT_ENTRY_OK escape is used; the entry is written instead.",
+     "class": "within",
+     "why": "Follows the brief; does not touch the request's scope."
+    },
+    {
+     "id": "r473-drop-relaid-plan-copy",
+     "summary": "The copy of T417's plan section the eject's apply re-laid in the open plan is left out, since it is already archived on staging.",
+     "class": "within",
+     "why": "Plan housekeeping; nothing the GM asked for is dropped."
+    },
+    {
+     "id": "r473-cite-request-file",
+     "summary": "The GM's words are cited from request/01-2026-12-08-a-task-s-box-ticks-when-it.md where they are stored, not request.md.",
+     "class": "within",
+     "why": "Citation location only; the quoted words are the GM's 2026-12-12 status-line request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T416-knob",
+     "summary": "A new knob run-dispatch (session|runner), default session; the switch lands off and its trial (the after-measurement) is T421, which lands after T419 and T420.",
+     "class": "within",
+     "why": "The GM asked whether routine wakes should stop and the task line asks for wakes measured before and after; the GM's 2026-12-09 words ask that a process change be tried and measured. Landing the switch off with its trial filed keeps the two deferred gaps (T419, T420) unreachable at the default."
+    },
+    {
+     "id": "T416-scope-run-list",
+     "summary": "Only run-list tasks are dispatched by the runner; the session's hand make builder-brief path is unchanged, so a hand-briefed builder still reports on its finish.",
+     "class": "within",
+     "why": "The GM's own carve-in: reports make sense when 'you are specifically waiting for ... a particular task', and his summary wake is for 'a set of tasks in flight' - the run list is that set. A hand brief is the session choosing a particular task."
+    },
+    {
+     "id": "T416-pick",
+     "summary": "The runner's pick is make builder-next's (free_verdict with its memory, count and overlap refusals), taken only where the run list names it and its command is a make builder-brief; the brief runs as an ordinary one with the session's tree, memory and count checks.",
+     "class": "within",
+     "why": "Reuses the existing safety checks rather than relaxing any; adds no scope. (The block credits this constraint to 'the GM's notes on T416', which are not in the bundle's request.md; judged on the request alone it is within either way.)"
+    },
+    {
+     "id": "T416-start",
+     "summary": "A headless claude -p --agent builder started in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Mechanism for 'the freed tree gets the next task without a coordinator turn', which removes the GM's 'any time a task starts' wake."
+    },
+    {
+     "id": "T416-wake-nothing-owed",
+     "summary": "A hand-in (or stop before building) whose report says FOR THE SESSION: nothing owed writes an info owed line - no wake, summed at the next.",
+     "class": "within",
+     "why": "This is the routine report the GM asked not to be woken for."
+    },
+    {
+     "id": "T416-wake-owed",
+     "summary": "A report with an item for the session wakes (why run), naming report, output and tree.",
+     "class": "within",
+     "why": "Something owed is work the coordinator must do, not the status information the GM called pointless."
+    },
+    {
+     "id": "T416-wake-no-report",
+     "summary": "No hand-in or no report wakes.",
+     "class": "within",
+     "why": "A builder that ended without handing in leaves a task stalled; the GM's same-day passages on the stopped coordinator ask that such a condition wake it. Not routine information."
+    },
+    {
+     "id": "T416-wake-refused",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list.",
+     "class": "within",
+     "why": "Same class as no report: without the wake the run list stalls silently. Once, not repeated, keeps it from becoming a routine wake."
+    },
+    {
+     "id": "T416-wake-landed",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM's words: 'notified when they have all landed on develop or when they have all landed on main'."
+    },
+    {
+     "id": "T416-withdrawn-never-whole",
+     "summary": "A withdrawn task is no ticked box, so a run list holding one is never said whole: neither the develop nor the main run-landed wake fires for it; only the lane's drain wake (wake/drained.rs) wakes once as the lane empties.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It removes, for every run list holding a withdrawn task, the two notices the GM explicitly asked for, on an implementation argument (a withdrawn task has no ticked box). Nothing is impossible here: the project's own definition of done counts a box 'ticked or withdrawn' (477 FR-010), and a list whose every other task has landed is, for the GM's purpose ('the opportunity to say, Yep, I'm done'), done. The drain wake does not stand in for both: it is one wake keyed to the lane emptying, not to this run list, and the block does not say it fires on the list reaching main - so the main notice is lost, which is the coordinator-left-waiting outcome the GM's same-day stall passages ask to prevent. Fix: treat a withdrawn task as settled when testing a run list whole (ticked or withdrawn), so both wakes fire once every non-withdrawn task has landed on develop and on main, with a test pinning it."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock.",
+     "class": "within",
+     "why": "Keeps the runner alive while its own builder runs; needed for the requested behavior, adds none."
+    },
+    {
+     "id": "T416-deferrals",
+     "summary": "Found and left: the session can still hand-brief a run-list pick in the runner's 5 s window (filed T419), and a run list set with no runner live starts nothing (filed T420); both land before T421's trial.",
+     "class": "within",
+     "why": "Sequencing inside the same feature, not a reduction of what is delivered: the knob defaults to session, so neither gap is reachable until the trial, and both are filed to land before it."
+    },
+    {
+     "id": "T416-measure",
+     "summary": "Baseline measured 2026-12-12 from the coordinator's transcript (151 wakes, 4.4 wakes and 1.18 builder-report wakes per task landed on main); after measured by T421 from the trial's days and the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line's 'measure the coordinator's wakes per landed task before and after'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T416-knob",
+     "summary": "A new knob run-dispatch (session|runner), default session; the switch lands off and its trial (the after-measurement) is T421, which lands after T419 and T420.",
+     "class": "within",
+     "why": "The GM asked whether routine wakes should stop and the task line asks for wakes measured before and after; the GM's 2026-12-09 words ask that a process change be tried and measured. Landing the switch off with its trial filed keeps the two deferred gaps (T419, T420) unreachable at the default."
+    },
+    {
+     "id": "T416-scope-run-list",
+     "summary": "Only run-list tasks are dispatched by the runner; the session's hand make builder-brief path is unchanged, so a hand-briefed builder still reports on its finish.",
+     "class": "within",
+     "why": "The GM's own carve-in: reports make sense when 'you are specifically waiting for ... a particular task', and his summary wake is for 'a set of tasks in flight' - the run list is that set. A hand brief is the session choosing a particular task."
+    },
+    {
+     "id": "T416-pick",
+     "summary": "The runner's pick is make builder-next's (free_verdict with its memory, count and overlap refusals), taken only where the run list names it and its command is a make builder-brief; the brief runs as an ordinary one with the session's tree, memory and count checks.",
+     "class": "within",
+     "why": "Reuses the existing safety checks rather than relaxing any; adds no scope. (The block credits this constraint to 'the GM's notes on T416', which are not in the bundle's request.md; judged on the request alone it is within either way.)"
+    },
+    {
+     "id": "T416-start",
+     "summary": "A headless claude -p --agent builder started in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Mechanism for 'the freed tree gets the next task without a coordinator turn', which removes the GM's 'any time a task starts' wake."
+    },
+    {
+     "id": "T416-wake-nothing-owed",
+     "summary": "A hand-in (or stop before building) whose report says FOR THE SESSION: nothing owed writes an info owed line - no wake, summed at the next.",
+     "class": "within",
+     "why": "This is the routine report the GM asked not to be woken for."
+    },
+    {
+     "id": "T416-wake-owed",
+     "summary": "A report with an item for the session wakes (why run), naming report, output and tree.",
+     "class": "within",
+     "why": "Something owed is work the coordinator must do, not the status information the GM called pointless."
+    },
+    {
+     "id": "T416-wake-no-report",
+     "summary": "No hand-in or no report wakes.",
+     "class": "within",
+     "why": "A builder that ended without handing in leaves a task stalled; the GM's same-day passages on the stopped coordinator ask that such a condition wake it. Not routine information."
+    },
+    {
+     "id": "T416-wake-refused",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list.",
+     "class": "within",
+     "why": "Same class as no report: without the wake the run list stalls silently. Once, not repeated, keeps it from becoming a routine wake."
+    },
+    {
+     "id": "T416-wake-landed",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM's words: 'notified when they have all landed on develop or when they have all landed on main'."
+    },
+    {
+     "id": "T416-withdrawn-never-whole",
+     "summary": "A withdrawn task is no ticked box, so a run list holding one is never said whole: neither the develop nor the main run-landed wake fires for it; only the lane's drain wake (wake/drained.rs) wakes once as the lane empties.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It drops, for every run list holding a withdrawn task, the notice the GM asked for ('notified when they have all landed on develop or when they have all landed on main'), and its stated ground is an implementation fact (a withdrawn task has no ticked box), not an impossibility, an implication of the GM's words, or a threat to the request's purpose. Treating a withdrawn box as settled is plainly possible - by analogy, this feature counts a box 'ticked or withdrawn' as done for closing (477 FR-010) - and a list whose every other task has landed is, for the GM's purpose ('the opportunity to say, Yep, I'm done'), done. The block offers the lane's drain wake as what remains, but shows it only as firing 'as the lane empties': nothing in the block ties it to this run list, or to the list reaching develop or main. Exceptions are presumed wrong and this one is not shown to leave the requested notice intact. Fix: treat a withdrawn task as settled when testing a run list whole (ticked or withdrawn), so the develop and main wakes fire once every non-withdrawn task has landed, with a test pinning it - or show that the drain wake is that notice for this list."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock.",
+     "class": "within",
+     "why": "Keeps the runner alive while its own builder runs; needed for the requested behavior, adds none."
+    },
+    {
+     "id": "T416-deferrals",
+     "summary": "Found and left: the session can still hand-brief a run-list pick in the runner's 5 s window (filed T419), and a run list set with no runner live starts nothing (filed T420); both land before T421's trial.",
+     "class": "within",
+     "why": "Sequencing inside the same feature, not a reduction of what is delivered: the knob defaults to session, so neither gap is reachable at the default, and both are filed to land before T421's trial (an order the block states, not a guard on the knob)."
+    },
+    {
+     "id": "T416-measure",
+     "summary": "Baseline measured 2026-12-12 from the coordinator's transcript (151 wakes, 4.4 wakes and 1.18 builder-report wakes per task landed on main); after measured by T421 from the trial's days and the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line's 'measure the coordinator's wakes per landed task before and after'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T416-knob-default-session",
+     "summary": "A new run-dispatch knob (session|runner), default session, citing POOL_TREES_KEPT_BUSY; the trial at runner measured by T421 against the 2026-12-12 baseline.",
+     "class": "within",
+     "why": "The GM asked 'what do you think about that?' about dropping routine wakes, and on 2026-12-09 set the pattern for process changes: try it as a setting under a process ident, then measure it over days and tasks. A switch plus a measured trial is that pattern; nothing of the request is dropped."
+    },
+    {
+     "id": "T416-pick-is-builder-next",
+     "summary": "The runner takes the run list's next task as make builder-next's free-tree pick (free_verdict, its memory, count and overlap refusals first), only where the run list names it and its command is a make builder-brief.",
+     "class": "within",
+     "why": "The task line's 'briefs and dispatches the run list's next task as a tree frees'; using the existing pick and its checks is how, not a narrowing."
+    },
+    {
+     "id": "T416-ordinary-brief",
+     "summary": "The brief runs as an ordinary one (brief_as with no L7R_LANE_AGENT) so make builder-brief holds it to the session's tree, memory and count checks; a headless claude -p --agent builder starts in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Implements the runner dispatching without the coordinator while keeping the same guards the session's dispatch has."
+    },
+    {
+     "id": "T416-nothing-owed-is-info",
+     "summary": "A builder's end read from its REPORT: handed in or stopped with FOR THE SESSION: nothing owed writes an info line (no wake); an item, no hand-in or no report wakes (why run).",
+     "class": "within",
+     "why": "Directly the GM's 'not have that stuff report to you unless...' and the task line's 'wakes the coordinator only when its report owes the session something'."
+    },
+    {
+     "id": "T416-refusal-wakes-once",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list (run-refused).",
+     "class": "within",
+     "why": "A refusal is something owed the session (the task line names it); one wake and no retry loop serves the request's purpose of fewer pointless turns."
+    },
+    {
+     "id": "T416-landed-develop-and-main",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM: 'notified when they have all landed on develop or when they have all landed on main'. Two wakes, one per landing, are his words; the task line's 'one summary wake' is a paraphrase his words do not narrow."
+    },
+    {
+     "id": "T416-withdrawn-counts-settled",
+     "summary": "A withdrawn task counts as settled for the run-landed wakes, since make task-withdraw ticks its box with ' Withdrawn <date>: <why>' appended (task_withdraw.rs, pinned by a test).",
+     "class": "within",
+     "why": "Replaces round 2's NOT LEGITIMATE decision (a list holding a withdrawn task never said whole, so the GM's landed-wakes never fired for it). A withdrawn task will never land, so treating it as settled is what lets 'notified when they have all landed' happen for every run list; the narrowing is gone."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock (runner.rs).",
+     "class": "within",
+     "why": "Needed so the runner that watches the builder's end is alive to read it; mechanism of the request."
+    },
+    {
+     "id": "T416-session-path-unchanged",
+     "summary": "The session's make builder-brief path is unchanged.",
+     "class": "within",
+     "why": "The GM asked about fewer wakes, not about removing the coordinator's ability to dispatch; keeping hand dispatch preserves nothing he asked to change."
+    },
+    {
+     "id": "T416-baseline-and-T421",
+     "summary": "Before: 151 wakes on 2026-12-12 (one-shot, dated, method stated), 4.4 wakes and 1.18 builder-report wakes per task landed on main; after measured by T421 from the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line and the GM's 2026-12-09 measure-then-review guidance. Figures carry a date and method; 97 = 78+17+1+1 and 151/34 = 4.44, 40/34 = 1.18 check."
+    },
+    {
+     "id": "T416-hand-brief-race-to-T419",
+     "summary": "The session can still hand-brief a run-list pick in the runner's 5 s window (two builders in one tree); left to T419, which lands before T421.",
+     "class": "within",
+     "why": "Not a part of the request dropped: it is a defect of the runner setting only, which defaults to session, and the same feature fixes it in a task sequenced before the trial; the work is split across tasks, not narrowed."
+    },
+    {
+     "id": "T416-no-runner-to-T420",
+     "summary": "A run list set while no lane runner lives starts nothing; starting the runner from make pool-run and ALREADY_BUILT= left to T420, which lands before T421.",
+     "class": "within",
+     "why": "Same as T419: inert at the default, fixed within this feature before the trial measures the knob; nothing the GM asked for is excluded."
+    },
+    {
+     "id": "T416-new-behavior-not-defect",
+     "summary": "Classified as new behavior, red-first (7 of 8 stubbed tests failed, 2026-12-12, method stated); green is the module's tests and both crates' whole runs.",
+     "class": "within",
+     "why": "Process of building; no scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T414 (the plan review of 477 T407, 2026-12-12: its bundle held 477's request alone, and T407 cites 483 request.md)",
+    "### T414 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T414-D1 citation scan",
+     "summary": "bundle.rs's build scans the reviewed blocks and each reviewed task's line for a cited other-feature request (483 request.md, 483's request.md, 483 request, specs/483-<name>/request.md) and writes each cited feature's whole request, request/ parts joined, as request-<n>.md named in the MANIFEST; a cited number with no request is named missing",
+     "class": "within",
+     "why": "Exactly the task line's ask: 'pull in the request a block or task line cites'. Serves the defect it names (a task filed from 483's request reviewed without the GM's words); a tooling follow-up of 477 T407, inside 477's standing direction to do the follow-ups filed from the work he asked for (the GM 2026-12-10)."
+    },
+    {
+     "id": "T414-D2 whole request, not cut by amendment",
+     "summary": "the cited request is carried whole (483's about 44.8 KB), not trimmed to an amendment",
+     "class": "within",
+     "why": "Wider rather than narrower: the reviewer gets all the GM's words; the citing text names a request, not an amendment."
+    },
+    {
+     "id": "T414-D3 lean when nothing cited",
+     "summary": "no request-<n>.md file where nothing is cited (474 T16's lean-bundle rule)",
+     "class": "within",
+     "why": "Adds nothing where no other request is cited; does not narrow the fix, which only concerns cited requests."
+    },
+    {
+     "id": "T414-D4 new module",
+     "summary": "the code goes in bundle/other_requests.rs with four tests (3 red on the old code)",
+     "class": "within",
+     "why": "Placement and red-first tests enforcing the asked behavior; not scope."
+    },
+    {
+     "id": "T414-D5 T418 withdrawn as duplicate",
+     "summary": "T418, filed by T407's builder for the same defect from the same spec-fidelity caveat, is withdrawn via make task-withdraw",
+     "class": "within",
+     "why": "Same defect, same source caveat, covered by T414's fix; withdrawing a duplicate drops no work the GM asked for. (T418's own line is not in the bundle; the block's statement that it is the same defect is taken as stated.)"
+    },
+    {
+     "id": "T414-D6 exits and done",
+     "summary": "green on the red-first tests and builder-checks; done when this section's own plan-delta bundle holds request-483.md",
+     "class": "within",
+     "why": "Verification of the asked behavior only; this very bundle carries request-483.md, the whole request through its 2026-12-12 sections."
     }
    ]
   }

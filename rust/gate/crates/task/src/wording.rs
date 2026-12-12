@@ -115,8 +115,45 @@ pub(crate) fn refusal(
     task: &str,
     section: Option<&str>,
 ) -> Raise<String> {
+    asked(root, spec_dir, task, section, None, "then tick")
+}
+
+/// THE TICK'S CHECK ASKED AT THE HAND-IN (483 T49): a wording-only `task`'s refusal with `changed`, the tree's changed paths, read
+/// in place of the commits since its start, and its `make task-start` owed as the tick owes it; "" otherwise. WHY: 483 T47's
+/// hand-in declared its section wording only and only the lane's tick refused it, ejected at lane-427 as repair r466.
+///
+/// # Errors
+/// What [`refusal`] raises: an unreadable start log, a row that is not an object.
+pub fn hand_in_refusal(
+    root: &Path,
+    spec_dir: &Path,
+    task: &str,
+    section: Option<&str>,
+    changed: &[String],
+) -> Raise<String> {
+    let then = "then run make builder-done again";
+    asked(root, spec_dir, task, section, Some(changed), then)
+}
+
+/// [`refusal`] and [`hand_in_refusal`]: the files `changed` where given, else those the commits since the start changed; `then` the
+/// step the refusal ends on.
+fn asked(
+    root: &Path,
+    spec_dir: &Path,
+    task: &str,
+    section: Option<&str>,
+    changed: Option<&[String]>,
+    then: &str,
+) -> Raise<String> {
     if !section.is_some_and(l7r_gate_plan::plan::section_wording_only) {
         return Ok(String::new());
+    }
+    let off = |f: &String| {
+        format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`, {then}")
+    };
+    // the tree's own change refuses first: the decision written in its place owes no start
+    if let Some(f) = changed.and_then(|c| c.iter().find(|f| !FREE.is_match(f).unwrap_or(false))) {
+        return Ok(off(f));
     }
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let since = started(root, &name, task)?;
@@ -129,13 +166,15 @@ pub(crate) fn refusal(
         Value::Object(o) => o.is_empty(),
     };
     if falsy {
-        return Ok(format!("{task}'s section says wording only, but it has no `make task-start` to read its commits from - start it, then tick"));
+        return Ok(format!("{task}'s section says wording only, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}"));
+    }
+    if changed.is_some() {
+        return Ok(String::new());
     }
     let since = l7r_shared::pyjson::py_str(&since);
-    let off = changed_in_what_runs(root, &since);
-    Ok(off.first().map_or(String::new(), |f| {
-        format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`")
-    }))
+    Ok(changed_in_what_runs(root, &since)
+        .first()
+        .map_or(String::new(), off))
 }
 
 #[cfg(test)]

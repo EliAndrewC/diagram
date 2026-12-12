@@ -480,10 +480,25 @@ pub(super) fn build(
     // every ruling a block cites, its record's ruling, why, what and tooling fix (feature 449 T169, 451 T177): the reviewer reads nothing in the repository
     write("rulings.md", rulings::rulings(spec_dir, &bodies));
     // the MANIFEST names the file only where it is written: a plan-wide block's bundle stays as lean as before (474 T16)
-    let lines_named = task_lines::task_lines(spec_dir, under).map_or("", |text| {
+    let lines = task_lines::task_lines(spec_dir, under);
+    // another feature's request a block or task line cites, whole (477 T414)
+    let mut texts = bodies.clone();
+    texts.extend(lines.as_deref());
+    let others = other_requests::other_requests(spec_dir, &texts);
+    let lines_named = lines.map_or("", |text| {
         write("task-lines.md", text);
         "`task-lines.md` each reviewed task's line of tasks.md - the session's build of the GM's words, not his words verbatim\n(474 T16); "
     });
+    let others_named: String = others
+        .into_iter()
+        .map(|(n, file)| match file {
+            Some((name, text)) => {
+                write(&name, text);
+                format!("`{name}` feature {n}'s whole request, the GM's words verbatim, which the blocks or a task line cite (477 T414); ")
+            }
+            None => format!("(feature {n}'s request is cited but no specs/{n}-* directory holds one); "),
+        })
+        .collect();
     write(
         "spec-index.md",
         format!("# Every other requirement, its first sentence on one line (past {INDEX_CAP} characters cut at a word and marked [...])\n\n{index}"),
@@ -533,7 +548,7 @@ pub(super) fn build(
         format!("# Each changed block's text when last judged, with that verdict\n\n{before}"),
     );
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\nBuilt from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
+    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\nBuilt from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
 }
 
@@ -686,6 +701,7 @@ pub(super) fn delta_prompt(
 }
 
 mod cited;
+mod other_requests;
 mod rounds;
 mod rulings;
 mod section;

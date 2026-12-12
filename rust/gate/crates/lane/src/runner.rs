@@ -753,7 +753,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         // 464 T59: a batch held for the session (its tier review, its fix-up or the fix-up's check) holds the clock, so the reply
         // recorded after LANE_IDLE_S is still taken at the next poll (lane-23 idled out 3600 s after its check was owed, 2026-11-29)
-        if (run.step)().map_err(fail)? || awaits_session(common) {
+        // 477 T416: a run-list builder the runner started holds the clock too, so its end is read and said
+        let run_builder = crate::dispatch::run::in_flight(common, Path::new("/proc"));
+        if (run.step)().map_err(fail)? || awaits_session(common) || run_builder {
             last = (run.now)();
         }
         if let Some(why) = moved_stop(run, &end)? {

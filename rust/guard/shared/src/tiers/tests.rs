@@ -16,6 +16,8 @@ use super::{
     LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
+// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob
+use super::{run_dispatches, RUN_DISPATCH};
 use crate::builder_pool::Base;
 use crate::switches::FILE;
 use crate::tempdir::{Held, TempDir};
@@ -92,7 +94,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "off",
             "done-ref",
             "2",
-            "10"
+            "10",
+            // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the session's by default
+            "session"
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
@@ -189,7 +193,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch");
 }
 
 #[test]
@@ -277,8 +281,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added
-    assert_eq!(lines.len(), 31);
+    // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
+    assert_eq!(lines.len(), 33);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -338,6 +342,25 @@ fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_secon
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
 }
 
+/// 483 T51, RED FIRST: no tier asks a review at `staged-to-develop` - the snapshot batch asks it at develop-to-main alone
+/// (`runner::run::snapshot::review::asked_here`), the check batch at none, and a builder past `builder` writes no plan section - so
+/// the value is refused when set, and a record holding it reads `builder`, the stricter reading; its wiring is 483 T55.
+#[test]
+fn staged_to_develop_is_refused_until_a_tier_asks_its_review() {
+    let (t, common) = recorded("tiers-staged-review", &json!({}));
+    let err = set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap_err();
+    let said = "review-tier takes builder, develop-to-main, not \"staged-to-develop\"";
+    assert!(err.starts_with(said), "{err}");
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    assert!(knob(REVIEW_TIER).unwrap().sets.contains("483 T55"));
+    write(
+        t.path(),
+        &json!({REVIEW_TIER: {"state": "staged-to-develop"}}).to_string(),
+    );
+    assert!(review_tier(&common).is_err());
+    assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
+}
+
 #[test]
 fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read(
 ) {
@@ -346,7 +369,6 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     assert_eq!(review_tier_at(t.path()), ReviewTier::DevelopToMain);
     for (word, tier) in [
         ("builder", ReviewTier::Builder),
-        ("staged-to-develop", ReviewTier::StagedToDevelop),
         ("develop-to-main", ReviewTier::DevelopToMain),
     ] {
         write(t.path(), &json!({REVIEW_TIER: {"state": word}}).to_string());
@@ -361,7 +383,7 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     );
     assert!(review_tier(&common)
         .unwrap_err()
-        .contains("review-tier takes builder, staged-to-develop, develop-to-main"));
+        .contains("review-tier takes builder, develop-to-main"));
     assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
     // no git directory above: the default, as a missing record
     assert_eq!(review_tier_at(Path::new("/")), ReviewTier::DevelopToMain);
@@ -510,6 +532,26 @@ fn the_runner_dispatches_only_where_the_record_says_runner() {
         &json!({"lane-dispatch": {"state": "both"}}),
     );
     assert!(!runner_dispatches(&bad));
+}
+
+// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob's test
+/// 477 T416: the lane's runner takes the run list's next task only where the record says `runner`; no record, `session`, or one
+/// that does not read is the session's, and the knob stands apart from `lane-dispatch`.
+#[test]
+fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
+    let (t, common) = recorded("tiers-run-dispatch", &json!({}));
+    assert!(!run_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    assert!(!run_dispatches(&common));
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    assert!(run_dispatches(&common));
+    set(t.path(), RUN_DISPATCH, "session", BY).unwrap();
+    assert!(!run_dispatches(&common));
+    let (_t, bad) = recorded(
+        "tiers-run-dispatch-bad",
+        &json!({"run-dispatch": {"state": "both"}}),
+    );
+    assert!(!run_dispatches(&bad));
 }
 
 /// 477 T269: the knob `handover-at` is retired with the Stop hold it set (the GM chose autocompact); a record still holding it

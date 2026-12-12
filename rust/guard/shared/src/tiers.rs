@@ -99,8 +99,15 @@ pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
 /// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
+// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the lane's runner taking its next task as a tree frees
+/// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees (477 T416, RN-191): [`run_dispatches`].
+///
+/// PROCESS: `POOL_TREES_KEPT_BUSY` - a free pool tree is not left idle while a ready task waits; at `runner` the lane's runner
+/// takes the run list's next task itself, so the tree is filled without a coordinator wake.
+pub const RUN_DISPATCH: &str = "run-dispatch";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 15] = [
+pub const KNOBS: [Knob; 16] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -143,9 +150,12 @@ pub const KNOBS: [Knob; 15] = [
     // FR-012 as amended 2026-11-28 (late evening); the GM: "I agree that develop to main is the correct place to put this"
     Knob {
         name: REVIEW_TIER,
-        takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
+        // 483 T51: `staged-to-develop` refused - no tier asked its review (the snapshot batch asks at develop-to-main alone, the
+        // check batch at none), so a builder past `builder` went unreviewed; its wiring is 483 T55. PROCESS: `BUILDER_PRE_REVIEW` -
+        // the knob's two values left, each asking a review
+        takes: Takes::Words(&["builder", "develop-to-main"]),
         default: "develop-to-main",
-        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at that tier's run",
+        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the landing tier's run (develop-to-main); staged-to-develop is refused until the correctness tier asks a review (483 T55)",
     },
     // 461 T161: a running session cannot raise an environment knob for its hooks, so the count is recorded; its default is the
     // settled count, `builder_queue::BUILDERS` (and `builder_pool::CAP`), both 4 - a test pins the three equal
@@ -211,6 +221,16 @@ pub const KNOBS: [Knob; 15] = [
         default: "10",
         sets: "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)",
     },
+    // GUARD_EDIT_OK: feature 477 T416 - adding an operation, the run list's dispatch knob
+    // 477 T416, the GM 2026-12-12 (RN-191: "is it just better to not have that stuff report to you unless you are specifically
+    // waiting"): its default the rule before the knob - the session briefs each run-list task - because a runner-started run-list
+    // builder is a new kind of dispatch no live run has measured; the session switches it on for a measured trial
+    Knob {
+        name: RUN_DISPATCH,
+        takes: Takes::Words(&["session", "runner"]),
+        default: "session",
+        sets: "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
+    },
 ];
 
 /// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
@@ -225,6 +245,14 @@ pub fn hand_in_branch(common: &Path) -> bool {
 #[must_use]
 pub fn runner_dispatches(common: &Path) -> bool {
     value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
+}
+
+// GUARD_EDIT_OK: feature 477 T416 - adding an operation, the run list's dispatch knob read
+/// Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`, 477 T416); a record
+/// that does not read is the session's dispatch, the rule before the knob.
+#[must_use]
+pub fn run_dispatches(common: &Path) -> bool {
+    value(&clone_of(common), RUN_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
 /// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,
@@ -384,8 +412,6 @@ pub enum ReviewTier {
     /// `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
     /// process before the amendment.
     Builder,
-    /// `staged-to-develop`: nothing of the review is a builder's; it is batched at the correctness tier's run.
-    StagedToDevelop,
     /// `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
     DevelopToMain,
 }
@@ -402,7 +428,6 @@ impl ReviewTier {
     pub fn word(self) -> &'static str {
         match self {
             Self::Builder => "builder",
-            Self::StagedToDevelop => "staged-to-develop",
             Self::DevelopToMain => "develop-to-main",
         }
     }
@@ -415,7 +440,6 @@ impl ReviewTier {
 pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
         "builder" => ReviewTier::Builder,
-        "staged-to-develop" => ReviewTier::StagedToDevelop,
         _ => ReviewTier::DevelopToMain,
     })
 }

@@ -25,7 +25,9 @@
 //! - a marker borne out on a dispatch of another type than the builder's own agent (`builder_brief::AGENT`, 470 T107): sent as
 //!   `general-purpose`, `claude` or no type a builder loads both CLAUDE.md files (27,859 bytes), and only a note of the block asked
 //!   for the type (a workflow's `agent()` call is not held to it: a defined type is its `GUARDED` rule's there);
-//! - a brief line that asks its builder to build on another task's commit (`BUILD_ON`, 468 T242; every kind): on 2026-12-05 the
+//! - a brief line that asks its builder to build on, check out, merge or cherry-pick another task's commit or task branch
+//!   (`build_on`, 468 T242; every kind; 477 T386: a line that only names one - "tags to build on", "T363 builds on T11's code" -
+//!   was refused four times on 2026-12-10/12 and is not now): on 2026-12-05 the
 //!   session told 468 T241's builder to "build on" 468 T240's commits, it moved b1's HEAD to 26b0d2c702, and its hand-in met T240's
 //!   changes as its own (3 files in conflict, resolved by hand). The hand-in carries `staging`'s tip forward itself, and a handout
 //!   applies the task's own done commits; the hand-in now also takes the delta from such a moved HEAD (`land`'s `since_base.rs`);
@@ -106,14 +108,52 @@ static EDITS: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// A brief line that asks its builder to build on another task's commit - to move its tree's HEAD (468 T242): `build(s|ing) on`,
-/// `on top of` or `stack on` with a commit, a sha or a task named after it; a `git checkout`, `switch` or `reset` to a sha; or a
-/// HEAD moved or reset. The tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none.
+/// A named commit: the word, a sha, a task id or a task branch.
+static NAMED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\b(?:commits?|[0-9a-f]{7,40}|T\d+|task/[\w.-]+)\b"));
+/// `build on` (`on top of`, `atop`, `stack on`) ASKED of the builder (477 T386): an order - at a line's or a clause's head, after
+/// `and`, `then`, `first` or `please` - or said of `you`, `your tree`, `this`, `it` or `the builder`; its object up to the clause's end.
+/// Not a phrase that only names another task: `tags to build on`, `T363 (...) builds on T11's code`, `T397, building on b5`.
 static BUILD_ON: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?im)^(?![ \t]*builder-(?:tree|brief):)[^\n]*(?:\b(?:build|builds|building|stack)[ \t]+(?:on(?:[ \t]+top[ \t]+of)?|atop)\b[^\n]*\b(?:commits?|[0-9a-f]{7,40}|T\d+)\b|\bgit[ \t]+(?:checkout|switch|reset)\b[^\n]*\b[0-9a-f]{7,40}\b|\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?HEAD\b)[^\n]*",
+        r"(?i)(?:(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:build|building|stack)|\b(?:you|your[ \t]+tree|this|it|the[ \t]+builder)[ \t]+(?:(?:should|must|will|can|need[ \t]+to|has[ \t]+to|have[ \t]+to)[ \t]+)?(?:build|builds|stack|stacks))[ \t]+(?:on(?:[ \t]+top[ \t]+of)?|atop)\b(?P<obj>[^.;\n]{0,40})",
     )
 });
+/// An object that points back (`build on it`, `the base this builds on.`): the line's named commit is what it builds on.
+static BACK: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)^[ \t]*(?:(?:it|them|that|those|these|their|its)\b|[,)]|$)"));
+/// A check-out, merge, cherry-pick or rebase of a named commit or task branch asked of the builder: a `git` command, or an order as
+/// `BUILD_ON`'s; or its HEAD moved or reset (`HEAD` in capitals: a plan's "head" is no tree's).
+static PULLED: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)(?:\bgit[ \t]+(?:checkout|switch|reset|merge|cherry-pick|rebase)\b|(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:check[ \t]*out|merge|cherry-pick|rebase[ \t]+onto|switch[ \t]+to))(?P<obj>[^.;\n]{0,60})",
+    )
+});
+static HEAD: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?i:\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?)HEAD\b")
+});
+
+/// The first brief line that asks its builder to build on another task's commit - to move its tree's HEAD (468 T242): `BUILD_ON`
+/// with a commit named in its object, or pointed back to one the line names; `PULLED` with one in its object; or `HEAD`. The
+/// tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none.
+fn build_on(text: &str) -> Option<&str> {
+    let named = |s: &str| NAMED.is_match(s).unwrap_or(false);
+    let asks = |line: &str| {
+        let on = BUILD_ON.captures_iter(line).map_while(Result::ok).any(|c| {
+            let obj = c.name("obj").map_or("", |m| m.as_str());
+            named(obj) || (BACK.is_match(obj).unwrap_or(false) && named(line))
+        });
+        on || PULLED
+            .captures_iter(line)
+            .map_while(Result::ok)
+            .any(|c| named(c.name("obj").map_or("", |m| m.as_str())))
+            || HEAD.is_match(line).unwrap_or(false)
+    };
+    text.lines().find(|line| {
+        let head = line.trim_start();
+        !head.starts_with("builder-tree:") && !head.starts_with("builder-brief:") && asks(line)
+    })
+}
 
 /// What the guard says of one call.
 #[derive(Debug, PartialEq, Eq)]
@@ -262,8 +302,8 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
     }
-    if let Some(line) = BUILD_ON.find(text).ok().flatten() {
-        return Said::BuildOn(m, line.as_str().trim().chars().take(120).collect());
+    if let Some(line) = build_on(text) {
+        return Said::BuildOn(m, line.trim().chars().take(120).collect());
     }
     match coverage::asked(text) {
         coverage::Asked::No => {}
