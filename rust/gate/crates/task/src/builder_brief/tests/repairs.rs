@@ -388,7 +388,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
             &ask,
             ("9001", "9001-x"),
             &tree,
-            &dir.join("h.md"),
+            (&dir.join("h.md"), None),
             (Some(&r), "", false, &[]),
         )
     };

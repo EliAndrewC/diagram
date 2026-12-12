@@ -631,7 +631,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             &ask_of("T01"),
             ("9001", "9001-x"),
             &root.with_file_name("b1"),
-            &dir.join("h.md"),
+            (&dir.join("h.md"), None),
             (Some(&r), "", false, &[]),
         )
     };
@@ -673,6 +673,8 @@ mod featureless;
 mod owed;
 mod repairs;
 mod runner;
+// 477 T410: a fix round of a conversion reads the conversion's source notes
+mod sources;
 mod taskless;
 
 /// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
@@ -734,7 +736,7 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
             &ask_of("T01"),
             ("9001", "9001-x"),
             &root.with_file_name("b1"),
-            &dir.join("h.md"),
+            (&dir.join("h.md"), None),
             (r.as_ref(), "", false, &[]),
         )
     };

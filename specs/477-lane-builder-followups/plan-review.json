@@ -3073,6 +3073,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T410 (the GM's four cuts, 2026-12-12, 483 request.md: 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every source its conversion read, measured 2026-12-12 (its transcript, as T410's line records it))": {
+   "sha256": "c33fadac13ae5851bb4dd32271669f2d9b26fdd10e499ec05eb5c935b0cf81fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T410 Approach (checklist part A)": {
+   "sha256": "735f0207517dc03caaacc583d74962f1ef72e7991a1f2b0d2e78cc5a61503701",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9025,6 +9037,64 @@
      "summary": "The staged hand-in's audit-register delta check cleared T401 though a replay refuses DEFAULT_CAP; not fixed here, filed as T406 to land after T401",
      "class": "within",
      "why": "A fault found in another component (land/hand_in/audit_register.rs), outside this task's files; filed into 477 as a finding per FR-006, not left unrecorded and not an exception to anything T401 was asked to do."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T410 (the GM's four cuts, 2026-12-12, 483 request.md: 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every source its conversion read, measured 2026-12-12 (its transcript, as T410's line records it))",
+    "### T410 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T410-writer",
+     "summary": "The converting builder writes <git common dir>/l7r-handoffs/<feature>-<task>-sources.md before hand-in (source, path and line, which reasons and figures went where); a fix round reads it first, rereads a source only for what it lacks, and adds what it read. The rule is a process-format.md item, source_notes.",
+     "class": "within",
+     "why": "This is the cut the GM approved (483 request.md, 2026-12-12: 'all four of your suggestions for cutting time ... we should probably do those'), as T410's line states it: the conversion builder leaves source notes that fix rounds read instead of rereading every source."
+    },
+    {
+     "id": "T410-scope-converts-rewrites-changes",
+     "summary": "The writer's rule covers a builder that converts, rewrites or changes an ident, not only a first conversion.",
+     "class": "within",
+     "why": "This does not narrow anything. It covers the same new-layout ident work that process-format.md governs, and its only effect is the rereading cut the GM approved. It drops no case the task line names."
+    },
+    {
+     "id": "T410-location",
+     "summary": "The notes go in the shared handoff directory, not in the ident's measurements/. No sweep takes them, and they are never read as an open handoff.",
+     "class": "within",
+     "why": "This is an implementation choice of where the notes live. It narrows nothing asked for: fix rounds in any pool tree can still reach the notes."
+    },
+    {
+     "id": "T410-key",
+     "summary": "The notes are keyed by feature and task, as the build half's handoff is (477 T171).",
+     "class": "within",
+     "why": "This is an implementation detail. It keeps one feature's notes from reaching another feature's task with the same number."
+    },
+    {
+     "id": "T410-reader-shape-line",
+     "summary": "make builder-brief names the notes automatically, in the SHAPE line's place, wherever the file exists and the brief is not a repair or a measurement. The conversion's own first brief is unchanged.",
+     "class": "within",
+     "why": "This is the delivery mechanism for the fix rounds to read the notes 'instead'. A fix round of a conversion is neither a repair brief nor a measurement brief, so the exclusion drops no case the task line covers."
+    },
+    {
+     "id": "T410-no-check",
+     "summary": "The process-format item carries no (checked|judged) mark and no check reads the notes. 485's conversion kind will cite the item.",
+     "class": "within",
+     "why": "The GM asked for the time cut, not for a check that enforces it. Not adding a check narrows nothing."
+    },
+    {
+     "id": "T410-saving-measured-later",
+     "summary": "The time saving is measured at the next conversion's fix round, not in this task. Done means the red-first test passes and builder-checks is green.",
+     "class": "within",
+     "why": "Neither the task line nor the GM's words ask this task to measure the saving. This sets the order of the work and narrows nothing."
+    },
+    {
+     "id": "T410-not-a-defect",
+     "summary": "Checklist item 12: this is a speed change to the builders' loop, not a defect fix, and it changes no map.",
+     "class": "within",
+     "why": "This is a correct classification, and nothing is left unfixed."
     }
    ]
   }

@@ -94,6 +94,19 @@ to its bundle). The session applies it; the agent judges each bundle whole, what
   SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
   a fourth run only where it rules one.
 
+## The conversion's source notes
+
+477 T410 (the GM's four cuts, 2026-12-12, 483 request.md): 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every
+source its conversion had read (observed 2026-12-12, as 477 T410's line records it). A notes file is the builder's, never
+the ident's: the agent judges none, and no check reads it.
+
+- `source_notes`: the builder that converts, rewrites or changes an ident writes, before it hands in, `<git common
+  dir>/l7r-handoffs/<feature>-<task>-sources.md` (the task it was briefed as): a bullet a source it read - the commit, the
+  feature and task with the spec, plan or research item, the ruling, the file - with its path and line, and the reasons and
+  figures it took from that source into which file. The common git directory is every pool tree's, so a fix round in
+  another tree reads it, and no landing's sweep takes it. `make builder-brief` names it for that task's later briefs in the
+  SHAPE line's place; the fix round reads it first and rereads a source only for what it lacks, adding what it read.
+
 ## The capture rules
 
 What a decision must capture so that its files are not misunderstood (483 T29; spec US8 scenario 5, FR-032; plan D16), learned

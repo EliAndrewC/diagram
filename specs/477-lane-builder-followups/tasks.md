@@ -73,6 +73,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T410 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a fix round's builder rereads every source its task's conversion read (6 of fix round 1's 14.7 min, 2026-12-12) - the conversion builder leaves its source notes (which source holds which reason) for the fix rounds to read instead
       research: rendering
+- [ ] T412 [kind: mechanism/tooling] the plan review's bundle (make plan-delta, make decide) carries only its own feature's request.md, so a block answering another feature's GM words (477 T410 cites 483 request.md, the GM's four cuts of 2026-12-12) left the reviewer to read 483 request.md outside the bundle (observed 2026-12-12, method: T410's plan review reply) - put the request a block's heading names into the bundle
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
