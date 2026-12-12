@@ -132,3 +132,9 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > The process-format not converging is also concerning - flagging due to "nitpicks" is one thing, but how much "new ground" was it finding after the first round or two?  I do agree we want it to be part of the wave when we do it, and part of making new process decisions, etc so it definitely should  join the wave jobs when we eventuallt do the roll out.
 
 (the GM, 2026-12-12: process-format joins the wave jobs at the roll-out)
+
+> For refs.json how efficienct would it be to do either of the approaches you're suggesting?  Like recompuiting over 100 of them on every lane landing sounds like potentially a big deal.  Is it?
+>
+> And yes please do those new tasks now that you've identified as needing to happen before the roll out.
+
+(the GM, 2026-12-12: the pre-roll-out tasks - close the quiz's Q7 and Q10 gaps; a comprehension quiz with scenario questions on the rules, renamed from the history quiz; the three capture rules written down; process-format's new ground measured and its stopping rule)
