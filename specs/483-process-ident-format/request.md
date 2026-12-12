@@ -162,3 +162,9 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > And these things should be worked now, but they don't need to hold up the the pre-launch, pre-rollout testing that we're doing. So you should, like, move on and still do the next trial with the one additional process decision, even if you aren't done with these tasks yet, as long as you're done with the other tasks that are prerequisites for that.
 
 (the GM, 2026-12-12: 483 T40 goes out once its prerequisites T38 and T39 are in, not waiting on 477 T397-T399)
+
+> Okay. That seems like we're trending positive, but if the grader found four things that we should fix, then are we still leaning towards finding ourselves in a situation in which we just have to run one of these tests every time? Like, that's part of the review process, you know?  Or do we feel like with a few more iterations, we could have the instructions for how to write this, and then the existing review process tweaked enough to produce process decision documents which do not need to be tested and graded in this way? Because I'm kind of on the fence, and I'm not sure. What do you think?
+
+> Okay, sounds good. Let's give that a try, and then we can see whether that cheaper process works on the next trial that we do. And if it seems like it does, as evaluated by a single quiz, then we're in good shape. And if it seems like it does not, then we can reevaluate. So I guess go ahead and give that a try, and let me know how that next trial goes on one additional process decision, and then we can go from there. Sound good?
+
+(the GM, 2026-12-12: the test-derived scenario check in process-format, tried on the next trial (483 T40's decision) and evaluated by one decision quiz)
