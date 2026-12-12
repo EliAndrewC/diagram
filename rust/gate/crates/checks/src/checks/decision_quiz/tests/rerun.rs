@@ -15,7 +15,7 @@ fn with<'a>(s: Step<'a>, readers: &'a str) -> Step<'a> {
     }
 }
 
-/// A first run of SOME_RULE carried to its record, both readers answering and the grader grading.
+/// A first run of `SOME_RULE` carried to its record, both readers answering and the grader grading.
 fn first_run(root: &Path, out: &Path, stamp: &str) {
     put(out, "writer/questions.md", QUESTIONS);
     step(&at(root, "SOME_RULE", out, stamp, None)).unwrap();

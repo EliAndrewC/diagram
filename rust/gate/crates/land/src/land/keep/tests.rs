@@ -326,3 +326,47 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     assert_eq!(r.code, 3, "{}", r.stderr);
     assert_eq!(unmerged(&root), all);
 }
+
+/// 483 T32's pair: an ident's file no rule resolves sets its generated `refs.json` aside with it, since the refs read their own
+/// directory - both left unmerged, the refs never asked again alone.
+#[test]
+fn an_ident_s_refs_are_set_aside_with_its_own_file() {
+    let (_dir, root) = repo("keep-resolve-refs");
+    let files = |v: &str| {
+        [
+            (
+                "docs/process/NEW_RULE/ident.json",
+                format!("{{\"v\": \"{v}\"}}\n"),
+            ),
+            (
+                "docs/process/NEW_RULE/refs.json",
+                format!("{{\"r\": \"{v}\"}}\n"),
+            ),
+        ]
+    };
+    let commit = |from: &str, v: &str, subject: &str| {
+        let texts = files(v);
+        let borrowed: Vec<(&str, &str)> = texts.iter().map(|(p, t)| (*p, t.as_str())).collect();
+        commit_on(&root, from, &borrowed, subject)
+    };
+    let card = [
+        ("docs/process/NEW_RULE/CLAUDE.md", "A rule.\n"),
+        ("docs/process/NEW_RULE/why.md", "Why.\n"),
+    ];
+    // a new-layout ident, so its refs pass the first round, which the ident.json stops, and are set aside in the second
+    let laid = commit_on(&root, "HEAD", &card, "the card");
+    let base = commit(&laid, "0", "the base");
+    let change = commit(&base, "1", "the ejected change");
+    commit(&base, "2", "staging's tip");
+    let stopped = std::process::Command::new("git")
+        .args(["cherry-pick", "-n", &change])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let all = "docs/process/NEW_RULE/ident.json\ndocs/process/NEW_RULE/refs.json";
+    assert_eq!(unmerged(&root), all);
+    let r = cli(&root, "resolve", &change);
+    assert_eq!(r.code, 3, "{}", r.stderr);
+    assert_eq!(unmerged(&root), all);
+}

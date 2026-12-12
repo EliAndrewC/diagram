@@ -227,9 +227,13 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
             drafted.display()
         );
     }
+    // the stored set read as questions, once as it stands and again after more are merged beside it
+    let parse = |text: &str| {
+        form::questions(text, pilot)
+            .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))
+    };
     let mut text = parts::read(&stored).unwrap_or_default();
-    let mut questions = form::questions(&text, pilot)
-        .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))?;
+    let mut questions = parse(&text)?;
     let run = latest(&quiz).filter(|(_, d, _)| !d.join("summary.md").exists());
     if run.is_none() && form::short(&questions).is_some() {
         let at = (stored.as_path(), quiz_rel.as_str());
@@ -239,8 +243,7 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
         }
         said.push_str(&refresh(root, ident));
         text = parts::read(&stored).unwrap_or_default();
-        questions = form::questions(&text, pilot)
-            .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))?;
+        questions = parse(&text)?;
     }
     let result = match run {
         None => start(s, &dir, &quiz, &quiz_rel, &questions, &mut touched),
@@ -421,6 +424,20 @@ fn go_on(
         *touched = true;
         let _ = writeln!(said, "decision-quiz: {at}/grades.md taken in");
     }
+    Ok(said + &record_run(s, at, run_dir, questions, &readers, touched)?)
+}
+
+/// A graded run recorded with `AGENTS=` (its `tokens.tsv` and `summary.md`), or the line asking for them.
+fn record_run(
+    s: &Step<'_>,
+    at: &str,
+    run_dir: &Path,
+    questions: &[form::Question],
+    readers: &[Reader],
+    touched: &mut bool,
+) -> Result<String, String> {
+    let ident = s.ident;
+    let grades = run_dir.join("grades.md");
     let Some(agents) = s.agents else {
         let roles: Vec<String> = ["writer"]
             .into_iter()
@@ -428,22 +445,21 @@ fn go_on(
             .chain(["grader"])
             .map(|r| format!("{r}=<agent id>"))
             .collect();
-        return Ok(said + &format!("decision-quiz: {at} graded - record it: make decision-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
+        return Ok(format!("decision-quiz: {at} graded - record it: make decision-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
     };
     let text = parts::read(&grades).unwrap_or_default();
-    let marks = form::grades(&text, questions, &readers)
+    let marks = form::grades(&text, questions, readers)
         .map_err(|p| problems(&format!("{at}/grades.md is not complete"), &p))?;
-    let tokens = record::tokens(agents, &readers, &s.transcripts)?;
+    let tokens = record::tokens(agents, readers, &s.transcripts)?;
     write(&run_dir.join("tokens.tsv"), &tokens.tsv)?;
     write(
         &run_dir.join("summary.md"),
-        &record::summary(ident, at, (&readers, questions), &marks, &tokens),
+        &record::summary(ident, at, (readers, questions), &marks, &tokens),
     )?;
     *touched = true;
-    Ok(said
-        + &format!(
-            "decision-quiz: {at} recorded - tokens.tsv and summary.md written; commit the run\n"
-        ))
+    Ok(format!(
+        "decision-quiz: {at} recorded - tokens.tsv and summary.md written; commit the run\n"
+    ))
 }
 
 /// Where the bundles go with no `--out`: under the git common directory, outside every tree.

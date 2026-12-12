@@ -124,3 +124,29 @@ fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_
     set(&w.root, None).unwrap();
     assert_eq!(from(&w.root, &c).unwrap(), c);
 }
+
+/// A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that
+/// moved on keeps it for its next filing (477 T394).
+#[test]
+fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
+    use super::super::kept_ref::{beside, set, REF};
+    use super::super::Done;
+    let w = World::new("file-staged-kept-moved", STAGED);
+    let head = w.rev("HEAD");
+    set(&w.root, Some(&head)).unwrap();
+    let d = Done {
+        from: head.clone(),
+        to: head.clone(),
+        how: String::new(),
+        held: Vec::new(),
+        track: super::super::super::fast_track::Track::Silent,
+        clone_at: None,
+        fixes: String::new(),
+    };
+    let said = beside(&w.root, &w.root, "not-the-head", &head, &d).unwrap();
+    assert_eq!(said, "the clone itself untouched");
+    assert_eq!(w.rev(REF), head);
+    // at the head it filed, the ref is dropped
+    beside(&w.root, &w.root, &head, &head, &d).unwrap();
+    assert!(!git(&w.root, &["for-each-ref", REF]).contains(REF));
+}

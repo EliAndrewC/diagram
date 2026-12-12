@@ -70,8 +70,12 @@ pub(super) fn citing(dir: &Path) -> Vec<String> {
             .cloned()
             .unwrap_or_default()
     };
-    let code =
-        |f: &&str| (f.starts_with("rust/") || f.starts_with("scripts/")) && !f.ends_with(".md");
+    let code = |f: &&str| {
+        (f.starts_with("rust/") || f.starts_with("scripts/"))
+            && !Path::new(f)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+    };
     let cited = list("citations")
         .into_iter()
         .filter_map(|c| c.get("file")?.as_str().map(str::to_owned));

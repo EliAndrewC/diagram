@@ -101,7 +101,7 @@ pub enum Kind {
 /// One question as the writer wrote it.
 pub struct Question {
     pub id: String,
-    pub question: String,
+    pub text: String,
     pub kind: Kind,
 }
 
@@ -161,7 +161,7 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
         };
         out.push(Question {
             id: s.id.clone(),
-            question: s.get("question").to_owned(),
+            text: s.get("question").to_owned(),
             kind,
         });
     }
@@ -185,7 +185,8 @@ pub fn scenarios(questions: &[Question]) -> usize {
 
 /// The fewest scenario questions to add to a set of `history` and `scenario` ones for it to reach [`SHARE`].
 pub fn wanted(history: usize, scenario: usize) -> usize {
-    (0..)
+    // `history * SHARE.0` more always reach it, since `SHARE.0 < SHARE.1`: the search is bounded there.
+    (0..=history * SHARE.0)
         .find(|n| (scenario + n) * SHARE.1 >= (history + scenario + n) * SHARE.0)
         .unwrap_or(0)
 }
@@ -250,8 +251,10 @@ pub fn merge(stored: &str, more: &str) -> String {
         .sources
         .into_iter()
         .filter(|s| !have.contains(s))
-        .map(|s| format!("- {s}\n"))
-        .collect();
+        .fold(String::new(), |mut acc, s| {
+            let _ = writeln!(acc, "- {s}");
+            acc
+        });
     let lines: Vec<&str> = head.split_inclusive('\n').collect();
     let at = lines
         .iter()
@@ -269,7 +272,7 @@ pub fn merge(stored: &str, more: &str) -> String {
 pub fn blind(ident: &str, questions: &[Question]) -> String {
     let mut out = format!("# {ident}: the decision quiz's questions\n");
     for q in questions {
-        let _ = writeln!(out, "\n## {}\nquestion: {}", q.id, q.question);
+        let _ = writeln!(out, "\n## {}\nquestion: {}", q.id, q.text);
     }
     out
 }
