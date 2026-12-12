@@ -82,6 +82,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T426 [kind: local/tooling] an integrate repair superseded by a later one stays open and wakes the session every 30 minutes as 'owed with no builder' (r476, 2026-12-12 21:40: main into staging on segment/active.rs; r477 at 21:44 names the same unit and more, owned by the correctness tier's runner) - close an integrate repair whose units a later open one of the same kind covers, and offer neither to the session while the runner owns the later
       research: rendering
+- [ ] T427 [kind: mechanism/tooling] make file-staged stops on plan.md/tasks.md conflicts where both sides only appended task stubs (### T<n> sections, task lines) - four hand merges by the session on 2026-12-12 (CARRY_HERE_OK, about 10 min each, one of which dropped a plan amendment's text until a three-way redo): resolve an append-only stub conflict by keeping both sides' sections and lines in task order, and stop only on a changed hunk
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
