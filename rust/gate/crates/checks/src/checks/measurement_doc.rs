@@ -66,13 +66,15 @@ pub(super) enum Entry {
 }
 
 /// Rule 2's entries: the named reports rule 1 misses, found by D29's stated search at d0f9d01afa.
-pub(super) const NAMED: [Entry; 6] = [
+pub(super) const NAMED: [Entry; 7] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),
     Entry::Subcommand("rust test-times"),
+    // 477 T398: the share of the coordinator watchdog's wakes the session acted on
+    Entry::Subcommand("lane watchdog report"),
 ];
 
 /// What the check found: each problem a line with its fix, and the counts' line.

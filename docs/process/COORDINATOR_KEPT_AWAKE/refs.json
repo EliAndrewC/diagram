@@ -6,13 +6,18 @@
       "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
     }
   ],
   "named_by": [
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "rust/guard/src/guards/pool_idle_hooks.rs",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs",
     "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
     "specs/477-lane-builder-followups/archive/plan-done/134-T400-T400.md",
     "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
@@ -119,15 +124,15 @@
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
     },
     {
-      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
     {

@@ -2893,6 +2893,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T398 (the GM, 2026-12-12, RN-188: a mechanical watchdog that checks the Stop hooks' conditions and wakes a coordinator stopped when it should not be; the 16-hour stall of 2026-12-11)": {
+   "sha256": "bb4c4c983d33dfa34f4e2b5251a5248c615499ffac682301c969dd33eaf4efb4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T398 Approach (checklist part A)": {
+   "sha256": "da9acfaa51d40a8bc7b2a54980c9fb8067cc06022d306321dca6d111f597261f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8375,6 +8387,195 @@
      "summary": "477 T398's watchdog must also ask its conditions under a pause; this is a note folded under T398, since none of the watchdog is built yet.",
      "class": "within",
      "why": "The task line asks for '(and 477 T398's watchdog likewise)'. The code is T398's and is not yet written, so folding the requirement into T398 carries the ask forward whole."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T398 (the GM, 2026-12-12, RN-188: a mechanical watchdog that checks the Stop hooks' conditions and wakes a coordinator stopped when it should not be; the 16-hour stall of 2026-12-11)",
+    "### T398 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A check every LANE_WATCHDOG_S = 60 s (GUESS), a knob",
+     "class": "within",
+     "why": "The verbatim request (477 request.md, 2026-12-12) says 'every five minutes'; the relayed addition (not yet in request.md) says every minute, a knob, 60 s a GUESS. More frequent checking narrows nothing the GM asked; a knob either way. Stands on the relay for the number; request.md and the task line (still '5 min a GUESS') owe the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "Wake only when a condition holds AND the session's transcript has been quiet LANE_WATCHDOG_IDLE_S = 60 s (GUESS); a check with nothing found or a session at work wakes nothing",
+     "class": "within",
+     "why": "Verbatim: 'if nothing is happening, then it could wake you'. Relay: wake only when a condition holds, inactive at least a minute, a knob 30-60 s GUESS, read from the session's last activity. 60 s is inside the relayed band."
+    },
+    {
+     "id": "D3",
+     "summary": "The conditions asked: owed item due, free tree with work offered, owed dispatch not made, origin/main stalled with no runner, open owed items with no builder tree and no agent running - each by the reader the Stop hooks or lane-wait already use",
+     "class": "within",
+     "why": "Verbatim: 'check for the kinds of conditions that the stop hooks also check for'. Reusing the hooks' own readers is the most literal form of that."
+    },
+    {
+     "id": "D4",
+     "summary": "Session found by CLAUDE_CODE_SESSION_ID's transcript under ~/.claude/projects; its quiet time is the idle measure",
+     "class": "within",
+     "why": "Relay: idle read from the session's last activity. An implementation of the relayed rule, narrowing nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "The watchdog exits naming the conditions (its completion notice is the wake); the session restarts it as it does lane-wait",
+     "class": "within",
+     "why": "Verbatim: 'some kind of background task... it could wake you'. Exit-as-wake is how a backgrounded make wakes a session here."
+    },
+    {
+     "id": "D6",
+     "summary": "make watchdog-stop REASON= - a rightly idle session stops it with a recorded reason",
+     "class": "within",
+     "why": "Verbatim: 'if you're stopped because you're genuinely stopped... then you can either cancel the task'."
+    },
+    {
+     "id": "D7",
+     "summary": "Every start, wake (time, conditions, evidence, idle seconds) and stop (reason) a line of l7r-lane/watchdog.jsonl",
+     "class": "within",
+     "why": "Relay item 3: every wake recorded (time, condition, how long idle). Stands on the relay; adds the start/stop lines, which serve the same record."
+    },
+    {
+     "id": "D8",
+     "summary": "make watchdog-report judges each wake past LANE_WATCHDOG_ACT_S = 600 s (GUESS) and prints the share of correct wakes, by kind",
+     "class": "within",
+     "why": "Relay item 3: a make target printing the share of correct wakes; 'within some minutes' -> a 600 s GUESS knob. By-kind breakdown serves the same share."
+    },
+    {
+     "id": "D9",
+     "summary": "'Found and left?': a wake answered by a filing alone (make task-add) counts as NOT correct - the judge reads only an owed item closed, a builder briefed or the owed dispatch made; the share called 'a floor'",
+     "class": "narrowing",
+     "why": "The relay names three acts that make a wake correct: 'a dispatch, a filing, an owed item closed'. The plan takes that relay as its authority for the report and then drops one of the three. Its reason - a filing 'leaves no line the report reads' - is a choice of what the report was built to read, not a physical impossibility: a filing is a commit to tasks.md / the filing queue with a time, and is not shown (or measured) to be unreadable. Nothing in the GM's words implies excluding it. On purpose: the share is the figure the three knobs are to be tuned from, and a wake answered correctly by a filing (the GM's own example of a correct answer, and the natural answer to the 2026-12-12 case of a tooling bug found) is counted as a false wake, biasing the tuning toward fewer wakes - the failure the watchdog exists to prevent. The standard here is relayed, not verbatim; the GM's own words in request.md would settle it. Fix: count a filing (make task-add / the filing queue, timed) within the window as correct.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D10a",
+     "summary": "The guard: 477 T385's pool-idle unwoken Stop rule reads l7r-lane/watchdog.lock as a wake source, and its block names make watchdog beside make lane-wait",
+     "class": "within",
+     "why": "Adjudicated alone. The GM's design is layered: a Stop hook that blocks a stop, and a background watchdog that wakes a stopped session; a stop held by the unwoken rule because nothing would wake the session is not the stop the GM wanted held once something will wake it. This adds a wake source rather than narrowing what the rule detects. It rests on the lock meaning a LIVE watchdog (a stale lock left by a killed process would let a stop pass with nothing to wake it); the block does not say the lock is checked for liveness, and the build should - a test, not a ruling."
+    },
+    {
+     "id": "D10b",
+     "summary": "The guard: the stall watchdog's long-run warning passes make watchdog as it does make lane-wait (pass::watchdog_make)",
+     "class": "within",
+     "why": "Adjudicated separately from D10a. A background task meant to run until a condition holds cannot coexist with a warning against long-running backgrounded commands; treating it as lane-wait is treated is what the GM's 'background task' requires."
+    },
+    {
+     "id": "D11",
+     "summary": "One watchdog per clone: watchdog.lock refuses a second (exit 2)",
+     "class": "within",
+     "why": "Implementation; narrows nothing asked."
+    },
+    {
+     "id": "D12",
+     "summary": "Knobs as PROCESS: GUESS citations; the module cites PROCESS: POOL_TREES_KEPT_BUSY; NO_POLLING kept by the loop living in the binary run as one backgrounded make",
+     "class": "within",
+     "why": "Relay: cite the rules under POOL_TREES_KEPT_BUSY for now; knobs as GUESSes are the relay's own words."
+    },
+    {
+     "id": "D13",
+     "summary": "pool_idle_hooks.rs's lane rule moved whole to pool_idle_hooks/lane.rs after the edit took it to 1,001 lines",
+     "class": "within",
+     "why": "A file-size split; no behavior decided."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T398 (the GM, 2026-12-12, RN-188: a mechanical watchdog that checks the Stop hooks' conditions and wakes a coordinator stopped when it should not be; the 16-hour stall of 2026-12-11)",
+    "### T398 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A background mechanism in the binary: l7r-gate lane watchdog behind make watchdog (run_in_background), make watchdog-stop REASON=, make watchdog-report; no shell sleep loop (NO_POLLING)",
+     "class": "within",
+     "why": "The GM: 'some kind of, like, background task that could run, like mechanically'; the form of it is left to the session."
+    },
+    {
+     "id": "D2",
+     "summary": "Check interval LANE_WATCHDOG_S = 60 s, a GUESS knob (the GM said every five minutes; the session relays an addition of every minute)",
+     "class": "within",
+     "why": "A tunable knob checking more often than the GM's 'every five minutes' widens, never narrows, what was asked, and the idle gate (D4) keeps it from waking more often. The relayed 'every minute' is not in request.md; the decision does not depend on it."
+    },
+    {
+     "id": "D3",
+     "summary": "The conditions checked: owed item due, free tree with work offered, an owed lane dispatch, origin/main stalled with no runner, owed items open with no builder and no agent (T385's unwoken reading) - each by the reader the Stop hooks or lane-wait already use",
+     "class": "within",
+     "why": "The GM: 'check for the kinds of conditions that the stop hooks also check for'. Reusing the hooks' own readers is the most literal reading."
+    },
+    {
+     "id": "D4",
+     "summary": "Wake only once the session's transcript has been quiet LANE_WATCHDOG_IDLE_S (60 s, GUESS); nothing found or a session at work wakes nothing",
+     "class": "within",
+     "why": "Implied by the GM's own words: 'if nothing is happening, then it could wake you'."
+    },
+    {
+     "id": "D5",
+     "summary": "The watchdog exits naming the conditions that hold (its notice wakes the session); the session restarts it as it does lane-wait, or stops it with a recorded reason",
+     "class": "within",
+     "why": "The GM: 'it could wake you, and then you could either realize that you're stuck or ... you can either cancel the task'."
+    },
+    {
+     "id": "D6",
+     "summary": "Every start, wake (time, conditions, evidence, idle seconds) and stop (reason) is a line of l7r-lane/watchdog.jsonl",
+     "class": "within",
+     "why": "Adds a record of what the GM described; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "make watchdog-report judges each wake past a LANE_WATCHDOG_ACT_S window (600 s, GUESS) correct where an owed item closed, a builder was briefed, a task was filed, or the owed dispatch was made in it, and prints the share by kind",
+     "class": "within",
+     "why": "A measurement added to the mechanism; it removes nothing from the verbatim request. It now reads a filing, curing round 1's D9."
+    },
+    {
+     "id": "D9",
+     "summary": "Found and left: a filing counts as an answer, read from develop and staging once make file-staged commits it, judged by the filing commit's own time in the window; one committed after the window counts as none",
+     "class": "within",
+     "why": "Round 1 ruled NOT LEGITIMATE the leaving out of filings. Filings are now read, and 'Found and left' says none. The window applies alike to every kind of act (a closing, briefing or dispatch after the window also counts none), so filing is not singled out. Resolved."
+    },
+    {
+     "id": "D10",
+     "summary": "One watchdog per clone: l7r-lane/watchdog.lock refuses a second (exit 2)",
+     "class": "within",
+     "why": "Keeps the one requested mechanism single; narrows nothing."
+    },
+    {
+     "id": "D11",
+     "summary": "Guard: the pool-idle Stop's unwoken rule (477 T385) reads the watchdog lock as a wake source, and its block names make watchdog beside make lane-wait",
+     "class": "within",
+     "why": "The GM pictures the session 'stopped' while the background task runs and wakes it, so a stop with the watchdog running is what he described. Its 'unwoken' condition (D3) wakes that same case within about two minutes, so the rule's purpose holds. T385, already landed, names the watchdog as a wake source."
+    },
+    {
+     "id": "D12",
+     "summary": "Guard: the stall watchdog's long-run warning passes a make watchdog over as it does make lane-wait (pass::watchdog_make)",
+     "class": "within",
+     "why": "Needed for the requested background task to run without false warnings; enforces the request."
+    },
+    {
+     "id": "D13",
+     "summary": "pool_idle_hooks.rs (1,001 lines after the edit) has its lane rule moved whole to pool_idle_hooks/lane.rs",
+     "class": "within",
+     "why": "A mechanical file split with no change in behavior."
+    },
+    {
+     "id": "D14",
+     "summary": "Knobs cited PROCESS: GUESS, the module PROCESS: POOL_TREES_KEPT_BUSY; order after T385, beside T397, whose conditions reach the watchdog through owed_due; T398 is the GM's layer 3 only",
+     "class": "within",
+     "why": "Citation and ordering. The GM's other ideas (a hook that wakes on a stage reached) are left to other tasks, and the GM asked 'which of them we should implement now'. Not a narrowing of this task."
+    },
+    {
+     "id": "D15",
+     "summary": "Exits: green when the crate and guard tests pass; red is recorded and set down, and a claim that it cannot be done goes to make arbiter-ask; done measured by watchdog-report's share once run",
+     "class": "within",
+     "why": "Process exits; they narrow nothing."
     }
    ]
   }

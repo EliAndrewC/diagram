@@ -1,0 +1,267 @@
+//! RED FIRST (477 T398; the GM, 2026-12-12, RN-188 and the additions after it): the coordinator watchdog wakes the session only
+//! where a condition holds AND the session has been inactive its bound - never on every check, never over work it has begun - each
+//! wake and stop recorded; the session's stop with a reason ends it; one a clone.
+
+use std::cell::Cell;
+use std::path::Path;
+
+use l7r_shared::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::{cli, lines, report_cli, stop, watch, Finding, Watch, RESTART};
+
+fn finding(kind: &'static str) -> Finding {
+    Finding {
+        kind,
+        line: format!("watchdog: {kind} holds"),
+        evidence: json!({}),
+    }
+}
+
+fn lane(common: &Path) {
+    std::fs::create_dir_all(l7r_shared::lane_wake::dir(common)).unwrap();
+}
+
+/// Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
+/// quiet 90 s: only check 4 wakes, its line recorded with the idle seconds.
+#[test]
+fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
+    let t = TempDir::new("lane-watchdog-wake");
+    let common = t.path();
+    lane(common);
+    let clock = Cell::new(1_000.0);
+    let checks = Cell::new(0);
+    let now = || clock.get();
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        checks.set(checks.get() + 1);
+    };
+    let find = || match checks.get() {
+        1 | 2 => Vec::new(),
+        _ => vec![finding("pick")],
+    };
+    let active = || {
+        Some(if checks.get() == 3 {
+            clock.get() - 10.0
+        } else {
+            clock.get() - 90.0
+        })
+    };
+    let w = Watch {
+        common,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &now,
+        sleep: &sleep,
+        find: &find,
+        active: &active,
+    };
+    let said = watch(&w).unwrap();
+    assert_eq!(checks.get(), 4);
+    assert_eq!(said, ["watchdog: pick holds", RESTART]);
+    let log = lines(common);
+    assert_eq!(log.len(), 2, "{log:?}");
+    assert_eq!(log[0]["event"], "start");
+    assert_eq!(log[1]["event"], "wake");
+    assert_eq!(log[1]["idle_s"], 90.0);
+    assert_eq!(log[1]["found"][0]["kind"], "pick");
+    // a session whose activity cannot be read is woken at the first finding, its idle seconds unknown
+    let unknown = || None;
+    let first = Watch {
+        active: &unknown,
+        ..w
+    };
+    assert_eq!(watch(&first).unwrap().len(), 2);
+    assert_eq!(lines(common)[3]["idle_s"], Value::Null);
+}
+
+#[test]
+fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
+    let t = TempDir::new("lane-watchdog-stop");
+    let common = t.path();
+    lane(common);
+    // an earlier stop does not end a later watch
+    assert_eq!(stop(common, Some("the GM's stop"), 10.0).code, 0);
+    let clock = Cell::new(100.0);
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        // the session's stop, said during the first wait
+        let _ = stop(common, Some("waiting on the GM"), clock.get());
+    };
+    let w = Watch {
+        common,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &sleep,
+        find: &|| vec![finding("pick")],
+        active: &|| None,
+    };
+    assert_eq!(
+        watch(&w).unwrap(),
+        ["watchdog: stopped (waiting on the GM)"]
+    );
+    let bare = stop(common, Some("idle"), 1.0);
+    assert_eq!(bare.code, 2);
+    assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
+    assert_eq!(stop(common, None, 1.0).code, 2);
+    let said = stop(common, Some("nothing owed now"), 1.0);
+    assert!(
+        said.stdout.contains("stop recorded (nothing owed now)"),
+        "{}",
+        said.stdout
+    );
+    // a log that cannot be written is the error, exit 1
+    let gone = t.path().join("none");
+    assert_eq!(stop(&gone, Some("nothing owed now"), 1.0).code, 1);
+    let w = Watch { common: &gone, ..w };
+    assert!(watch(&w).is_err());
+}
+
+/// The command: a knob that is no number refused, a second watchdog refused while one holds the lock, a lock that cannot be made the
+/// error; and a whole run over an owed item due wakes at once with no transcript read (`LANE_WATCHDOG_S=0`).
+#[test]
+fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
+    let t = TempDir::new("lane-watchdog-cli");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let bad = |n: &str| (n == "LANE_WATCHDOG_S").then(|| "soon".to_owned());
+    assert_eq!(cli(&common, &bad).code, 2);
+    assert_eq!(report_cli(&common, &bad, 0.0).code, 2);
+    let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
+    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{row}\n")).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" => Some("0".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        _ => None,
+    };
+    let lock = l7r_shared::lane_wake::dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let second = cli(&common, &env);
+    assert_eq!(second.code, 2);
+    assert!(second.stderr.contains("already runs"), "{}", second.stderr);
+    drop(held);
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    assert!(
+        woke.stdout.contains("owed item(s) due - #1 brief T5"),
+        "{}",
+        woke.stdout
+    );
+    assert!(
+        woke.stdout.contains("owed item(s) #1 stand open"),
+        "{}",
+        woke.stdout
+    );
+    let report = report_cli(&common, &|_| None, 1e12);
+    assert!(
+        report.stdout.contains("1 wake(s) judged, 0 correct"),
+        "{}",
+        report.stdout
+    );
+    // the lane's directory a file: no lock can be made
+    let t2 = TempDir::new("lane-watchdog-cli-nolock");
+    std::fs::write(t2.path().join(l7r_shared::lane_wake::DIR), "").unwrap();
+    assert_eq!(cli(t2.path(), &|_| None).code, 1);
+}
+
+/// A commit on `develop` at `at` (epoch seconds) writing `text` to a feature's `tasks.md` in the repository at `repo`.
+fn tasks_commit(repo: &Path, at: f64, text: &str) {
+    let file = repo.join("specs/477-x/tasks.md");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, text).unwrap();
+    let date = format!("@{at:.0} +0000");
+    for args in [
+        &["add", "-A", "specs"][..],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "tasks",
+        ],
+        &["update-ref", "refs/heads/develop", "HEAD"],
+    ] {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(repo)
+            .args(args)
+            .env("GIT_COMMITTER_DATE", &date)
+            .env("GIT_AUTHOR_DATE", &date)
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok, "git {args:?}");
+    }
+}
+
+/// The report: a wake is correct where an owed item closed, a builder was briefed, a task was filed (a commit on `develop` or
+/// `staging` adding an open box to a `tasks.md`) or its owed dispatch was made inside the window; a wake with none of these - a tick
+/// alone is none - is not, and one whose window has not passed is pending.
+#[test]
+fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
+    let t = TempDir::new("lane-watchdog-judge");
+    let repo = t.path();
+    assert!(std::process::Command::new("git")
+        .args(["init", "-q"])
+        .arg(repo)
+        .status()
+        .unwrap()
+        .success());
+    let common = &repo.join(".git");
+    lane(common);
+    let events = t.path().join("events");
+    std::fs::create_dir_all(&events).unwrap();
+    // 2026-12-12T00:00:00Z and the hours after it
+    let base = 1_797_033_600.0;
+    let wake = |h: f64, kind: &str, evidence: Value| json!({"event": "wake", "t": base + h * 3600.0, "found": [{"kind": kind, "evidence": evidence}]});
+    let log = [
+        wake(0.0, "owed-due", json!({"owed": [1]})),
+        wake(1.0, "pick", json!({"picks": ["477 T5"]})),
+        wake(
+            2.0,
+            "dispatch",
+            json!({"bundle": "/c/.git/l7r-lane/reviews/9.md"}),
+        ),
+        wake(3.0, "pick", json!({})),
+        wake(4.0, "stall", json!({})),
+        wake(5.0, "stall", json!({})),
+        wake(1000.0, "stall", json!({})),
+        json!({"event": "stop", "reason": "nothing owed"}),
+    ];
+    let text: String = log.iter().map(|l| format!("{l}\n")).collect();
+    std::fs::write(l7r_shared::lane_wake::dir(common).join(super::LOG), text).unwrap();
+    let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
+    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{owed}\n")).unwrap();
+    let brief = json!({"utc": "2026-12-12T01:03:00Z", "event": "brief", "detail": "477 T5"});
+    std::fs::write(
+        common.join(l7r_shared::builder_queue::LOG),
+        format!("{brief}\n"),
+    )
+    .unwrap();
+    let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/l7r-lane/reviews/9.md"});
+    std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
+    // a filing 2 min after the 4th hour's wake; a tick 2 min after the 5th's
+    tasks_commit(repo, base + 4.0 * 3600.0 + 120.0, "- [ ] T9 a find\n");
+    tasks_commit(repo, base + 5.0 * 3600.0 + 120.0, "- [X] T9 a find\n");
+    let said = super::judge::report(common, &events, 600.0, base + 10.0 * 3600.0);
+    assert_eq!(
+        said[0],
+        "watchdog: 6 wake(s) judged, 4 correct (67%); 1 pending (inside the 600 s window); 1 stop(s) recorded"
+    );
+    let (pick, dispatch, stall) = (
+        "  pick: 1 of 2 correct".to_owned(),
+        "  dispatch: 1 of 1 correct".to_owned(),
+        "  stall: 1 of 2 correct".to_owned(),
+    );
+    let all = [pick, dispatch, stall].iter().all(|k| said.contains(k));
+    assert!(all, "{said:?}");
+    // no wakes: none judged
+    let empty = TempDir::new("lane-watchdog-judge-none");
+    let none = super::judge::report(empty.path(), &events, 600.0, base);
+    let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
+    assert!(zero, "{none:?}");
+}

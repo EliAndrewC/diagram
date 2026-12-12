@@ -99,6 +99,25 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
     assert_eq!(judge_lane(&stop("done"), Some(&none), &proc3), Lane::Quiet);
 }
 
+// GUARD_EDIT_OK: feature 477 T398 - the watchdog named as the owed list's wake source, its case
+/// RED FIRST (477 T398; the GM, 2026-12-12, RN-188): a `make watchdog` of the clone running - its lock held - wakes the session when
+/// it finds it idle over work, so it is a wake source as a lane-wait is, and the block names it as the other start.
+#[test]
+fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
+    let rows = [row("land a repair", "T384 reaches develop", "open")];
+    let (_dir, clone, proc) = owed_world("watchdog", &rows);
+    let held = judge_lane(&stop("done"), Some(&clone), &proc);
+    let block = lane_refusal(&held).unwrap_or_default();
+    let watch = format!("make -C {} watchdog", clone.display());
+    assert!(block.contains(&watch), "{block}");
+    let lock = clone.join(".git").join(crate::shared::lane_wake::DIR);
+    let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
+    let _held = crate::shared::tool::flock_within(&lock, 5.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+}
+
 /// The whole hook over an unwoken Stop (lane-411's r458: its log line was reached by no test): the Stop blocked, naming the wait.
 #[test]
 fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {

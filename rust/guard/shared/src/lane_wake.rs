@@ -170,6 +170,11 @@ pub fn runner_lives(common: &Path) -> bool {
     lock_held(common, RUNNER_LOCK)
 }
 
+// GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator watchdog's lock, which the Stop reads as a wake source
+/// The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
+/// the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
+pub const WATCHDOG_LOCK: &str = "watchdog.lock";
+
 /// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
 pub const CHECK_LOCK: &str = "check.lock";
 

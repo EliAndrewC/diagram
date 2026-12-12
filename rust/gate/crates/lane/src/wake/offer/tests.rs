@@ -6,7 +6,7 @@ use l7r_shared::builder_pool::{self, Tree};
 use l7r_shared::builder_queue::{Idle, Unlisted, Verdict};
 use l7r_shared::tempdir::TempDir;
 
-use super::{named, pick};
+use super::{free_pick, named, pick};
 
 fn idle(tasks: &str, unlisted: &[&str]) -> Verdict {
     idle_next(tasks, unlisted, &[])
@@ -188,4 +188,62 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
         "4444444444444444444444444444444444444444\n",
     );
     assert_eq!(pick(&common)(), ["451 T3"]);
+}
+
+/// 477 T398: the coordinator watchdog's "a free tree with work offered" - a free tree is offered the pick with a builder in flight
+/// beside it (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every
+/// take refused.
+#[test]
+fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let t = TempDir::new("lane-wake-offer-free");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    put(
+        &repo,
+        "specs/451-x/tasks.md",
+        "- [ ] T3 open\n- [ ] T5 held\n",
+    );
+    put(
+        &repo,
+        "specs/451-x/queue.txt",
+        "T3 fix crates=rust/guard files=-\n",
+    );
+    git(&repo, &["add", "-A"]);
+    let id = [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "commit.gpgsign=false",
+    ];
+    git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
+    let common = repo.join(".git");
+    // no pool: no free tree
+    assert!(free_pick(&common).is_empty());
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let tree = |name: &str, tasks: &[&str]| Tree {
+        tree: t.path().join(name),
+        feature: if tasks.is_empty() {
+            String::new()
+        } else {
+            "451-x".to_owned()
+        },
+        tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
+        since: if tasks.is_empty() {
+            String::new()
+        } else {
+            "2026-12-12T12:00:00Z".to_owned()
+        },
+    };
+    builder_pool::write(&common, &[tree("repo-b1", &[]), tree("repo-b2", &["T5"])]).unwrap();
+    assert!(pick(&common)().is_empty());
+    assert_eq!(free_pick(&common), ["451 T3"]);
+    l7r_shared::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    assert!(free_pick(&common).is_empty());
+    std::fs::remove_file(common.join(l7r_shared::clone_refused::FILE)).unwrap();
+    l7r_shared::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
+    assert!(free_pick(&common).is_empty());
 }

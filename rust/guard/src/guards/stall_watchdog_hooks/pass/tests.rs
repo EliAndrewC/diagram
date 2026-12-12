@@ -655,6 +655,26 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     assert!(run_pass(&w.p, now()).is_empty());
 }
 
+// GUARD_EDIT_OK: feature 477 T398 - the coordinator's backgrounded make watchdog passed over by the long-run warning, its case
+/// RED FIRST (477 T398): the coordinator's backgrounded `make watchdog` runs until it finds the session idle over work, by design,
+/// so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
+#[test]
+fn a_long_make_watchdog_is_not_told() {
+    let mut w = world("long-watchdog");
+    w.session("s", &json!({"tmux": "@1.%1"}), 1);
+    w.screen("❯ ");
+    let clone = w.clone.clone();
+    process(&mut w, "7", "make", &clone, 7000);
+    std::fs::write(w.root.join("proc/7/cmdline"), "make\0-C\0/c\0watchdog\0").unwrap();
+    assert!(run_pass(&w.p, now()).is_empty());
+    process(&mut w, "8", "make", &clone, 5000);
+    let said = run_pass(&w.p, now());
+    assert!(said.len() == 1 && said[0].contains("make static (pid 8)"));
+    let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+    assert!(super::watchdog_make(&argv(&["make", "-s", "watchdog", ""])));
+    assert!(!super::watchdog_make(&argv(&["make", "watchdog-stop"])));
+}
+
 #[test]
 fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();

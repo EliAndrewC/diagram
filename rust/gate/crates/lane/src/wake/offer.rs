@@ -87,7 +87,6 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 /// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the memory line and the
 /// yield, the refused base at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
 /// ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
-/// None while every take is refused for the clone's own commits (`handout::Refusal::Clone`, 477 T134): no take would serve it.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
         let in_flight = l7r_shared::builder_pool::read(common)
@@ -96,34 +95,66 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
         if in_flight || l7r_shared::pool_hold::paused(common).is_some() {
             return Vec::new();
         }
-        let tree = super::pool_tree(common);
-        let builders = l7r_shared::builder_queue::builders(Some(&tree));
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs());
-        let cgroup = handout::cgroup(cfg!(test));
-        let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
         // no builder in flight: no tree held, none counted
-        let pool = handout::Pool {
-            common,
-            clone: &tree,
-            held: &[],
-            counted: 0,
-            builders,
-            memory: handout::reading(common, &cgroup, Path::new("/proc"), now),
-            // 477 T249: the repairs owed read over the walk's own reading, its logs parsed once
-            read: Some(&read),
-        };
-        let mut owed = None;
-        let walk = l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, |p| {
-            handout::refusal_in(&pool, p, &mut owed)
-        });
+        let walk = walked(common, &[], &|_, _| 0);
         // 477 T134: no pick is offered while every take is refused for the clone's own commits
         if matches!(walk.refused, Some(handout::Refusal::Clone(_))) {
             return Vec::new();
         }
         named(walk.verdict)
     }
+}
+
+/// 477 T398: the work a FREE TREE would be offered now, builders in flight or not, walked as the pool-idle Stop walks it
+/// (`pool_idle_hooks`' `full::walk`): the held trees and their count as the handout reads them; none where the handout refuses every
+/// pick (the count, the memory line, the clone's own commits, the refused base), under the GM's pause, or with no free tree on disk.
+/// The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
+#[must_use]
+pub fn free_pick(common: &Path) -> Vec<String> {
+    let trees = l7r_shared::builder_pool::read(common);
+    let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
+    if !free || l7r_shared::pool_hold::paused(common).is_some() {
+        return Vec::new();
+    }
+    let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
+    let count = |read: &l7r_shared::lane_wake::Reading, builders: usize| {
+        l7r_shared::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
+    };
+    let walk = walked(common, &held, &count);
+    if walk.refused.is_some() {
+        return Vec::new();
+    }
+    named(walk.verdict)
+}
+
+/// The ranking walked in the coordinator's tree ([`super::pool_tree`]) over the pool's `held` trees - their count by `counted`, given
+/// the walk's reading and the builder count - each pick asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]).
+fn walked(
+    common: &Path,
+    held: &[l7r_shared::builder_pool::Tree],
+    counted: &dyn Fn(&l7r_shared::lane_wake::Reading, usize) -> usize,
+) -> l7r_shared::builder_queue::Walk<handout::Refusal> {
+    let tree = super::pool_tree(common);
+    let builders = l7r_shared::builder_queue::builders(Some(&tree));
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let cgroup = handout::cgroup(cfg!(test));
+    let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+    let pool = handout::Pool {
+        common,
+        clone: &tree,
+        held,
+        counted: counted(&read, builders),
+        builders,
+        memory: handout::reading(common, &cgroup, Path::new("/proc"), now),
+        // 477 T249: the repairs owed read over the walk's own reading, its logs parsed once
+        read: Some(&read),
+    };
+    let mut owed = None;
+    l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, |p| {
+        handout::refusal_in(&pool, p, &mut owed)
+    })
 }
 
 /// The work an idle verdict names: its pick - an unlisted pick's from its brief list, else the entry's - then its next picks

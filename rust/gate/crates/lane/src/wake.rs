@@ -761,7 +761,7 @@ fn beat(w: &Wait, all: &[serde_json::Value]) -> Result<bool, String> {
 /// The tree whose queue and pool the wait's "pool idle" reads (the tier review's f225): the coordinator's
 /// (`Layout::coordinator`), which the pool-idle Stop reads through the session's clone, as `dispatch::send` does - never the common
 /// directory's parent, the main checkout, whose `tasks.md` lags the coordinator's filings.
-fn pool_tree(common: &Path) -> std::path::PathBuf {
+pub(crate) fn pool_tree(common: &Path) -> std::path::PathBuf {
     l7r_shared::layout::Layout::from_common(common).coordinator()
 }
 

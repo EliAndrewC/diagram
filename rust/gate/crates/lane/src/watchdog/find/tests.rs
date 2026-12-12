@@ -1,0 +1,116 @@
+//! What the watchdog looks for (477 T398): each condition its reader names, open owed items only with nothing running, and the live
+//! readers over a clone's files.
+
+use l7r_shared::tempdir::TempDir;
+use serde_json::json;
+
+use super::{find, last_write, transcript, Live, Readers};
+
+#[test]
+fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing_running() {
+    let busy = std::cell::Cell::new(false);
+    let r = Readers {
+        due: &|| vec![(3, "#3 brief T5 (when: 2026-12-12)".to_owned())],
+        free_pick: &|| vec!["477 T5".to_owned(), "477 T6".to_owned()],
+        dispatch: &|| Some(("review lane-9".to_owned(), "/b/9.md".to_owned())),
+        stall: &|| Some("main has not moved for 2 h".to_owned()),
+        open: &|| vec![3, 4],
+        busy: &|| busy.get(),
+    };
+    let all = find(&r);
+    let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
+    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "stall", "unwoken"]);
+    assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
+    assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
+    assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
+    assert!(all[4].line.contains("#3, #4"), "{}", all[4].line);
+    busy.set(true);
+    assert_eq!(find(&r).len(), 4);
+    let none = Readers {
+        due: &Vec::new,
+        free_pick: &Vec::new,
+        dispatch: &|| None,
+        stall: &|| None,
+        open: &Vec::new,
+        busy: &|| false,
+    };
+    assert!(find(&none).is_empty());
+}
+
+#[test]
+fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activity() {
+    let t = TempDir::new("lane-watchdog-transcript");
+    let home = t.path().display().to_string();
+    let dir = t.path().join(".claude/projects/-diagram");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("s1.jsonl"), "{}\n").unwrap();
+    let found = transcript(Some(&home), Some("s1"));
+    assert_eq!(found.as_deref(), Some(dir.join("s1.jsonl").as_path()));
+    assert_eq!(transcript(Some(&home), Some("s2")), None);
+    assert_eq!(transcript(Some(&home), Some("")), None);
+    assert_eq!(transcript(None, Some("s1")), None);
+    assert_eq!(transcript(Some("/nowhere"), Some("s1")), None);
+    assert!(last_write(found.as_deref()).is_some_and(|t| t > 1.7e9));
+    assert_eq!(last_write(None), None);
+}
+
+/// The live readers over a clone: the dispatch owed until an event log or the transcript holds it, no stall while a runner lives,
+/// and busy with a builder's tree held or an agent of the session running.
+#[test]
+fn the_live_readers_read_the_clone_s_files() {
+    let t = TempDir::new("lane-watchdog-live");
+    let common = t.path().join("repo/.git");
+    let lane = l7r_shared::lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let events = t.path().join("events");
+    std::fs::create_dir_all(&events).unwrap();
+    let live = Live {
+        common: &common,
+        events: &events,
+        transcript: None,
+    };
+    assert!(live.due(1e10).is_empty());
+    assert_eq!(live.dispatch(), None);
+    assert_eq!(live.stall(1e10), None);
+    assert!(!live.busy());
+    // a review owed on the lane's open batch
+    let bundle = "/c/.git/l7r-lane/reviews/9.md";
+    let batch = json!({"event": "batch", "batch": "lane-9", "changes": ["abc"]});
+    let owed = json!({"event": "owed", "batch": "lane-9", "line": "review it", "review": bundle, "utc": "2026-12-12T00:00:00Z"});
+    std::fs::write(
+        lane.join(l7r_shared::lane_wake::FILE),
+        format!("{batch}\n{owed}\n"),
+    )
+    .unwrap();
+    assert_eq!(
+        live.dispatch(),
+        Some(("review it".to_owned(), bundle.to_owned()))
+    );
+    // the session's transcript holds its dispatch
+    let file = t.path().join("s.jsonl");
+    let call = json!({"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "name": "Agent", "input": {"prompt": format!("review {bundle}")}}
+    ]}});
+    std::fs::write(&file, format!("{call}\n")).unwrap();
+    let told = Live {
+        transcript: Some(&file),
+        ..live
+    };
+    assert_eq!(told.dispatch(), None);
+    // an agent of the session still running
+    std::fs::write(&file, "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n").unwrap();
+    assert!(told.busy());
+    // a runner alive: no stall said
+    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
+    let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    assert_eq!(live.stall(1e10), None);
+    // a builder's tree held
+    let held = l7r_shared::builder_pool::Tree {
+        tree: t.path().join("b1"),
+        feature: "477-x".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        since: "2026-12-12T00:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    assert!(live.busy());
+}

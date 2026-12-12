@@ -23,7 +23,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|eject|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -60,6 +60,12 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["stop"] => in_clone(&|c| stop::both(c, false, runner::STOP_WAIT_S)),
         ["stop", "--now"] => in_clone(&|c| stop::both(c, true, runner::STOP_WAIT_S)),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
+        // 477 T398: the coordinator watchdog, its stop with the session's reason, and the share of its wakes acted on
+        ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env)),
+        ["watchdog", "stop"] => {
+            in_clone(&|c| crate::watchdog::stop(c, env("REASON").as_deref(), hold::now()))
+        }
+        ["watchdog", "report"] => in_clone(&|c| crate::watchdog::report_cli(c, env, hold::now())),
         // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them
         ["hold"] => in_clone(&|c| {
             let (reason, who) = (env("REASON"), env("WHO"));

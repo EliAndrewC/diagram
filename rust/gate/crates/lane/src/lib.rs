@@ -25,6 +25,7 @@ pub mod tiers;
 pub mod tree_lock;
 pub mod tripwire;
 pub mod wake;
+pub mod watchdog;
 
 pub use lane::cli;
 

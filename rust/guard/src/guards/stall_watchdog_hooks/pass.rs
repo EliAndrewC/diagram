@@ -336,6 +336,16 @@ pub(crate) fn lane_wait_make(argv: &[String]) -> bool {
     exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["lane-wait"]
 }
 
+// GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator's make watchdog read as lane-wait is
+/// Is `argv` `make watchdog` - its one target `watchdog` (477 T398), read as [`lane_wait_make`] reads its target?
+pub(crate) fn watchdog_make(argv: &[String]) -> bool {
+    // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the make watchdog's one target read as lane-wait's
+    let Some((exe, rest)) = argv.split_first() else {
+        return false;
+    };
+    exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["watchdog"]
+}
+
 /// A make's targets from its arguments (`argv` past the binary): each word that is no flag, no `VAR=` assignment and no valued flag's
 /// value, in any order (`make -C <clone> -s lane-wait`, `make -s -C <clone> lane-wait`). 470 T29: the finished-run line took the first
 /// word past the flags, so the coordinator's `make -C <clone> -s lane-wait` was named `make <clone>` (2026-12-02, pid 2370469).
@@ -672,7 +682,9 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
     })
 }
 
-/// The oldest `make` in the clone that has run past the limit; a `make lane-wait` always passed over (461 T47, 468 T137).
+// GUARD_EDIT_OK: feature 477 T398 - the long-run warning's doc names the make watchdog it passes over
+/// The oldest `make` in the clone that has run past the limit; a `make lane-wait` always passed over (461 T47, 468 T137), and a
+/// `make watchdog` (477 T398), which runs until it finds the session idle over work.
 fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;
     let boot: u64 = stat
@@ -685,7 +697,8 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
         .iter()
         .filter_map(|d| make_in(d, clone, boot, now))
         .filter(|r| r.seconds >= whole(p.long_run))
-        .filter(|r| !lane_wait_make(&r.argv))
+        // GUARD_EDIT_OK: feature 477 T398 - the coordinator's make watchdog passed over as lane-wait is: it runs until it finds work
+        .filter(|r| !lane_wait_make(&r.argv) && !watchdog_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
 
