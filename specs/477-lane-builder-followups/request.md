@@ -140,3 +140,5 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > sounds good please do that, thanks
 
 (the GM, 2026-12-12: build two of RN-187's fixes now - the spec-cycle's ask frozen at its start, and one spec-amend agent kept across rounds)
+
+> You say that you're waiting for the correctness tier to promote it to develop, but I don't see anything in the promotion queue, nor are there any active builders. So... Doesn't that mean that you would be waiting forever? What am I missing?
