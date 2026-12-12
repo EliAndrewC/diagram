@@ -180,16 +180,16 @@ not settled here.
 
 ## Success Criteria
 
-- **SC-001** (FR-004, FR-005): a conversion task is ticked and pushed with no plan section, `make decide` or plan review asked,
+- **SC-001** (FR-004, FR-005, FR-006): a conversion task is ticked and pushed with no plan section, `make decide` or plan review asked,
   and its builder's stop not held for one, once its process-format verdicts under the stopping rule, its quiz summary where
   sampled, and its process claims triage are recorded; a test task of the same kind with its close-out unrecorded is held at the
   tick and the push; a test conversion task declaring files past one decision is refused at its opening check.
 - **SC-002** (FR-002, FR-004): a test task of no kind, and one of a kind whose procedure names no replacing close-out, are held
   for the plan review exactly as today, at the builder's stop, the tick and the push.
-- **SC-003** (FR-003): the brief of a conversion task carries the conversion procedure and not the default's opening steps; a
+- **SC-003** (FR-001, FR-003): the brief of a conversion task carries the conversion procedure's three parts and not the default's opening steps; a
   default task's brief is unchanged.
 - **SC-004** (FR-005): 483's next single-decision trial runs under the kind, and its wall clock and phase breakdown are measured
-  as 483 T33's were, read beside T33's 50.5 min (observed 2026-12-12, method: its transcripts and the event log, request.md) and reported to the GM; no target is set (the trial is 483's, the measurement this
+  as 483 T33's were, read beside T33's wall clock and breakdown as request.md's measurement gives them, and reported to the GM; no target is set (the trial is 483's, the measurement this
   feature's).
 - **SC-005** (FR-007): the GM has the list and the reading as a question, and his answer, when given, is in request.md.
 

@@ -1,0 +1,176 @@
+# Implementation Plan: task procedures by kind - the framework and the process-decision conversion kind
+
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-12 | **Spec**: `spec.md` (FAITHFUL, 2026-12-12 round 3, b502757416; its Affects line rewritten at d83817f29d)
+
+**Input**: `spec.md`; `request.md`, whose GM sections the spec points to. This plan quotes none of his words; it names the spec's ids.
+The first cut only: the framework (US1) and the conversion kind (US2), then US3's list and reading. The GM's later words on nesting
+procedures under categories (request.md at 43ba5b18dd) are the next amendment's and stay out.
+
+## Summary
+
+A task carries a procedure tag on its line and queue entry (D1); a procedure is one file of three parts (D2); the builder's brief
+prints the tagged procedure in place of the default's opening steps (D3) after its opening check passes (D4). One reader, `l7r-gate
+plan decided`, answers for a task whose procedure replaces the plan review on its close-out record instead of a CLEAR verdict, so
+the gates that call it ask the close-out with no change of their own; the builder-stop hold and the hand-in ask neither (D5). The
+close-out is recorded by one command that checks its evidence (D6). The conversion kind is built first, since 483's next
+single-decision trial waits on it (D8).
+
+## Technical Context
+
+Rust: the shared crate `rust/guard/shared` (the procedure reader, beside `change_kind`), the gate's `task` crate (`task_add`,
+`queue-add`, `builder_brief`, `builder_done`), its `plan` crate (`decided`, `decide`, the close-out recorder), and the guard
+`rust/guard/src/guards/builder_stop_hooks.rs`. Docs: `docs/process/procedures/`, `scripts/container/builder/common.md`. Tested by
+`make rust-test CRATE=<crate>`, `make hooks-test` for the guard, `make static` and `make done`. HELD files, each opened by `make
+guard-edit FILE=<file> WHY="<reason>"` before its first edit: `rust/guard/src/**` and `rust/guard/shared/src/**` but their tests,
+and the root `Makefile`. Single-artifact target, performance goals and bookends: N/A - no generator or engine change.
+
+## Constitution Check
+
+- **I, II**: N/A - no UI in this repository.
+- **III, VII, VIII, IX, XII, XIX**: N/A - no pool content, in-world text, generator, map or placement changes.
+- **IV. One canonical home**: PASS - a procedure lives in its one file (D2); the tag on the task line is read by one reader (D1),
+  the queue entry's copy checked against it.
+- **V. Protecting the GM's writing**: PASS - no task edits request.md or text inside SOURCE markers.
+- **VI. Verify before reporting done**: PASS - each task's section names its test; SC-004's measurement is its own task (T06).
+- **X. Code discipline**: PASS - red-green tests first, `make static` (lint, format, 100% coverage of each crate touched),
+  functions under 100 lines, files under 1,000 lines.
+- **XIII. No known regressions**: PASS - a default task's brief, gates and hand-in are unchanged, each held to a test (SC-002,
+  SC-003).
+- **XIV. Fix defects where you find them**: PASS - each section's "Found and left?".
+- **XVI. Do the literal thing**: PASS - each choice the spec left open is named a choice here, the GUESSes labeled.
+
+## Decisions
+
+**D1 - the kind on a task (US1 scenario 3, FR-003; how is the plan's).** The tag is `[procedure: <name>]`, written after a task
+line's leading tags beside `[kind: <change kind>/<domain>]`; the word "procedure" keeps it apart from 477 T343's change kind and the
+brief's KIND= (this plan's choice). The first name is `process-decision-conversion`. One reader in the shared crate,
+`l7r_shared::procedure`, lists the procedures and reads a line's tag; `make task-add PROCEDURE=<name>` writes it, refusing a name
+with no procedure file; `make queue-add` copies the line's tag into the entry as `procedure=<name>`, refusing a `PROCEDURE=` that
+differs from the line. A line with no tag runs the default (FR-002).
+
+**D2 - the procedure file (US1 scenario 1, FR-001; where is the plan's).** `docs/process/procedures/<name>.md`, three `## `
+headings in order - `Opening check`, `Working checklist`, `Close-out` - and one line under the first naming whether it replaces the
+plan review (`replaces: plan review` or `replaces: nothing`). A checklist step is a list line, its pitfall a nested line under it.
+The reader refuses a file missing a part or the `replaces:` line, and `make quick` runs it over every procedure file. A
+`replaces: plan review` file whose Close-out names no recorder command is refused too (US1 scenario 4: no replacement named, no
+skip). `docs/process/procedures/CLAUDE.md` holds US3's list (T05).
+
+**D3 - the brief (US1 scenario 3, SC-003).** `make builder-brief` reads the task's tag. For a procedure replacing the plan review,
+its standing block prints the procedure file's three parts in place of its plan-section, `make decide` and plan-review lines, and
+its STOP POINT line reads: hand in; the close-out is the session's. A default task's block is unchanged byte for byte, held to a
+test against a fixture of today's output. `scripts/container/builder/common.md` gains a paragraph THE PROCEDURE beside THE REVIEW
+TIER saying so.
+
+**D4 - the opening check (US2 scenario 1, FR-006).** `make builder-brief` runs the procedure's opening check before it takes the
+pool tree, so before any edit; a refusal names the task and the default (re-file without the tag), with no escape (the spec gives
+none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
+directory at the tree's base, and each path of the queue entry's `files=` is under that directory or is a file carrying a
+`PROCESS: <IDENT>` citation. A diff that grows past that scope later is caught by the close-out recorder (D6).
+
+**D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** `l7r-gate plan decided <root>
+<feature> <task>` is the one reader: for a task whose procedure replaces the plan review it answers on the task's close-out record
+(D6) and never on a CLEAR verdict. So the tick's hold, the push's hold, `plan-delta` and the landing's first pass
+(`rust/gate/crates/land/src/land/ready.rs`) ask the close-out through it, unchanged. The builder-stop hold returns quiet for such a
+task, beside 461 T171's tier return, and the hand-in (`make builder-done`) asks neither: the close-out's process-format runs and
+quiz are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
+make"), so a hold at the stop or the hand-in would wait on what cannot run yet. The hold therefore sits at the tick, the push and
+the landing's first pass alone. `make decide` for such a task prints that its procedure replaces the plan review, names the
+close-out command, writes nothing and exits 0. Past review tier `builder`, the tier's batched review leaves out a task whose
+close-out is recorded. T04 reruns the spec's search (US1 scenario 4) at its base and lists each caller with its handling in its
+Done line; one it finds beyond these is handled the same way, through `plan decided` or quiet. T04's line carries
+`` changes `PLAN_REVIEWED_BEFORE_TICK.tick_held` ``, `` changes `PLAN_REVIEWED_BEFORE_TICK.push_held` `` and `` changes
+`PLAN_REVIEWED_BEFORE_TICK.reviewer_records` ``, and that ident's `history.md` gains the entry `check process-idents` asks.
+
+**D6 - the close-out record (US1 scenario 4: "recorded as the plan review's verdict is").** `make procedure-close F=<feature>
+T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` writes the task's row into its
+`plan-review.json` in the verdict's form, `as: procedure` and its evidence paths, after checking each: FORMAT's verdict is the
+last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; QUIZ's summary reads the bar PASS, or
+`unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff touches the ident's directory and, in
+any other file, comment lines alone (lines opening `//`, `#` or `<!--`, a GUESS of what a citing comment is). A refusal names the
+evidence missing; there is no escape, as `reviewer_records` has none.
+
+**D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).** 485 FR-005's sample governs
+every conversion run under the kind. 483 FR-028's roll-out sample, and FR-035's dropping it on a passed trial, were set before
+the kind existed; the roll-out's conversions run under the kind, so FR-035's pass leaves 485's 1 in 5 standing (this plan's
+reading: the spec, FAITHFUL later on the GM's later order, sets it). Whether a passed FR-035 trial should set the knob to 0 is
+put to the GM with T05's question. The knob is `conversion-quiz-every` (`make tiers`): 1 while the kind is on trial (every
+conversion quizzed, 483's next single-decision trial among them), 5 once the GM moves to batches of five (the session sets it
+with his words as the REASON). `make procedure-close` refuses `QUIZ=unsampled` where the knob is 1, or where none of the last
+knob-1 conversions recorded under the kind was quizzed; so the quizzed one of a batch is the session's pick, the first unquizzed
+past the window by default.
+
+**D8 - the order (the GM: the conversion kind first; 483's trial waits on it).** T01 (the procedure file) and T02 (the tag) first,
+in parallel; T03 (the brief and the opening check) and T04 (the gates and the recorder) after T02, in parallel. T01-T04 are the
+conversion kind; 483's next single-decision trial waits on all four. T05 (US3's list and reading, to the GM) after T04. T06
+(SC-004's measurement) waits on that 483 trial's landing.
+
+**D9 - the working checklist's steps (US2 scenario 2).** Source notes: `specs/<feature>/source-notes/T<n>.md`, one line a reason
+- the reason in a phrase, its source (feature and task, commit, ruling) and where in it - committed with the conversion and named
+in each fix round's brief. Cheap checks first: `l7r-gate check process-idents` and `check md-size` run alone before `make quick`.
+Where 477 T410 or T409 lands a tool or a path for either, the procedure file names it instead (US2 scenario 2's last line).
+
+## Review history
+
+## Task sections
+
+<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
+- `plan/01-t01-to-t02.md`
+- `plan/02-t03-to-t04.md`
+<!-- the open plan's parts end here: a section below it was added since the last split -->
+
+### T05 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T06 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
