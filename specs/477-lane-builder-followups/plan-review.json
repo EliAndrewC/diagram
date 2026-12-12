@@ -3085,6 +3085,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T408 (the GM's cut of 2026-12-12 in 483's request: `make guard-log GUARD=no-poll` took about 121 s twice in 483 T33's trial, observed 2026-12-12, method: the trial's own timings)": {
+   "sha256": "0113eb20f86af98ef568b99b05e00d057e1ed94c5974d8d37c5ebdfc7d75c2a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T408 Approach (checklist part A)": {
+   "sha256": "408b741768a4525b78e7c6e84b492e988edb539e43398a7a23554aae9239b1af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9095,6 +9107,64 @@
      "summary": "Checklist item 12: this is a speed change to the builders' loop, not a defect fix, and it changes no map.",
      "class": "within",
      "why": "This is a correct classification, and nothing is left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T408 (the GM's cut of 2026-12-12 in 483's request: `make guard-log GUARD=no-poll` took about 121 s twice in 483 T33's trial, observed 2026-12-12, method: the trial's own timings)",
+    "### T408 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T408-cause",
+     "summary": "Where the time goes, measured: the wrapper costs 0.35 s, the time is guard_log.rs load opening and parsing every one of ~221k entry files on each listing.",
+     "class": "within",
+     "why": "The task asks to measure where the time goes; this is that measurement."
+    },
+    {
+     "id": "T408-index",
+     "summary": "Cut: an append-only index guard-log-index.v1.jsonl beside the entries, one line per firing; a listing reads the index and parses only entries new since the last listing, appending them.",
+     "class": "within",
+     "why": "The GM's cut is to bring the listing to seconds; an incremental index is a means to that and adds no behavior beyond it."
+    },
+    {
+     "id": "T408-unchanged-output",
+     "summary": "Rows, filters, order and forms of the listing unchanged (6,689 no-poll rows diffed line for line against the old listing); the entries' writer and other readers untouched (they read *.json, the index ends .jsonl).",
+     "class": "within",
+     "why": "Keeps what the tool does for its callers while making it faster; nothing asked for is dropped."
+    },
+    {
+     "id": "T408-full",
+     "summary": "--full reads only the matched entries; an entry gone unreadable keeps its short line from the index.",
+     "class": "within",
+     "why": "Same output for callers on readable entries; the fallback for an unreadable entry still shows the firing rather than losing it. No part of the cut is withheld."
+    },
+    {
+     "id": "T408-safety",
+     "summary": "Index safety rules: a removed entry drops out (only names present in the directory are listed), a crash-truncated line is read past and terminated before the next append, a line appended twice by concurrent listings is read once; pinned by three tests, two red-first.",
+     "class": "within",
+     "why": "Correctness of the cut itself; the tests enforce that the requested speed comes without wrong output."
+    },
+    {
+     "id": "T408-first-build",
+     "summary": "The first listing builds the 64 MB index and took 33.9 s once; repeat listings take 2.45 s (GUARD=no-poll) and 2.75 s (every firing).",
+     "class": "within",
+     "why": "A one-time build on the first run after landing; every listing thereafter meets the asked 'seconds', so the cut is delivered for the use the GM named (reading a guard's history in a trial), not narrowed."
+    },
+    {
+     "id": "T408-no-setting",
+     "summary": "No setting added; the index name is fixed, its version carried in the file name.",
+     "class": "within",
+     "why": "Adds nothing unrequested."
+    },
+    {
+     "id": "T408-perf-class",
+     "summary": "Classed as performance work under 451 FR-013 (faster gate tools), not engine work, so no performance-checklist answers.",
+     "class": "within",
+     "why": "Follows the cited FR-013 definition (work making the gate's tools faster) and decides no scope against the request."
     }
    ]
   }
