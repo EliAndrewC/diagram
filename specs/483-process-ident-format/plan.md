@@ -124,33 +124,34 @@ only when an ident's history.md changes, and reuses its stored questions.
 
 <!-- plan-archive: T22 to T25 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
 
-### T26 (<why: the finding or measurement that files it>)
+### T26 (rustc's slot test 2 of 20 red under load, lane-412: a look at `ahead` read as a waiter - the race is in the code, the test only met it)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the race is in 477 T358's look at the `ahead` file, not only its test. A look (`slot/ahead.rs`'s `held`, `build-slot.sh`'s `_build_slot_ahead_held`) took an EXCLUSIVE `flock -n` for an instant; a child another thread or process forks while the look's file is open holds a copy of it until its exec, so the lock outlives the look, and the next look read it Busy - "a build waits ahead" - with none waiting. In the test the patient thread's last look at `ahead` was so kept by a concurrent test's fork when the main thread's `spare` looked, red at `slot.rs:605`. In use the same false waiter cost a check's take or a pre-warm one poll. The fix: a look takes a SHARED lock (`slot.rs`'s new `try_lock_as(.., "-s")`, `ahead.rs`'s `look`; `flock -s -n` in the shell), which every other look passes and only a waiter's exclusive lock refuses. The behavior 477 T358 pins is kept: while a waiter holds `ahead` exclusively, no counted wide slot is free or spare, and once it lets go one is (the test above, unchanged, and test-l7r-gate.5 #16 a-d green). With looks shared the old test is deterministic: the patient's own look passing proves no exclusive lock remains, and nothing takes one after. Measured 2026-12-12: the new test `a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept` (a look's file kept open, as a fork's copy keeps it) red on the old look, green after; test-l7r-gate.5's new case (e) red on the old shell look ("got [waited]"), green after; `make under-load CMD="make rust-test CRATE=rust/gate/crates/rustc FRESH=1 REASON='483 T26 flake under load'" COPIES=5 LOOPS=10 BURNERS=8` 50 of 50 green, load peak 68.2 on 22 cores (a first run 26 of 50 red, every one the new test's waiter half reopening the file a fork still held - moved to a file of its own; the 477 T358 test green in all 50).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| a look at `ahead` takes a shared lock (Rust and shell) | a look kept is no waiter: the new Rust test and test-l7r-gate.5 (e), each red on the old look | none | none | a retry loop in the test, refused: it would hide the code's false waiter |
 
 ### T26 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A batch's gate is never red on rustc's slot test by load alone, and a taker never reads a look as a build waiting ahead.
+2. **The constraints.** 477 T358's rule stands: a waiter's exclusive lock on `ahead` keeps every counted wide slot from other takers; no known regressions (XIII); every new line covered by the crate's own tests (constitution, new Rust code).
+3. **Where each comes from.** O: lane-412's red and 483-T25's 2 of 20 under load; G: the brief's "make the test deterministic (no timing race), and confirm the behavior it pins is right; say if the race is in the code".
+4. **Do they describe the world here?** Yes: the new test reproduces the kept look deterministically, red on the old code.
+5. **The order.** The look split out (`look`) with the old exclusive lock, its test red, then the shared lock, then the shell's look with its case, then the crate run under load, measured 2026-12-12 (make under-load, 5 copies x 10 loops).
+6. **The exits.** Green: 50 of 50 under load and the plan review CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none: every look at `ahead` is `ahead.rs`'s `held` or `build-slot.sh`'s `_build_slot_ahead_held`; the slot files' own looks (`spare`, `lock_at`) take a slot and stay exclusive.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** 50 of 50 green under `make under-load` (5 x 10, 8 burners, peak load 68.2), 2026-12-12.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map changes. The finding: a check's take or a pre-warm read a look as a build waiting ahead and gave up a free wide slot for a poll, and the gate went red at random (lane-412).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none - `spare`'s and `lock_at`'s looks at a slot file are kept the same way by a fork, so a slot just let go can read held for a poll: documented already at `spare` ("a call looking at that instant may wait a poll more") and harmless, since a slot's look must take the lock to sign it.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 
 ### T25 repair r460 (lane-412's gate red on rustc's slot test, a crate T25 does not touch: the revert aborted, T25 kept)

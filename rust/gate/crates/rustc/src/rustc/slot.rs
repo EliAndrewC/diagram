@@ -288,9 +288,15 @@ pub(super) enum Try {
 /// `flock -n` on the open file, through the program as `l7r_shared::tool::flock` asks it, a program that cannot start told apart from
 /// a slot that is held: the first is a machine with no slots, the second a wait.
 pub(super) fn try_lock(flock: &str, file: &File) -> Try {
+    try_lock_as(flock, file, "-x")
+}
+
+/// `try_lock` in a mode: `-x` a holder's exclusive lock, `-s` a look's shared one, which another look passes and only an
+/// exclusive holder refuses (483 T26, `ahead.rs`'s `look`).
+pub(super) fn try_lock_as(flock: &str, file: &File, mode: &str) -> Try {
     let asked = file.try_clone().and_then(|f| {
         Command::new(flock)
-            .args(["-n", "0"])
+            .args([mode, "-n", "0"])
             .stdin(f)
             .stdout(Stdio::null())
             .stderr(Stdio::null())

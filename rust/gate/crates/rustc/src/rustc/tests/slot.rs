@@ -607,3 +607,48 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
         "with none ahead a free slot is spare again"
     );
 }
+
+/// A LOOK AT `ahead` IS NO WAITER (483 T26): every taker looks at `ahead` each poll, and a child another thread or process forks in
+/// that instant holds a copy of the look's open file until its exec - so the lock a look takes outlives the look. It is a shared
+/// lock, which another look passes; only a waiter's exclusive lock reads as a build waiting ahead. (The look's exclusive lock, so
+/// kept, read as a waiter: 2 of 20 under `make under-load` failed the test above, its last look `spare`'s.)
+#[test]
+fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
+    let dir = scratch("slot-ahead-look");
+    std::fs::create_dir_all(&dir).unwrap();
+    let open = || {
+        std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join("ahead"))
+            .unwrap()
+    };
+    let wide = quick(&dir, 2);
+    // a look's own file kept open, as a forked child's inherited copy keeps it until its exec
+    let kept = open();
+    assert!(
+        !crate::rustc::slot::ahead::look("flock", &kept),
+        "none waits"
+    );
+    assert!(
+        !crate::rustc::slot::ahead::waiting(&wide),
+        "a look kept is no waiter"
+    );
+    assert!(crate::rustc::slot::spare(&wide), "so a slot stays spare");
+    // a waiter's lock is still one - on a file no look has opened: a copy of `kept` a child forked meanwhile still holds would keep
+    // a waiter's exclusive take out of this one, as a look in flight keeps `build-slot.sh`'s waiter to its next poll
+    let fresh = scratch("slot-ahead-waiter");
+    std::fs::create_dir_all(&fresh).unwrap();
+    let waiter = std::fs::File::create(fresh.join("ahead")).unwrap();
+    assert!(matches!(
+        crate::rustc::slot::try_lock("flock", &waiter),
+        crate::rustc::slot::Try::Got
+    ));
+    assert!(
+        crate::rustc::slot::ahead::waiting(&quick(&fresh, 2)),
+        "a waiter is seen"
+    );
+    drop(kept);
+}

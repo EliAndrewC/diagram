@@ -289,5 +289,17 @@ is "coordinator guard build, every wide slot held: it waits ahead" held "$(ahead
 release
 flock -w 20 "$TMP/g16/guard.lock" true
 is "coordinator guard build: ahead let go once it held a slot" free "$(ahead_free)"
+# (e) A LOOK IS NO WAITER (483 T26): a look at `ahead` locks it for an instant, a lock a child forked in that instant keeps until its
+# exec; the look's lock is shared, which another look passes, so a build that finds only a look's lock on `ahead` takes a free wide
+# slot at once (an exclusive look so kept read as a waiter: 2 of 20 red under load in rustc's slot test, lane-412)
+fresh; rm -f "$TMP/looked"
+bash -c 'exec 9<> "$1" && flock -s 9 && : > "$2" && exec sleep 60' _ "$SLOTS/ahead" "$TMP/looked" &
+look=$!
+for _ in $(seq 100); do [ -e "$TMP/looked" ] && break; sleep 0.05; done
+( sleep 0.6; kill "$look" ) &
+gate x > /dev/null
+is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
+release
 
 exit $FAILED

@@ -497,6 +497,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "27a4f8454dc92eb1f24d09cbd0ab371ab2aee337ab1b989ec646e929ecb6e7c5",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T26-race-in-code",
+     "summary": "The flake is ruled a race in 477 T358's look at the ahead file (a fork's inherited copy of a look's exclusive flock reads as a waiter), so the code is fixed, not only the test; the task line's suggested retry within a bound is not taken.",
+     "class": "within",
+     "why": "A false waiter is a wrong outcome (a take or pre-warm gives up a free wide slot, the gate goes red at random), so fixing it in the code is fixing a known defect; the task line is the session's build, not the GM's words, and nothing in request.md is narrowed by choosing the code fix over a test retry."
+    },
+    {
+     "id": "T26-shared-look",
+     "summary": "A look at ahead takes a SHARED lock (slot.rs try_lock_as(.., \"-s\"), ahead.rs look; flock -s -n in build-slot.sh); only a waiter's exclusive lock refuses it.",
+     "class": "within",
+     "why": "The mechanism of the defect fix; it removes the false waiter while keeping the waiter's refusal."
+    },
+    {
+     "id": "T26-keep-477-T358",
+     "summary": "477 T358's rule is kept: while a waiter holds ahead exclusively no counted wide slot is free or spare, and once it lets go one is; its test unchanged and test-l7r-gate.5 #16 a-d green.",
+     "class": "within",
+     "why": "Preserves the behavior the regressed task pinned; nothing the GM asked is reduced."
+    },
+    {
+     "id": "T26-both-copies",
+     "summary": "The shell look (_build_slot_ahead_held) is fixed alongside the Rust look, with a new red-first case (e) in test-l7r-gate.5.",
+     "class": "within",
+     "why": "Fixes the same defect in every copy that lives (fix-as-we-go), and the new tests only fail when the fix is absent - enforcement, not added behavior."
+    },
+    {
+     "id": "T26-no-retry-loop",
+     "summary": "A retry loop in the test is refused as the last resort, since it would hide the code's false waiter.",
+     "class": "within",
+     "why": "Declines a masking workaround in favor of the defect fix; narrows nothing asked."
+    },
+    {
+     "id": "T26-new-test-own-file",
+     "summary": "After a first under-load run of 26 of 50 red (each the new test's waiter half reopening a file a fork still held), the new test was moved to a file of its own; the final run was 50 of 50 green.",
+     "class": "within",
+     "why": "Makes the new test itself free of the race it pins; measured, dated and with its command."
+    },
+    {
+     "id": "T26-slot-looks-left",
+     "summary": "Found and left: spare's and lock_at's looks at a slot file stay exclusive, so a fork's kept copy can make a just-freed slot read held for one poll; already documented at spare.",
+     "class": "within",
+     "why": "A slot look must take the slot's lock to sign it; what the block reports is a one-poll wait for a just-freed slot, already documented at spare - a difference, not a wrong outcome (constitution XIV). Measured 2026-12-12, 50 of 50 green under make under-load at peak 68.2 with 477 T358's test green in all 50, so the bundle supports no red from it (measured, not argued - the determinism argument covers ahead only); leaving a non-defect is no narrowing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -2447,6 +2497,58 @@
      "why": "Procedure for this repair; it keeps the obligation to fix any red that is T25's own and narrows nothing asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T26 (rustc's slot test 2 of 20 red under load, lane-412: a look at `ahead` read as a waiter - the race is in the code, the test only met it)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-race-in-code",
+     "summary": "The flake is ruled a race in 477 T358's look at the ahead file (a fork's inherited copy of a look's exclusive flock reads as a waiter), so the code is fixed, not only the test; the task line's suggested retry within a bound is not taken.",
+     "class": "within",
+     "why": "A false waiter is a wrong outcome (a take or pre-warm gives up a free wide slot, the gate goes red at random), so fixing it in the code is fixing a known defect; the task line is the session's build, not the GM's words, and nothing in request.md is narrowed by choosing the code fix over a test retry."
+    },
+    {
+     "id": "T26-shared-look",
+     "summary": "A look at ahead takes a SHARED lock (slot.rs try_lock_as(.., \"-s\"), ahead.rs look; flock -s -n in build-slot.sh); only a waiter's exclusive lock refuses it.",
+     "class": "within",
+     "why": "The mechanism of the defect fix; it removes the false waiter while keeping the waiter's refusal."
+    },
+    {
+     "id": "T26-keep-477-T358",
+     "summary": "477 T358's rule is kept: while a waiter holds ahead exclusively no counted wide slot is free or spare, and once it lets go one is; its test unchanged and test-l7r-gate.5 #16 a-d green.",
+     "class": "within",
+     "why": "Preserves the behavior the regressed task pinned; nothing the GM asked is reduced."
+    },
+    {
+     "id": "T26-both-copies",
+     "summary": "The shell look (_build_slot_ahead_held) is fixed alongside the Rust look, with a new red-first case (e) in test-l7r-gate.5.",
+     "class": "within",
+     "why": "Fixes the same defect in every copy that lives (fix-as-we-go), and the new tests only fail when the fix is absent - enforcement, not added behavior."
+    },
+    {
+     "id": "T26-no-retry-loop",
+     "summary": "A retry loop in the test is refused as the last resort, since it would hide the code's false waiter.",
+     "class": "within",
+     "why": "Declines a masking workaround in favor of the defect fix; narrows nothing asked."
+    },
+    {
+     "id": "T26-new-test-own-file",
+     "summary": "After a first under-load run of 26 of 50 red (each the new test's waiter half reopening a file a fork still held), the new test was moved to a file of its own; the final run was 50 of 50 green.",
+     "class": "within",
+     "why": "Makes the new test itself free of the race it pins; measured, dated and with its command."
+    },
+    {
+     "id": "T26-slot-looks-left",
+     "summary": "Found and left: spare's and lock_at's looks at a slot file stay exclusive, so a fork's kept copy can make a just-freed slot read held for one poll; already documented at spare.",
+     "class": "within",
+     "why": "A slot look must take the slot's lock to sign it; what the block reports is a one-poll wait for a just-freed slot, already documented at spare - a difference, not a wrong outcome (constitution XIV). Measured 2026-12-12, 50 of 50 green under make under-load at peak 68.2 with 477 T358's test green in all 50, so the bundle supports no red from it (measured, not argued - the determinism argument covers ahead only); leaving a non-defect is no narrowing."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2638,6 +2740,18 @@
   },
   "### T25 Approach (checklist part A, repair r460)": {
    "sha256": "326afb291b7be9b147b7ba1f74baaaf479d7a80daed2a69369222485fb5b929b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (rustc's slot test 2 of 20 red under load, lane-412: a look at `ahead` read as a waiter - the race is in the code, the test only met it)": {
+   "sha256": "49825c4709af5cefad08f735e51346845def7b43375f3f1ab4ef51d6cd844c0a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "379f9c218002071f4ff62cd96cc242064836527adc9c14bd225ee2b6624ccd5e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

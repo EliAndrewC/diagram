@@ -89,13 +89,14 @@ build_slot_take() {
   done
 }
 
-# _build_slot_ahead_held <dir>: true where a build waits ahead (477 T358) - `ahead` held by another's lock at this look; no file, or
+# _build_slot_ahead_held <dir>: true where a build waits ahead (477 T358) - `ahead` held by a waiter's exclusive lock at this look (the
+# look's own lock shared, so a look a forked child keeps until its exec is no waiter to the next, 483 T26); no file, or
 # one that cannot be opened, is none ahead (a throughput rule, never a refusal)
 _build_slot_ahead_held() {
   local afd2
   [ -e "$1/ahead" ] || return 1
   { exec {afd2}<> "$1/ahead"; } 2>/dev/null || return 1
-  if flock -n "$afd2" 2>/dev/null; then exec {afd2}>&-; return 1; fi
+  if flock -s -n "$afd2" 2>/dev/null; then exec {afd2}>&-; return 1; fi
   exec {afd2}>&-; return 0
 }
 
