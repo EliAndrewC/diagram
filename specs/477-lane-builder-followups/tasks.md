@@ -51,6 +51,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T392 [kind: docs/tooling] a process ident for the spec-cycle's ask frozen at its start (477 T389), replacing the PROCESS: GUESS citations on REQUEST_AT in rust/guard/src/guards/review_round_hooks.rs and .claude/agents/spec-cycle.md, spec-amend.md, spec-fidelity.md, spec-fidelity-verify.md (CONCERN_FITS_EXISTING_IDENT or CONCERN_NEEDS_OWN_IDENT to rule which)
       research: rendering
+- [ ] T396 [kind: local/tooling] make builder-brief gives a lane integrate repair of develop's own commits 'F=main' (2026-12-12, r461), which the plan steps refuse; the builder put its section into 477 by hand - name the feature whose task's commit the reds trace to, or a form the plan steps take
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

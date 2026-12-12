@@ -154,3 +154,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 ## The GM on the spec-cycle's round time (2026-12-12)
 
 > why does each round take 10-12 minutes?  Can we add this to the process reviewer notes?
+
+> I don't think we should do the rollout yet, but based on what you're saying, why don't we fix the other problems? You know, tighten the vaguely worded rules and add process format to the wave jobs, like I asked, which I thought you were already going to have done, but... You know, you could do that first. And then instead of doing the rollout, let's do it on one additional process decision and see how it goes. I think I'm okay iterating one at a time until we feel like we're happy with the results, and then maybe if we think we're happy, we could try doing five at a time, and then stopping after each one, and then just making sure things work before we roll out to over 100 process decision directories, you know?
+
+(the GM, 2026-12-12: no roll-out yet; process-format into the wave jobs now; the pilot's loose rule lines and the four vague standards fixed; then one more decision at a time, then batches of five with a stop after each, before the roll-out)

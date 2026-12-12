@@ -77,17 +77,18 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/07-t20.md`
 - `plan/08-t21-to-t29.md`
 - `plan/09-t30-to-t32.md`
+- `plan/10-t34-to-t36.md`
+- `plan/11-t38.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T33 to T33 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
-### T34 (<why: the finding or measurement that files it>)
+### T39 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T34 Approach (checklist part A)
+### T39 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -108,14 +109,14 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T35 (<why: the finding or measurement that files it>)
+### T40 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T35 Approach (checklist part A)
+### T40 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -136,14 +137,14 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T36 (<why: the finding or measurement that files it>)
+### T41 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T36 Approach (checklist part A)
+### T41 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -164,4 +165,3 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T33 to T37 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
