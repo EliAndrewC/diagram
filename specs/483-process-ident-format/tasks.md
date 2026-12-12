@@ -32,8 +32,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
       research: rendering
-- [ ] T26 [blocking] [bugfix] [regresses: 477 T358] [kind: local/tooling] rustc's slot test a_build_waiting_ahead_is_given_the_next_counted_wide_slot (rust/gate/crates/rustc/src/rustc/tests/slot.rs:605, 'with none ahead a free slot is spare again') flakes under load: red in lane-412's cover run (r460, ejecting 483 T25, which touches no rustc file) and 2 of 20 under make under-load (4 copies x 5 loops, 8 burners, load peak 34.8 on 22 cores, 2026-12-12) on staging 236c69d7df; likely cause: a lock look (ahead::held, spare, try_lock's flock child) whose fd a concurrent test's fork inherits until exec keeps the just-dropped flock held, so ahead::waiting reads Busy; make the final spare look robust (retry within a bound, or no parallel fork), red-first under make under-load
-      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
