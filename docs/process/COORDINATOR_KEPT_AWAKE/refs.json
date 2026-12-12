@@ -28,6 +28,10 @@
       "name": "rust/guard/src/guards/pool_idle_hooks.rs"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+      "name": "477 T400"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "docs/process/audits/lane-wake.md"
     },
@@ -90,6 +94,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T399"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T400"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",

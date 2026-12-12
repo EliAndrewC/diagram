@@ -184,8 +184,8 @@ pub fn pause_cli(cwd: &Path) -> Reply {
     )
 }
 
-/// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop says nothing and each task filed is held as it is
-/// filed, until `make pool-resume`; refused without a reason of two words or more.
+/// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop names no handout (its wake rules still hold, 477
+/// T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
     let p = match pool(cwd) {
@@ -199,7 +199,7 @@ pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
         return reply(String::new(), format!("pool-pause: not written - {e}\n"), 1);
     }
     reply(
-        "pool-pause: the pool is PAUSED - the pool-idle Stop says nothing and each task make task-add files is held as it is filed, until make pool-resume\n".to_owned(),
+        "pool-pause: the pool is PAUSED - the pool-idle Stop names no handout (its wake rules still hold) and each task make task-add files is held as it is filed, until make pool-resume\n".to_owned(),
         String::new(),
         0,
     )

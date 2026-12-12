@@ -2881,6 +2881,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T400 (477 T399's self-assessment: every coordinator Stop since 477 T385 passed under the soft cap's pool pause before its wake rules were asked)": {
+   "sha256": "c5bcd476e315405d867d637667e89800644727120067927342fdab4786b19cfb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T400 Approach (checklist part A)": {
+   "sha256": "4ce54a4a570203fcb31512b5803feafc72d0e3f4d9dab4f92e513f1726c81eda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8317,6 +8329,52 @@
      "summary": "The process-format review and the decision quiz are not run by the builder: the quiz goes to 483 T40 as the task line allows, the process-format review (make process-format-bundle, under the stopping rule) is the session's, named in the report.",
      "class": "within",
      "why": "Neither was in the GM's words; the task line itself says 483 T40 'may take' the quiz, and the process-format review still happens, only by the session rather than the builder. A who-does-it allocation, nothing dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T400 (477 T399's self-assessment: every coordinator Stop since 477 T385 passed under the soft cap's pool pause before its wake rules were asked)",
+    "### T400 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T400-D1",
+     "summary": "A pool pause stops handouts and holds filings but silences none of the wake layers (lane_wait_running, owed_dispatch_stop, unwoken_stop: the whole lane rule); the pool rule stays silenced and the pass is still recorded pool-paused.",
+     "class": "within",
+     "why": "The GM (2026-12-12) asked what would have caught a stopped coordinator, naming stop hooks 'meant to prevent you from ending a turn when you shouldn't'; a pause that silenced those hooks is how 78 Stops passed unasked. The task line asks exactly this question of 'the wake layers', and asking every layer under the pause serves the GM's purpose. It does not narrow it."
+    },
+    {
+     "id": "T400-D2",
+     "summary": "The hold rule (judge_hold_in) stays silenced by the pause, as a control like the pause rather than a wake layer.",
+     "class": "within",
+     "why": "The task asks only about the wake layers, and this leaves a non-wake control's behavior as it was. Work owed behind a hold is still caught by the lane rule, which D1 now asks under every pause, so no stopped-with-work-owed case is left uncaught. Note: the stated WHY ('the GM's stop working') is weaker for a soft-cap pause, but no wrong outcome is shown."
+    },
+    {
+     "id": "T400-D3",
+     "summary": "Paused with nothing owed: the Stop passes silently, recorded pool-paused. Paused with work standing: the Stop is held once, and LANE_WAIT_OK: <his stop> passes it, recorded.",
+     "class": "within",
+     "why": "This matches the GM's own sketch: when woken, a session 'genuinely stopped because you might not be supposed to be doing anything right now' can 'cancel'. A stop with nothing owed is never held."
+    },
+    {
+     "id": "T400-D4",
+     "summary": "The soft cap's pause is not told apart from the GM's by its free-text reason; the wake layers are asked under every pause.",
+     "class": "within",
+     "why": "This is broader than the task line's soft-cap case, not narrower. The behavior it adds under the GM's own pause (one hold, with an escape, only when work is owed) is the GM-requested stop-hook duty, not new unrequested behavior."
+    },
+    {
+     "id": "T400-D5",
+     "summary": "A raised cap should lift its own soft-cap pause; that mechanism is not built here and is filed as T401.",
+     "class": "within",
+     "why": "This is outside T400's question, which is the wake layers. It is filed as its own task rather than dropped, so nothing the GM asked of T400 is narrowed. Aside: the block says T401 'lands after T400', but the Approach's Found-and-left says T401 'lands before T398' and T398 'lands before T401'. Those two orderings contradict each other and should be made consistent."
+    },
+    {
+     "id": "T400-D6",
+     "summary": "477 T398's watchdog must also ask its conditions under a pause; this is a note folded under T398, since none of the watchdog is built yet.",
+     "class": "within",
+     "why": "The task line asks for '(and 477 T398's watchdog likewise)'. The code is T398's and is not yet written, so folding the requirement into T398 carries the ask forward whole."
     }
    ]
   }

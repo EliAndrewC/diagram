@@ -19,5 +19,5 @@ session the lane's runner started pass.
   not, a make target printing the share. A rightly idle session stops it with a reason. Its code is still to come.
 
 **Escape**: a line of the final message starting `LANE_WAIT_OK: <why, two words or more>` passes the first three, recorded; over a
-stall or an owed dispatch only for a stop the GM asked for or the soft cap's set-down. The pool's pause (`make pool-pause`),
-the soft cap's included, silences all three.
+stall or an owed dispatch only for a stop the GM asked for or the soft cap's set-down. The pool's pause (`make pool-pause`)
+stops handouts and silences none of the three (477 T400): a session the GM stopped, with nothing owed, is not held.

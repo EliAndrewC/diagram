@@ -19,8 +19,10 @@ a Stop rule judges only at the end of a turn and only what it was written for, a
   wakeup is not read: `WAKEUP_ONLY_FOR_LIVE_LOOP` refuses one outside a live `/loop`, and reading cron calls would cost a
   transcript reading of its own; `LANE_WAIT_OK: <why>` is for such a wake, and for the GM's own message promised. Do instead:
   start `make lane-wait` with `run_in_background: true`.
-  - Its limit: the pool's pause silences it with the lane rule, since a wait started under the GM's stop of the run wakes a
-    session he stopped. The soft cap sets that pause too, and under it no Stop has reached this rule (measurements/).
+  - Its limit, and the pause's: the pool's pause stops handouts, not the duty to stay woken. While it silenced this rule with
+    the lane rule, no Stop under the soft cap's pause reached it (all 78 from 2026-12-12T05:13Z to 14:46Z, measurements/). A
+    session the GM stopped with nothing owed is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming
+    his stop, recorded.
 - **`owed_dispatch_stop`: a line the wait already delivered wakes nothing again.** When the lane owes a tier review or a
   fix-up check, its `owed` line has woken the session once; a wait still running will not repeat it, and the batch's critical
   path waits on the dispatch. So the Stop is held whatever wait runs, until this session's transcript or the event logs hold a

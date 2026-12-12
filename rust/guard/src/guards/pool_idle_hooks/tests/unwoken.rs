@@ -117,3 +117,41 @@ fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
     let held = out.contains("\"decision\":\"block\"") && out.contains("lane-wait");
     assert!(held, "{out}");
 }
+
+/// The whole hook's answer to `input`, a Stop of the clone `clone` with `/proc` at `proc`.
+fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
+    crate::shared::env::set("POOL_IDLE_ROOT", clone);
+    crate::shared::env::set("POOL_IDLE_PROC", proc);
+    let mut event = crate::protocol::Event {
+        name: "Stop".to_owned(),
+        input,
+    };
+    let out = crate::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_PROC");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    out
+}
+
+// GUARD_EDIT_OK: feature 477 T400 - the pool's pause no longer silences the wake rules: its cases
+/// RED FIRST (477 T400; 477-T399.md: all 78 coordinator Stops from 2026-12-12T05:13Z to 14:46Z passed as pool-paused under the soft
+/// cap's pause before this rule was asked): under the pool's pause an open owed item with nothing to wake the session still holds
+/// the Stop naming the wait; a rightly paused session - the GM stopped the run, nothing owed - is not held, and the lane's escape
+/// naming his stop passes the held one.
+#[test]
+fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_session() {
+    crate::shared::log::quiet();
+    let rows = [row("land 477 T397", "T397 reaches develop", "open")];
+    let (_dir, clone, proc) = owed_world("paused", &rows);
+    let common = clone.join(".git");
+    let cap = "the weekly soft cap (60%) is reached; Eli raises it with usage_cap.py cap <N>";
+    crate::shared::pool_hold::pause(&common, cap, "t").unwrap();
+    let out = guard_says(&clone, &proc, stop("done"));
+    let held = out.contains("\"decision\":\"block\"") && out.contains("lane-wait");
+    assert!(held, "{out}");
+    let gm = "LANE_WAIT_OK: the GM stopped the run";
+    assert_eq!(guard_says(&clone, &proc, stop(gm)), "");
+    // the GM stopped the run and nothing is owed: nothing said
+    let (_d2, done, proc2) = owed_world("paused-done", &[row("x", "y", "done")]);
+    crate::shared::pool_hold::pause(&done.join(".git"), "the GM stopped the run", "t").unwrap();
+    assert_eq!(guard_says(&done, &proc2, stop("done")), "");
+}

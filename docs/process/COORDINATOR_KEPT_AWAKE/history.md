@@ -88,3 +88,15 @@
   judged correct or not.
 - **Reopens**: the watchdog's correct-wake share under 80% of its last 20 wakes (a GUESS, set once it runs), or a stop with work
   owed that neither caught.
+
+## The pool's pause: silences the wake layers, or stops handouts alone (2026-12-12, 477 T400)
+
+- **Weighed**: the pause (468 T140) silencing the pool, lane and hold rules, against it silencing the pool and hold rules alone,
+  the lane rule - `lane_wait_running`, `owed_dispatch_stop`, `unwoken_stop` - asked under it.
+- **Rejected**: silencing the wake layers: the soft cap's pause (2026-12-10T00:18Z) stood while the session still worked the
+  GM's asks, and all 78 coordinator Stops from 2026-12-12T05:13Z to 14:46Z passed as pool-paused before `unwoken_stop` was
+  asked, the 14:31:23Z Stop over 477 T397's unwatched owe among them (477 T399's measurements/). 468 T140's cost was the pool
+  rule's, a Stop for each task filed while the run stood stopped.
+- **Taken**: the pause stops handouts and holds filings; the wake layers hold under it. A session the GM stopped with nothing
+  owed and the lane quiet is not held; with work standing, `LANE_WAIT_OK` naming his stop passes it, recorded.
+- **Reopens**: `LANE_WAIT_OK` under a pause in more than 10% of a pause's Stops (a GUESS), or a GM stop the wake layers woke.

@@ -31,8 +31,8 @@
 //! or in backticks is not taken.
 // GUARD_EDIT_OK: feature 470 T133 - the module's doc: POOL_IDLE_OK passes no standing undecided pick
 //!
-//! THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands - the GM has stopped the run - the
-//! coordinator's Stop is not held by the pool, lane or hold rule, the pass recorded (`pool-paused`); `make pool-resume` ends it. WHY: from
+//! THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands the coordinator's Stop is not held
+//! by the pool or hold rule, the pass recorded (`pool-paused`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
 //! 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
 //! The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
 //!
@@ -81,8 +81,8 @@
 //!
 //! THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
 //! the Stop is held naming `make lane-wait` unless a wait of the clone, or an agent or background task of the session, runs to wake
-//! it; `LANE_WAIT_OK: <reason>` passes it, and the pool's pause silences it with the lane rule. WHY: the coordinator idle about 15
-//! hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it.
+//! it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY: the coordinator idle about 15 hours from
+//! 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator Stops after it landed passed under a pause.
 // GUARD_EDIT_OK: feature 477 T385 - the module's doc names the owed list's wake source
 //!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
@@ -597,11 +597,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return answers;
     }
     let paused = paused(event, session, clone);
-    // the rules the pause silences read no clone (each is quiet without one)
+    // GUARD_EDIT_OK: feature 477 T400 - the pause silences the pool and hold rules alone (each quiet with no clone); the lane rule reads it
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
     // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop, the pool rule's first
-    let read = ruled.map(|c| lane_wake::Reading::new(common_of(c)));
+    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
     let said = judge_in(
         &event.input,
         ruled.zip(read.as_ref()),
@@ -653,7 +653,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
     // (470 T143: the pool rule's, made above)
-    let lane = judge_lane_in(&event.input, ruled, Path::new(&proc), read.as_ref());
+    let lane = judge_lane_in(&event.input, clone, Path::new(&proc), read.as_ref());
     match &lane {
         Lane::Quiet => {}
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),

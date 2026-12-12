@@ -257,8 +257,8 @@ pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
 // GUARD_EDIT_OK: feature 468 T140 - adding an operation, the pool's pause (make pool-pause / pool-resume) beside the hold
 /// THE POOL'S PAUSE (468 T140; the GM 2026-12-03: "Why am I still seeing so many stop hook messages?! ... Most of that looks wasteful
 /// and/or unnecessary"): while the GM has stopped the run, `make pool-pause REASON=` records it here, in the hold's own file as
-/// `"paused": {"reason", "utc"}`; the pool-idle Stop says nothing while it stands, and each task `make task-add` files meanwhile is
-/// held as it is filed ([`hold_filed`]), so `make pool-resume` brings back no burst of new picks - the filings stay held for the GM's
+/// `"paused": {"reason", "utc"}`; the pool-idle Stop names no handout while it stands (its wake rules still hold, 477 T400), and
+/// each task `make task-add` files meanwhile is held as it is filed ([`hold_filed`]), so `make pool-resume` brings back no burst of new picks - the filings stay held for the GM's
 /// go, listed by the resume with the command that lifts them. WHY: from 15:40Z on 2026-12-03, the run stopped, every newly filed task
 /// (470 T86-T89, T91; 472 T37-T39; 468 T138, T139) blocked the coordinator's Stop once each, ~10 forced turns spent on
 /// `make pool-hold` alone. A damaged file is no pause (as it holds no task: [`read`]).

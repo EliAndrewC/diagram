@@ -954,8 +954,9 @@ mod run;
 // GUARD_EDIT_OK: feature 477 T385 - the Stop over open owed items with no wake source, its own module (the file-scale bar)
 mod unwoken;
 
-/// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
-/// subagent's stop reads no pause; the resume holds it again.
+/// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing (an open
+/// batch still holds it, 477 T400); a subagent's stop reads no pause; the resume holds it again.
+// GUARD_EDIT_OK: feature 477 T400 - the pause test's doc names the open batch case
 #[test]
 fn the_pools_pause_silences_the_stop() {
     crate::shared::log::quiet();
@@ -974,7 +975,13 @@ fn the_pools_pause_silences_the_stop() {
     let mut sub = stop("done");
     sub["agent_id"] = json!("a1");
     assert_eq!(ask(sub), "");
+    // GUARD_EDIT_OK: feature 477 T400 - an open batch still holds the paused Stop, naming the wait and no handout
+    let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{batch}\n"));
+    let lane = ask(stop("done"));
+    let waits = lane.contains("lane-wait") && !lane.contains("builder-brief");
+    assert!(waits, "{lane}");
     crate::shared::pool_hold::resume(&common).unwrap();
-    assert!(ask(stop("done")).contains("\"decision\":\"block\""));
+    assert!(ask(stop("done")).contains("make builder-brief T=T3"));
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }
