@@ -142,8 +142,7 @@ T29's capture rules, no quiz run while it is written; process-format reviews it 
 `make decision-quiz` runs on it once as a first run (D15: the reader and the control without history.md, the full-source control being the
 pilot's alone, FR-028),
 stored in its `measurements/quiz/`, and the grades are judged by scenario 9's two bars. The verdict and its figures go to
-pilot.md (FR-034). A fail files, through `make task-add`, the missing lesson's task and the next trial's; the next ident is again
-named with why before its files change.
+pilot.md (FR-034), a fail with the lesson it shows missing; no second trial ident is converted under this plan (scenario 9).
 
 ## Review history
 
