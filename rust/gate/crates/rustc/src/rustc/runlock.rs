@@ -301,13 +301,49 @@ impl Drop for Held<'_> {
 
 static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-/// Take every directory for the run, in order, waiting on another run's (said on stderr through `say`), refused past the ceiling.
+/// THE SAME RUN TWICE IN ONE TREE (477 T402): another live `make` with the run's own command line and working directory, started
+/// before it (a lower start, or the same start and a lower pid), or none. The lock is a check's, not a run's, so two such runs take
+/// turns step by step, each waiting on the other's next check: on 2026-12-12 a builder started a second `make builder-checks` in
+/// tree b5 while its first, moved to the background, still ran, and the two waited on each other 8+ minutes, read as a deadlock and
+/// killed by hand. The second's result is the first's, so it is refused, not queued. A run that is no make (no make above the
+/// process) or whose directory cannot be read has none.
+pub(super) fn first_twin(proc_root: &Path, run: &Proc, run_what: &str) -> Option<Proc> {
+    let cwd = |pid: u64| std::fs::read_link(proc_root.join(pid.to_string()).join("cwd")).ok();
+    let here = cwd(run.pid)?;
+    std::fs::read_dir(proc_root)
+        .ok()?
+        .filter_map(|e| e.ok()?.file_name().to_str()?.parse::<u64>().ok())
+        .filter(|&pid| pid != run.pid)
+        .filter(|&pid| {
+            let comm = std::fs::read_to_string(proc_root.join(pid.to_string()).join("comm"))
+                .unwrap_or_default();
+            ["make", "gmake"].contains(&comm.trim())
+        })
+        .filter_map(|pid| {
+            Some(Proc {
+                pid,
+                start: started(proc_root, pid)?,
+            })
+        })
+        .filter(|p| (p.start, p.pid) < (run.start, run.pid))
+        .filter(|p| cmdline(proc_root, p.pid) == run_what && cwd(p.pid).as_ref() == Some(&here))
+        .min_by_key(|p| (p.start, p.pid))
+}
+
+/// Take every directory for the run, in order, waiting on another run's (said on stderr through `say`), refused past the ceiling;
+/// refused at once where the run is the second of its make command in its tree ([`first_twin`]).
 pub(super) fn take<'a>(
     dirs: &[PathBuf],
     taker: &'a Taker,
     cmd: &str,
     say: &mut dyn FnMut(&str),
 ) -> Result<Held<'a>, String> {
+    if let Some(first) = first_twin(&taker.proc_root, &taker.run, &taker.run_what) {
+        return Err(format!(
+            "rust-checks: REFUSED - `{}` (pid {}) is already running in this tree as pid {}, started first; a second run of it only takes turns with the first's checks (477 T402). Wait for it to end (`timeout 170 tail --pid={} -f /dev/null`, repeated) and read its output, or stop it (`kill {}`) and run again.\n",
+            taker.run_what, taker.run.pid, first.pid, first.pid, first.pid
+        ));
+    }
     let token = format!(
         "{}-{}-{}",
         taker.me.pid,

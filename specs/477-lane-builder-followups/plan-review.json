@@ -2099,6 +2099,50 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T402": {
+   "section_sha256": "c0ef03c5636ab1b041edf06c30a86fa378136b70426fbcf220496a5340282dee",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T402-1 remedy",
+     "summary": "Refuse a second run at once rather than hold the target lock for the whole run.",
+     "class": "within",
+     "why": "The task line names both remedies ('hold it for the whole run, or refuse a second run in the tree naming the first'); choosing the second is a choice among what was filed, not a narrowing. The block's argument against the first remedy is design, not fidelity."
+    },
+    {
+     "id": "T402-2 refusal content",
+     "summary": "The refusal names the first run's pid, the FOREGROUND wait (timeout 170 tail --pid=<pid> -f /dev/null) and kill <pid>.",
+     "class": "within",
+     "why": "This is 'naming the first' from the task line, plus the wait common.md's FOREGROUND rule already prescribes; it adds no behavior beyond the refusal."
+    },
+    {
+     "id": "T402-3 twin = same cmdline and cwd (a: another line in the same tree)",
+     "summary": "Only an older live make with the same command line and working directory is refused; a run of another line in the same tree (e.g. builder-checks with another CRATE=) still takes turns check by check under 451 T23's lock, pinned by the test.",
+     "class": "within",
+     "why": "The GM text reaching this task is FR-006 (findings filed here) and the 2026-12-10 'follow-up bugs ... actually done'; the task line is the session's build. What the case left was a duplicate run: identical work, pure waste, whose alternation read as a deadlock. Two different lines are both wanted work; by the block's own mechanism they alternate and both finish, or one is refused past L7R_RUST_LOCK_CEILING naming its holder. That is the lock working as 451 T23 designed, not a hang or a wrong answer, so under the 2026-11-19 definition of a defect nothing is left unfixed and no ruling is owed. Refusing them instead would change other runs' behavior, which no part of the request asks for."
+    },
+    {
+     "id": "T402-4 twin missed across invocation forms (b: make -C vs plain)",
+     "summary": "A twin started in another form (make -C <tree> against a plain make in the tree) has another cmdline and is not seen; it takes turns check by check as before. Disclosed under 'Found and left?'.",
+     "class": "within",
+     "why": "Judged separately from (a): this is the same duplicate-run case in another form, and it was not observed (both runs of the T397 case had one command line, per its ps of 2026-12-12 15:05:00Z). What it leaves is the old behavior: both runs make progress and finish, or one is refused at the ceiling naming its holder. That outcome is slow but not wrong, so it is not a defect left. The block discloses it instead of hiding it."
+    },
+    {
+     "id": "T402-5 per-step refusal lines",
+     "summary": "A refused builder-checks prints the refusal once per step (recipe runs each step with || rc=1) and ends red at once.",
+     "class": "within",
+     "why": "Every line is correct and the run ends red at once. The outcome is right and only the wording repeats, which is not a defect."
+    },
+    {
+     "id": "T402-6 no new setting, 451 T23 otherwise unchanged",
+     "summary": "No constant or setting is added; every non-twin pair keeps 451 T23's wait-then-ceiling behavior.",
+     "class": "within",
+     "why": "Nothing in the request or the task line asks to change the lock for other pairs. Its consequences for (a) and (b) are judged above."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3106,6 +3150,18 @@
   },
   "### T409 Approach (checklist part A)": {
    "sha256": "81b50a35dc0b46a06aca4e5be23532d088f958795e4d6bd82e5984bcdcfdb2bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T402 (two `make builder-checks` in tree b5 waited on each other 8+ minutes, 477 T397's build half, 2026-12-12)": {
+   "sha256": "df19cc379f904803a0614031d16467977d64d8d1b87a9858703cb289fde364c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T402 Approach (checklist part A)": {
+   "sha256": "8a2c2824ed531ef0e87e329bf2438744711db2b74812731a299d687a5602b664",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -9223,6 +9279,52 @@
      "summary": "staging's make quick red on md-size for specs/483-process-ident-format/request.md left unfixed here",
      "class": "within",
      "why": "That is 483's own file and outside this task's ask (reordering _quick); the plan says where it is in hand (the coordinating session's staged request-split). Leaving it does not narrow T409."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T402 (two `make builder-checks` in tree b5 waited on each other 8+ minutes, 477 T397's build half, 2026-12-12)",
+    "### T402 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T402-1 remedy",
+     "summary": "Refuse a second run at once rather than hold the target lock for the whole run.",
+     "class": "within",
+     "why": "The task line names both remedies ('hold it for the whole run, or refuse a second run in the tree naming the first'); choosing the second is a choice among what was filed, not a narrowing. The block's argument against the first remedy is design, not fidelity."
+    },
+    {
+     "id": "T402-2 refusal content",
+     "summary": "The refusal names the first run's pid, the FOREGROUND wait (timeout 170 tail --pid=<pid> -f /dev/null) and kill <pid>.",
+     "class": "within",
+     "why": "This is 'naming the first' from the task line, plus the wait common.md's FOREGROUND rule already prescribes; it adds no behavior beyond the refusal."
+    },
+    {
+     "id": "T402-3 twin = same cmdline and cwd (a: another line in the same tree)",
+     "summary": "Only an older live make with the same command line and working directory is refused; a run of another line in the same tree (e.g. builder-checks with another CRATE=) still takes turns check by check under 451 T23's lock, pinned by the test.",
+     "class": "within",
+     "why": "The GM text reaching this task is FR-006 (findings filed here) and the 2026-12-10 'follow-up bugs ... actually done'; the task line is the session's build. What the case left was a duplicate run: identical work, pure waste, whose alternation read as a deadlock. Two different lines are both wanted work; by the block's own mechanism they alternate and both finish, or one is refused past L7R_RUST_LOCK_CEILING naming its holder. That is the lock working as 451 T23 designed, not a hang or a wrong answer, so under the 2026-11-19 definition of a defect nothing is left unfixed and no ruling is owed. Refusing them instead would change other runs' behavior, which no part of the request asks for."
+    },
+    {
+     "id": "T402-4 twin missed across invocation forms (b: make -C vs plain)",
+     "summary": "A twin started in another form (make -C <tree> against a plain make in the tree) has another cmdline and is not seen; it takes turns check by check as before. Disclosed under 'Found and left?'.",
+     "class": "within",
+     "why": "Judged separately from (a): this is the same duplicate-run case in another form, and it was not observed (both runs of the T397 case had one command line, per its ps of 2026-12-12 15:05:00Z). What it leaves is the old behavior: both runs make progress and finish, or one is refused at the ceiling naming its holder. That outcome is slow but not wrong, so it is not a defect left. The block discloses it instead of hiding it."
+    },
+    {
+     "id": "T402-5 per-step refusal lines",
+     "summary": "A refused builder-checks prints the refusal once per step (recipe runs each step with || rc=1) and ends red at once.",
+     "class": "within",
+     "why": "Every line is correct and the run ends red at once. The outcome is right and only the wording repeats, which is not a defect."
+    },
+    {
+     "id": "T402-6 no new setting, 451 T23 otherwise unchanged",
+     "summary": "No constant or setting is added; every non-twin pair keeps 451 T23's wait-then-ceiling behavior.",
+     "class": "within",
+     "why": "Nothing in the request or the task line asks to change the lock for other pairs. Its consequences for (a) and (b) are judged above."
     }
    ]
   }
