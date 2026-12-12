@@ -124,3 +124,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > Should filing just go into the same commit queue the builders use?  Wouldn't that be easier/better?
 
 (the GM, 2026-12-12; folded into 477 T355)
+
+## The GM on a process design made without review (2026-12-12)
+
+> So that decision you made that I just found a flaw in: how do we make it so that in the future (not necessarily next time, since the process reviewer is still being built), that kind of change goes through the review process we're designing?
+
+(The decision: 477 T355's first design, filings that wait while a spec-cycle runs, written straight into a task line by the session; the GM's better design, filings taken by ref as hand-ins are.)
