@@ -15,11 +15,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its
   open and archived boxes together, and only a feature with a ticked task: until one is ticked, no plan decision has reached
   built work. Do instead: as `tick_held`'s.
-- **`tick_scope` and `push_scope`: each builder's review clears its own section alone.** A tick answers for what it lands and
-  relies on: its section, and the ticked sections and `D<n>` blocks it cites. A bundle's one section (`### T05, T06, T07`) is
-  each member's, and its one verdict each member's; `make decide` refuses a member that keeps a section of its own, naming the
-  bundle's command. A block is its section's task's even where its heading names another task, a ticked one too; a heading
-  that is no task's own answers to the tick of the task it names. A push answers for what it lands and what it
+- **`tick_scope` and `push_scope`: each builder's review clears its own section alone.** Under review-tier `builder` the
+  sections of other tasks, written in parallel, are always owed somewhere in a busy feature, so a tick or push held on them
+  would never pass. A tick answers for what it lands and relies on: its section, and the ticked sections and `D<n>` blocks it
+  cites. A bundle's one section (`### T05, T06, T07`) is each member's, and its one verdict each member's; `make decide`
+  refuses a member that keeps a section of its own, naming the bundle's command. A push answers for what it lands and what it
   changes; a block it leaves as it was is the tick's to name and `make plan-delta`'s to bundle. An open task's section is
   reviewed when its own task is decided, before its own tick, not another's.
 - **`blocks_judged`: a verdict per block, so one edit owes the review of that block alone.** A block is a heading's text up
@@ -32,30 +32,24 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   `**Wording only.**` decides nothing new, so it owes nothing, and a `**D<n> - ` line beside it undoes the declaration. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
   any change, unless it was moved unchanged to `plan-done.md` or a `plan/` part, or it was the unfilled stub of a task closed
-  withdrawn (`make task-withdraw`'s dated box) or built inside another's, its earlier text read from the history: where the
-  history holds no earlier text, the removed block is owed. A filled block removed is owed whatever its box says. A block of a
-  task's own removed, the template heading it replaced when it filled its section among them, is answered by that section's
-  CLEAR verdict and owes nothing more.
+  withdrawn (`make task-withdraw`'s dated box) or built inside another's; a filled block removed is owed whatever its box says.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task; every other ask stands, and the closing half's hand-in and the tick owe the section. A
-  measurement's hand-in owes its section as a fix's does.
-- **`builder_tier`: the review is asked where the switch says it is done.** Where it is done is a recorded knob the process
-  reviewer can move on its measurements, so the gate reads the knob rather than fixing one place. At review-tier `builder` each builder writes its
+  measurement's hand-in owes its section as a fix's does: the landing's tick asks it whatever the kind, so a section put off
+  at hand-in is refused there, past the builder who could write it.
+- **`builder_tier`: the review is asked where the switch says it is done.** At review-tier `builder` each builder writes its
   plan section and has it reviewed before it hands in; past it a builder's task owes no plan section and its commit's
   `Decisions:` list is read by the tier's batched review. The tick reads the tier on its task's last brief line, since a
   switch is never applied to work briefed before it: a line written before briefs recorded a tier reads by its time against
-  the first brief at `builder`, since a task briefed at `builder` owes its section's review whether or not its line says so,
-  and a task no brief names, the session's own work, reads the tier in force. The push reads
+  the first brief at `builder`, and a task no brief names, the session's own work, reads the tier in force. The push reads
   the tier in force: at `develop-to-main`, with hand-in base `staged`, the push the lane makes for a snapshot batch owes one
   row while the batch's review is owed (`tier-review-owed`, its row naming `make tier-review DO=bundle`) or has findings
   open (`tier-review-red`, the fix-up builder's, then `make tier-review DO=fixed`). A finding on a change the batch ejected is
-  answered by the ejection. An `origin` batch (hand-in base `origin/main`) and a push naming no batch (by hand, or a tooling
-  landing) owe nothing: the batched review runs once over each develop-to-main snapshot batch under the staged base, so
-  neither has one to ask. Why `staged-to-develop` owes nothing at the push is unexplained. The lane's
+  answered by the ejection. An `origin` batch, a push naming no batch, another tier or another base owes nothing. The lane's
   runner asks the same state before it gates, so the push holds only a batch that went round it.
-- **`reviewer_records`: the reviewer finds the decisions, from the GM's own words.** The reviewer is given the GM's
-  `request.md` verbatim beside the spec and the plan and finds every decision the spec does not settle, however its author
-  framed it; with no `request.md`, `make decide` and `make plan-delta` refuse and write no bundle. `make plan-verdict` declines without
+- **`reviewer_records`: the author's own labels would let a narrowing through.** A narrowing its author framed as a question
+  the spec left open passes any gate over marked decisions, so the reviewer is given the GM's `request.md` verbatim beside the
+  spec and the plan and finds the decisions itself, every one the spec does not settle. `make plan-verdict` declines without
   `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
   limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from
   another, so the declaration is recorded, not proven.
