@@ -2603,6 +2603,97 @@
      "why": "Ordering only."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T27 (the plan crate's inside.rs read only a bare `Built here:` line, so 483 T15's bold `- **Built here**: T17 - ...` named no host and T17's tick was refused for its stub)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-accept-bold",
+     "summary": "inside.rs's LINE regex accepts the bold field form `- **Built here**: T<n> - <what>` beside the bare line and its list item, rather than refusing the bold form at make decide",
+     "class": "within",
+     "why": "A defect found in the course of 483's own work (T17's tick refused for its stub because its host's line was unread), fixed in place per FIX AS WE GO. The task line offered either remedy; choosing one of the two offered remedies narrows nothing the GM asked, and the request says nothing about the Built-here line's form. Accepting also lets the already-archived T15 sections stand, which a refusal could not."
+    },
+    {
+     "id": "T27-decide-span",
+     "summary": "decide_findings' span and quote become the line as written instead of a rebuilt bare string",
+     "class": "within",
+     "why": "A wrong outcome in the same reader (wrong length for the bold form, a list item's last two characters cut), fixed here rather than left; fixing a known defect in the touched code is what the standing rule asks."
+    },
+    {
+     "id": "T27-lint-text",
+     "summary": "lint.rs's BuiltHere rule text names the bold form",
+     "class": "within",
+     "why": "Keeps the rule's stated wording in step with what the reader now accepts; no new behavior."
+    },
+    {
+     "id": "T27-half-bold-unread",
+     "summary": "half-bold (`- **Built here: ...`) and mid-line forms stay unread, with tests",
+     "class": "within",
+     "why": "These are malformed forms no template writes and no recorded instance uses; leaving them unread is not a defect left (no wrong outcome is recorded for them) and no part of the request reaches them."
+    },
+    {
+     "id": "T27-T388-not-built",
+     "summary": "477 T388's wider ask (one reader of what is owed for both plan-delta and the tick) is not built here and stays T388's",
+     "class": "within",
+     "why": "T388 is another feature's open task; 483's request does not ask for it. The defect behind T388's recorded case is fixed here; the remaining unification is not dropped but stays filed where it is."
+    },
+    {
+     "id": "T27-commit-readers-unchanged",
+     "summary": "builder_queue/policy/on_main.rs's readers of `Built here:` are not changed",
+     "class": "within",
+     "why": "They read a commit message whose line make builder-done writes in the bare form, not a plan section; nothing there reads the bold form wrong, so there is no defect to fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-1",
+     "summary": "Accept the template's bold field form '- **Built here**: T<n> - ...' as naming a task built inside, beside the bare line (rather than refusing it at make decide)",
+     "class": "within",
+     "why": "The task line offers exactly this choice ('accept the bold field form too, or refuse it at make decide'); choosing the first takes nothing from it. The defect is a wrong outcome (T17 refused its tick for a stub, 483 T17), fixed here."
+    },
+    {
+     "id": "T27-2",
+     "summary": "make decide judges and quotes the host's line as written, whichever form",
+     "class": "within",
+     "why": "Keeps 451 T307 part 2's rule (the host's line holds the task to an open box with an unfilled stub) for both forms; no reach removed."
+    },
+    {
+     "id": "T27-3",
+     "summary": "A test per form: the new bold-form test plus the existing inside tests carrying the bare form",
+     "class": "within",
+     "why": "The task line's 'a test per form' is met; the bare form's tests already exist and must stay green (exit 6, done 9)."
+    },
+    {
+     "id": "T27-4",
+     "summary": "Search scope: one regex, one span; builder_queue/policy/on_main.rs readers of 'Built here:' read commit messages written bare by make builder-done and are left as they are",
+     "class": "within",
+     "why": "The enumeration names where it looked and why the other readers are not section readers; no known defect left in them (a commit message is always written in the bare form)."
+    },
+    {
+     "id": "T27-5",
+     "summary": "No order; exits (green / red recorded, an impossibility claim through make arbiter-ask); budget one landing; done measured by the named test and builder-checks on the plan crate",
+     "class": "within",
+     "why": "Process scaffolding that narrows nothing asked."
+    },
+    {
+     "id": "T27-6",
+     "summary": "Found and left: none; Performance work: no; Decided by a measurement: no (the three answers filled in since round 1, which left them as template stubs)",
+     "class": "within",
+     "why": "Filling the stubs changes no decision; nothing in the block names a defect left unfixed, so 'none' is consistent, and the task is a tick-path fix, not a [perf] task or a measured adoption."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2818,6 +2909,18 @@
   },
   "### T17 Approach (checklist part A)": {
    "sha256": "d53d66b2123d226bceb3d9ff6455b45a01870128eebdc6bb2980d527a929806b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (the plan crate's inside.rs read only a bare `Built here:` line, so 483 T15's bold `- **Built here**: T17 - ...` named no host and T17's tick was refused for its stub)": {
+   "sha256": "bdbffbb7a8a5c4c3a4d3986c4470cbc07f2c3671f1983a4c3aeec5342ceb21c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "010b739d420169198ba81c42b01280a083c6f1b4dec32811bd121ab62e30e5af",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

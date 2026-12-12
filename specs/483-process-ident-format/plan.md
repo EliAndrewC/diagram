@@ -123,31 +123,30 @@ only when an ident's history.md changes, and reuses its stored questions.
 
 <!-- plan-archive: T22 to T25 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
 
-### T27 (<why: the finding or measurement that files it>)
+### T27 (the plan crate's inside.rs read only a bare `Built here:` line, so 483 T15's bold `- **Built here**: T17 - ...` named no host and T17's tick was refused for its stub)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: `rust/gate/crates/plan/src/plan/inside.rs`'s `LINE` regex accepts the bold field form `- **Built here**: T<n> - <what>` beside the bare `Built here: T<n> - <what>` and its list item, so `named`, `built_inside` (the tick's host lookup) and `make decide`'s `decide_findings` all read it. `decide_findings`' span and quote are now the line as written (it rebuilt a bare `Built here: ...` string, whose length was wrong for the bold form and cut a list item's last two characters); `lint.rs`'s `BuiltHere` rule text names the bold form. Red first (2026-12-12, `make rust-test CRATE=rust/gate/crates/plan ONLY="plan::inside::"`): on the old code 4 passed, 1 failed (`named` found `[]` for the bold form); on the new code 42 of 42 `plan::inside::` and `plan::lint::` tests pass, and `make builder-checks CRATE="rust/gate/crates/plan"` is clean (each crate built on it, the tests reaching the change, run green).
+- **Decision: accept the bold form, not refuse it at `make decide`.** The task line offered either. Accepted because the form the T15 builder wrote is the template's own field style (`- **Approach**:`), a refusal would only have caught it at the next `make decide`, and archived sections already in that form (483 T15's 007-T15-T15.md and 010-T15-T15.md, line 9) can be edited by no later decide, so only a reader that accepts them lets such a host stand. Half-bold (`- **Built here: ...`) and mid-line forms stay unread, tested.
+- **477 T388 (plan-delta and the tick disagree on what is owed)**: its recorded case is this defect. With the bold line unread, `built_inside(483, T17)` found no host, so the tick asked T17's own stub for a CLEAR review (`2 block(s) changed: ### T17, ### T17 Approach`, part A item 12 unanswered), while `make plan-delta` owed nothing for an unfilled stub. With the bold form read the tick takes the built-inside path for such a task. T388's wider ask - one reader of what is owed for both tools - is not built here and stays T388's.
 
 ### T27 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A task built inside another's section ticks by that section whichever of the two written forms the host's line uses, and `make decide` judges and quotes that line as written.
+2. **The constraints.** 451 T307 part 2's rule (`docs/process/spec-kit-and-reviews/part-3.md`: a host's line of its own names the task built inside it, `make decide` holds it to an open box with an unfilled stub); common.md's ABSORBS paragraph; the task line's "a test per form".
+3. **Where each comes from.** O: 483 T17's report (2026-12-12, `tick --land-check 483 <sha> T17` refused for the stub); R: `part-3.md`, `inside.rs`'s header; O: the red run above.
+4. **Do they describe the world here?** Yes: T15's archived sections hold the bold form at line 9 (read 2026-12-12), and the red test, built on that line's text, failed on the old code.
+5. **The order.** No order: nothing waits on T27 (T17 ticked on its own section, e44a5ed56a). Before 477 T388's wider work, which can now be measured without this cause.
+6. **The exits.** Green: the bold-form test passes with every existing `inside` test. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one regex, one span; the guard's own readers of `Built here:` (`builder_queue/policy/on_main.rs`) read a commit's message, whose line `make builder-done` writes in the bare form, and are not section readers.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `the_bold_field_form_names_a_task_built_here_as_the_bare_line_does` green (host found in plan-done.md with its CLEAR verdict, `make decide`'s span the line as written); `make builder-checks CRATE="rust/gate/crates/plan"` clean.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome, not a difference: a task built inside a reviewed section in the template's field form was refused its tick and needed a section of its own (483 T17); a reader of the plan sees such a task tick `built inside` its host.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
 

@@ -168,3 +168,42 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
         1
     );
 }
+
+/// RED FIRST (483 T27): the section template's bold field form, `- **Built here**: T<n> - <what>`, as 483 T15's archived sections
+/// wrote it (archive/plan-done/007-T15-T15.md line 9), names the task as the bare line does - its host found, `make decide`'s
+/// finding spanning the line as written.
+#[test]
+fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
+    let host = "### T15 (the host)\n\n- **Approach**: one change.\n- **Built here**: T17 - refs.json's derived lists out of `stale`'s comparison.\n**Built here**: T18 - unlisted\n";
+    let found = named(host);
+    let ids: Vec<&str> = found.iter().map(|(_, t, _)| t.as_str()).collect();
+    assert_eq!(ids, ["T17", "T18"]);
+    assert_eq!(
+        found[0].2,
+        "refs.json's derived lists out of `stale`'s comparison."
+    );
+    // mid-line, or a half-bold field, is still none
+    assert!(named("it says **Built here**: T11 - mid-line\n").is_empty());
+    assert!(named("- **Built here: T11 - one star pair\n").is_empty());
+    let dir = scratch("built-inside-bold");
+    let d = dir.path();
+    let done = format!("## archived\n\n{host}");
+    std::fs::write(d.join("plan.md"), &stubs("T17")[1]).unwrap();
+    std::fs::write(d.join("plan-done.md"), &done).unwrap();
+    std::fs::write(
+        d.join("plan-review.json"),
+        review_of(&done, "T15").to_string(),
+    )
+    .unwrap();
+    let got = built_inside(d, "T17").unwrap();
+    assert!(got.clear && got.archived && got.task == "T15");
+    // make decide: the finding spans the line as written, bold and all
+    std::fs::write(d.join("tasks.md"), "- [ ] T15 host\n").unwrap();
+    let found = super::decide_findings(d, host, &["T15".to_owned()]);
+    assert_eq!(found.len(), 2);
+    assert!(found[0].1.starts_with("T17 is no filed task"));
+    assert_eq!(
+        &host[found[0].0 .0..found[0].0 .1],
+        "- **Built here**: T17 - refs.json's derived lists out of `stale`'s comparison."
+    );
+}

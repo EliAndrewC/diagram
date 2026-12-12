@@ -16,9 +16,12 @@ use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current, RECORD};
 use super::template::without_stub;
 
-/// The line, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>` not empty.
-static LINE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^(?:- )?Built here: (T[0-9]+[a-z]?) - (\S[^\n]*)$"));
+/// The line, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>` not empty - or in the section template's
+/// bold field form, `- **Built here**: T<n> - <what>`. WHY the bold form (483 T27): 483 T15's sections wrote it after the
+/// template's `- **Approach**:` field, and with it unread T17 found no host and its tick was refused for its stub.
+static LINE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - (\S[^\n]*)$")
+});
 
 /// Each `Built here:` line of `section`: (its offset, the task it names, what was built).
 pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
@@ -125,8 +128,9 @@ pub(super) fn decide_findings(
         read("tasks.md") + &super::once::tasks_done(spec_dir),
     );
     let mut out = Vec::new();
-    for (at, task, what) in named(section) {
-        let shown = format!("Built here: {task} - {what}");
+    for (at, task, _) in named(section) {
+        // the line as written, either form: the span and the quote are its own
+        let shown = section[at..].lines().next().unwrap_or_default().trim_end();
         let span = (at, at + shown.len());
         let boxed = tasks.lines().find(|l| {
             l.starts_with("- [")
