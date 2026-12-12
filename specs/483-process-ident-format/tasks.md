@@ -40,6 +40,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T33 [kind: docs/tooling] before the roll-out, the validation trial (the GM, 2026-12-12): convert ONE more process decision to the new layout, applying every generalized rule (docs/process/process-format.md with T29's capture rules) and passing process-format under T31's stopping rule, written WITHOUT the decision quiz; then run the decision quiz (T30) on it blind - pass is no confidently-wrong answer and no cannot-tell where its files should have said; a pass means the rules generalize and the roll-out needs no per-decision quiz, a fail means FR-028's sample stands and the lesson it shows missing goes to the GM in pilot.md; a further trial ident waits on his word (spec US8 scenario 9). The trial decision is unlike the pilot (not the coordinator guard; a long history or many escapes, per docs/process/audits/coordinator-guard.md and the guard log), named in its plan section with why
       research: rendering
+- [ ] T34 [kind: local/tooling] make arbiter-nit cannot apply a nit to a spec: nit_answers (rust/gate/crates/arbiter/src/arbiter/fixes.rs:420) reads a body only for a modal: subject, so a spec unit's nit (round:spec-fidelity|483-process-ident-format#spec@5, OLD "and 483 T31's line say 12)" NEW "says 12)") is refused 'must hold NEW and no longer OLD' after the edit is made (2026-12-12, 483 T29); without SPECIFY_FEATURE it refuses earlier, 'has no accept ruling on a round', reading the active feature's rulings with an empty trigger
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

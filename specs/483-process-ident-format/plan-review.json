@@ -2964,6 +2964,128 @@
      "why": "Records the measured adoption and keeps the pilot's refs.json fresh (FR-017); narrows nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Decisions",
+    "## Summary",
+    "### T29 (the GM, 2026-12-12: what a process decision must capture, written down before the roll-out; the pilot's quiz Q7 and Q10 left CANNOT-TELL)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary 2026-12-12",
+     "summary": "Order of the US8 tasks: T29, T30 (last rerun after T29), T31 any time before T33, T33 after all three, then the pilot back to the GM with the trial's verdict.",
+     "class": "within",
+     "why": "Follows the GM's 2026-12-12 asks: the pre-roll-out tasks done now, the trial (one more decision converted, then quizzed) before the roll-out, and his decision after. Nothing narrowed."
+    },
+    {
+     "id": "Decisions D2-D14 and the D1/D3/D4/D7/D8 pointer line",
+     "summary": "Unchanged from the text judged CLEAR (diffed against earlier.md: the block's only change is D15-D18 appended).",
+     "class": "within",
+     "why": "Already judged CLEAR; the text is identical."
+    },
+    {
+     "id": "D15 rename",
+     "summary": "history-quiz renamed whole to decision-quiz (make target, gate check, module, bundle dir), no alias.",
+     "class": "within",
+     "why": "The GM 2026-12-12: the quiz's goal is whether the decision 'conveys enough information about the process decision and its associated rules'; the session's record of his ask says 'renamed from the history quiz'; FR-030. Dropping the old name narrows nothing he asked for."
+    },
+    {
+     "id": "D15 scenario questions",
+     "summary": "About half scenario questions (a GUESS), keyed to the rule's exit in the code and its task line; the writer gets those code files and refs.json, no other file of the ident's directory.",
+     "class": "within",
+     "why": "FR-030: 'about half scenario questions on the rules, keyed from outside the decision'. Giving the writer no decision file but the generated refs.json carries that."
+    },
+    {
+     "id": "D15 READERS and rerun",
+     "summary": "READERS names a run's readers; first run D14's three, a rerun reader alone with the grader.",
+     "class": "within",
+     "why": "FR-030: 'a run names its readers, a rerun the reader and grader alone'."
+    },
+    {
+     "id": "D15 run owed",
+     "summary": "A run is owed when any decision file (CLAUDE.md, why.md, history.md, ident.json, measurements/CLAUDE.md) or a questions file changes, by blob ids in run.json; refs.json, measurement scripts and run dirs excluded.",
+     "class": "within",
+     "why": "Widens D14's history.md-alone trigger. The exclusions are generated or measurement artifacts, not the decision's text a reader is quizzed on. US8 scenario 3's text is not in the bundle, so I judged against request.md and FR-030, and nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D15 bar and pilot loop",
+     "summary": "PASS at no answer confidently wrong; the pilot edited from each key's named source (never the key's wording) and rerun with READERS=reader until a run passes.",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'make edits until our quiz was answered correctly with all 14 questions right or at least none confidently wrong'; FR-031 settles the bar. Editing from the source, not the key, keeps the quiz honest."
+    },
+    {
+     "id": "D16 four judged rules",
+     "summary": "history_on_change, reasons_sourced, rules_testable, scope_and_reason added to process-format.md in D13's form, each with a scenario; the agent names the four.",
+     "class": "within",
+     "why": "FR-032 (four capture rules in process-format.md and its agent); the GM 2026-12-12 asked whether the lessons are 'integrated into the general procedures ... or the adversarial subagent reviews'. The rules_testable reading ('a scenario the quiz can test' = what fires, escape, what to do instead) matches the scenario questions of FR-030."
+    },
+    {
+     "id": "D16/T29 marker: the task-line check reads only lines marked `changes <IDENT>.<rule>`",
+     "summary": "The mechanical check refuses a ticked task line marked `changes <IDENT>.<rule>` of a new-layout ident whose history.md names no <feature> T<n> of it; a line citing a rule without the marker is not read; 'ticked after the check lands' met by the marker alone.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The only words on this check in request.md are the session's recorded answer (line 291: 'a mechanical check that every task citing a rule has its history entry'), not a GM quote; FR-032 names no check. I ruled the two steps separately. (1) Citing to changing: the GM's own words on history.md (2026-12-09: it is for 'what was already considered and measured ... what led us to reject it', not 'we did a thing') and FR-013 ('records decisions weighed, never what was done') mean a task that only cites a rule has nothing to record. A literal 'every citing task' check would force entries the GM said history.md must not hold, so the literal rule defeats the request's own purpose. (2) Changing to self-declared: whether a task changes a rule's behavior cannot be read mechanically from free task-line text, so a declaration is the only way a mechanical check can know. An unmarked change is not left unguarded: history_on_change is a judged rule that process-format applies to every changed new-layout ident (D13's owed list), and 483 T19 checks a cited exit in the code. So the opt-in marker narrows a backstop. It does not gut the capture rule. The marker's zero prior uses (measured by grep, 0 found) make the 'ticked after the check lands' cut exact. US8 scenario 5's text is not in the bundle, so I judged against request.md and the FRs present."
+    },
+    {
+     "id": "T29: sources bundle looks up task ids and ask: rulings only, not a spec FR or request.md section",
+     "summary": "D16 says the bundle adds 'the task's line ..., the request.md section or ruling'; T29's decisions not dictated say a spec FR or request.md section an entry names is not looked up.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words. On 2026-12-09 he faulted why.md for saying where his words are 'rather than simply listing the originating spec kit feature and tasks where this can be found', and FR-015 carries this as 'his words are named by feature and task'. D16's own definition of reasons_sourced is 'the feature and task or ruling it names'. So the form a history entry names its source in is a feature/task id or a ruling, and the bundle carries exactly those, with 'no task line found' / 'no ruling found' when one is missing. Drift against a task line, which carries the GM's words, stays checkable, so the purpose holds. It is not a 'not needed yet' carve-out: an entry naming a request.md section is outside the format, and the judged rule would see a reason with no source shown. Aside, not a finding: the bundle could also print such a reference as 'not looked up' so the reviewer sees it."
+    },
+    {
+     "id": "T29 archive parts read",
+     "summary": "archive/tasks-done/*.md read beside tasks.md and tasks-done.md.",
+     "class": "within",
+     "why": "Widens the check so a landed ticked line cannot escape. Narrows nothing."
+    },
+    {
+     "id": "T29 marker form and 'names'",
+     "summary": "The marker may be backticked; history.md names a task anywhere, heading or bullet.",
+     "class": "within",
+     "why": "Implementation readings of the check's match. Narrows no rule the GM or spec stated."
+    },
+    {
+     "id": "T29 pilot Q7 and Q10",
+     "summary": "Q7's reason (subagent cannot dispatch, from 461 T129's line) into the Weighed bullet of the entry naming 464 T84; Q10's scope (any Claude scratchpad, from commit 65eff3db3f's Decisions) on the card's scratchpad_reads line and why.md.",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'close the quiz's Q7 and Q10 gaps'; FR-031. Each fix is taken from its named source, and only the pilot's directory changes (FR-001)."
+    },
+    {
+     "id": "T29 Also: hand-applied spec wording fix",
+     "summary": "The arbiter's 'say' -> 'says' fix to spec-2026-12-12.md line 75 applied by hand after make arbiter-nit refused it.",
+     "class": "within",
+     "why": "A one-word wording correction to the spec record. It changes no requirement and narrows nothing."
+    },
+    {
+     "id": "T29 Found and left: T34",
+     "summary": "make arbiter-nit's gap on a spec unit filed as T34, landing before T33.",
+     "class": "within",
+     "why": "Records a tooling defect found and orders its fix ahead of the trial, per fix-as-we-go. Narrows nothing asked."
+    },
+    {
+     "id": "T29 Approach checklist",
+     "summary": "Goal, constraints, exits and done-measures; Q7/Q10 RIGHT left to T30's rerun (SC-019).",
+     "class": "within",
+     "why": "Follows the GM's ask and D16. Leaving the grading to T30 matches the Summary's order (T30's last rerun after T29's edits) and his 'edit until none confidently wrong'."
+    },
+    {
+     "id": "D17 classification and stopping rule",
+     "summary": "Four pilot bundles named (20261211T121357Z excluded as not the pilot's); verdicts copied into docs/records/measurements; each finding classed by fixed-string search (old text / fix-introduced / new file / finer reading of a fixed finding), the first class in order taken on a tie; the stopping rule written from the counts, each number a GUESS, T31's example weighed first.",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'how much new ground was it finding after the first round or two?'; FR-033 (classed by new ground; stopping rule set from them). Excluding a bundle that is not the pilot's keeps the measure to what he asked about. The tie-break is a method choice and narrows nothing."
+    },
+    {
+     "id": "D18 the validation trial",
+     "summary": "T33 after T29-T31; its builder names the trial ident with why in T33's plan section before any file changes; converted by the written rules, no quiz while written, process-format to D17's stopping rule; decision-quiz once (reader and no-history control); the verdict to pilot.md; no second trial ident.",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'. One ident, by the rules alone, then quizzed: as asked. Naming it in T33's plan section before conversion meets SC-022 ('the plan names the trial ident with why'). Full source on the pilot only is FR-028."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3203,6 +3325,18 @@
   },
   "### T31 Approach (checklist part A)": {
    "sha256": "4636f9a2d549821fdc24ad372d8e909f201dde4af5102280b1d0479c08e4d6ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (the GM, 2026-12-12: what a process decision must capture, written down before the roll-out; the pilot's quiz Q7 and Q10 left CANNOT-TELL)": {
+   "sha256": "751a8e3fcb3ef33b1a4845dd91e03d75849dbe92008e8453e70fc68573876fff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "62d7861c756dc988f0002cbf866a790cbcfc74f51886063bd1ab6a8e92b5c071",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

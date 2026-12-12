@@ -27,7 +27,9 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   the `BUILDER-BRIEF` line and works in a pool tree; one briefed by hand edits the coordinator's tree. Judged at the edit, every
   such builder is seen, and a reader, making no edit, is never refused.
 - **`scratchpad_reads` refuses the Read tool, not the reading.** The harness re-attaches what the Read tool read, not what a
-  `cat` printed, so the main session reads a scratchpad file through Bash.
+  `cat` printed, so the main session reads a scratchpad file through Bash. It covers any Claude scratchpad, not only the
+  session's own: a handover the session reads is often an earlier session's. A subagent's Read passes: a builder reads its
+  brief with the Read tool by design and ends at its report, never living through a compaction.
 - **`small_doc_edits`: a few lines of a doc are the session's to fix.** Filed straight onto `staging`, the edit meets the checks
   a builder's would. Its size is counted on the old and new text an Edit states. Its quotations are compared across the whole
   file before and after, so a fragment of one or a span wrapped over lines is still seen; a quoted span pairs only within its

@@ -17,6 +17,8 @@
 //! plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
 //! The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
 //! (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
+//! The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
+//! does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -24,6 +26,7 @@ use std::process::Command;
 
 use super::Outcome;
 
+mod capture;
 mod checklist;
 mod cite;
 pub mod criteria;
@@ -163,6 +166,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
         }
     }
     summary::citations(&cited, &idents, &mut problems);
+    capture::check(root, &mut problems);
     ledger(root, &idents, &mut problems);
     let found = settings::read(root);
     settings::judge(root, &found, &mut problems);

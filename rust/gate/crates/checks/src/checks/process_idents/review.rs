@@ -26,7 +26,7 @@ const WAVE: usize = 4;
 const RUNS: [&str; 2] = ["measurements/results", "measurements/quiz"];
 
 /// Whether `name` is a new-layout ident of `root`: its directory holds `CLAUDE.md` and `why.md` and no `decision.md`.
-fn new_layout(root: &Path, name: &str) -> bool {
+pub(super) fn new_layout(root: &Path, name: &str) -> bool {
     let dir = root.join(DIR).join(name);
     dir.join("CLAUDE.md").is_file()
         && dir.join("why.md").is_file()
@@ -111,6 +111,14 @@ fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
             md,
             "\nRUNS NOT BUNDLED (their data, no part of the format): {}",
             runs.join(", ")
+        );
+    }
+    // each entry's named source, so `reasons_sourced` judges a reason against its text (483 T29, plan D16)
+    if let Ok(history) = std::fs::read_to_string(dir.join("history.md")) {
+        let _ = write!(
+            md,
+            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names and the ruling of each `ask:` trigger, for `reasons_sourced`.\n{}",
+            super::capture::sources(root, &history)
         );
     }
     md

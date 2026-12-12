@@ -76,3 +76,30 @@ to its bundle). The session applies it; the agent judges each bundle whole, what
 - `old_text_to_arbiter`: the third run's findings on text an earlier run saw go to the round arbiter in one ask (`make arbiter-ask
   SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
   a fourth run only where it rules one.
+
+## The capture rules
+
+What a decision must capture so that its files are not misunderstood (483 T29; spec US8 scenario 5, FR-032; plan D16), learned
+from the pilot's quiz: its Q9 answered confidently wrong from a reason restated from memory, its Q7 and Q10 left unanswerable
+for want of a reason and a scope. Each is judged on every new, rewritten or changed ident, as the rules above; a scenario after
+each says what breaks it.
+
+- `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
+  made it. Two parts are mechanical: with the roll-out, a cited exit's rule must stand on the card (483 T19); and now
+  `check process-idents` refuses a ticked task line of a `specs/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts
+  that carries the marker `` changes `<IDENT>.<rule>` `` of a new-layout ident unless that ident's `history.md` names its
+  `<feature> T<n>`, the refusal naming this rule. A task line changing a rule carries the marker; a line that only mentions a
+  rule owes no entry, since `history.md` records decisions weighed, never what was done. Scenario: a task widens a rule's exit
+  to a new path and its entry is never written; the agent names the rule whose behavior the files and the code no longer share (US8 scenario 5).
+- `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
+  GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the task line of
+  each `<feature> T<n>` it names and the ruling of each `ask:` trigger (or that none was found), and the agent judges each reason
+  against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
+  the Edit tool's permit does not cover; the agent quotes both (US8 scenario 5).
+- `rules_testable` (judged): each named rule gives, on the card or in `why.md`, what happens when it fires, its escape (or that
+  it has none) and what to do instead - enough for a reader to answer "given this situation, what does the guard do, which
+  escape applies, what do I do instead". Scenario: a card names a refusal and an escape token but not which rule the token
+  opens; the agent names the rule a reader could not answer for (US8 scenario 5).
+- `scope_and_reason` (judged): each named rule states what it covers and where it stops, and why it is drawn there, on the card
+  or in `why.md`. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
+  is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).

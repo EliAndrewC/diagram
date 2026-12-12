@@ -12,7 +12,7 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
 - `git_writes`: git write of a held file, judged by the paths it names;
 - `log_scripts`: script over the event, pool or lane logs past a one-line read;
 - `unbriefed_edits`: a subagent's edit of a held file with no `BUILDER-BRIEF` line;
-- `scratchpad_reads`: Read of a scratchpad file.
+- `scratchpad_reads`: Read of a file in any Claude scratchpad, not only the session's own.
 
 **Let through:**
 

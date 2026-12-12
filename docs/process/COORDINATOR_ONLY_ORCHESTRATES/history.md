@@ -61,7 +61,8 @@
 ## An amendment's review loop: the session's turns, or one agent's dispatch (2026-11-30, 464 T84)
 
 - **Weighed**: `spec_and_plan_writes` refusing the session's writes while the session still drove each review round, against
-  one agent's dispatch.
+  one agent's dispatch. The session drove the rounds because 461 T129's amendment agent only drafted: as T129 built it, a
+  subagent could not dispatch, so the session dispatched `spec-fidelity` and sent each verdict back to the agent to apply.
 - **Rejected**: the session driving the rounds: six of its turns a review.
 - **Taken**: one `spec-cycle` dispatch, for the reason why.md gives under `spec_and_plan_writes`. Of the replay's refusals, 8 were
   a first spec or a Review history line, which the agent takes too.

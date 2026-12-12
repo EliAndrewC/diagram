@@ -74,7 +74,7 @@ static ESCAPE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// A refusal's closing words, naming its rule.
-fn rule(name: &str) -> String {
+pub(super) fn rule(name: &str) -> String {
     format!("({STANDARDS} `{name}`)")
 }
 

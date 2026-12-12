@@ -32,8 +32,9 @@ An ident is run at most three times, its third run's findings on text an earlier
 
 ## Read the BUNDLE, and nothing else
 
-Your dispatch names one bundle file. Read it once, whole: it holds the standards file and every file of the ident's directory but
-its measurement runs, which it names. Open no other file - a file read under the repository attaches instructions meant for another
+Your dispatch names one bundle file. Read it once, whole: it holds the standards file, every file of the ident's directory but
+its measurement runs, which it names, and the text each `history.md` entry names - its tasks' lines and its rulings - for
+`reasons_sourced`. Open no other file - a file read under the repository attaches instructions meant for another
 session, and a file you fetched beyond the bundle is one the record cannot show you judged. If your dispatch names no bundle, say so
 on the first line and stop.
 
@@ -58,6 +59,19 @@ the standards file and test every line of the ident's files against it:
   rejected option or an event. A finding asking to move a rejected option's reason into why.md breaks this split; do not make it.
 - `task_share_thresholds` - every Reopens threshold is a share of tasks (or amendments) over a recent window, never a count per hour,
   day or week, and a GUESS is said so.
+
+The four capture rules (483 T29, plan D16), what a decision must capture so it is not misunderstood:
+
+- `history_on_change` - each change to a rule's behavior that the files show (a rule named for a later task, a figure or limit
+  changed) has its `history.md` entry weighing it; a rule whose behavior the card or why.md states with no entry behind the
+  change breaks it. The task-line check refuses a marked line (`changes <IDENT>.<rule>`); report what it cannot see.
+- `reasons_sourced` - each reason an entry gives agrees with the source it names, as the bundle's section "The sources
+  history.md's entries name" quotes it. Quote both where they differ; a reason the source does not hold is BROKEN, a source the
+  bundle could not find ("no task line found") is reported under this rule as unverifiable, not ruled broken.
+- `rules_testable` - each named rule says, on the card or in why.md, what happens when it fires, its escape or that it has none,
+  and what to do instead: could a reader given a situation say what the guard does? Name the rule where they could not.
+- `scope_and_reason` - each named rule states what it covers, where it stops and why it stops there; a boundary a reader would
+  have to guess (whose files, which sessions, which tools) is BROKEN.
 
 The checked rules are the program's: report one only where the bundle shows it broken (the check missed it, or the text slipped past
 its pattern), under the rule's name. Never rule on what the standards file does not say; a preference is not a finding.
