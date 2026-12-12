@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T384 [kind: local/tooling] make plan-split cannot roll a plan whose head alone is over the bar (2026-12-11: specs/483-process-ident-format/plan.md 23,946 bytes, its ## Decisions 16,609 bytes and only one open section, T18's stub; lane-403 ejected 483 T15 as r457, lane-404 refused on it, r457's builder stopped) - let plan-split move the decisions of finished tasks (or the head's oldest blocks) into a plan/ part, the plan's index naming it, so 483 T15 can land
       research: rendering
+- [ ] T385 [kind: local/tooling] the coordinator sat idle for hours with work owed and nothing to wake it (2026-12-11, 477 request.md: after 07:55 the session ended its turn with no builder running, owe #234 waiting on 477 T384's line reaching develop, and no make lane-wait running in the background; the GM found it hours later) - the Stop guard should refuse ending a turn while an owed item or an open lane needs the coordinator and no wake source runs (no lane-wait, no builder, no scheduled wakeup), naming make lane-wait as the fix
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
