@@ -27,7 +27,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/26-t380-to-t383.md`
 - `plan/27-t384.md`
 - `plan/28-t386-to-t388.md`
-- `plan/29-t389.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T390 (<why: the finding or measurement that files it>)
