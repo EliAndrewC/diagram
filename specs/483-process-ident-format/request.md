@@ -122,3 +122,5 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > yes you may add that to the list
 
 (the GM, 2026-12-11, answering 483#3: process-format added to the agents dispatched without asking; the wave jobs wait on his roll-out decision)
+
+> Okay, sounds good. I'm going to sleep, but hopefully when I get back in the morning, then you'll have done all of this and I'll be able to make a decision about moving forward after looking at the latest reference process decision. Thanks.
