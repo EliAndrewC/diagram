@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T387 [kind: mechanism/tooling] the set-down idle check (SESSION_SET_DOWN_CHECKED, rust/guard/shared/src/guards/set_down_hooks/idle.rs, IDLE_SECS 300 s) did not move the coordinator in about 15 hours idle from 2026-12-11 ~12:50Z with owed #234 open (477 T385's report) - find why it said nothing, or whether a coordinator is outside its reach, and fix it
       research: rendering
+- [ ] T388 [kind: local/tooling] make plan-delta and the tick disagree on what a plan owes (2026-12-12: 483 T17, built inside 483 T15's repair r457 with 'Built here: T17'; make tick refuses 'no current CLEAR review ... 2 block(s) changed: ### T17, ### T17 Approach' and part A item 12 unanswered, while make plan-delta F=483 on develop and staging both say no block is owed) - one reader of what is owed for both, and a task built inside another's section ticks by that section (plan's inside.rs, 451 T307)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
