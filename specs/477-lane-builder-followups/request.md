@@ -110,3 +110,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > And then as far as other work while I am gone, then anything that you filed as a result of the 6 tasks that I asked you to start earlier, or the tasks that I have explicitly asked you to start since then, I also want you to do. So if there are follow-up bugs or measurements or things of that nature that we have filed in the aftermath of that, then please do those as well. So that basically the things that I have already asked to be done are actually done instead of only partially done.
 
 (the GM, 2026-12-10: the run is the six items, T344, T346, T348, 483 T11 and every follow-up filed from them, at any depth; nothing else)
+
+> Right, but I see just above my question this: [the session's 7:55 AM message, "Brewed for 1h 19m 26s · done 7:55 AM"] which is many many hours ago.
+
+(the GM, 2026-12-11: the coordinator sat idle for hours with work owed)
