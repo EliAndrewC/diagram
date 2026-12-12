@@ -107,7 +107,11 @@ changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or P
 what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, `make
 procedure-close`'s `plan-review.json` row), which stand outside the builder's own edits, and `docs/process/claims-index.json`,
 which the triage's record writes. A refusal names the
-evidence missing; there is no escape, as `reviewer_records` has none.
+evidence missing; there is no escape, as `reviewer_records` has none. The check tells a make target's write from a builder's
+hand edit by path alone, and for the first cut that is enough (this plan's choice). What already stands behind it: a hand edit of
+`plan.md` meets the plan-text edit hold (`rust/guard/shared/src/checks/planhold.rs`), which refuses a write to plan text whose
+review is running; a task line edited by hand meets the tick's line checks. Any other hand edit of `tasks.md` or `plan.md`
+inside a conversion is an accepted limit of this cut (a GUESS, revisited if a trial shows one).
 
 **D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).** 485 FR-005's sample governs
 every conversion run under the kind. 483 FR-028's roll-out sample, and FR-035's dropping it on a passed trial, were set before
