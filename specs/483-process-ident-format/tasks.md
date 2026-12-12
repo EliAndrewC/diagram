@@ -42,6 +42,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T41 [kind: local/tooling] the decision quiz's blindness leaks: reading any file under docs/process/<IDENT>/ attaches that directory's CLAUDE.md card to the agent (the harness's auto-load), so the question-writer saw the pilot's card (2026-12-12) - the writer's bundle should copy the sources it may read elsewhere, never point into the ident's directory
       research: rendering
+- [ ] T44 [kind: mechanism/tooling] the test-derived scenario check (the GM, 2026-12-12): make process-format-bundle adds, for an ident whose rules cite code, the list of its tests' names and asserted behaviors (the guard's tests.rs and suites under tests/hooks/ found through refs.json's citations), and process-format gains a judged rule tested_behaviors_stated - each tested behavior is stated by the card or why.md, or is a code-level edge a session would rightly look up (say which); for an ident with no code, the rule reads the record's decided cases instead and says so; it would have flagged the pilot's four last gaps (replace_all refused, a rewrap passes, diff-then-apply judged by its paths, .git not held against a subagent) - pin that as its test; then tried on 483 T40's decision and judged by one decision quiz
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
