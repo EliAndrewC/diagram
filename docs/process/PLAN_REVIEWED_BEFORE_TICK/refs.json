@@ -28,7 +28,8 @@
     "specs/483-process-ident-format/archive/tasks-done/028-T48-T48.md",
     "specs/483-process-ident-format/gm-review.jsonl",
     "specs/483-process-ident-format/plan-review.json",
-    "specs/483-process-ident-format/tasks.md"
+    "specs/483-process-ident-format/tasks.md",
+    "specs/485-task-procedures-by-kind/spec.md"
   ],
   "names": [
     {
