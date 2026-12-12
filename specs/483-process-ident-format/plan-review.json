@@ -465,6 +465,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "bbc6155c55e59cda3add538615a3374efa87b02ebb6916af89f0b08690131b46",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "r460-keep",
+     "summary": "Nothing of T25 changes: T25 stays on staging as built, since the gate red is on rustc's slot test in a crate T25's diff does not touch (empty diff --stat over rust/gate/crates/rustc; rustc does not depend on checks).",
+     "class": "within",
+     "why": "Keeping already-reviewed work unchanged narrows nothing of the request or spec; the red is shown not to be T25's (2 of 20 under load at staging's tip with T25 standing, same assertion as the lane), so no FR of 483 is left unmet by keeping it."
+    },
+    {
+     "id": "r460-abort",
+     "summary": "The in-progress revert of T25 is aborted (git revert --abort), not committed.",
+     "class": "within",
+     "why": "A process step undoing a revert that was never committed; it changes no requirement's reach. Reverting T25 for a red it does not cause would remove requested work without cause."
+    },
+    {
+     "id": "r460-flake-filed",
+     "summary": "rustc's slot test (477 T358's, slot.rs:605) racing under load is not fixed here but filed as its own task T26, BLOCKING.",
+     "class": "within",
+     "why": "The flake is outside anything the GM asked of 483 (the process ident format); it is not left silently - it is filed and blocks the lane on its own, so no known defect in 483's own step is carried forward. Not a narrowing of 483's request or spec."
+    },
+    {
+     "id": "r460-exits",
+     "summary": "Exits: green when the flake is filed and this section's review is CLEAR; red recorded and the task set down, a 'cannot be done' claim through make arbiter-ask; a red shown to be T25's is fixed here instead.",
+     "class": "within",
+     "why": "Procedure for this repair; it keeps the obligation to fix any red that is T25's own and narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -2381,6 +2413,40 @@
      "why": "The plan declines the carve-out the task line offered as an alternative; no exception to FR-009 is written, so there is nothing to rule."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T25 Approach (checklist part A, repair r460)",
+    "### T25 repair r460 (lane-412's gate red on rustc's slot test, a crate T25 does not touch: the revert aborted, T25 kept)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r460-keep",
+     "summary": "Nothing of T25 changes: T25 stays on staging as built, since the gate red is on rustc's slot test in a crate T25's diff does not touch (empty diff --stat over rust/gate/crates/rustc; rustc does not depend on checks).",
+     "class": "within",
+     "why": "Keeping already-reviewed work unchanged narrows nothing of the request or spec; the red is shown not to be T25's (2 of 20 under load at staging's tip with T25 standing, same assertion as the lane), so no FR of 483 is left unmet by keeping it."
+    },
+    {
+     "id": "r460-abort",
+     "summary": "The in-progress revert of T25 is aborted (git revert --abort), not committed.",
+     "class": "within",
+     "why": "A process step undoing a revert that was never committed; it changes no requirement's reach. Reverting T25 for a red it does not cause would remove requested work without cause."
+    },
+    {
+     "id": "r460-flake-filed",
+     "summary": "rustc's slot test (477 T358's, slot.rs:605) racing under load is not fixed here but filed as its own task T26, BLOCKING.",
+     "class": "within",
+     "why": "The flake is outside anything the GM asked of 483 (the process ident format); it is not left silently - it is filed and blocks the lane on its own, so no known defect in 483's own step is carried forward. Not a narrowing of 483's request or spec."
+    },
+    {
+     "id": "r460-exits",
+     "summary": "Exits: green when the flake is filed and this section's review is CLEAR; red recorded and the task set down, a 'cannot be done' claim through make arbiter-ask; a red shown to be T25's is fixed here instead.",
+     "class": "within",
+     "why": "Procedure for this repair; it keeps the obligation to fix any red that is T25's own and narrows nothing asked."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2560,6 +2626,18 @@
   },
   "### T25 Approach (checklist part A)": {
    "sha256": "c39885fa03df251c2033a300e300d6fb799614a88e707deccc3a0c6c5f93df1c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T25 repair r460 (lane-412's gate red on rustc's slot test, a crate T25 does not touch: the revert aborted, T25 kept)": {
+   "sha256": "643e4869e4faf3006d4bd7b14ab4f43bae15c23b53105265e6f66519c3e906e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A, repair r460)": {
+   "sha256": "326afb291b7be9b147b7ba1f74baaaf479d7a80daed2a69369222485fb5b929b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

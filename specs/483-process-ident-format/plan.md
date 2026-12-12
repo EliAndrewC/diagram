@@ -123,3 +123,61 @@ only when an ident's history.md changes, and reuses its stored questions.
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T22 to T25 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
+
+### T26 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T26 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+
+### T25 repair r460 (lane-412's gate red on rustc's slot test, a crate T25 does not touch: the revert aborted, T25 kept)
+
+- **Approach**: nothing of T25 changes. lane-412's gate was red only on `rust cover` over `rust/gate/crates/rustc`, its one failing test `rustc::tests::slot::a_build_waiting_ahead_is_given_the_next_counted_wide_slot` (`slot.rs:605`, "with none ahead a free slot is spare again"; `/diagram/.git/l7r-lane/attempts/lane-412-1.log`). T25 (f8279adcf8) changes no file under `rust/gate/crates/rustc` (`git diff --stat f8279adcf8^ f8279adcf8 -- rust/gate/crates/rustc` empty), and rustc depends on core, tree and shared, not on checks, so its test binary is the same with or without T25. Measured 2026-12-12 on staging 236c69d7df with T25: `make rust-test CRATE=rust/gate/crates/rustc` green (325 of 325), and under `make under-load` (4 copies x 5 loops, 8 burners, load peak 34.8 on 22 cores) 2 of 20 red, both on that same assertion. The test came with 477 T358 (52f1f69935) and flakes under load on its own. So the revert is aborted (`git revert --abort`), T25 stays on staging, and the flake is filed as its own task.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| keep T25, file the flake | the red shown not to be T25's: 2 of 20 under load at staging's tip, on a crate T25 does not touch | none | none | revert T25 for a red it does not cause, refused: the red stays after the revert |
+
+### T25 Approach (checklist part A, repair r460)
+
+1. **The goal, in the world.** The lane is not held on T25 for a red T25 does not cause, and the red is a task of its own.
+2. **The constraints.** No known regressions (XIII): T25 changes no rustc code. Never rewrite history: the revert is aborted, not committed.
+3. **Where each comes from.** O: lane-412's gate log and `make under-load` on staging 236c69d7df, 2026-12-12; G: the brief's "If they are not T25's, keep T25 (abort the revert), say so with the figures, and file the rustc red as its own task".
+4. **Do they describe the world here?** Yes: the same assertion failed in the lane and in this tree, under load, with T25 standing.
+5. **The order.** The crate's tests at staging's tip, under load, then the revert aborted, the flake filed, this section.
+6. **The exits.** Green: the flake filed and this section's review CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask` (a red shown to be T25's is fixed here instead).
+7. **The search smell.** none.
+8. **The budget.** One hand-in, no code.
+9. **Done, measured.** 2 of 20 red under load, measured 2026-12-12 (`make under-load CMD="make rust-test CRATE=rust/gate/crates/rustc FRESH=1 REASON='flake probe'" COPIES=4 LOOPS=5 BURNERS=8`), and no rustc file in T25's diff.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No fix is made here: the failure is shown on staging's tip, T25 standing, under load (2 of 20).
+
+**Found and left?** rustc's slot test races under load. Not fixed here: it is 477 T358's test in a crate this repair does not touch, and the brief sends it to its own task. Filed as T26; lands before none (it blocks the lane on its own, filed BLOCKING).
+
+**Performance work?** no
+
+**Decided by a measurement?** no
