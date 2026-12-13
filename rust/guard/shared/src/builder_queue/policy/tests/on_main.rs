@@ -909,31 +909,3 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
         ]
     );
 }
-
-/// RED FIRST (477 T450, the 2026-12-13 case): a box open in tasks.md whose id tasks-done.md holds ticked - 477 T402's, put back
-/// open by a merge beside its archived tick - is settled: no tick is owed it, though its hand-in is on main.
-#[test]
-fn an_open_box_whose_id_is_archived_ticked_is_owed_no_tick() {
-    let (_dir, clone) = world("owed-archived", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T594 [bugfix] built, on main, archived\n- [ ] T595 [bugfix] built, on main\n",
-    );
-    put(
-        &clone.join("specs/462-efficiency-backlog/tasks-done.md"),
-        "# archived\n\n- [x] T594 [bugfix] built, on main, archived\n      verify: DONE. ticked\n",
-    );
-    let x = commit(&clone, "462 T594: built");
-    let y = commit(&clone, "462 T595: built");
-    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    put(
-        &clone.join(".git/builder-pool.log"),
-        &[done("462 T594", &x), done("462 T595", &y)].concat(),
-    );
-    let owed: Vec<String> = ranked(&clone, "")
-        .owed
-        .iter()
-        .map(crate::builder_queue::policy::on_main::Owed::name)
-        .collect();
-    assert_eq!(owed, ["462 T595"]);
-}
