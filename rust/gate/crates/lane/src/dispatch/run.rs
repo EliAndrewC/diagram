@@ -367,10 +367,19 @@ pub fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
             .then(|| std::fs::read_to_string(report).ok())
             .flatten();
         let owed = owes(text.as_deref());
+        // 477 T509: a builder the runner ended past its report ([`outlived`]) - said in its line
+        let by_runner = lines.iter().any(|l| {
+            l["event"] == moves::MOVE && l["move"] == super::reap::REAP && l["agent_log"] == out
+        });
+        let reaped = if by_runner {
+            format!("; {ENDED_BY_RUNNER}")
+        } else {
+            String::new()
+        };
         let line = match &owed {
-            None => format!("lane: the runner's run-list builder for {name} handed in, nothing owed (its report {report})"),
+            None => format!("lane: the runner's run-list builder for {name} handed in, nothing owed (its report {report}{reaped})"),
             Some(o) => format!(
-                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {})",
+                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {}{reaped})",
                 outputs(out),
                 d[FIELD].as_str().unwrap_or_default()
             ),
@@ -519,8 +528,60 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     made
 }
 
-/// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each ended builder read, the landing
-/// said, then the listed tasks dispatched ([`dispatch_all`]); the lines written. `proc` is `/proc`; `env` names the programs.
+/// Why a run-list builder whose report is written is reaped (477 T509), its `reap` move's `why`.
+pub const REPORTED: &str = "its report is written";
+
+/// The words a run-list builder's end line adds where the runner ended it ([`outlived`], 477 T509).
+pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runner ended it";
+
+/// THE REAP OF A RUN-LIST BUILDER THAT OUTLIVES ITS REPORT (477 T509, as `super::reap` reaps the lane's own agents, 477 T05): each
+/// builder the runner started ([`open`]) that still lives (`proc`) and whose report file is written - or whose output holds its
+/// final message (`super::reap::ran_out`, 477 T12) - ended by `super::reap::Sweep::end` past `grace` after the later of that write
+/// and its output's, its `reap` moves keyed by its output file; its end is then read by [`ended`], whose line says so
+/// ([`ENDED_BY_RUNNER`]). WHY: session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and
+/// lived on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter (a 5 s loop up to 86,400 s) - its tree held, its end never
+/// read, and the stall watchdog marking it on the GM's pane. The report is the builder's last step (`common.md`), so a report
+/// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. The move lines written.
+#[must_use]
+pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
+    let Some(clock) = l7r_shared::iso::parse(now) else {
+        return Vec::new();
+    };
+    let lines = log::read(common);
+    let reaped: Vec<&Value> = lines
+        .iter()
+        .filter(|l| l["event"] == moves::MOVE && l["move"] == super::reap::REAP)
+        .collect();
+    let sweep = super::reap::Sweep {
+        common,
+        now,
+        clock,
+        proc,
+        grace,
+        reaped: &reaped,
+    };
+    let mut made = Vec::new();
+    let live = open(&lines)
+        .into_iter()
+        .filter(|d| lives(proc, d))
+        .filter_map(|d| Some((u32::try_from(d["pid"].as_u64()?).ok()?, d)));
+    for (pid, d) in live {
+        let out = d["agent_log"].as_str().unwrap_or_default();
+        let report = d["report"].as_str().unwrap_or_default();
+        let Some(done) = super::reap::written(report)
+            .map(|t| (t, REPORTED))
+            .or_else(|| super::reap::ran_out(d).map(|t| (t, super::reap::RAN_OUT)))
+        else {
+            continue;
+        };
+        made.extend(sweep.end(pid, done, out, ("agent_log", out)));
+    }
+    made
+}
+
+/// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each builder that outlives its report
+/// ended ([`outlived`], 477 T509), each ended builder read, the landing said, then the listed tasks dispatched ([`dispatch_all`]);
+/// the lines written. `proc` is `/proc`; `env` names the programs and the grace (`super::reap::grace`).
 #[must_use]
 pub fn sweep(
     common: &Path,
@@ -531,7 +592,8 @@ pub fn sweep(
     if !l7r_shared::tiers::run_dispatches(common) {
         return Vec::new();
     }
-    let mut made = ended(common, now, proc);
+    let mut made = outlived(common, now, proc, super::reap::grace(env));
+    made.extend(ended(common, now, proc));
     made.extend(landed(common, now));
     let retry_s = crate::runner::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     let most = l7r_shared::builder_pool::read(common).len();

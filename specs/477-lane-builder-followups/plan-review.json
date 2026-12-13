@@ -4446,6 +4446,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T509 (the stall watchdog marked a headless builder's stall on the GM's own pane, %0, for 4h38m)": {
+   "sha256": "dee71c774bd9b50e129ca3e71763151b0c46cfb87dea9f53bddfc6733cd6f72c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T509 Approach (checklist part A)": {
+   "sha256": "191a69cac337bc302919595409247cd446072cf18b61e2b3fbf4fdfb83c8b9fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16848,6 +16860,59 @@
      "summary": "the step table: four agent files and their pin, no engine code, no pool manifests moved",
      "class": "within",
      "why": "Scope bookkeeping of the same change; touches nothing beyond the tooling the task names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T509 (the stall watchdog marked a headless builder's stall on the GM's own pane, %0, for 4h38m)",
+    "### T509 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T509-1 headless detection",
+     "summary": "A registry entry whose entrypoint starts `sdk` is headless; its inherited `tmux` is neither read as its own pane by host_pane nor offered as a host's pane (with_pane).",
+     "class": "within",
+     "why": "Exactly the defect the task line names (a headless builder's stall marked on %0 as '(own)'). FR-005c/D6 of feature 295 put the mark on a session's OWN pane first; a pane merely inherited from the process that started `claude -p` is not its own. Premise measured 2026-12-13 by the plan and re-read by this review: b5-c0 (pid 2797118) entrypoint sdk-cli, tmux 0:@0.%0, the same %0 as the GM's cli session (pid 5089, /diagram)."
+    },
+    {
+     "id": "T509-2 host rules kept for headless",
+     "summary": "A headless session is still marked on a host's pane where a host rule holds (dispatcher by L7R_DISPATCHER, parker, interactive session of its tree); the task line's 'never marked on another's pane' is read as the inherited pane.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the task line's literal words, but the task line is the session's build, not the GM's: request.md holds no GM words on the watchdog, tab or pane. The only GM-anchored statement is feature 295's FR-005c, which makes the host-tab mark the very notice for a session with no pane of its own; applying the task line literally would reverse that approved design, which nobody asked for. Purpose test: the defect was a mark on the GM's pane claimed as the builder's own (and so eligible for the nudge typed into it); dropping the inherited pane removes it. Measured 2026-12-13 by this review: the live runner-started builder b5-c0's /proc environ carries no L7R_DISPATCHER, and the GM's session's cwd is /diagram, not a builder's tree, so no kept host rule returns a runner-started builder's mark to %0 - provided 'of its tree' is the worktree, as the block states it. A headless session that IS dispatched by an interactive session is marked on that session's tab by FR-005c's design; the block's goal line ('retitled only for his own session's stall') is broader than this decision and is worth restating, not a fidelity defect."
+    },
+    {
+     "id": "T509-3 no-host headless stall",
+     "summary": "With no host rule holding, a headless stall is logged 'no tab, logged only; resume: ...', never marked, never nudged.",
+     "class": "within",
+     "why": "The task line's '(its stall logged)' and FR-005c's 'with none, the stall is logged only' and 'a session with no pane of its own is never nudged'."
+    },
+    {
+     "id": "T509-4 reap trigger",
+     "summary": "The run list's sweep ends a live run-list builder whose report file is written OR whose output holds its final message (reap::ran_out).",
+     "class": "within",
+     "why": "The task line asks that a runner-started builder whose report is written and whose process outlives it be ended. Adding the final-message case widens what is ended rather than narrowing the ask, and reuses the existing reap's own criterion (477 T05/T12); a builder whose turn has ended holding its tree is the same failure."
+    },
+    {
+     "id": "T509-5 grace and signals",
+     "summary": "Reuses LANE_AGENT_REAP_S (900 s, a GUESS knob) after the later of the report write and the output write; reap::Sweep::end, TERM to group and tree, KILL 60 s on; one `reap` move per signal keyed by output file.",
+     "class": "within",
+     "why": "Reuses the existing reap mechanism and knob unchanged (477 T05, T12); no constant is moved."
+    },
+    {
+     "id": "T509-6 reach and line",
+     "summary": "Only run-list (runner-started) builders; `ended` reads the end as before and the lane line adds 'its process outlived its report and the runner ended it'; reap::written made pub(crate).",
+     "class": "within",
+     "why": "The task line: 'a runner-started builder ... is ended and said in the lane's line'. Visibility change is implementation only."
+    },
+    {
+     "id": "T509-7 order, exits, budget",
+     "summary": "Two independent halves, each red first; one landing; done = the two red-first tests and builder-checks over both crates; a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Process and verification of exactly what is asked; tests enforce the requested behavior."
     }
    ]
   }

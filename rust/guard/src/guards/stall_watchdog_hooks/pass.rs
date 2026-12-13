@@ -454,12 +454,22 @@ fn pane(entry: &Value) -> String {
         .to_owned()
 }
 
-/// The pane the stall lands on, and whether it is the session's OWN (plan D6, spec FR-005c).
+// GUARD_EDIT_OK: feature 477 T509 - fixing a guard that fires on correct work: a headless session's inherited pane read as its own
+/// Is `entry` a session driven by a program, not a terminal (`claude -p`, the SDK: its `entrypoint` `sdk-cli`)? Its `tmux` names
+/// the pane it was started from, never one of its own (477 T509): session 59455a97, a builder the lane's runner started in b1,
+/// carried `0:@0.%0`, the GM's own pane, which every pass from 22:32Z 2026-12-13 retitled `STALLED 4h38m - b1-db`.
+fn headless(entry: &Value) -> bool {
+    text(entry, "entrypoint").starts_with("sdk")
+}
+
+/// The pane the stall lands on, and whether it is the session's OWN (plan D6, spec FR-005c). A headless session's [`headless`]
+/// `tmux` is no pane of its own and no host's: it is read by the host rules below alone, and none holding, logged only.
 pub(crate) fn host_pane(p: &Paths, entry: &Value, regs: &[Value], clone: &str) -> (String, bool) {
-    if !text(entry, "tmux").is_empty() {
+    if !text(entry, "tmux").is_empty() && !headless(entry) {
         return (pane(entry), true);
     }
-    let with_pane = |r: &&Value| !text(r, "tmux").is_empty();
+    // GUARD_EDIT_OK: feature 477 T509 - a headless session's inherited pane is no host's either
+    let with_pane = |r: &&Value| !text(r, "tmux").is_empty() && !headless(r);
     let disp = dispatcher_of(p, entry.get("pid"));
     let job = text(entry, "jobId");
     let dispatched = regs

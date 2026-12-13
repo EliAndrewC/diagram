@@ -529,3 +529,116 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
 }
 mod owed;
 mod retry;
+
+/// A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
+/// marker `mark` on it - a `claude -p` held open after its report by a Stop hook's waiter; its group killed when dropped.
+struct Lingering(u32, Option<std::thread::JoinHandle<()>>);
+
+impl Lingering {
+    fn start(mark: &str) -> Self {
+        use std::os::unix::process::CommandExt as _;
+        let mut child = Command::new("sh")
+            .args(["-c", "sleep 300 & wait"])
+            .env(l7r_shared::lane_wake::agent::ENV, mark)
+            .stdin(std::process::Stdio::null())
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let pid = child.id();
+        let waiter = std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+        let proc = Path::new("/proc");
+        assert!(within(|| l7r_shared::lane_wake::agent::lives(
+            proc,
+            u64::from(pid),
+            mark
+        )));
+        assert!(within(
+            || !crate::dispatch::builder::descendants(proc, pid).is_empty()
+        ));
+        Self(pid, Some(waiter))
+    }
+}
+
+impl Drop for Lingering {
+    fn drop(&mut self) {
+        // the test's own child's group, its pid above 1
+        l7r_shared::signal::send(
+            l7r_shared::signal::Target::Group(self.0),
+            l7r_shared::signal::SIGKILL,
+        );
+        if let Some(w) = self.1.take() {
+            let _ = w.join();
+        }
+    }
+}
+
+/// RED FIRST (477 T509): session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and lived
+/// on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter, its tree held and its end never read. A run-list builder whose
+/// report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its output), and
+/// its end's line says so; one whose report is unwritten, or written within the grace, is left.
+#[test]
+fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
+    let (t, common) = repo("t509-outlived");
+    let reports = common.join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let proc = Path::new("/proc");
+    let a = Lingering::start("run-477-T1");
+    let b = Lingering::start("run-477-T2");
+    let report = reports.join("477-T1.md");
+    let out = t.path().join("1.log");
+    let dispatched = |task: &str, pid: u32, out: &Path, mark: &str, report: &Path| {
+        let mv = json!({"move": DISPATCHED, "task": task, "run": "u", "pid": pid, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": mark, "report": report.to_string_lossy()});
+        log::append(&common, "2026-12-13T12:00:00Z", moves::MOVE, &mv).unwrap();
+    };
+    dispatched("477 T1", a.0, &out, "run-477-T1", &report);
+    // its report not yet written: at work, left
+    dispatched(
+        "477 T2",
+        b.0,
+        &t.path().join("2.log"),
+        "run-477-T2",
+        &reports.join("477-T2.md"),
+    );
+    std::fs::write(
+        &report,
+        "STATE: 477 T1; handed in: x\nFOR THE SESSION: nothing owed\n",
+    )
+    .unwrap();
+    // its report just written: within the grace, left
+    let now = l7r_gate_core::record::repo::utc_now();
+    assert!(super::outlived(&common, &now, proc, crate::dispatch::reap::REAP_S).is_empty());
+    assert!(super::outlived(&common, "later", proc, 0.0).is_empty());
+    let late = "2030-01-01T00:00:00Z";
+    let made = super::outlived(&common, late, proc, crate::dispatch::reap::REAP_S);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert_eq!(made[0]["move"], crate::dispatch::reap::REAP);
+    assert_eq!(made[0]["pid"], a.0);
+    assert_eq!(made[0]["why"], super::REPORTED);
+    assert_eq!(made[0]["agent_log"], out.to_string_lossy().as_ref());
+    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+        proc,
+        u64::from(a.0),
+        "run-477-T1"
+    )));
+    assert!(l7r_shared::lane_wake::agent::lives(
+        proc,
+        u64::from(b.0),
+        "run-477-T2"
+    ));
+    // its end read once it is gone: the line says the runner ended it
+    let ends = ended(&common, late, proc);
+    assert_eq!(ends.len(), 2, "{ends:?}");
+    assert!(
+        ends[0]["line"]
+            .as_str()
+            .unwrap()
+            .contains("477 T1 handed in, nothing owed (its report")
+            && ends[0]["line"]
+                .as_str()
+                .unwrap()
+                .contains("its process outlived its report and the runner ended it")
+    );
+    drop(b);
+}

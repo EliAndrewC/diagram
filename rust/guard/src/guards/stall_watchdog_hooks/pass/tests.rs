@@ -760,3 +760,32 @@ fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_di
     std::fs::write(runner.join("cmdline"), work(&tree.join(".git"))).unwrap();
     assert!(!lane_works(&w.p, &t, Some(me)));
 }
+
+/// 477 T509: a headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started
+/// from, never a pane of its own - session 59455a97, a runner-started builder in b1, carried `%0`, the GM's own pane, and every pass
+/// from 22:32Z 2026-12-13 retitled it `STALLED 4h38m - b1-db`. It is logged, never marked on that pane, and never nudged there.
+#[test]
+fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
+    let w = world("inherited");
+    let c = w.clone.to_string_lossy().into_owned();
+    let sdk = json!({"sessionId": "b", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
+    assert_eq!(host_pane(&w.p, &sdk, &[], &c), (String::new(), false));
+    // nor is its inherited pane a host's for another session of its tree
+    std::fs::write(w.p.clones.join("b"), &c).unwrap();
+    let near = json!({"sessionId": "b", "kind": "interactive", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
+    let lone = json!({"sessionId": "l"});
+    assert_eq!(host_pane(&w.p, &lone, &[near], &c), (String::new(), false));
+    w.dirty();
+    w.session(
+        "b",
+        &json!({"entrypoint": "sdk-cli", "tmux": "0:@0.%0", "name": "b1-db"}),
+        7200,
+    );
+    w.screen("❯ ");
+    let said = run_pass(&w.p, now());
+    let logged = said.len() == 1
+        && said[0].contains("stalled b1-db (b)")
+        && said[0].contains("no tab, logged only; resume: ");
+    assert!(logged, "{said:?}");
+    assert!(!w.root.join("tty-%0").exists() && w.sent().is_empty());
+}
