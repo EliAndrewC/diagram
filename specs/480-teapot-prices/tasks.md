@@ -23,6 +23,8 @@ The question task is `research: physical` with its five boxes; the rest are `res
       research: rendering
 - [ ] T06 0359 Yixing section: Zhang Dai's price line says 'a pot ... fetched five or six gold, so that the clay or pewter and its price weighed the same' - pewter arrives unannounced; record-format's EDIT: 'a clay pot or a pewter ewer, just off the maker's hands, fetched five or six "gold"' (Zhang prices 'one pot or one ewer'); filed as a row, not applied, since applying re-owes every check (477 T123) and lane-280 waits
       research: rendering
+- [ ] T07 [kind: docs/map] 0359 leftovers from the round arbiter's accept of quote-check round 3 (2026-12-13): King's 1909 needs a quoted place or the year dropped; Takabe p. 161's circle character recorded unverified until a text layer is read; Oishi 2#5's fullwidth comma confirmed against the p. 70 text layer
+      research: rendering
 - [ ] GM review (make gm-reviewed F=480) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
