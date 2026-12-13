@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T467 [kind: local/tooling] the lane's runner stops on an eject of a change the correctness tier already reverted ('error: 7237f27e26 changes nothing outside the record - nothing to revert', 2026-12-13 ~11:25Z; 483 T59 ejected from staging by db397c48e7 as r488, then met again in lane-444) and stays stopped until a hand make lane-start - an eject of an already-reverted change is settled, not an error: skip it and go on
       research: rendering
+- [ ] T469 [kind: local/tooling] a red-ejected task's repair cannot hand in: builder-done refuses 'refs/heads/task/<task> (<ejected commit>) is done and not yet carried - carry it first', because hand_in/integrate.rs skips the done-ref carry only for a repair whose why is main or revert, not red (483 T59, r488, 2026-12-13: the fix round built and checked in b4, refused twice; carrying the ejected commit would apply its work twice) - a repair of the ejected commit itself settles that done ref
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
