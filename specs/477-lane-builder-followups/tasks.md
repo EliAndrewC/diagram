@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T479 [kind: local/tooling] 477's plan holds a second, unfilled copy of T462's section (plan/54-t460-to-t462.md lines 32-39, the make task-add stub) beside the landed one in plan/55-t462.md, and make arbiter-ruled recorded the stub's blocks CLEAR (2026-12-13) - remove the stub copy, and have the spec lint refuse a task with two ### T<n> sections across a plan's parts (the session's hand merges and re-files of 2026-12-12/13 left such copies)
       research: rendering
+- [ ] T480 [kind: mechanism/tooling] the lane's first-pass tick refuses a task the correctness tier already ticked on develop (its filled section archived in plan-done) as 'section is the unfilled make task-add stub' and 'plan decisions have no current CLEAR review', then ejects it with a revert that cannot be made (lane-446, 2026-12-13: 485 T17 574902e7ce, 477 T453 470b606d50, 477 T455 c7f6f2149e - each with a CLEAR plan review in its report; three repairs r492-r494 and an integrate repair r496) - the lane's tick reads a task ticked at promotion as ticked, never as owed (477 T450's double-tick case, its promotion form)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
