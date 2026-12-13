@@ -70,9 +70,7 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/01-t09.md`
 - `plan/02-t10.md`
 - `plan/03-t13.md`
-- `plan/05-t18.md`
 - `plan/06-t19.md`
-- `plan/07-t20.md`
 - `plan/08-t21-to-t29.md`
 - `plan/09-t30-to-t32.md`
 - `plan/10-t34-to-t36.md`
