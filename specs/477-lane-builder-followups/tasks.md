@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T451 [kind: local/tooling] the coordinator guard (rust/guard/src/guards/coordinator_hooks.rs, COORDINATOR_ONLY_ORCHESTRATES) refuses a write under specs/*/archive/** while a merge is in progress in the coordinator's tree (MERGE_HEAD set), even with COORDINATOR_EDIT_OK, naming git merge --abort then make archive-split F=<feature>; and make file-staged's stop message (rust/gate/crates/land/src/land/file_staged.rs ~920) names that route, not 'merge it by hand', when an archive path conflicts (escalation-check EXTEND, 2026-12-13: the session's hand merges of 477's archive on 2026-12-12 renumbered parts, left a broken index.json in a merge base, and with a fast-forward filing stopped the correctness runner twice)
       research: rendering
+- [ ] T452 [kind: mechanism/tooling] the clone-sync hook's automatic merge of GitHub main into the coordinator's tree (7e997e81f6, 2026-12-13) gave the tree an archive staging did not hold, so every later make file-staged stopped on 477's archive (a merge base whose index.json is not JSON) and the runner's handouts were refused for the clone's unfiled commits; the session moved the tree back onto staging's tip by hand and re-filed two tasks (T448 to T450, T449 to T451) - under the staged tiers the coordinator's tree takes staging (or develop), never main directly; promotion's integrate brings main
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
