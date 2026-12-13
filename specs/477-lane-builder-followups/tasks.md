@@ -58,6 +58,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T472 [kind: local/tooling] 477 T402's stale open box in specs/477-lane-builder-followups/tasks/03-t370-to-t406.md (put back by merge e95bfb4d15 2026-12-12, carried by rollover ed7172feaf) stands beside its archived tick in archive/tasks-done/187-T402-T402.md on origin/main, develop and staging: remove the open line (found by 477 T450, whose change makes it owed no tick)
       research: rendering
+- [ ] T476 [kind: mechanism/tooling] the lane runner's decline 'a taking of origin/main is in flight: develop does not hold it and does not merge clean' (rust/gate/crates/lane, 468 T136/T150), when no open builder-held integrate repair names that taking, re-files the integrate repair and wakes the coordinator through the lane-wake path instead of declining in silence (2026-12-13: 75+ min with main unmoved and 15 hand-ins waiting after r489 closed unresolved; the arbiter's ruling; and no make target lets the session file an integrate repair by hand)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
