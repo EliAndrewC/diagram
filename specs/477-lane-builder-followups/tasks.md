@@ -22,8 +22,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/03-t370-to-t406.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T414 [kind: local/tooling] the plan review's bundle (make plan-delta, make decide) holds only its own feature's request.md, so a task filed from another feature's request (477 T408 from 483's request.md, the GM's four cuts of 2026-12-12) was reviewed without the GM's words - the reviewer said so on 2026-12-12; pull in the request a block or task line cites
-      research: rendering
 - [ ] T416 [kind: structural/tooling] the run list dispatched without the coordinator (RN-191; the GM, 2026-12-12): the lane's runner, which already dispatches its own fix-up builders, briefs and dispatches the run list's next task as a tree frees, so a builder's finish wakes the coordinator only when its report owes the session something (a FOR THE SESSION item, a refusal, a GM question, a filed follow-up to place) or the run list is done or has landed on develop and main (one summary wake); measure the coordinator's wakes per landed task before and after
       research: rendering
 - [ ] T413 [kind: mechanism/tooling] a builder's fixed sleep while its plan review is unanswered is told by rule alone (scripts/container/builder/common.md FOREGROUND, the brief's Long runs line, 477 T407): over 151 plan reviews to 2026-12-12, 48 fixed sleeps (timeout 170 tail -f /dev/null, sleep 150, tail --pid=$$) outlasted the reply, 4,636 s idle - a builder guard (builder_confine_hooks) naming make wait-reply FORM=plan-review on a Bash call that only sleeps while the builder's plan-review dispatch has no reply
