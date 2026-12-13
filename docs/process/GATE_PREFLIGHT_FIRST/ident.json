@@ -1,7 +1,11 @@
 {
   "label": "CONVENTION",
+  "summary": "The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/measure/src/preflight.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [{"kind": "event", "case": "the tree check or a `PREFLIGHT_OK` escape (make guard-log EVENT=escaped) in the span of more than 10% of the last 50 landed tasks, a bound from above (each tree-check fail or escape in the span taken as a task of its own), or the preflight above 25% of the green gates' time over the last 50 landed tasks (GUESS)"}],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/measure/src/preflight.rs cites it: make done's preflight phase, its tree snapshot and tree check"},
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs cites it: make quick checks each derived file and runs its engine build last"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "make done's run records (jq over the run log) count the tree check's fails and the preflight's seconds, and make guard-log EVENT=escaped the PREFLIGHT_OK escapes, recorded under measurements/results/"}]
 }
