@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T435 [kind: local/tooling] a plan amendment run to FAITHFUL by spec-cycle leaves its changed plan blocks without a CLEAR in plan-review.json, so the landing's plan gate refuses every batch carrying the feature's ticked tasks (485, 2026-12-12: lane-435 refused, halved; the session ran make plan-delta F=485 and a MODE 4 review by hand, CLEAR for 3 blocks) - the spec-cycle records the changed blocks' plan review (or runs MODE 4 on them) before it returns FAITHFUL
       research: rendering
+- [ ] T436 [kind: mechanism/tooling] priority is a property the tools carry, not a list the session rebuilds by hand (the GM, 2026-12-12: 'when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?'): make prioritize T= F= moves a task to the run list's head AND pulls ahead what it waits on (its Blocks:, its line's 'after T<n>' / 'once T<n> lands', a follow-up it names as owed before switching on) and its own follow-ups as they are filed (FOLLOW joins them beside the parent, not at the end); make pool-run re-sets keep the order without the session re-typing the list. Measured 2026-12-12: T416's prerequisites T419/T420 sat at places 27/28 for ~2 h after the GM named T416 top priority; six hand re-sets of the list, each dropping ids by hand
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
