@@ -27,8 +27,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T06 [kind: local/tooling] 483's next single-decision trial measured under the conversion kind (spec SC-004): its wall clock and phase breakdown from its transcripts and the event log, as 483 T33's were, read beside T33's in request.md and reported to the GM, no target set; waits on that trial's landing
       research: rendering
-- [ ] T07 [kind: local/tooling] the brief's procedure tag read by T02's l7r_shared::procedure: rust/gate/crates/task/src/builder_brief/procedure.rs's own tag() and three-part parse (485 T03, written while T02 built beside it) switched to T02's reader once both land, one reader of the tag and the file
-      research: rendering
 - [ ] T08 [kind: docs/tooling] rust/gate/crates/checks/CLAUDE.md (19,875 bytes) and rust/gate/crates/task/CLAUDE.md (19,734 bytes) stand within 300 bytes of the 20,000-byte md-size bar, so 485 T02 could add no row for check procedures (checks/procedures.rs), task_add/procedure.rs or builder_queue/procedure.rs: split each by whole lines into a second part as rust/guard/guide/05-shared-more.md was, and add those three rows (observed 2026-12-12, method: wc -c)
       research: rendering
 - [ ] T09 [kind: local/tooling] rust/guard/src/guards/escalation_hooks/owed/wait_tests.rs:91 a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already failed once under 485 T02's builder-checks dependents run (left 1, right 0: the ref did not hold within the 1 s L7R_WAIT_FOR_CEILING_S) and passed alone (6 of 6) - a timing flake under load; raise the test's ceiling or drive the condition without wall-clock sleep (observed 2026-12-12, method: /diagram/.git/l7r-events/rust-failed/1797109990-rust-guard-3773829.txt and a rerun)
