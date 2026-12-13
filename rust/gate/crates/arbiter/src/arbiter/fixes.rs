@@ -424,7 +424,8 @@ pub(super) fn nit_answers(
     old: &str,
     new: &str,
 ) -> Result<Vec<String>, Stop> {
-    let ruled = core::rulings_in(root, "", root.reader());
+    // the rulings of the feature the trigger names (a spec review's round, `asked_feature`), else the active one's (483 T34)
+    let ruled = core::rulings_in(root, trigger, root.reader());
     let r = ruled
         .get(trigger)
         .filter(|r| text(r, "ruling") == "accept" && text(r, "kind") == "round");
@@ -443,17 +444,8 @@ pub(super) fn nit_answers(
     }
     let unit = text(r, "unit");
     let (check, subject) = unit.split_once('|').unwrap_or((unit, ""));
-    let own = subject
-        .strip_prefix("modal:")
-        .map(|name| root.join(format!("l7r/diagram/interactive/assets/modals/{name}.md")));
-    let body = own
-        .as_deref()
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_default();
+    let (named, body) = nit_body(root, check, subject);
     if !body.contains(new) || body.contains(old) {
-        let named = own
-            .as_deref()
-            .map_or_else(|| subject.to_owned(), |p| p.to_string_lossy().into_owned());
         return Err(Stop::Refused(format!("{named} must hold NEW and no longer OLD - make the edit first (a page's nit is not this target's)")));
     }
     accept_answers(
@@ -465,4 +457,40 @@ pub(super) fn nit_answers(
             py_repr(new)
         ),
     )
+}
+
+/// What a nit's unit names and the words it holds now: a pop-up's (`modal:<kind>/<name>`) its page; a spec review's
+/// (`spec-fidelity|<NNN-slug>#<pass>`) every `spec*.md` of that feature's directory, the spec and its dated amendments, read as one
+/// (483 T34: the accept on `round:spec-fidelity|483-process-ident-format#spec@5` asked a nit in `spec-2026-12-12.md`, and with no
+/// body read it was refused after the edit was made); any other unit, its subject named and nothing read.
+fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
+    if let Some(name) = subject.strip_prefix("modal:") {
+        let p = root.join(format!("l7r/diagram/interactive/assets/modals/{name}.md"));
+        return (
+            p.to_string_lossy().into_owned(),
+            std::fs::read_to_string(&p).unwrap_or_default(),
+        );
+    }
+    let feature = subject.split_once('#').map_or(subject, |(f, _)| f);
+    if check != "spec-fidelity" || feature.is_empty() || feature.contains(':') {
+        return (subject.to_owned(), String::new());
+    }
+    let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("specs").join(feature))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("spec") && n.ends_with(".md"))
+        })
+        .collect();
+    files.sort();
+    let body = files
+        .iter()
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .collect::<Vec<_>>()
+        .join("\n");
+    (format!("specs/{feature}'s spec files (spec*.md)"), body)
 }

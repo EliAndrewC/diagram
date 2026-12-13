@@ -279,3 +279,50 @@ fn fixes_are_settled_and_nits_answered() {
     assert!(broken.code == 1 && broken.stderr.contains("record-owed said"));
     // ENGINE=1's settling of a fix committed here gave way to LANDING= (451 T182), whose test is `tests/landing.rs`
 }
+
+/// 483 T34: a spec review's accept is read from the feature its trigger names, whatever feature is active, and its nit is made in
+/// that feature's spec files - the edit made, the nit is taken; OLD still in any of them, it is refused, naming them.
+#[test]
+fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
+    let root = clone_at("nit-spec");
+    python_tools(&root);
+    let d = root.join("specs/483-p");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("spec.md"), "# p\n").unwrap();
+    std::fs::write(d.join("spec-2026-12-12.md"), "run 1's header says 12)\n").unwrap();
+    let rid = "round:spec-fidelity|483-p#spec@5";
+    let ruling = json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "spec-fidelity|483-p#spec", "what": "OLD: \"and 483 T31's line say 12)\". NEW: \"says 12)\""});
+    std::fs::write(d.join("arbiter.jsonl"), format!("{ruling}\n")).unwrap();
+    let made = run(
+        &root,
+        &["nit", rid, "and 483 T31's line say 12)", "says 12)"],
+    );
+    assert!(
+        made.code == 0 && made.stdout.contains("0 unit(s) answered"),
+        "{}",
+        made.stderr
+    );
+    std::fs::write(d.join("spec.md"), "and 483 T31's line say 12)\n").unwrap();
+    let unmade = run(
+        &root,
+        &["nit", rid, "and 483 T31's line say 12)", "says 12)"],
+    );
+    assert!(
+        unmade.code == 1
+            && unmade
+                .stderr
+                .contains("specs/483-p's spec files (spec*.md) must hold NEW"),
+        "{}",
+        unmade.stderr
+    );
+    // a unit with no words read here (a plan review's) is refused, its subject named
+    let plan = "round:spec-fidelity|plan:483-p#T01@4";
+    let planned = json!({"trigger": plan, "ruling": "accept", "kind": "round", "unit": "spec-fidelity|plan:483-p#T01", "what": "OLD into NEW"});
+    std::fs::write(d.join("arbiter.jsonl"), format!("{ruling}\n{planned}\n")).unwrap();
+    let unread = run(&root, &["nit", plan, "OLD", "NEW"]);
+    assert!(
+        unread.stderr.contains("plan:483-p#T01 must hold NEW"),
+        "{}",
+        unread.stderr
+    );
+}

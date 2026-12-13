@@ -4533,6 +4533,40 @@
      "why": "Verification of the requested notice only; nothing the GM did not ask for is swept or measured."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T34 Approach (checklist part A)",
+    "### T34 make arbiter-nit applies a spec review's nit (2026-12-12, 483 T29's accept on round:spec-fidelity|483-process-ident-format#spec@5)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-a",
+     "summary": "nit_answers passes the trigger through, so rulings_in reads the rulings of the feature a spec or plan round names (asked_feature), else the active feature's as before",
+     "class": "within",
+     "why": "Fixes the defect the task line names (a valid spec-round nit refused 'has no accept ruling on a round' unless SPECIFY_FEATURE is set): a tool refusing valid input. Behavior for other triggers is unchanged; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T34-b",
+     "summary": "nit_body reads, for a spec-fidelity unit <NNN-slug>#<pass>, every spec*.md of specs/<NNN-slug>/ as one body (NEW in one, OLD in none) and the refusal names those files",
+     "class": "within",
+     "why": "The second defect on the task line (a body read only for a modal: subject, so the made edit is refused 'must hold NEW and no longer OLD'). Reading every spec*.md covers dated amendments, where 483's own nit sat; the OLD/NEW check and a pop-up's nit are kept as they were. A how-to choice inside the fix."
+    },
+    {
+     "id": "T34-c",
+     "summary": "A plan unit's nit (plan:<slug>#<T>) stays refused after its edit; filed as T56, to land before T53, not fixed in T34",
+     "class": "within",
+     "why": "T34's task line and the incident that raised it concern a spec unit only; the GM's request for 483 asks nothing of arbiter-nit, so the plan-unit case is not something asked that T34 drops. It is a separate defect that is recorded and scheduled as its own task (no plan-round nit has been asked yet), not left unfixed, so it carries no exception to rule on."
+    },
+    {
+     "id": "T34-d",
+     "summary": "Exits and done: red-first test a_spec_rounds_nit_is_made_in_its_own_features_spec, then make builder-checks on the arbiter crate (72 tests; the 5 crates built on it compile), one landing",
+     "class": "within",
+     "why": "Verification that only fails when the requested fix is absent; figures carry dated one-shot labels with their method."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5006,6 +5040,18 @@
   },
   "### T21 Approach (checklist part A)": {
    "sha256": "ac81c510d4d34f0da2c32b70fd90d74eb88b7386a0251b7a11d9c8bc469407a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T34 make arbiter-nit applies a spec review's nit (2026-12-12, 483 T29's accept on round:spec-fidelity|483-process-ident-format#spec@5)": {
+   "sha256": "84258e7c46968c8c89732e1e222362c8808ced92a84d347e38c2c13232db2541",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "a18ae3ecb6747979e155bf18920de9f5bc4bc83bf77d49ea2ad470a21ebb4472",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
