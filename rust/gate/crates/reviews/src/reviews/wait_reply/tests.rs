@@ -372,3 +372,35 @@ fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
         assert_eq!(final_reply(&transcript(musing), form), None, "{musing}");
     }
 }
+
+/// 477 T508: on 2026-12-13 486's spec and plan cycles stopped six times on a drafter's open item a reviewer could rule. Its
+/// `FOR REVIEW:` items now go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the reply
+/// is still the one its verdict word closes, and the drafter's report with them is still its form.
+#[test]
+fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
+    let ruled = "RULED 1: the record's page says 12; FR-003 keeps it.\nNOT RULABLE 2: the GM's words are silent on the rate.";
+    assert_eq!(final_reply(&transcript(ruled), Form::SpecFidelity), None);
+    let verdict = format!("{ruled}\n\nFAITHFUL");
+    let got = final_reply(&transcript(&verdict), Form::SpecFidelity);
+    assert_eq!(got.as_deref(), Some(verdict.as_str()));
+    let report =
+        "COMMIT: 0123abc 486: FR-003\nFOR REVIEW: 1. the figure, re-count it\nNOT SETTLED: nothing";
+    let amended = final_reply(&transcript(report), Form::SpecAmend);
+    assert_eq!(amended.as_deref(), Some(report));
+    let pins = [
+        ("spec-amend.md", "FOR REVIEW: <each open item"),
+        ("spec-cycle.md", "THE DRAFTER'S OPEN ITEMS"),
+        ("spec-cycle.md", "NOT RULABLE: <the reviewer's line"),
+        (
+            "spec-cycle.md",
+            "rule each before your verdict word, a line RULED <n>:",
+        ),
+        ("spec-fidelity-verify.md", "THE DRAFTER'S OPEN ITEMS"),
+    ];
+    for (name, pin) in pins {
+        let has = agent(name).contains(pin);
+        assert!(has, "{name} lost `{pin}` (477 T508)");
+    }
+    let stops = agent("spec-amend.md").contains("NOT SETTLED line for the session");
+    assert!(!stops, "disputed item stops it (477 T508)");
+}

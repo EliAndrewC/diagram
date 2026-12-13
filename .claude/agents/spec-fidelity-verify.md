@@ -99,6 +99,9 @@ a round of this review cut exactly such a test as UNREQUESTED (2026-09-20): *"th
    bounded procedure, not a re-read: do not re-litigate unchanged text that was already accepted, and
    do not raise a finding that could have been raised in round one.
 
+A prompt ending `THE DRAFTER'S OPEN ITEMS` (477 T508) is ruled item by item before the verdict word, as its own words say:
+`RULED <n>:` with its ground, or `NOT RULABLE <n>:` only where the GM's words are silent.
+
 End with exactly one of:
 
 - **`FAITHFUL`** - implement it.

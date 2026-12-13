@@ -4434,6 +4434,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T508 (spec-cycle stopped six times on 2026-12-13 for rulings its own reviewers could give)": {
+   "sha256": "6d84c2de83b28815c23d9fb738c2fd281d17fb1d883cff3a21e15320348ae49c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T508 Approach (checklist part A)": {
+   "sha256": "bc5f9f4f195cbddfb19528e023f8d677ba99424d79a9c5e91d04ed3670d0309f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16709,6 +16721,133 @@
      "summary": "Exits and done: the reviewed-row case is added to a_task_an_open_gm_question_names_is_never_the_next and a_gm_wait_by_id_holds_while_that_row_is_an_open_question, red on the old code (2 of 2, measured 2026-12-13) and green after, plus builder-checks.",
      "class": "within",
      "why": "These tests only enforce the requested rule: they fail only when a reviewed row still holds a task. That makes them enforcement of the request, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T508 (spec-cycle stopped six times on 2026-12-13 for rulings its own reviewers could give)",
+    "### T508 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T508-for-review-line",
+     "summary": "spec-amend.md reports a new FOR REVIEW: line for items a reviewer can rule (a fact the record states, a figure to re-count, a disputed verdict item, a reading where the GM's words speak), drafted on the simpler reading and committed rather than stopping",
+     "class": "within",
+     "why": "This is how the task line's 'a drafter's open item that spec-fidelity or the plan review can rule goes to that reviewer the same round' gets carried out. Its categories match the stops the task line lists (open items, a disputed fact, a figure's re-count). Drafting on one reading and committing it keeps the round moving, and the reviewer still rules on the item."
+    },
+    {
+     "id": "T508-not-settled-narrowed",
+     "summary": "NOT SETTLED keeps only what no reviewer can rule (the GM's words silent, a genuine fork)",
+     "class": "within",
+     "why": "This repeats the task line's own carve-out word for word: 'only an item no reviewer can rule (the GM's words silent, a genuine fork) stops the cycle'."
+    },
+    {
+     "id": "T508-hook-notice",
+     "summary": "a hook's notice is acted on by the drafter, never reported as an item",
+     "class": "within",
+     "why": "The task line counts 'a hook notice' among the six needless stops. Having the drafter act on the notice removes that stop. Nothing a reviewer or the GM could rule is held back, and no item that needs the session is dropped."
+    },
+    {
+     "id": "T508-cycle-carries-items",
+     "summary": "spec-cycle.md ends every spec-fidelity prompt and step 5's MODE 4 prompt with THE DRAFTER'S OPEN ITEMS and the FOR REVIEW line verbatim",
+     "class": "within",
+     "why": "This sends the items to both reviewers the task line names, spec-fidelity and the plan review, in the same round. The constraint that review_round_hooks.rs keeps the cycle's prompt unchanged after its preamble (checked at line 704) means a later-round rewrite to spec-fidelity-verify still carries the items."
+    },
+    {
+     "id": "T508-stop-rule",
+     "summary": "only a NOT RULABLE <n>: line in the reviewer's reply stops the cycle; a RULED item asking a change goes back to the drafter the same round",
+     "class": "within",
+     "why": "This is the task line's stop condition, made concrete. A ruling that asks for a change is handled in the round, which is what 'the same round' requires."
+    },
+    {
+     "id": "T508-reviewers-rule",
+     "summary": "spec-fidelity.md (MODE 2 section 'The drafter's open items') and spec-fidelity-verify.md rule each item RULED <n>: with its ground, or NOT RULABLE <n>:",
+     "class": "within",
+     "why": "The reviewers have to rule on the items for the task line's routing to work. The ruling forms are new reply lines only. make wait-reply's COMMIT:/NOT SETTLED: forms and verdict words stay unchanged (constraint 2)."
+    },
+    {
+     "id": "T508-pin",
+     "summary": "pin test a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply in wait_reply/tests.rs: red on the old agent files, and RULED/NOT RULABLE lines close no wait before the verdict word",
+     "class": "within",
+     "why": "This only enforces the requested behavior: remove the routing and the test has nothing left to check. Under the GM's 2026-09-20 ruling that makes it in scope."
+    },
+    {
+     "id": "T508-figures-and-done",
+     "summary": "the six stops and their 2-20 minute durations are taken from the task line, not re-measured; done is the pin test green, and later cycles' stops are counted by the session with no measurement owed here",
+     "class": "within",
+     "why": "The task line's request is the routing change. It asks for no measurement, and the figures are labeled with their date and source. No outcome the task line asks for is dropped."
+    },
+    {
+     "id": "T508-scope-order-exits",
+     "summary": "kind local/tooling, independent of other open tasks, one landing, red exit through make arbiter-ask",
+     "class": "within",
+     "why": "These are ordinary scheduling and exit choices. None of them narrows what the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T508 (spec-cycle stopped six times on 2026-12-13 for rulings its own reviewers could give)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T508-1",
+     "summary": "spec-amend.md reports a new FOR REVIEW: line for items a reviewer can rule (a fact the record states, a figure to re-count, a disputed verdict item, a reading where the GM's words speak), drafted on the simpler reading and committed",
+     "class": "within",
+     "why": "Is the task line's 'a drafter's open item that spec-fidelity or the plan review can rule goes to that reviewer the same round', and serves the GM 2026-12-13 'If there is a required fix that must be made before moving forward then why should I ever need to approve it?!'"
+    },
+    {
+     "id": "T508-2",
+     "summary": "NOT SETTLED keeps only what no reviewer can rule (the GM's words silent, a genuine fork)",
+     "class": "within",
+     "why": "The task line's own carve-out ('only an item no reviewer can rule (the GM's words silent, a genuine fork) stops the cycle'), word for word."
+    },
+    {
+     "id": "T508-3",
+     "summary": "a hook's notice is acted on, never reported as an open item",
+     "class": "within",
+     "why": "A hook notice is one of the six stop kinds the task line names; acting on it is the stop removed."
+    },
+    {
+     "id": "T508-4",
+     "summary": "spec-cycle.md appends THE DRAFTER'S OPEN ITEMS and the FOR REVIEW line verbatim to every spec-fidelity prompt and to step 5's MODE 4 prompt",
+     "class": "within",
+     "why": "The route by which the items reach 'spec-fidelity or the plan review' the same round, both reviewers the task line names."
+    },
+    {
+     "id": "T508-5",
+     "summary": "a NOT RULABLE <n>: line in the reply alone stops the cycle; a RULED item asking a change goes back to the drafter the same round",
+     "class": "within",
+     "why": "The stop condition the task line keeps, and the same-round handling it asks for."
+    },
+    {
+     "id": "T508-6",
+     "summary": "CHANGED since round 1: the rule to answer each item RULED <n>: with its ground, or NOT RULABLE <n>: only where the GM's words are silent, is carried in the appended prompt text for every mode (MODE 2, 3 and 4); spec-fidelity.md is left unchanged because it stands at its md-size baseline (24,094 bytes; the first draft refused at 25,247, observed 2026-12-13 by the hand-in's refusal and wc -c), and spec-fidelity-verify.md adds one line naming the rule",
+     "class": "within",
+     "why": "A change of where the instruction lives, not of what is done: the reviewer still rules every item it is handed, and a dispatcher's prompt directs a reviewer's work. It reaches MODE 4 explicitly, which the round-1 text (MODE 2 section of spec-fidelity.md only) did not, so it covers 'or the plan review' more fully rather than less; the 'only where the GM's words are silent' qualifier matches the task line. The md-size figures carry a one-shot label."
+    },
+    {
+     "id": "T508-7",
+     "summary": "figures (six stops, 2-20 minute dispatches) carried from the task line, not re-measured",
+     "class": "within",
+     "why": "Motivation only; labeled as the task line's, and nothing in scope turns on them."
+    },
+    {
+     "id": "T508-8",
+     "summary": "pinned by wait_reply/tests.rs a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply: red on the old agent files, and RULED / NOT RULABLE lines close no wait before the verdict word",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: delete the behavior and the test has nothing to check (GM 2026-09-20)."
+    },
+    {
+     "id": "T508-9",
+     "summary": "the step table: four agent files and their pin, no engine code, no pool manifests moved",
+     "class": "within",
+     "why": "Scope bookkeeping of the same change; touches nothing beyond the tooling the task names."
     }
    ]
   }

@@ -28,6 +28,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
    - **Do the literal thing** (constitution XVI). What the GM asked is what is written; a better idea he did not ask for is out of scope. Where his words leave a choice open, take the simpler route and say so in the text as a choice, never as his.
    - Quote his words where a requirement rests on them, with the date. `request.md` is his writing: never edit it.
    - Every number no claim states is a knob, labeled GUESS; every `except when` is named as an exception for `spec-fidelity` to rule on.
+   - An open item a reviewer can rule - a fact the record states, a figure to re-count, a reading of the GM's words where they speak - is drafted on the simpler reading, committed, and named in the report's FOR REVIEW line: `spec-fidelity` rules it the same round (477 T508). NOT SETTLED holds only what no reviewer can rule: the GM's words silent, or a genuine fork between readings they both allow. A hook's notice is read and acted on in your turn, never an item; a refusal is answered as it says.
    - A new task line takes its id from `make task-add F=<feature> TITLE="..."`, never a number counted by hand: it takes the next free id past every width in the feature's own width (`T076` where the feature's ids run `T001` on), and the spec lint (`scripts/gates/l7r-gate.sh check spec-lint`) reads `T076` and `T76` as one id (474 T23: 463's spec cycle wrote unit `T076` beside a filed `T76`).
    - A new feature's first spec carries its `**Approved**:` and `**Affects**:` lines as the dispatch gives them; without them, stop and report that they are missing.
    - House style: hyphens only, American spellings, "domain", gender-neutral office-holders.
@@ -39,7 +40,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 <!-- PROCESS: GUESS -->
 
-The message carries `spec-fidelity`'s verdict verbatim, with its round and the commit it judged. Resumed (a later message to you, 477 T390), you already hold the GM's words and the files as you committed them: read again only what an item names that you have not read, never request.md, spec.md or plan.md whole. A fresh dispatch (the resume's fallback) carries the diff as well: read the spec as that commit left it, the parts the items name, before applying. For CHANGES REQUIRED: apply every item, each as the reviewer worded it; an item you believe is wrong is not applied silently or argued in the text - it goes in the report's NOT SETTLED line for the session. Run the two checks again, add one line to the spec's `## Review history` (`- <date>, round <n>: CHANGES REQUIRED, <k> items (<five words each>), applied.`), commit, report. For FAITHFUL: add its Review history line (`- <date>, round <n>: FAITHFUL.`), commit, report - that line is yours, not the session's.
+The message carries `spec-fidelity`'s verdict verbatim, with its round and the commit it judged. Resumed (a later message to you, 477 T390), you already hold the GM's words and the files as you committed them: read again only what an item names that you have not read, never request.md, spec.md or plan.md whole. A fresh dispatch (the resume's fallback) carries the diff as well: read the spec as that commit left it, the parts the items name, before applying. For CHANGES REQUIRED: apply every item, each as the reviewer worded it; an item you believe is wrong is not applied silently or argued in the text - it goes in the report's FOR REVIEW line with your ground, for the next round's reviewer to rule (477 T508), and an item ruled against you is applied. Run the two checks again, add one line to the spec's `## Review history` (`- <date>, round <n>: CHANGES REQUIRED, <k> items (<five words each>), applied.`), commit, report. For FAITHFUL: add its Review history line (`- <date>, round <n>: FAITHFUL.`), commit, report - that line is yours, not the session's.
 
 ## The report - under 300 words, every time
 
@@ -49,7 +50,8 @@ The session's context is the scarce thing: it reads this report and nothing else
 COMMIT: <sha> <subject>
 CHANGED (at most five lines): <id or heading> - <what it now says, in a clause>
 CHECKS: stale-terms <clean|n fixed>, spec-lint <clean|n fixed>
-NOT SETTLED: <what you could not settle and why, or "nothing">
+FOR REVIEW: <each open item a reviewer can rule, numbered, with your ground, or "nothing">
+NOT SETTLED: <only what no reviewer can rule - the GM's words silent, a genuine fork - and why, or "nothing">
 NEXT: spec-fidelity on <sha>   |   done (FAITHFUL recorded)
 ```
 

@@ -90,7 +90,24 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <TREE>: <WHAT>. The GM's words: the request.md section "<HEADING>". REQUEST_AT=<START>.`
    (and, for a first spec, the Approved and Affects lines as given). Wait for its report with `make wait-reply FORM=spec-amend`
    (above); it opens `COMMIT: <sha> <subject>`. A report whose
-   NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 7).
+   NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 7). Its `FOR REVIEW:` line, where not `nothing`,
+   never ends it: it goes to this round's reviewer (step 2's OPEN ITEMS).
+
+   OPEN ITEMS (477 T508): the drafter's `FOR REVIEW:` line holds what a reviewer can rule - a fact the record states, a figure to
+   re-count, a verdict item it disputes, a reading of the GM's words where they speak; its NOT SETTLED holds only what no
+   reviewer can (the GM's words silent, a genuine fork). Every `spec-fidelity` dispatch of step 2, and step 5's MODE 4 prompt,
+   then ends with ` THE DRAFTER'S OPEN ITEMS (477 T508): rule each before your verdict word, a line RULED <n>: <the ruling, on
+   its ground: the request quoted, the record's page, the figure re-run>, with a CHANGES REQUIRED item where the text must
+   change; NOT RULABLE <n>: <why> only where the request, the record and a re-run leave it open (the GM's words silent, a
+   genuine fork), which alone stops the cycle; an item of yours disputed is withdrawn or held, with its ground. The items: ` and
+   the latest report's `FOR REVIEW:` line verbatim - the prompt carries the rule, so `spec-fidelity.md` holds none of it (at
+   its md-size baseline). A `NOT RULABLE <n>:` line ends the cycle (step 7) after the round's verdict is read. A `RULED` item is the drafter's
+   to apply as any verdict item, in the same round. WHY: on 2026-12-13 486's spec and plan cycles stopped six times (open
+   items, a disputed fact, a figure's re-count, a hook notice), each a fresh dispatch of about 2 to 20 minutes, the session's
+   every ruling a restatement of the record or "carry on".
+   <!-- PROCESS: GUESS -->
+   <!-- open items to the reviewer in the same round, 477 T508: no ident holds which of a drafter's items stop a cycle -->
+
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
    <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
    "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294). REQUEST_AT=<START>: read the request as it stood there (git -C <TREE> show
@@ -106,6 +123,8 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      you saved for its last message>`. The FALLBACK's fresh dispatch: `Feature <FEATURE> in <TREE>: apply this spec-fidelity
      verdict, round <n>, on commit <sha>, to <WHAT>. The diff it judged: git -C <TREE> show <sha>. REQUEST_AT=<START>. The verdict, verbatim:` then
      the reply, waited on without `PRIOR=`. Back to step 2 on its new commit, round n+1.
+   - Any verdict with a `NOT RULABLE <n>:` line: the cycle ends (step 7) with that line, the drafter not sent the verdict.
+   - `FAITHFUL` with a `RULED <n>:` line that asks a change: treat it as `CHANGES REQUIRED` (the bullet above).
    - `FAITHFUL`: `SendMessage` the same `spec-amend`: `spec-fidelity returned FAITHFUL at round <n> on commit <sha>; record it
      (your Review history line) and commit. REQUEST_AT=<START>.`, waited on with `PRIOR=` as above (the FALLBACK's fresh dispatch prefixed `Feature
      <FEATURE> in <TREE>: `). Wait for its report, then step 5 (the plan review).
@@ -117,7 +136,8 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:
    - `plan-delta: no block of <feature>'s plan is owed a review` (a spec-only amendment, as a rule): nothing owed, on to step 6.
    - A refusal (exit 1 or 2): the cycle ends (step 7) with `plan-delta refused: <its first line>`.
-   - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim (the guard passes a
+   - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim, any OPEN ITEMS still
+     standing (step 1) appended, and a `NOT RULABLE` line in its reply ending the cycle as in step 3 (the guard passes a
      MODE 4 review unrouted; never resume a round's reviewer), wait with `cd <TREE> && make wait-reply FORM=plan-review
      OUTPUT=<its output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
      its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). On `CLEAR`, commit the record:
@@ -152,7 +172,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 
 ```
 spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; plan review <CLEAR on <n> block(s)|none owed>; ledger <n> written; <your commit shas (the plan record's, the ledger's, the task line's) or "no commit">; later words <none|request moved since <START>, the next amendment's>
-spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | plan review <BLOCKED: ... | plan-delta refused: ... | still owed: ...>, after FAITHFUL | <the guard refusal or error, a clause>>; last commit <sha>; later words <none|request moved since <START>, the next amendment's>
+spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | NOT RULABLE: <the reviewer's line, verbatim> | plan review <BLOCKED: ... | plan-delta refused: ... | still owed: ...>, after FAITHFUL | <the guard refusal or error, a clause>>; last commit <sha>; later words <none|request moved since <START>, the next amendment's>
 ```
 
 ## What you do NOT do
