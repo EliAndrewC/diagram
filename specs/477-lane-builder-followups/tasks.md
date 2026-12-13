@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T468 [kind: mechanism/tooling] a run list set again before it lands never gets its run-landed line: landed() in rust/gate/crates/lane/src/dispatch/run.rs reads only the standing list (l7r_shared::pool_hold::run::read), so the list of 2026-12-13T04:52:52Z (19 tasks, 17 settled on origin/main by 11:24Z) was replaced at 09:02:53Z and lost its landing, and its refused 477 T450 (07:42:51Z, memory) was dropped from every later list, never briefed again - keep each list's landing owed until its tasks settle, or carry a refused task into the next list (477 T459's record docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md)
       research: rendering
+- [ ] T470 [kind: local/tooling] the lane's runner, retrying the run list (T453), briefs tasks below the scheduling policy's pick while that pick waits on memory, each refused 'departs from the scheduling policy' and each refusal relayed to the session (483 T60, 477 T465, T466 on 2026-12-13 ~12:00Z, T450 the pick held at the memory line) - while the policy's pick waits on memory the runner waits too, quietly, and says one line when memory frees
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
