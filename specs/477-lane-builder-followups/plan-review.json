@@ -3649,6 +3649,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T444 (477 T413's sleep.rs row would pass 03-guards.md's 20,000-byte bar)": {
+   "sha256": "9454f99227c35fa6d3d442c2c1af23c67406c8884c576ea529941fcc0e3d3f63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T444 Approach (checklist part A)": {
+   "sha256": "d10298313e7816533cebb7ddbf53c626275d01b4f26b17ce5025869fdd32adc2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12592,6 +12604,34 @@
      "summary": "Order: after 477 T411 (md-size at the hand-in), before 477 T416 (runner-dispatched builders); budget one landing.",
      "class": "within",
      "why": "This only schedules the work and changes none of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T444 (477 T413's sleep.rs row would pass 03-guards.md's 20,000-byte bar)",
+    "### T444 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T444-1",
+     "summary": "Add 477 T413's builder_confine_hooks/sleep.rs row to rust/guard/guide/06-guards-more.md (the part 477 T451 already split off 03-guards.md by 481 plan D1's whole-line rule) rather than splitting 03-guards.md again; 03-guards.md unchanged.",
+     "class": "within",
+     "why": "The task line asks to split the part by whole lines (481 D1) and add the row; the split it asks for already exists (T451's 06-guards-more.md, made by the same D1 rule, new rows going to the next part). Putting the row there meets the task's whole goal - the row present and every part under the 20,000-byte bar - with nothing the task asked for left undone."
+    },
+    {
+     "id": "T444-2",
+     "summary": "Name the sleep.rs row in rust/guard/CLAUDE.md's index row for 06-guards-more.md.",
+     "class": "within",
+     "why": "Serves the goal the block states: a reader of the guide finds the row by the index; a pointer to the added row, not new scope."
+    },
+    {
+     "id": "T444-3",
+     "summary": "Exits and done-measure: grep finds the row in 06-guards-more.md and wc -c keeps every part under 20,000 bytes; a claim it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "A check that only fails when the requested row is absent or the bar is passed - enforcement of what the task asks, not added behavior."
     }
    ]
   }
