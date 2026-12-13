@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T438 [kind: mechanism/tooling] a run list at run-dispatch=runner whose runner idled out (LANE_IDLE_S, 3600 s, no hand-in and no run builder) is not taken again when a tree is freed by make builder-tree-release by hand, the one release with no hand-in left after 477 T420 (make pool-run and builder-done ALREADY_BUILT= start it): start the runner from builder-tree-release where the knob is runner and a run list stands, or hold the idle clock while the run list has an unsettled task (rust/gate/crates/lane/src/runner.rs work, rust/gate/crates/lane/src/dispatch/run.rs after_verb)
       research: rendering
+- [ ] T439 [kind: local/tooling] the status line's '4 / 2 builders active' reads as nonsense (the GM, 2026-12-12: 'doesn't make any sense'): X is the builder count after the memory sampler lowered it (2 of the recorded count), while Y counts every live builder - those started before the count dropped and the lane's repairs, which the count lets past - so Y can exceed X; show it plainly, e.g. '4 builders active (limit 2, lowered for memory)' or '4 active · limit 2 (memory)', rust/gate/crates/lane/src/segment.rs (477 T417)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
