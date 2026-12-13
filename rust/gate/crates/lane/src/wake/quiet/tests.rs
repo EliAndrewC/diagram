@@ -273,3 +273,44 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     log::append(&common, "2026-12-13T00:00:00Z", crate::moves::MOVE, &mv).unwrap();
     assert!(alive(&common, &proc));
 }
+
+/// RED FIRST (477 T486): a repair's builder the runner started - a batch's fix-up, the correctness tier's repair - is the lane at
+/// work while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
+#[test]
+fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
+    let t = TempDir::new("lane-wake-quiet-repair");
+    let common = t.path().join(".git");
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&common).unwrap();
+    let live = |pid: u32, marker: &str| {
+        let d = proc.join(pid.to_string());
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("stat"), format!("{pid} (claude) S 1")).unwrap();
+        std::fs::write(d.join("environ"), format!("L7R_LANE_AGENT={marker}\0")).unwrap();
+    };
+    let at = |event: &str, fields: Value| {
+        log::append(&common, "2026-12-13T10:00:00Z", event, &fields).unwrap();
+    };
+    // a batch awaiting its fix-up, its builder started
+    at("batch", json!({"batch": "lane-9", "changes": ["a"]}));
+    at(
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": "b", "ref": "refs/l7r/batch/lane-9"}),
+    );
+    at(
+        "owed",
+        json!({"batch": "lane-9", "repair": "r7", "line": "brief it", "moved": true, "pid": 4242, "agent_log": "/a/9.log", "builder": "/pool/b1"}),
+    );
+    assert!(!alive(&common, &proc));
+    live(4242, "lane-9");
+    assert!(alive(&common, &proc));
+    std::fs::remove_dir_all(proc.join("4242")).unwrap();
+    // the correctness tier's repair builder, by its own marker
+    at(
+        "owed",
+        json!({"tier": "check", "id": "check-9", "repair": "r8", "line": "red", "moved": true, "pid": 4343, "agent": "check-9-r8", "builder": "/pool/b2"}),
+    );
+    assert!(!alive(&common, &proc));
+    live(4343, "check-9-r8");
+    assert!(alive(&common, &proc));
+}

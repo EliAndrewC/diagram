@@ -10,8 +10,8 @@
 //!   later of the tier's last snapshot and the oldest waiting change's commit time (the heartbeat's reading of 468 T145: a change
 //!   carried keeps the time it was made, so an old one reads older - a wake early, never one missed). Its line names the oldest wait
 //!   and why the tier stands, read from the tier's own lines since that snapshot: its runner not running, a snapshot unfinished or
-//!   ended red, a cut that waits on a repair, a repair it owes, its runner's restarts. Said once a ceiling the freeze lasts, keyed as
-//!   the heartbeat's is by `develop`'s tip, the clock's start and the ceiling's count ([`FROZEN`]).
+//!   ended red, a cut that waits on a repair, a repair it owes, its runner's restarts. Said once a ceiling the freeze lasts, keyed by
+//!   the clock's start and the ceiling's count ([`FROZEN`]; not `develop`'s tip, which a filing moves, 477 T486).
 //! - A REPAIR NO BUILDER HOLDS ([`unheld`]): an open repair entry no pool tree holds and the lane's runner does not own, filed
 //!   [`UNHELD_S`] or more ago, with why `make builder-next` passes it over (or `ready` where it does not). Said once a repair: a repair
 //!   set aside on purpose would otherwise wake the session each ceiling, and the GM's question is the one wake ([`UNHELD`]). The
@@ -46,7 +46,8 @@ pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
 /// waits its [`UNHELD_S`] anyway, so a minute more is nothing.
 /// PROCESS: GUESS
 pub const ASK_S: f64 = 60.0;
-/// The `why` of the frozen tier's `owed` line, the key - with `develop`, `since` and `period` - of "said once a ceiling".
+/// The `why` of the frozen tier's `owed` line, the key - with `since` and `period` - of "said once a ceiling" (477 T486: not
+/// `develop`, which a spec-only filing moves under one freeze - its 30-minute ceiling of 2026-12-13 14:04Z was said four times).
 pub const FROZEN: &str = "frozen";
 /// What an unheld repair `make builder-next` would offer is said to wait on.
 pub const READY: &str = "ready: no builder briefed for it";
@@ -233,7 +234,6 @@ pub fn frozen(
     let said = full.iter().any(|l| {
         l["event"] == "owed"
             && l["why"] == FROZEN
-            && l["develop"] == develop
             && l["period"] == period
             && l["since"].as_f64() == Some(since)
     });

@@ -12,11 +12,12 @@
 //! a wake to hand the freed tree its next task (each wake re-reading the session, feature 383 R20: median ~405k tokens).
 //!
 //! THE COORDINATOR IS WOKEN ONLY FOR WHAT IT OWES ([`ended`], [`landed`]): a run builder's end is read from its report file (the
-//! block's REPORT line, [`report_of`]) - handed in (or stopped before building) with `FOR THE SESSION: nothing owed` writes an
-//! `owed` line [`INFO`] (no wake; summed up at the next); anything else - a FOR THE SESSION item, no hand-in, no report - an
-//! `owed` line that wakes, naming the report or the output. A brief refused, or a builder that did not start, wakes once under
-//! that run list and is TRIED AGAIN (477 T453, below; [`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on
-//! `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`; every list seen, set again since or not, 477 T468). A withdrawn task counts as settled: `make
+//! block's REPORT line, [`report_of`]) - handed in (or stopped before building) with `FOR THE SESSION: nothing owed`, `none` or
+//! the heading blank with no item under it (477 T486) writes an `owed` line [`INFO`] (no wake; summed up at the next); anything
+//! else - a FOR THE SESSION item, no hand-in, no report - an `owed` line that wakes, naming the report or the output, a blank
+//! heading's items read from the lines under it. A brief refused, or a builder that did not start, is written [`INFO`] once under
+//! that run list (477 T486: the GM's RN-191 - it owes the session nothing, the runner trying it again) and is TRIED AGAIN (477
+//! T453, below; [`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`; every list seen, set again since or not, 477 T468). A withdrawn task counts as settled: `make
 //! task-withdraw` ticks its box, ` Withdrawn <date>: <why>` appended (the task crate's `task_withdraw.rs`).
 //! The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
 //! that task over as in flight. And the session is not offered the runner's picks (477 T419): while this runner lives, `make
@@ -177,7 +178,7 @@ pub fn marker(name: &str) -> String {
 #[must_use]
 pub fn prompt(block: &str, name: &str) -> String {
     format!(
-        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION line wakes the coordinator unless it is `nothing owed`, as does an end with nothing handed in or no report.\n",
+        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION field wakes the coordinator unless it is `nothing owed` or `none`, as does an end with nothing handed in or no report.\n",
         block.trim_end()
     )
 }
@@ -221,9 +222,10 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
 
 /// THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
 /// started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
-/// under, after one waking `owed` line where it is the task's first under that run list (477 T453: tried again, it wakes no one
-/// again). `env` names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no
-/// program named (`super::program`). The lines written.
+/// under, after one `owed` line where it is the task's first under that run list (477 T453: tried again, it writes no other) -
+/// written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
+/// names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no program named (`super::program`).
+/// The lines written.
 #[must_use]
 pub fn next(
     common: &Path,
@@ -246,7 +248,7 @@ pub fn next(
                 .unwrap_or_default();
         }
         let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
-        let owed = json!({"why": WHY, "task": name, "line": line});
+        let owed = json!({"why": WHY, "task": name, "line": line, INFO: true});
         said(common, now, &owed, &mv)
     };
     let (block, tree) = match brief_as(common, env, &cmd, None) {
@@ -297,28 +299,58 @@ fn lives(proc: &Path, d: &Value) -> bool {
 }
 
 /// What a run builder's report `text` owes the session: none where its STATE says it handed in (or stopped before building) and its
-/// FOR THE SESSION line is `nothing owed`; else that line, or what is missing.
+/// FOR THE SESSION field says nothing - `nothing owed`, `none`, or a blank heading with no item under it (477 T486); else its items
+/// ([`session_of`]), or what is missing.
 #[must_use]
 pub fn owes(text: Option<&str>) -> Option<String> {
     let Some(text) = text else {
         return Some("it wrote no report".to_owned());
     };
-    let line = |head: &str| {
-        text.lines()
-            .map(str::trim)
-            .find_map(|l| l.strip_prefix(head).map(str::trim))
-    };
-    let state = line("STATE:").unwrap_or_default();
-    let session = line("FOR THE SESSION:");
+    let state = text
+        .lines()
+        .map(str::trim)
+        .find_map(|l| l.strip_prefix("STATE:").map(str::trim))
+        .unwrap_or_default();
+    let session = session_of(text);
     let handed = state.contains("handed in") || state.contains("stopped before building");
-    match session {
-        Some(s) if handed && s.starts_with("nothing owed") => None,
+    let nothing = |s: &str| s.starts_with("nothing owed") || s.trim_end_matches('.') == "none";
+    match session.as_deref() {
+        Some(s) if handed && nothing(s) => None,
         Some(s) if handed => Some(format!("FOR THE SESSION: {s}")),
         Some(s) => Some(format!("STATE: {state} - FOR THE SESSION: {s}")),
         None => Some(format!(
             "its report has no FOR THE SESSION line (STATE: {state})"
         )),
     }
+}
+
+/// The FOR THE SESSION field of report `text`, none where it has no such heading: the heading's own words, or where it stands blank
+/// the lines under it (a leading `- ` or `* ` cut), up to a blank line past them or the next field's heading (`CANDIDATES:`), joined
+/// by ` | ` - `none` where there are none. WHY (477 T486): 9 of the trial's 11 waking ends of 2026-12-13 bulleted their items under a
+/// blank heading, and the wake's line read `FOR THE SESSION:` with nothing after it (`477-t459-run-list-wakes`).
+fn session_of(text: &str) -> Option<String> {
+    let mut lines = text.lines().map(str::trim);
+    let own = lines
+        .find_map(|l| l.strip_prefix("FOR THE SESSION:"))?
+        .trim();
+    if !own.is_empty() {
+        return Some(own.to_owned());
+    }
+    let heading = |l: &str| {
+        l.split_once(':').is_some_and(|(h, _)| {
+            !h.is_empty() && h.chars().all(|c| c.is_ascii_uppercase() || c == ' ')
+        })
+    };
+    let items: Vec<&str> = lines
+        .skip_while(|l| l.is_empty())
+        .take_while(|l| !l.is_empty() && !heading(l))
+        .map(|l| l.trim_start_matches(['-', '*']).trim())
+        .collect();
+    Some(if items.is_empty() {
+        "none".to_owned()
+    } else {
+        items.join(" | ")
+    })
 }
 
 /// THE END (the module's doc): each run-list builder the runner started whose process no longer lives (`proc`), read from its

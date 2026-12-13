@@ -54,6 +54,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T491 [kind: local/tooling] a per-task revert repair's tree was handed out at develop's tip, not staging's, and without the eject applied as its brief said (r498, 477 T464, 2026-12-13): its builder re-based on staging by hand (NO_BRANCH_OK) and the hand-in then suggested make carry of a develop commit, which would have been wrong - a revert repair's tree starts at staging's tip with the eject applied, and the hand-in's carry ask names only staging commits
       research: rendering
+- [ ] T490 [kind: local/tooling] measure 477 T486's after-reading: the coordinator's wakes per task ticked on origin/main over a run-list window after T486 lands and the runner and lane wait restart on it, by T459's method (docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh), against T459's 1.5 (06:09Z-11:24Z 2026-12-13) and T486's replay (13 of 71 waking owed lines, 18%, would write no wake; docs/records/measurements/2026-12-13/477-t486-owed-wakes/results.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

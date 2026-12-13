@@ -27,3 +27,12 @@ builder-brief` a refused task a minute while its cause stands; weighed against 4
 and 483 T59's list set again three times (10:43Z, 10:46Z, 10:51Z) to retry it, observed 2026-12-13, method: the lane log's
 `run-refused` lines. Falsifier: a refused task whose cause cleared not briefed again within a minute, or the session woken more than
 once a task and list for its refusals.
+
+477 T486 (2026-12-13, the GM's RN-191): `make lane-wait` wakes only for what it owes. A refused run-list brief is written `info`
+(the runner retries it, T453), so its first refusal no longer wakes; an end whose FOR THE SESSION is `none`, or a blank heading
+with no item under it, owes nothing, and a blank heading's items are read from the lines under it; the frozen tier's ceiling is
+keyed without `develop`'s tip; a stall line is held while a repair builder the runner started lives (its pid). Replayed over the
+lane log's 06:09:37Z-14:43:37Z (docs/records/measurements/2026-12-13/477-t486-owed-wakes/results.md, `jq`): 13 of the window's 71
+waking lines (18%) write no wake under these rules. Left for more data: the after-reading in wakes per task on origin/main is
+477 T490's, once this runs live. Falsifier: T490's reading at or above T459's 1.5, or a wake the session owed missed (a refusal
+whose cause never clears, the runner's retries aside).

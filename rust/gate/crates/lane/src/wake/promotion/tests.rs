@@ -337,3 +337,24 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     let ids: Vec<&str> = found.iter().map(|(r, _)| r.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");
 }
+
+/// RED FIRST (477 T486): a ceiling said is not said again because `develop` moved under it by a filing - at 14:04Z to 14:35Z on
+/// 2026-12-13 the 30-minute ceiling of one freeze (`since` 1797168885) was written four times, once each develop's spec-only
+/// filings moved its tip (`l7r-lane/lane.jsonl`'s `frozen` lines).
+#[test]
+fn a_ceiling_said_is_not_said_again_when_develop_moves_by_a_filing() {
+    let c = [change(&"a".repeat(40), 0.0)];
+    let mut said = frozen(&[], &"d".repeat(40), &c, true, 4000.0, 1800.0).unwrap();
+    said["event"] = json!("owed");
+    assert!(frozen(
+        std::slice::from_ref(&said),
+        &"e".repeat(40),
+        &c,
+        true,
+        4000.0,
+        1800.0
+    )
+    .is_none());
+    // the next ceiling of the same freeze is said
+    assert!(frozen(&[said], &"e".repeat(40), &c, true, 5500.0, 1800.0).is_some());
+}

@@ -4097,6 +4097,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T486 (the GM's RN-191: roughly a third of the night's lane-wait wakes of 2026-12-13 owed the session anything)": {
+   "sha256": "ad3a1be9269f5d66e09cbc9ce5087a7466258ea8c2e68f993368d345b3b482e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T486 Approach (checklist part A)": {
+   "sha256": "40c7dbe6ce847d12138ee03f1bcef357d086b4f48c7a71b1f2bbcc0bf1f751e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -14429,6 +14441,138 @@
      "summary": "'every lane repair it owns' read as the repairs the run keeps (confine): with no run list standing the runner briefs nothing and a repair stays the session's; an off-list repair stays passed over for both as before (OFF); with no runner or at session every offer as before",
      "class": "within",
      "why": "The task line bounds the clause by 'it owns' and 'at run-dispatch=runner', and ties it to 'as T419 does the run list's picks': at run-dispatch=runner the runner owns the standing run list and nothing else (T416), so no-list repairs were never its own. The off-list and no-runner behavior is left exactly as it was, not changed. The observed case (lane-446's eject repairs of run work, named e.g. 477 T455 (repair r492)) falls inside this reading, so the fix reaches the incident."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T486 (the GM's RN-191: roughly a third of the night's lane-wait wakes of 2026-12-13 owed the session anything)",
+    "### T486 Approach (checklist part A)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T486-held-repair-mute",
+     "summary": "A stall line (heartbeat, frozen) is held while any pool tree holds an open repair, the hold read from the tree and not from its builder's process, so a tree whose builder died mutes the stall line until the tree is freed (Found and left, second item: 'A DECISION, the easier route').",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line mutes a stall alarm only 'while something alive is working it (a running check, a held repair)'; a hold whose builder is dead is not something alive working it, so the plan mutes more than was asked and narrows when the session is woken. The GM's own purpose (2026-12-12, what catches a stopped coordinator; 2026-12-11, idle for hours with work owed) is that a stuck system with nothing alive wakes the session - this carve-out produces exactly that silence, unbounded ('until the tree is freed', with nothing named that frees it or wakes on the dead holder). The stated reason, 'the easier route', is implementation cost, not impossibility; 'a hand-briefed builder has no pid the lane knows' covers hand-briefed builders only while the rule also covers lane-briefed ones whose pid the lane does know; one argument is stretched over heartbeat and frozen lines and over any open repair on any pool tree, not a repair working that stall; 'no wrong outcome seen' is asserted, not measured. To pass: hold the stall line only while the holder is known alive (the pid where the lane has one, a liveness signal for a hand-briefed builder), or keep the line waking when the hold's builder is not known alive, or name the mechanism that wakes the session or frees the tree when a repair's builder dies (then the mute is bounded and the decision is within)."
+    },
+    {
+     "id": "T486-refused-brief-first",
+     "summary": "A refused run-list brief: the first under a list is written info and the runner retries it (477 T453); a later refusal still wakes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for no line for a refused run-list brief; the plan mutes only the first. The GM's own words (2026-12-12 routine wakes: wake only for what the session needs; stopped-coordinator: wake when nothing is happening and the system is stuck) imply the carve-out: once the runner's own retry has also been refused, nothing alive is working that brief and the session owes it. It wakes for less than before, never more."
+    },
+    {
+     "id": "T486-none-or-empty-end",
+     "summary": "A run-list end whose FOR THE SESSION is 'none' or a blank heading with nothing under it owes nothing.",
+     "class": "within",
+     "why": "Exactly the task line's 'no line for a run-list builder ending with nothing owed or a blank FOR THE SESSION', serving the GM's 2026-12-12 routine-wakes request."
+    },
+    {
+     "id": "T486-blank-heading-items",
+     "summary": "A blank FOR THE SESSION heading with bulleted items under it is read as those items (session_of) and still wakes, naming them.",
+     "class": "within",
+     "why": "Items under the heading are the field's content, so the field is not blank but a real item, which the task line keeps waking; naming them in the wake only spares a report read."
+    },
+    {
+     "id": "T486-frozen-key",
+     "summary": "The frozen tier's line keyed by since and period alone, not develop's tip, so spec-only filings no longer repeat one ceiling.",
+     "class": "within",
+     "why": "Removes repeats of a line already written (5 of 9 frozen lines repeats); each new period under a freeze still has its own key and still writes once. Fewer pointless wakes, no new mute of a distinct event."
+    },
+    {
+     "id": "T486-kept-waking",
+     "summary": "Kept waking: a repair or arbiter trigger the runner does not take, a runner stopped on an error, a tick a promotion could not make (promotion-tick, owed-tick), an end with a real item, the run list's landing once per branch.",
+     "class": "within",
+     "why": "Matches the task line's list and the GM's 2026-12-12 'notified when they have all landed on develop or when they have all landed on main'. Aside: the replay silences 13 of 71 waking lines (18%) against 'roughly a third owed anything'; the block gives no per-class count of the 58 left, which T490's after-reading should show."
+    },
+    {
+     "id": "T486-after-reading-T490",
+     "summary": "The before figure is T459's 1.5 wakes per task; the after-reading in wakes per landed task is left to T490, measurable only once this runs live.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for before and after. An after-reading of live wakes per landed task cannot be taken before the change runs live (physically impossible inside this task), and it is carried by a named task ordered after this one, not dropped."
+    },
+    {
+     "id": "T486-spec-lint-cleanup",
+     "summary": "Removes the duplicate plan/57-t473-to-t476.md (identical to 57-t473-to-t477.md's first 92 lines) and its plan.md line, and cuts an unfilled template stub; the two removed T461 blocks are that unfilled template.",
+     "class": "within",
+     "why": "Fixes a spec-lint red on the base; the earlier text of both removed blocks is the empty template with no decision in it, so nothing of meaning is dropped. Note: the Found-and-left item calls the cut stub 'an unfilled T477 stub ... in plan/58-t477.md', while the bundle's removed blocks are headed T461; the wording should name what was cut."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T486 (the GM's RN-191: roughly a third of the night's lane-wait wakes of 2026-12-13 owed the session anything)",
+    "### T486 Approach (checklist part A)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T486-held-repair-by-pid",
+     "summary": "A stall line (heartbeat, frozen) is held only while a repair builder the runner started is alive, read by its pid and marker under /proc (a batch's fix-up, the correctness tier's repair); a pool tree's hold alone is not read as alive, so a repair builder the session briefed by hand (no pid the lane knows) leaves the stall line waking.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The residue is this: a repair builder the session briefed by hand may be alive while the stall line still wakes. It brushes against the GM's 2026-12-12 'we don't want to have you get woken up for a thing that you had already begun to do'. But the same messages give the check's purpose as catching a stopped coordinator ('I could have left and then been waiting for another 16 hours'), with a wake only 'when the proper conditions are met'. A silence based on a hold that nothing can confirm is alive is the silence round 1 blocked: a dead holder mutes the alarm and nothing ends it, which defeats that purpose. The residue fails the other way, toward a wake the session can answer (it briefed that builder itself), never toward a stall going uncaught. Applying the silence literally to an unverifiable hold would defeat the request's stated purpose, so the narrower silence is legitimate. 'The lane does not know a hand-briefed builder's pid' is the plan's own assertion; the bundle neither shows nor measures it, but the ruling does not rest on it, because the hold alone was already shown to be unsafe. This answers round 1's NOT LEGITIMATE T486-held-repair-mute: the fourth bullet now reads liveness by pid and /proc marker only for builders the runner started, and the second 'Found and left' item was rewritten to match."
+    },
+    {
+     "id": "T486-refused-brief-first",
+     "summary": "A refused run-list brief: the first under a list is written info and the runner retries it itself (477 T453); a later refusal still wakes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling. The GM's 2026-12-12 rule is to wake only 'when the proper conditions are met', not for routine events. A first refusal that the runner retries owes the session nothing. A refusal the retry did not clear is a stuck run, the 'stopped coordinator' class the same messages ask to be caught."
+    },
+    {
+     "id": "T486-end-none-or-blank",
+     "summary": "A run-list end whose FOR THE SESSION is 'none' or a blank heading with nothing under it owes nothing; a blank heading's bulleted items are read from the lines under it and named in the wake.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-12 routine-wakes message ('most of the time, that doesn't really seem to accomplish anything'): an end with nothing owed no longer wakes. A blank heading's bulleted items are read so that a real item still wakes and names what it is. All 17 of the window's blank headings held items. (The plan names the task line as this rule's source.)"
+    },
+    {
+     "id": "T486-frozen-key",
+     "summary": "The frozen tier's line is keyed by since and period alone, not develop's tip, so one freeze's ceiling is written once rather than once per spec-only filing.",
+     "class": "within",
+     "why": "Removes repeat wakes for one unchanged freeze, which is the GM's 2026-12-12 'doesn't wake you every time'. The frozen alarm still fires once per ceiling, so the stopped-coordinator purpose is kept."
+    },
+    {
+     "id": "T486-kept-waking",
+     "summary": "Kept waking: a repair or arbiter trigger the runner does not take, the runner stopped on an error, a tick a promotion could not make (promotion-tick, owed-tick), an end with a real item, and the run list's landing once a branch.",
+     "class": "within",
+     "why": "Matches the GM's 2026-12-12 words: notify 'when they have all landed on develop or when they have all landed on main', plus the stop-catching conditions from 'what catches a stopped coordinator' (a trigger the runner does not take, a runner stopped on an error, a tick that could not be made). It is also the task line's list, item for item."
+    },
+    {
+     "id": "T486-after-reading-T490",
+     "summary": "The before figure is T459's 1.5 wakes per task and the replay (13 of 71 waking lines write no wake); the after-reading in wakes per landed task on origin/main is left to T490, measurable only once this runs live.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling. The GM asked for measurement ('what percentage of the time that you were awoken, was it correct', 2026-12-12). This task's own landing cannot satisfy that, because the after-reading needs the rules running live over landed tasks. It is handed to T490, not dropped, and the replay gives the before figure and the predicted effect."
+    },
+    {
+     "id": "T486-exits",
+     "summary": "Green: the four rules' tests red on the old code and green after, the crate's tests green; Red: recorded, set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests that only fail when the requested behavior is absent: enforcement of the request."
+    },
+    {
+     "id": "T486-spec-lint-repair",
+     "summary": "Found and left: the duplicate plan/57-t473-to-t476.md removed and its plan.md line dropped, an unfilled stub cut from 57-t473-to-t477.md; the T453 repair r493 section archived by make task-add's roll-over.",
+     "class": "within",
+     "why": "Housekeeping of the feature's own plan files that the push-checks refuse; it changes no requested behavior and drops no decision (the removed file is an identical copy; the stub is unfilled template)."
+    },
+    {
+     "id": "T461-stub-removed",
+     "summary": "The two removed blocks headed T461 are the unfilled plan template (placeholders only) with no approach, figure or decision.",
+     "class": "within",
+     "why": "Judged from their earlier text: pure template placeholders, so removing them removes no decision and narrows nothing asked."
     }
    ]
   }

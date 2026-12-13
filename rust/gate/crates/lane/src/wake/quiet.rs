@@ -4,15 +4,16 @@
 //! says the list's end itself (`crate::dispatch::run`), so `make lane-wait` ends only for what the session owes or asked for:
 //!
 //! - (a) A REPAIR OR QUESTION OWED THE SESSION: every `owed` line but the two kinds below wakes it as ever - a run-list builder's
-//!   end that owes or a brief refused (`run`), a dead runner (`runner`), the runner's own `stopped` line, a tick the lane could not
-//!   make, a first pass's refusal that filed nothing, a batch silent past its bound (`stalled`) and the runner declining to form a
-//!   batch past its bound (`declines`), each whether a runner lives or not - a live runner that makes no progress is no work; and,
-//!   outside the log, an owed item come due and the runner stopped on an error (`super::wait`).
+//!   end that owes (`run`; a brief refused and an end owing nothing are written `info` since 477 T486), a dead runner
+//!   (`runner`), the runner's own `stopped` line, a tick the lane could not make, a first pass's refusal that filed nothing, a batch
+//!   silent past its bound (`stalled`) and the runner declining to form a batch past its bound (`declines`), each whether a
+//!   runner lives or not - a live runner that makes no progress is no work; and, outside the log, an owed item come due and the
+//!   runner stopped on an error (`super::wait`).
 //! - (b), (c) THE RUN LIST WHOLLY ON `develop`, THEN ON `origin/main`: the runner's `run-landed` lines, `why` `run`.
 //! - (d) A STALL PAST A CEILING WITH NOTHING ALIVE WORKING IT: an `owed` line whose `why` is in [`STALLS`] (the heartbeat's 60
 //!   minutes, the correctness tier frozen) is held while [`Quiet::alive`] says a runner of
-//!   either tier lives or a run-list builder is in flight, read again every poll, so one written while the lane worked wakes the
-//!   moment nothing does.
+//!   either tier lives, a run-list builder is in flight or a repair builder the runner started lives (477 T486), read again every poll,
+//!   so one written while the lane worked wakes the moment nothing does.
 //!
 //! HELD, never waking on its own: a line naming the one `repair` it filed or appended to ([`builders`]: a fix-up started, its
 //! appended reds, the correctness tier's red or take of main filed as a repair) - work a builder takes, the runner's or the tier's,
@@ -74,13 +75,21 @@ pub fn on(common: &Path) -> bool {
     l7r_shared::tiers::run_dispatches(common) && l7r_shared::pool_hold::run::read(common).is_some()
 }
 
-/// Whether anything alive works the lane of `common`: the lane's runner, the correctness tier's, or a run-list builder the runner
-/// started (`proc`, the `/proc` read).
+/// Whether anything alive works the lane of `common`: the lane's runner, the correctness tier's, a run-list builder the runner
+/// started, or a repair's builder the runner started - a batch's fix-up or the correctness tier's repair (`proc`, the `/proc` read
+/// of each by its pid and marker).
+///
+/// WHY the repair builders (477 T486, the GM's RN-191: no stall alarm "while something alive is working it (a running check, a held
+/// repair)"): a builder at work on a repair is work under way, its runner's liveness aside. Only a builder whose process the lane
+/// knows counts: a pool tree's hold alone is no sign of life (a holder that died would mute the alarm until its tree is freed, the
+/// plan review of T486), so a repair builder the session briefed by hand - no pid the lane knows - leaves the alarm waking.
 #[must_use]
 pub fn alive(common: &Path, proc: &Path) -> bool {
     crate::runner::held(common)
         || (promotion::tier_alive_of(common))()
         || crate::dispatch::run::in_flight(common, proc)
+        || crate::dispatch::builder::running(common, proc)
+        || crate::dispatch::builder::tier::running(common, proc)
 }
 
 #[cfg(test)]

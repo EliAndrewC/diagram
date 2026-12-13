@@ -551,20 +551,39 @@ fn nothing_arrived(common: &Path, lines: &[Value], id: &str) -> bool {
 /// and is moved), whose process no longer lives ([`agent::lives`], `proc`) and whose ref holds nothing yet.
 #[must_use]
 pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
-    let lane = log::read(common);
-    log::batches(&lane)
+    started_fixups(common)
+        .into_iter()
+        .filter(|(b, x)| !agent::lives(proc, x[PID].as_u64().unwrap_or(0), &b.id))
+        .filter(|(b, _)| nothing_arrived(common, &b.lines, &b.id))
+        .map(|(_, x)| x)
+        .collect()
+}
+
+/// Whether a fix-up builder the runner started still runs (`proc`, by its pid and marker): the repair a quiet wait reads as work
+/// under way (477 T486, `wake::quiet::alive`).
+#[must_use]
+pub fn running(common: &Path, proc: &Path) -> bool {
+    started_fixups(common)
+        .iter()
+        .any(|(b, x)| agent::lives(proc, x[PID].as_u64().unwrap_or(0), &b.id))
+}
+
+/// Each open batch awaiting its fix-up whose builder the runner started, with that builder's line: the batch's last `owed` line
+/// that owes something, moved and naming a [`FIELD`].
+fn started_fixups(common: &Path) -> Vec<(log::Batch, Value)> {
+    log::batches(&log::read(common))
         .into_iter()
         .filter(|b| b.open() && b.state == BatchState::Fixing)
         .filter_map(|b| {
-            b.lines
+            let line = b
+                .lines
                 .iter()
                 .rev()
                 // a line that owes nothing (`INFO`, the fix-up ceiling's builder at work, 468 T261) is passed over
                 .find(|x| x["event"] == "owed" && x[l7r_shared::lane_wake::INFO] != true)
                 .filter(|x| x[MOVED] == true && x[FIELD].is_string())
-                .filter(|x| !agent::lives(proc, x[PID].as_u64().unwrap_or(0), &b.id))
-                .filter(|_| nothing_arrived(common, &b.lines, &b.id))
-                .cloned()
+                .cloned()?;
+            Some((b, line))
         })
         .collect()
 }
