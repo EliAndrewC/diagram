@@ -150,6 +150,8 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
                 },
             )
         }
+        // GUARD_EDIT_OK: 477 T488 - adding an operation: the coordinator's watchdog run at session start, an asyncRewake entry
+        Some("--watchdog-start") => guards::pool_idle_hooks::autostart::cli(stdin),
         // the status probe (451 T193): each builder of an open task working or stalled, by the idle check's own reading
         Some("--builder-status") => {
             let transcript = std::path::Path::new(args.get(1).map_or("", String::as_str));
@@ -180,7 +182,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("messages") => suite_tools::messages::cli(&args[1..]),
         Some(event) => decide(event, stdin, all),
         None => say(
-            "l7r-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
+            "l7r-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
             1,
         ),
     }

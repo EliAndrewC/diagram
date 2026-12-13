@@ -4145,6 +4145,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T488 (owed #251: make watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z)": {
+   "sha256": "6d88a2613238c8e00d94bdb9e2145218520fa353c2a5124337b7a06d20603353",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T488 Approach (checklist part A)": {
+   "sha256": "5bd703aa239ed2781a661bfa6c67fd2e6534f6791065d943ed77e9f8ee16f327",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
