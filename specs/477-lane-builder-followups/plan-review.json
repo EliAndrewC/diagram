@@ -3550,6 +3550,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T421 (477 T416's run-dispatch knob measured after the GM set it to runner, 2026-12-13T03:48:44Z)": {
+   "sha256": "aed4d6fda074dc47e0bdaef839dc087c81352402d71b67664b787785b467f7e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T421 Approach (checklist part A)": {
+   "sha256": "59d88282cfadec893c794822099bd9c5ae8a3c9269d7edcdf218b29a53cd6748",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12223,6 +12235,53 @@
      "summary": "After 477 T416/T419/T420, before T421, which measures the coordinator's wakes per landed task before and after.",
      "class": "within",
      "why": "The task line asks for the before/after measurement and names T421 for it; the 38-line count is a one-shot labeled observation, not a substitute."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T421 (477 T416's run-dispatch knob measured after the GM set it to runner, 2026-12-13T03:48:44Z)",
+    "### T421 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T421-D1 method",
+     "summary": "A read-only measurement by T416's method (the transcript's non-tool-result user entries classified by kind, beside ticked commits and the lane log's run-* moves), with the 2026-12-12 baseline reproduced before the trial is read; no source changed.",
+     "class": "within",
+     "why": "This is the measure-then-compare the GM asked for on process settings (2026-12-09: 'we measure how it goes after a couple of days or some number of tasks, and then we measure again much later'), applied to the routine-wakes change he raised on 2026-12-12. Using the baseline's own method is what makes the two windows comparable."
+    },
+    {
+     "id": "T421-D2 per-task figure deferred to T459",
+     "summary": "The task line's headline figure, wakes per task ticked on origin/main under the runner, is not reported. T421 records interim per-hour and lane-log figures and files the remainder as T459, which runs after T458 and T460.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The figure cannot be measured yet. All 14 of the trial's main ticks came from lane-436, which was handed in before the knob was set, and the lane carrying the run list's first hand-ins (lane-437) has not reached main. A figure taken now would credit the runner with ticks it did not dispatch, which defeats the measurement's purpose. The GM's own framing of these measurements (2026-12-09) is staged: after some number of tasks, then much later. The remainder is filed and ordered (T459), not dropped."
+    },
+    {
+     "id": "T421-D3 knob kept at runner",
+     "summary": "Left for more data: run-dispatch stays 'runner', recorded in docs/process/audits/run-dispatch.md naming the results.md record.",
+     "class": "within",
+     "why": "The GM set the knob. Keeping it while the trial accumulates data preserves his setting and does not change it. Recording the interim reading in an audit entry is the record this measurement exists to produce."
+    },
+    {
+     "id": "T421-D4 T451 report_of defect filed as T460",
+     "summary": "The waking owed line drops the report's bulleted items. The defect is not fixed in this measurement task; it is filed as T460 to land before T459.",
+     "class": "within",
+     "why": "The defect is not left unfixed. It is filed and ordered ahead of the dependent step (T459), so it is fixed before the measurement's remainder is taken, which is what fix-as-we-go asks. A read-only measurement task that changes no source is not a place to fix it."
+    },
+    {
+     "id": "T421-D5 analysis scripted as T458",
+     "summary": "The repeated analysis (T459, T446's before-and-after) is filed as a script task, T458, to land before T459.",
+     "class": "within",
+     "why": "It serves the repeated measurement the GM asked for (measure, then measure again later) and adds no new behavior or scope beyond repeating the same reading."
+    },
+    {
+     "id": "T421-D6 order",
+     "summary": "Runs after T416, T419 and T420, beside T446 (lane-wait quiet mode, which reads these figures) and before T459.",
+     "class": "within",
+     "why": "Sequencing only; it narrows nothing that was asked."
     }
    ]
   }

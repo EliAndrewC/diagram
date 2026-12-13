@@ -68,6 +68,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T457 [kind: local/tooling] make builder-done commits the tree whole, so a builder's own output redirected under the tree (483 T54, 2fd9ab81de: an empty scratchpad/483-t54-done.log) lands in the repository - refuse or leave out new files under scratchpad/ and other untracked scratch paths at the hand-in, naming them; and remove scratchpad/483-t54-done.log from the tree (2026-12-13)
       research: rendering
+- [ ] T458 [kind: local/tooling] an l7r-gate measure wakes subcommand (rust/gate/crates/measure/): the coordinator's wakes over a window A..B by kind (GM message, Stop-hook feedback, compaction continuation, task notifications: builder report owing or nothing owed, other agent, lane wait, other background command) beside the tasks ticked on origin/main and develop and the lane log's run-dispatch, run-ended (owes), run-refused and run-landed moves - 477 T421's docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh and classify.jq ported, its two windows (151 and 19 wakes) its test fixtures
+      research: rendering
+- [ ] T459 [kind: local/tooling] T421's rest: measure 477 T416's run-list dispatch once the run list of 2026-12-13T04:52:52Z is ticked whole on origin/main (its run-landed moves) - the coordinator's wakes per task ticked on origin/main over the trial (by T458's make measure wakes, or docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh) beside 2026-12-12's 151 wakes over 15.23 h (9.9/h; 40 builder-report wakes) and T421's interim 19 wakes over 2.34 h (8.1/h; 0 run-list tasks yet on main, 4 of 6 run-list ends waking nobody)
+      research: rendering
+- [ ] T460 [kind: local/tooling] the runner's owed line for a run-list builder whose report's FOR THE SESSION holds bulleted items reads 'FOR THE SESSION:  (its report ...' - the items dropped (477 T451's wake, lane.jsonl 2026-12-13T05:47:19Z): report_of in rust/gate/crates/lane/src/dispatch/run.rs reads the heading line alone; take the item lines under it (to the next heading such as CANDIDATES:), capped
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
