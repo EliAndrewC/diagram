@@ -2240,6 +2240,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T477": {
+   "section_sha256": "137fe0c6fd936168065a04f6f66f0b0f4e2ea43100c18bc55e651117148661cf",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 carry and say once",
+     "summary": "A list set over a standing one carries each open task the runner was refused under the standing list, and names it once on make pool-run's output, rather than only naming it.",
+     "class": "within",
+     "why": "The task line offers carrying the task into the new list or naming it once; doing both covers both remedies and drops neither. It serves the GM's 2026-12-10 run ('the things that I have already asked to be done are actually done instead of only partially done'): a refused task stays on the list to be worked."
+    },
+    {
+     "id": "D2 only the replaced list's refusals",
+     "summary": "Only a task refused under the list being replaced is carried, not one refused under any earlier list.",
+     "class": "within",
+     "why": "The task line's own words are 'a refused, unsettled task of the list it replaces'. T450's timeline under the rule: at 09:02:53Z it would be carried and named once. If it had been refused again under that list, it would be carried again at 10:51:24Z. If it had not been, the 10:51:24Z re-set would drop it, but only after it was named once, which meets the task line's 'name it once' remedy. The live T450 (refused under 04:52:52Z, two lists back) is outside 'the list it replaces' and is not reached by the code. Putting it back on the list is a hand step for the session, not a narrowing of this task."
+    },
+    {
+     "id": "D3 make pool-run, not the runner's sweep",
+     "summary": "The carry is done when make pool-run sets a list, not in the runner's sweep (rust/gate/crates/lane/src/dispatch/run.rs).",
+     "class": "within",
+     "why": "The task line names both places as acceptable ('make pool-run (or the runner's sweep ...)')."
+    },
+    {
+     "id": "D4 gate task crate, not l7r_shared",
+     "summary": "The code lives in the gate's task crate (pool_hold/run/carried.rs), and l7r_shared's pool_hold::run::set is left unchanged.",
+     "class": "within",
+     "why": "This is where the code goes, a design choice the request says nothing about. It changes nothing about what is carried."
+    },
+    {
+     "id": "D5 appended at the end, depth kept",
+     "summary": "Carried tasks go onto the end of the new list, keeping the follow-up depth they had, with 477 T436's priority still at the head.",
+     "class": "within",
+     "why": "The task line asks for the task to be carried and says nothing about its position. Keeping its depth keeps it as it was (477 T344's per-task countdown), and T436's priority stays as before."
+    },
+    {
+     "id": "D6 'unsettled' read as 'box still open', and not carried if the new list names it",
+     "summary": "Carry only a task whose box is still open, and only if the new list does not already name it.",
+     "class": "within",
+     "why": "This is the plain reading of 'unsettled' in the task line. A task the new list names is not 'left off', so it is not carried a second time."
+    },
+    {
+     "id": "D7 reach (checklist item 7)",
+     "summary": "Only make pool-run replaces a standing list with given names. make prioritize and a joined follow-up only add to a list, and CLEAR=1 and make pool-resume end it, so none of them is changed.",
+     "class": "within",
+     "why": "The task line names make pool-run as the place where the list is replaced. The census of other paths is taken as stated, because the bundle gives no way to check it in the repository. It narrows nothing that was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3883,6 +3933,18 @@
   },
   "### T468 Approach (checklist part A)": {
    "sha256": "fcdcab55cab5841adf8947287aed63897047d09ec3aadbdce711d47c328bd9cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T477 (a run-list task refused and then left off the next list is never briefed again)": {
+   "sha256": "e74df075c045433b61b24235f947a369813df5e62fc60dfb5761375604cb5147",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T477 Approach (checklist part A)": {
+   "sha256": "0f5a62c77a4d2d60f4477a96898b3cbee5ab714ca91016c7f8041866e241ae10",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -13642,6 +13704,58 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The goal sentence says 'each run list the session sets'; this leaves out a list no sweep saw. The GM's purpose is to be told when a set of tasks IN FLIGHT has landed; make pool-run starts the runner, which sweeps every poll, so a list no sweep saw put nothing in flight under its own name (it stood for seconds before being replaced) and its tasks are covered by the list that replaced it. Applying the rule to it would announce a set that was never worked as a set, which serves no part of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T477 (a run-list task refused and then left off the next list is never briefed again)",
+    "### T477 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 carry and say once",
+     "summary": "A list set over a standing one carries each open task the runner was refused under the standing list, and names it once on make pool-run's output, rather than only naming it.",
+     "class": "within",
+     "why": "The task line offers carrying the task into the new list or naming it once; doing both covers both remedies and drops neither. It serves the GM's 2026-12-10 run ('the things that I have already asked to be done are actually done instead of only partially done'): a refused task stays on the list to be worked."
+    },
+    {
+     "id": "D2 only the replaced list's refusals",
+     "summary": "Only a task refused under the list being replaced is carried, not one refused under any earlier list.",
+     "class": "within",
+     "why": "The task line's own words are 'a refused, unsettled task of the list it replaces'. T450's timeline under the rule: at 09:02:53Z it would be carried and named once. If it had been refused again under that list, it would be carried again at 10:51:24Z. If it had not been, the 10:51:24Z re-set would drop it, but only after it was named once, which meets the task line's 'name it once' remedy. The live T450 (refused under 04:52:52Z, two lists back) is outside 'the list it replaces' and is not reached by the code. Putting it back on the list is a hand step for the session, not a narrowing of this task."
+    },
+    {
+     "id": "D3 make pool-run, not the runner's sweep",
+     "summary": "The carry is done when make pool-run sets a list, not in the runner's sweep (rust/gate/crates/lane/src/dispatch/run.rs).",
+     "class": "within",
+     "why": "The task line names both places as acceptable ('make pool-run (or the runner's sweep ...)')."
+    },
+    {
+     "id": "D4 gate task crate, not l7r_shared",
+     "summary": "The code lives in the gate's task crate (pool_hold/run/carried.rs), and l7r_shared's pool_hold::run::set is left unchanged.",
+     "class": "within",
+     "why": "This is where the code goes, a design choice the request says nothing about. It changes nothing about what is carried."
+    },
+    {
+     "id": "D5 appended at the end, depth kept",
+     "summary": "Carried tasks go onto the end of the new list, keeping the follow-up depth they had, with 477 T436's priority still at the head.",
+     "class": "within",
+     "why": "The task line asks for the task to be carried and says nothing about its position. Keeping its depth keeps it as it was (477 T344's per-task countdown), and T436's priority stays as before."
+    },
+    {
+     "id": "D6 'unsettled' read as 'box still open', and not carried if the new list names it",
+     "summary": "Carry only a task whose box is still open, and only if the new list does not already name it.",
+     "class": "within",
+     "why": "This is the plain reading of 'unsettled' in the task line. A task the new list names is not 'left off', so it is not carried a second time."
+    },
+    {
+     "id": "D7 reach (checklist item 7)",
+     "summary": "Only make pool-run replaces a standing list with given names. make prioritize and a joined follow-up only add to a list, and CLEAR=1 and make pool-resume end it, so none of them is changed.",
+     "class": "within",
+     "why": "The task line names make pool-run as the place where the list is replaced. The census of other paths is taken as stated, because the bundle gives no way to check it in the repository. It narrows nothing that was asked."
     }
    ]
   }

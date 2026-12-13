@@ -4,7 +4,8 @@
 //! pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
 //! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no box at all is refused, but one
 //! the standing run lists or a builder's tree holds, and a ticked one is dropped, its open lane repair listed in its place (477 T424,
-//! [`sorted`]). `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
+//! [`sorted`]), and a task the lane's runner was refused under the standing list, its box still open, carried onto the new one's end
+//! (477 T477, `carried.rs`). `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
 //! depth and cap, 477 T348 and T360; the knobs `run-follow-depth` and `run-follow-cap` of `make tiers` for a task with no kind; a
 //! task's own `:<n>` over the depth).
 
@@ -85,6 +86,8 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(n) => n,
         Err(no) => return refused(no),
     };
+    // 477 T477: the standing list's tasks the runner was refused, still open, carried onto the new one
+    let names = carried::carried(&p.common, &p.clone, was.as_ref(), names, &mut out);
     // 477 T436: the names the standing run holds prioritized stay at its head, never re-typed
     let first = pool_hold::run::standing_priority(&p.common);
     let names = prioritize::kept_first(names, was.as_ref(), &first, &mut out);
@@ -337,6 +340,7 @@ pub(crate) fn ended(verb: &str, common: &Path, r: &Run) -> String {
     out
 }
 
+mod carried;
 pub mod prioritize;
 
 #[cfg(test)]
