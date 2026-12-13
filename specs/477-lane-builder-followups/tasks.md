@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T443 [kind: mechanism/tooling] make file-staged stops on docs/process/reviewer-notes/part-<n>.md where one side moved an item out (staging's roll-over took RN-190 from part-15) and the other appended an item after it (the clone's RN-191): carry/words.rs says 'both sides changed the same words: ``' - the session's hand merge ebad2a52ac on 2026-12-12, replayed by 477 T427 through take_main::merge_as, still stops; merge a notes part by item (<!-- item: RN-<n> --> blocks) as a set
       research: rendering
+- [ ] T445 [kind: local/tooling] make wait-reply FORM=plan-review misses a CLEAR worded 'I recorded **CLEAR** ...' (bold, mid-sentence) and waits its full 160 s (477 T413's builder, 2026-12-12) - read the verdict the reviewer recorded (plan-review.json) or match the bold form, with a test on each wording seen
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
