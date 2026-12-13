@@ -3805,6 +3805,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T462 (a clean-merged archive index folded nothing, so a task archived on both sides kept its box twice)": {
+   "sha256": "8d70d5b24516a0620c7680fad1ce53a10a2a510121307c1ac1fc4d63a4ec72fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T462 Approach (checklist part A)": {
+   "sha256": "619a778af39c757589634419c7b754ea778baa0cd0ff9ba16557341d89030b1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13391,6 +13403,101 @@
      "summary": "Exits: green = red-first test passes and plan crate first tier clean; red = recorded, set down, cannot-be-done via make arbiter-ask; budget one landing; done = mid-line and indented flagged once each with place, code span / own line / bold field not flagged",
      "class": "within",
      "why": "Verification that only fails when the requested flag is absent or misfires; enforcement of the task, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T462 (a clean-merged archive index folded nothing, so a task archived on both sides kept its box twice)",
+    "### T462 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T462-resolver-sides-from-commits",
+     "summary": "Where the index merged clean, the resolver reads base/ours/theirs from the stopped merge's commits (merge base, HEAD, MERGE_HEAD), each by index_at, {} where a commit holds none.",
+     "class": "within",
+     "why": "Exactly the remedy the task line names (read base, ours and theirs from the merge base, HEAD and MERGE_HEAD), filed into 477 under FR-006."
+    },
+    {
+     "id": "T462-resolver-cherry-pick-head",
+     "summary": "A stopped (committing) cherry-pick reads its sides from CHERRY_PICK_HEAD's parent, HEAD and CHERRY_PICK_HEAD.",
+     "class": "within",
+     "why": "Serves the task line's stated defect (resolve takes the merged index as all three sides, so a twice-archived task is never folded) on a stop the resolver also handles; adds no behavior beyond the fold the task asks for."
+    },
+    {
+     "id": "T462-fast-track-sides-from-commits",
+     "summary": "The fast track reads the three indexes from the merge's own commits: the base spec_files::merged was given, else git merge-base, then staging's tip and the commit taken in, each by index_in.",
+     "class": "within",
+     "why": "The task line's remedy for the fast track (the merge's own three commits)."
+    },
+    {
+     "id": "T462-fast-track-merge-base-only-when-clean",
+     "summary": "The merge base is asked only for an archive whose index merged clean, not in spec_files::merged itself, so a merge with no archive path asks nothing new and its errors stay as they were.",
+     "class": "within",
+     "why": "An implementation choice of where to compute an input the task line asks for; it narrows nothing the task asked to fix (a conflicted merge-tree already has its base)."
+    },
+    {
+     "id": "T462-cherry-pick-n-left-as-before",
+     "summary": "A git cherry-pick -n (the carry's and the hand-in's apply) writes no CHERRY_PICK_HEAD and its stopped side is the index, so resolve keeps the merged index as all three sides there, as before; the fold on that path is put off to T465 (lands before T347).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line's defect is resolve on any clean-merged index, and the block's own goal is that a stopped merge leaves each archived task's box once; the carry's and the hand-in's apply are named callers of resolve, and the block's item 12 says what is left there: a box standing twice and develop held by 464 T131's duplicate-id check - a wrong outcome, a defect, not a difference. None of the three grounds holds: it is not impossible (the block itself says the applying caller knows the picked commit; handing it to resolve is a signature change, i.e. more of the codebase changed, which does not legitimate an exception), the GM's words imply no such carve-out, and fixing it defeats no purpose. Deferral to a follow-up task (T465, not in this bundle and unverifiable here) is not one of the grounds either, and the block cites no ask: ruling though its own exit 6 sends a cannot-be-done claim to make arbiter-ask. Cleared by either: hand the picked commit to resolve from the applying callers within T462 so that path folds too, or obtain the round arbiter's ruling (make arbiter-ask) that the no-commit pick path may be left to T465, and cite it in the block."
+    },
+    {
+     "id": "T462-no-merge-base-left-as-before",
+     "summary": "Where MERGE_HEAD or CHERRY_PICK_HEAD exists but no merge base does, resolve keeps the merged index as all three sides, as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the cherry-pick -n case, whose justification (no commit is the stopped side) does not reach it. No base exists only for unrelated histories, which git merge refuses by default and which the block's own note says merge-tree refuses before naming any path; a feature's archive archived on both sides presupposes a shared history in which that archive was laid down, so the case cannot carry the defect the task fixes. Applying the rule there has no case to apply to; keeping the old behavior on a degenerate input carries no known wrong outcome."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T462 (a clean-merged archive index folded nothing, so a task archived on both sides kept its box twice)",
+    "### T462 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T462-resolver-sides-from-heads",
+     "summary": "Where the index merged clean, the resolver reads base/ours/theirs from the stopped merge's commits (merge base, HEAD, MERGE_HEAD; for a pick CHERRY_PICK_HEAD's parent, HEAD, CHERRY_PICK_HEAD), each by index_at, {} where a commit holds none.",
+     "class": "within",
+     "why": "The task line asks exactly this (base, ours, theirs from the merge base, HEAD and MERGE_HEAD); the pick form is the same rule for the other stopped-merge kind."
+    },
+    {
+     "id": "T462-fast-track-sides-from-merge-commits",
+     "summary": "The fast track reads the three indexes from the merge's own commits: the base spec_files::merged was given, else git merge-base, then staging's tip and the commit taken in, each by index_in.",
+     "class": "within",
+     "why": "The task line: the fast track reads them from the merge's own three commits."
+    },
+    {
+     "id": "T462-no-commit-pick-folds-via-resolve_picked",
+     "summary": "A git cherry-pick -n writes no CHERRY_PICK_HEAD; the carry's resolve_parts now hands the picked commit to resolve_picked, and clean_sides recovers the pre-pick index (the stopped side) with git merge-file: the merged entry minus what the picked commit changed from its parent. New test a_no_commit_pick_over_a_staged_archive_folds_too. The T465 deferral is withdrawn and its work built here.",
+     "class": "within",
+     "why": "This is the round-1 NOT LEGITIMATE narrowing now removed: the no-commit pick path is the carry's and the hand-in's apply, the main real path of the bug, and it now folds as the task's goal (each archived task's box once) requires. Found-and-left is now none."
+    },
+    {
+     "id": "T462-fallback-when-no-side-is-knowable",
+     "summary": "Where the merge-file reversal does not come back clean (a commit handed in that is not the pick), or no commit is known (resolve called with no MERGE_HEAD, CHERRY_PICK_HEAD or picked commit; a merge with no base), the merged index stands as all three sides, as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In each case the three sides are physically unknowable from what the resolver holds: no stopped-side commit exists or the one handed in is not the pick (wrong input, guarded), and the no-merge-base case was ruled LEGITIMATE in round 1. Every no-commit pick the tooling makes now passes its commit, so the fallback no longer covers the bug's real path; it does not gut the task's purpose."
+    },
+    {
+     "id": "T462-carry-error-text-changes",
+     "summary": "The carry's an_archive_the_rule_cannot_read_stops_the_resolution now meets the commit path, so its stop names HEAD's is not JSON in place of stage 0.",
+     "class": "within",
+     "why": "A differing error text while the stop still happens is not a regression (constitution XIII, GM 2026-11-18); the check still refuses an unreadable index."
+    },
+    {
+     "id": "T462-fast-track-base-asked-only-on-clean-index",
+     "summary": "The fast track asks git merge-base only for an archive whose index merged clean, not in spec_files::merged itself; a conflicted merge-tree always has a base.",
+     "class": "within",
+     "why": "An implementation placement that narrows nothing: every clean-index archive case still gets its base, and merges with no archive path are untouched."
     }
    ]
   }

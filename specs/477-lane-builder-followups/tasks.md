@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T476 [kind: mechanism/tooling] the lane runner's decline 'a taking of origin/main is in flight: develop does not hold it and does not merge clean' (rust/gate/crates/lane, 468 T136/T150), when no open builder-held integrate repair names that taking, re-files the integrate repair and wakes the coordinator through the lane-wake path instead of declining in silence (2026-12-13: 75+ min with main unmoved and 15 hand-ins waiting after r489 closed unresolved; the arbiter's ruling; and no make target lets the session file an integrate repair by hand)
       research: rendering
+- [x] T471 [kind: mechanism/tooling] the archive resolver (rust/guard/shared/src/speckit/archive/merge.rs, resolve) under a no-commit pick (git cherry-pick -n, the carry's and the hand-in's apply: no CHERRY_PICK_HEAD, its stopped side the index) keeps a clean-merged archive/index.json as all three sides, so a task archived on both sides is never folded there - hand resolve the picked commit (base its parent, ours the index's own stage 2 or the pre-pick index, theirs the commit) from carry/resolve.rs's resolve_parts, with a test (found by 477 T462, 2026-12-13; not yet reproduced) Withdrawn 2026-12-13: built inside T462 itself: its plan review (BLOCKED, 2026-12-13) ruled the no-commit pick path in T462's scope, so resolve_picked takes the picked commit from carry/resolve.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

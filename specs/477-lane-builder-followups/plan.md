@@ -35,7 +35,9 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/50-t450-to-t453.md`
 - `plan/50-t450-to-t451.md`
 - `plan/53-t456-to-t459.md`
+- `plan/54-t460-to-t461.md`
 - `plan/54-t460-to-t462.md`
+- `plan/55-t462.md`
 - `plan/55-t464-to-t465.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
