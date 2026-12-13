@@ -14,7 +14,7 @@ The gate begins with the checks that cost seconds, and gives no green on a tree 
   it; before green it reads them again, and a change fails the gate (`GATE NOT GREEN: the tree moved`), naming each file, or
   `HEAD`. A write in another tree moves nothing. No escape: leave the tree still, run `make done` again, land the edit after.
 - `unseen_changes`: a change the gate does not read moves nothing: the same bytes, `docs/settings/known-seeds.txt`, the
-  claims round's records, the review ledger's month files, and the active feature's `found.jsonl`, `noted.jsonl`,
+  claims round's records (`preflight.rs`'s `RECORDS`), the review ledger's month files, and the active feature's `found.jsonl`, `noted.jsonl`,
   `arbiter.jsonl`, `claims-carried.jsonl` and `tasks.md` with its parts. The gate-write guard asks this question
   (`--would-write`).
 
