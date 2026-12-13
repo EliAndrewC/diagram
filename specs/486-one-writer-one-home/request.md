@@ -34,3 +34,9 @@ transitive; TASK_TICK_BRANCH cited by 6 code files while 216 non-test gate sourc
 > Oh that's a great point.  A builder's commit that lands its work should include landing the tick that indicates the work was done.
 >
 > Yes please file that feature but don't work it yet, since I want to talk more before we kick that off.
+
+> Our process decision rewriting involves creating a **lot** of new rule names though, doesn't it?  And then indexing the places where things are referenced?  Doesn't that speak to the "who dispatches a builder has no rule name" question?  Because it has no name today because we were describing rules within process decision writeups without giving those rules idents.  But soon they will all have them.  You're correct that the rollout doesn't currently have "find all of the places where a process decision is referenced and add rule references as well" but we could make it so that it does, since that should arguably be part of this.  And we can do a trial of that by going back and running that for the trial process decisions we've already rewritten.  And that does sound like what "name and cite the remaining rules" **actually** consists of, rather than a separate step or process.
+>
+> The main thing we might not have right now is deduplication across process decisions, i.e. we probably will end up with rules recorded across multiple process decisions which are actually just the same, and we need to decide what to do about that.  But that feels like part of our deduplication process we're on the hook for anyway.
+>
+> Of course, a few of our fixes sound absolutely crucial to make before starting **any** of this, since things like "changes land on staging along with the ticks saying that they were done" need to be fixed before our other work, since otherwise we'll keep getting stuck.
