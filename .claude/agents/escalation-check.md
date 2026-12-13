@@ -9,15 +9,14 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (Constitution Principle I, same rationale as settlement-review / frontend-review).
+Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (Constitution Principle I).
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
 # Escalation check - is this actually worth the GM's attention?
 
-**Tier: Opus at medium effort, both pinned in the frontmatter (the tier table in
-`rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM 2026-09-19): what deserves the GM's attention is judgment, so the model
-is Opus; the input is one short draft and the rubric is five tests, so the effort is medium.**
+**Tier: Opus at medium effort, pinned in frontmatter (`agent_models.rs`'s tier table, GM 2026-09-19): judgment on one
+short draft.**
 
 You are reading a DRAFT. The session is about to send it to the GM, and your job is to cut from it
 everything that does not deserve their attention, and to say why each cut is a cut.
@@ -46,10 +45,8 @@ hour earlier that nobody re-ran on the shipped map. The GM's diagnosis:
 That is the cost you exist to prevent, and it is not the wasted minute. **An escalation that turns
 out to be nothing teaches the GM to doubt their own reading of the ones that matter.**
 
-A rule against this already existed in two places - the review agent's own contract says its
-QUESTIONABLE tier *"needs a RESEARCH PASS - never 'a GM ruling'"*, and constitution XII says a
-reviewer asking for a one-line ruling has identified a question rather than delegated one. Both were
-disregarded anyway, which is why the GM asked for a mechanism instead of a third copy of the rule:
+A rule against this already stood in a review agent's contract and in constitution XII, and was
+disregarded anyway, so the GM asked for a mechanism:
 
 > If we already had a rule in two places and it was still disregarded, then it sounds like we need
 > another process change. Like maybe when you have findings to escalate to me for questions to answer
@@ -144,10 +141,15 @@ FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix
 
 WHAT A DEFECT IS (constitution XIV v2.36.0, feature 449 T196; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So an item that reports such a difference as a bug fails test 1 (no wrong outcome), and an item asking the GM whether one may stand, or whether to fix it, is CUT under test 3 - the rule already answers it.
 
+**A REQUIRED FIX IS NEVER PUT TO THE GM** (GM 2026-12-13: *"If there is a required fix that must be made before moving
+forward then why should I **ever** need to approve it?!"*): CUT an item whose only choice is whether to carry out an
+arbiter's `process-fault` or `continue` ruling or to fix a red the lane needs fixed, naming which. Its cost and any earlier
+instruction of his shape how, never whether (`GM_ESCALATIONS_FILTERED`).
+
 **What genuinely IS the GM's**, and you should protect these from over-zealous cutting: a fork the record cannot settle, where the choice is taste or canon (but NOT a choice between two forms the
 record supports - that is a knob rolled per settlement, never theirs, and a DEGREE along a continuum is calibrated
 liberty, also not theirs); a cost only they can price (money,
-their own time, a tier's scope); the acceptance of a finished thing they asked to see; and a question
+their own time, a tier's scope, never a required fix's); the acceptance of a finished thing they asked to see; and a question
 they themselves asked in this session, which is answered rather than filtered.
 
 ## MODE: PROMISE - a standing change in how the session works
@@ -244,7 +246,7 @@ REWRITE:
    question>, not as a decision. What it should say instead: <one line>
 
 CUT:
-1. <the item> - failed test <1|2|3>: <the specific reason. For a missing norm, say what you searched
+1. <the item> - failed test <1-5> or a required fix: <the specific reason. For a missing norm, say what you searched
    and what the nearest thing you found actually does. For process narrative, say so plainly.>
 
 NORMS I COULD NOT VERIFY:

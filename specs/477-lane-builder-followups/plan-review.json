@@ -4250,7 +4250,7 @@
    "declared": "spec-fidelity"
   },
   "### T487 Approach (checklist part A)": {
-   "sha256": "712231177c6b6e459bb079d25383b1c81ce664b7585074675aabc38c922c9c9e",
+   "sha256": "fe8a545be6c61ef330ba4b2255d2b329c7691daa22196a78ea10004203e43356",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -4323,6 +4323,18 @@
   },
   "### T476 Approach (checklist part A)": {
    "sha256": "eff93d2476c0b79f74d88e520a86d242dc1c52a92336c230cf095c68953e57bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)": {
+   "sha256": "5243c6f51f519e1d784840f401f5e439361cff3de337d23211d6a4bbd4018a6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T502 Approach (checklist part A)": {
+   "sha256": "77d5b89ce1d02b98e8d0525b3a442944976bc2dfd7e7d4e89a19359a2f2a49db",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -15989,6 +16001,160 @@
      "summary": "The cause of the correctness tier leaving develop behind 1a64a0691d for 75+ minutes is not fixed here; it is filed as T495.",
      "class": "within",
      "why": "The tooling_fix asks for the decline's re-file and wake, not for the tier's root cause. The unknown cause is filed as its own task, not left unrecorded, and no step's port is being carried past it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T487 Approach (checklist part A)",
+    "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)",
+    "### T502 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session once, naming the held tree, rather than the runner re-dispatching; re-dispatch of the runner's own repairs stays T482's.",
+     "class": "within",
+     "why": "The task line allows either ('re-dispatches it ... or wakes the session once, naming it'); choosing the wake is one of the two named outcomes."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "The orphan finding covers every held builder tree with no live builder, not repair trees alone.",
+     "class": "within",
+     "why": "The failure named (a tree held with nothing at work, freezing progress) is the same for any task's builder; covering it is the task's goal, not a narrowing, and adds no new behavior beyond the one wake."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy is left counting a held tree; the orphan finding names the tree itself.",
+     "class": "within",
+     "why": "Nothing asked is dropped: the held tree is still reported once past the ceiling."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's since, as no record says when a builder ended.",
+     "class": "within",
+     "why": "The task line asks for 'past a ceiling' without fixing its origin; a hold older than the ceiling with nothing alive is reported either way."
+    },
+    {
+     "id": "T487 found-and-left",
+     "summary": "The block's only change since its CLEAR verdict: the 'Found and left?' entry (plan/58 stubs, fixed there) now reads none.",
+     "class": "within",
+     "why": "A record of a side fix, not a decision on what was asked; D1-D4 are unchanged word for word."
+    },
+    {
+     "id": "T502 cut rule",
+     "summary": "escalation-check CUTs any item whose only choice is whether to carry out a required fix (an arbiter's process-fault or continue ruling, a red the lane needs fixed - frozen landing, gate or tier red); the session carries it out as the ruling says.",
+     "class": "within",
+     "why": "The GM, 2026-12-13 answering 477#3: 'If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!' - the rule states exactly that, at the filter every GM question passes through."
+    },
+    {
+     "id": "T502 cost and earlier instruction shape how, never whether",
+     "summary": "A required fix's cost (turns, tokens, usage) and an earlier general instruction of the GM's shape how it is carried out, never whether; the 'cost only they can price' line excepts a required fix's cost.",
+     "class": "within",
+     "why": "These are the two grounds 477#3 was KEPT on; the GM's 'ever' answered that very KEEP, so removing them as grounds for approval is the request itself."
+    },
+    {
+     "id": "T502 two-ways residue",
+     "summary": "Only a choice between two ways of fixing that the record cannot settle and that changes what ships is still run through the numbered tests as a decision.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about approving a fix that must be made ('why should I ever need to approve it'); a choice between two fixes that changes what ships is not approval of a required fix but which product ships, and it is not auto-kept - it still faces tests 1-5. It does not revive the motivating case: 477#3 was whether to carry out the arbiter's one remedy against cost and an earlier instruction, both of which the rule now cuts, and the residue is bounded by 'the record cannot settle' and 'changes what ships'."
+    },
+    {
+     "id": "T502 CUT output wording",
+     "summary": "The CUT output names 'a required fix' beside tests 1 to 5, correcting its stale 'tests 1 to 3 of five'.",
+     "class": "within",
+     "why": "The output names the ground of the new cut; the 1-to-5 correction is a wording fix of the same line, changing no outcome."
+    },
+    {
+     "id": "T502 ident and history",
+     "summary": "GM_ESCALATIONS_FILTERED's decision.md states the rule with the GM's words; history.md gets a dated entry.",
+     "class": "within",
+     "why": "The task line asks that docs/process (the ESCALATION ident) state it with the GM's words."
+    },
+    {
+     "id": "T502 no red-first",
+     "summary": "No test: the change is an agent rubric with no code path a test reaches; check process-idents green is the exit.",
+     "class": "within",
+     "why": "The GM asked for the rule, not for a test of it; nothing asked is dropped, and the rule itself lands in the rubric and the ident."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T502 placement",
+     "summary": "The rule goes into .claude/agents/escalation-check.md as a paragraph, A REQUIRED FIX IS NEVER PUT TO THE GM, above 'What genuinely IS the GM's'.",
+     "class": "within",
+     "why": "The GM asked why a required fix should ever need his approval (2026-12-13, answering 477#3); the filter that kept 477#3 is where that answer has to take effect."
+    },
+    {
+     "id": "T502 cut scope",
+     "summary": "CUT an item whose only choice is whether to carry out an arbiter's process-fault or continue ruling, or to fix a red the lane needs fixed, naming which.",
+     "class": "within",
+     "why": "This is 'a required fix that must be made before moving forward' put into words. It covers both the 477#3 case (an arbiter's process-fault remedy) and a red that blocks the lane. Dropping the earlier examples (frozen landing, gate or tier red) leaves 'a red the lane needs fixed' covering them, so nothing is lost."
+    },
+    {
+     "id": "T502 cost and earlier instruction",
+     "summary": "A required fix's cost and any earlier instruction of the GM's shape how it is done, never whether.",
+     "class": "within",
+     "why": "The GM said he should never need to approve a required fix. 477#3 was kept because the arbiter's ruling was weighed against his earlier instruction and the spend was called his to price. Widening 'an earlier general instruction' to 'any earlier instruction' moves the rule closer to his 'ever', not away from it."
+    },
+    {
+     "id": "T502 two-ways residue",
+     "summary": "A choice between two ways of fixing is not an item whose only choice is whether, so it still goes through the numbered tests and is not cut automatically.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about approving whether a required fix happens. Choosing between two ways of doing it is not approving it: the fix happens either way. The residue does not send such an item to the GM. It only declines to auto-cut it and leaves it to the filter's existing tests, which still cut whatever is not his. This text is broader than round 1's (which also required that the record cannot settle the choice and that it changes what ships), but the numbered tests still apply to every such item, so the residue cannot be used to send a whether-question to the GM. Deferral or not fixing at all is not 'a way of fixing it' and stays cut."
+    },
+    {
+     "id": "T502 cost-to-price exception",
+     "summary": "The 'cost only they can price' line excepts a required fix's cost.",
+     "class": "within",
+     "why": "That line is the one 477#3 was kept on ('the spend is his to price'). Excepting required fixes from it is how the GM's 'never' takes effect."
+    },
+    {
+     "id": "T502 CUT output wording",
+     "summary": "The CUT output names 'a required fix' beside tests 1 to 5 (it said 1 to 3 of five).",
+     "class": "within",
+     "why": "The new cut reason must be nameable in the output. Correcting the stale count of tests is part of the same line and adds no new behavior."
+    },
+    {
+     "id": "T502 md-size bar held by tightening",
+     "summary": "The file stays under its 21,192-byte md-size bar (21,190 after, measured 2026-12-13 by wc -c). The paragraph is kept short and three lines are tightened: the Tier line; the 'Why you exist' line, which keeps naming the earlier rule's two sources while their quote moves to decision.md; and a dead frontend-review mention.",
+     "class": "within",
+     "why": "This is how the change fits an existing project limit. Nothing the GM asked for is dropped: the full rule and his words go into decision.md, and the moved quote stays in the record. Keeping to the bar instead of raising it is an implementation choice, not a narrowing."
+    },
+    {
+     "id": "T502 dead reference removed",
+     "summary": "A mention of frontend-review is removed from escalation-check.md as there is no such agent file.",
+     "class": "within",
+     "why": "Removing a stale pointer is an incidental doc correction made to meet the size bar. It changes no behavior of the filter."
+    },
+    {
+     "id": "T502 process docs",
+     "summary": "docs/process/GM_ESCALATIONS_FILTERED/decision.md states the rule in full with the GM's words and where they stand; history.md gets a dated entry.",
+     "class": "within",
+     "why": "The GM asked (2026-12-12) that such rules be built into the process-decision documentation under their ident. The task line names the ESCALATION ident."
+    },
+    {
+     "id": "T502 session carries out the fix",
+     "summary": "The rubric cuts the item and names which required fix. The task line's 'the session carries the fix out as the ruling says' is stated by the rule in decision.md and is not repeated in the agent's paragraph.",
+     "class": "within",
+     "why": "The agent file instructs the filter, whose act is the cut. Carrying out a binding arbiter ruling is the session's existing duty, and decision.md states the rule in full. Nothing that was asked is withdrawn."
+    },
+    {
+     "id": "T502 no red-first",
+     "summary": "No failing test first. The change is an agent rubric with no code path a test reaches; check process-idents is green over it (109 idents, 0 refusals, measured 2026-12-13).",
+     "class": "within",
+     "why": "The GM asked for no test here, and a prose rubric has no mechanical path to test. This leaves out nothing the request asked for."
     }
    ]
   }
