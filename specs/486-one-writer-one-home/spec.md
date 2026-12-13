@@ -263,7 +263,7 @@ The lane's runner and the correctness tier's runner restart without the session 
   named in the plan with its outcome - gone, or its new route (the hand-in or the filing onto `staging`) and the test that shows
   it - and no writer the plan names still commits onto `develop` or main after this phase lands. Each of the three routes that
   tick on main (461 T233, T235, 477 T24) is named removed or filed onto `staging`, none left ticking on main.
-- **SC-009** (FR-011): in a test, a fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no
+- **SC-009** (FR-011, FR-004): in a test, a fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no
   landing; a hand-in waiting on that fix is not held at `develop` by it; the fix's row is open still on a branch that does
   not hold the fix's hand-in; and ejecting the fix's hand-in leaves its row open again in the revert commit.
 
