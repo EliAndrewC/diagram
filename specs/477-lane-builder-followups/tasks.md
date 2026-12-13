@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T473 [kind: local/tooling] a reversal tripwire on a builder's file (reversal:/diagram/.worktrees/b1/rust/gate/crates/task/src/task_add.rs, 2026-12-13 ~12:00Z) is named 'ARBITER OWED' on every session prompt, but make arbiter-bundle refuses it - 'the record lacks what the arbiter rules on: no check rounds and no history of the file (neither the hook's kept reply nor the agent's transcript has it)' - so it can neither be ruled nor cleared: a trigger whose record cannot be bundled is said once with what it lacks and leaves the owed list, or the tripwire keeps the record the bundle needs
       research: rendering
+- [ ] T476 [kind: mechanism/tooling] the lane runner's decline 'a taking of origin/main is in flight: develop does not hold it and does not merge clean' (rust/gate/crates/lane, 468 T136/T150), when no open builder-held integrate repair names that taking, re-files the integrate repair and wakes the coordinator through the lane-wake path instead of declining in silence (2026-12-13: 75+ min with main unmoved and 15 hand-ins waiting after r489 closed unresolved; the arbiter's ruling; and no make target lets the session file an integrate repair by hand)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
