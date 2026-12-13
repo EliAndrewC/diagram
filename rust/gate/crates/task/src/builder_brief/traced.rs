@@ -76,7 +76,7 @@ fn of_subject(subject: &str) -> Option<(String, String)> {
     let (key, rest) = subject.trim().split_once(' ')?;
     let task: String = rest
         .chars()
-        .take_while(|c| c.is_ascii_alphanumeric())
+        .take_while(char::is_ascii_alphanumeric)
         .collect();
     let digits = task.strip_prefix('T')?;
     let next = rest[task.len()..].chars().next();

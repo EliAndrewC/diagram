@@ -422,6 +422,29 @@ fn paragraph(text: &str) -> String {
     out
 }
 
+/// `earlier.md`'s text: each changed block's text when last judged (`earlier`, `(key, text, verdict)`), with that verdict.
+fn earlier_md(earlier: &[(String, String, String)]) -> String {
+    let before: String = earlier
+        .iter()
+        .map(|(k, t, v)| {
+            format!(
+                "<!-- block \"{k}\" verdict {} -->\n{t}\n",
+                if v.is_empty() {
+                    "no verdict recorded"
+                } else {
+                    v
+                }
+            )
+        })
+        .collect();
+    let before = if before.is_empty() {
+        "(none - every block here is new)\n".to_owned()
+    } else {
+        before
+    };
+    format!("# Each changed block's text when last judged, with that verdict\n\n{before}")
+}
+
 /// Write the bundle for the blocks `under` and return its MANIFEST; `earlier` is `{key: (its text when last judged, the verdict it got)}`.
 pub(super) fn build(
     spec_dir: &Path,
@@ -525,28 +548,7 @@ pub(super) fn build(
             })
             .collect(),
     );
-    let before: String = earlier
-        .iter()
-        .map(|(k, t, v)| {
-            format!(
-                "<!-- block \"{k}\" verdict {} -->\n{t}\n",
-                if v.is_empty() {
-                    "no verdict recorded"
-                } else {
-                    v
-                }
-            )
-        })
-        .collect();
-    let before = if before.is_empty() {
-        "(none - every block here is new)\n".to_owned()
-    } else {
-        before
-    };
-    write(
-        "earlier.md",
-        format!("# Each changed block's text when last judged, with that verdict\n\n{before}"),
-    );
+    write("earlier.md", earlier_md(earlier));
     let manifest = out.join("MANIFEST.md");
     let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\nBuilt from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)

@@ -178,3 +178,30 @@ fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as
     assert!(tasks_parts::full(&d).ends_with("- [ ] T41 a new box\n"));
     the_draft_stands(&w);
 }
+
+/// 477 T411 through the plain door: a plan.md a commit of the clone carried past the bar, with a hand edit the filing leaves (not
+/// `make task-add`'s sections), cannot be rolled under that edit and would stand whole on `staging` - the filing is refused,
+/// `staging` unmoved and the edit kept, as `COMMITTED=1` refuses it.
+#[test]
+fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
+    let w = with_a_foreign_draft("file-staged-plan-carried-edit");
+    let whole = plan_of(2..=10);
+    assert!(whole.len() > MD_BOUND, "{}", whole.len());
+    put(&w.root, TASKS_MD, &tasks_of(2..=10));
+    put(&w.root, PLAN_MD, &whole);
+    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
+    git(&w.root, &["commit", "-qm", "the plan past the bar"]);
+    let edit = whole.replace(
+        "### T02 (an open section)",
+        "### T02 (an open section, edited by hand)",
+    );
+    put(&w.root, PLAN_MD, &edit);
+    put(&w.root, TASKS_MD, &tasks_of(2..=11));
+    let tip = w.rev(STAGING);
+    let said = file(&w.root, "451 T11 filed", &[], None);
+    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
+    let why = format!("file-staged: refused - {STAGING} unmoved: {PLAN_MD} stands past the {MD_BOUND}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
+    assert!(said.stderr.starts_with(&why), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
+}

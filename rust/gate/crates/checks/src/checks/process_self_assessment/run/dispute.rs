@@ -325,6 +325,9 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
         .arg(format!("SUBJECT={subject}"))
         .arg(format!("WHY={why}"))
         .arg(format!("FILES={files}"))
+        // filed in the active feature alone: an `F` the caller's shell exports (a landing's `F="485 477 483"`) would reach
+        // `make arbiter-ask`'s `F=` (477 T379) and name no feature
+        .arg("F=")
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
         .output()

@@ -1,6 +1,7 @@
 //! 477 T362: a feature's archive index and note under `staging` by the archive's merge rule - check-2238 and check-2244's promotions
 //! stopped on `specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, two ticks on two branches each adding a part.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
@@ -13,10 +14,10 @@ const AT: &str = "specs/451-x/archive";
 /// A part's text as a tick writes it: its header line, then a box for each of `ids`, worded `by` its branch.
 fn worded(n: usize, ids: &[&str], by: &str) -> String {
     let (first, last) = (ids[0], ids[ids.len() - 1]);
-    let boxes: String = ids
-        .iter()
-        .map(|id| format!("- [x] {id} done{by}\n"))
-        .collect();
+    let boxes = ids.iter().fold(String::new(), |mut out, id| {
+        let _ = writeln!(out, "- [x] {id} done{by}");
+        out
+    });
     format!(
         "# 451-x - tasks-done.md, part {n} ({first} to {last}), cut by `make archive-split` (451 T537); what is where: archive/INDEX.md\n\n{boxes}"
     )

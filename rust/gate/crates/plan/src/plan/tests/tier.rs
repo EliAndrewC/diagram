@@ -5,7 +5,8 @@ use super::{feature_at, git, repo, repo_at, run, PLAN, TASKS};
 
 #[test]
 fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_section() {
-    for tier in ["develop-to-main"] {
+    {
+        let tier = "develop-to-main";
         let root = repo_at(tier);
         std::fs::write(root.join("README"), "x").unwrap();
         git(&root, &["add", "-A"]);

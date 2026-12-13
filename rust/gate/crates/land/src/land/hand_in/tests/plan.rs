@@ -137,3 +137,28 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     )
     .contains("request/01-"));
 }
+
+/// 477 T411: a hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
+#[test]
+fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
+    const REQUEST: &str = "specs/9001-x/request.md";
+    let (_dir, root, tree) = pool("hand-in-request-within");
+    commit(
+        &root,
+        "the tasks",
+        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n")],
+    );
+    handed_out(&root, &tree);
+    let small =
+        "# Feature 9001 request\n\n## 2026-12-01: the GM's words\n\nHe said a short thing.\n";
+    put(&tree, REQUEST, small);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    assert!(!said.stdout.contains("request-split"), "{}", said.stdout);
+    assert_eq!(
+        git(&root, &["show", &format!("{DONE}:{REQUEST}")]) + "\n",
+        small
+    );
+    assert!(!tree.join("specs/9001-x/request").exists());
+}

@@ -101,12 +101,9 @@ pub fn folded<F: Kept, R>(
         .filter(|e| valid(&e.head));
     let (mut entry, mut write) = match memo {
         Some(e) => (e, false),
-        None => match kept
-            .and_then(|k| read_kept::<F>(k, stamp))
-            .filter(|e| valid(&e.head))
-        {
-            Some(e) => (e, false),
-            None => (
+        None => match kept.and_then(|k| read_kept::<F>(k, stamp)) {
+            Some(e) if valid(&e.head) => (e, false),
+            _ => (
                 Entry {
                     head: Head {
                         dev: meta.dev(),

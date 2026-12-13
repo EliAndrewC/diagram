@@ -21,3 +21,13 @@ pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, Strin
         l7r_gate_checks::checks::cli(&["md-size", "--base", &base].map(str::to_owned), aside);
     Ok((said.code != 0).then(|| format!("refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool) in a commit of the clone, then run make file-staged again:\n{}", (said.stdout + &said.stderr).trim_end())))
 }
+
+#[cfg(test)]
+mod tests {
+    /// A tree with no `staging` branch has no merge base to judge against: nothing to refuse.
+    #[test]
+    fn a_tree_with_no_staging_branch_is_not_judged() {
+        let root = l7r_gate_core::ci::fixtures::repo("md-size-no-staging");
+        assert_eq!(super::md_sized(&root, "HEAD"), Ok(None));
+    }
+}

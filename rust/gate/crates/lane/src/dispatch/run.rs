@@ -106,7 +106,10 @@ pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     let at = line.find("l7r-reports/")? + "l7r-reports/".len();
     let file = line[at..].split_whitespace().next()?;
     let file = file.trim_end_matches(|c: char| !c.is_alphanumeric());
-    let file = if file.ends_with(".md") || file.ends_with(".MD") {
+    let file = if Path::new(file)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+    {
         file.to_owned()
     } else {
         format!("{file}.md")
@@ -122,9 +125,9 @@ fn refused_under(lines: &[Value], run: &str, name: &str) -> bool {
 }
 
 /// The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
-fn said(common: &Path, now: &str, owed: Value, mv: Value) -> Vec<Value> {
-    let written = log::append(common, now, "owed", &owed)
-        .and_then(|()| log::append(common, now, moves::MOVE, &mv));
+fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
+    let written = log::append(common, now, "owed", owed)
+        .and_then(|()| log::append(common, now, moves::MOVE, mv));
     written
         .map(|()| {
             let lines = log::read(common);
@@ -157,7 +160,7 @@ pub fn next(
         let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; brief it by hand: {cmd}");
         let owed = json!({"why": WHY, "task": name, "line": line});
         let mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why});
-        said(common, now, owed, mv)
+        said(common, now, &owed, &mv)
     };
     let (block, tree) = match brief_as(common, env, &cmd, None) {
         Ok(b) => b,
@@ -258,7 +261,7 @@ pub fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
             fields[INFO] = json!(true);
         }
         let mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
-        made.extend(said(common, now, fields, mv));
+        made.extend(said(common, now, &fields, &mv));
     }
     made
 }
@@ -336,7 +339,7 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
         );
         let owed = json!({"why": WHY, "line": line, "on": branch});
         let mv = json!({"move": LANDED, "run": run.utc, "on": branch, "tasks": n});
-        made.extend(said(common, now, owed, mv));
+        made.extend(said(common, now, &owed, &mv));
     }
     made
 }
