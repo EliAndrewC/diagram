@@ -1,0 +1,7 @@
+D=<git common dir>/l7r-records/run-log   # make done's run records, one JSON file a run, by month
+cat $D/2026-*/*.json | jq -rs '[.[]|select(.target=="done")] | length, (map(select(.result|test("tree moved")))|length), (map(select(.result|test("tree moved")))|map(.utc)|max)'
+cat $D/2026-12/*.json | jq -rs '[.[]|select(.target=="done")] | group_by(.result) | map({(.[0].result): length}) | add'
+cat $D/2026-12/*.json | jq -rs '[.[]|select(.target=="done" and .result=="green" and .phases.preflight!=null)] | (map(.phases.preflight)|sort) as $p | ($p|length), $p[($p|length/2|floor)], $p[($p|length*0.9|floor)], ($p|add), (map(.seconds)|add)'
+git log main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p'   # the window's start: the 50th landed task back
+cat $D/2026-12/*.json | jq -rs '[.[]|select(.target=="done" and .utc >= "2026-12-12T20:00:36Z")] | length, (map(select(.result|test("tree moved")))|length)'
+make guard-log SINCE=2026-10-01 EVENT=escaped | grep -c 'preflight-ok'
