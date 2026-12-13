@@ -55,6 +55,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T506 [kind: mechanism/tooling] lane-444 formed with 483 T59 (7237f27e26) in its changes though the lane log's eject line (check-2512, r488, lane.jsonl line 24016) read it ejected 3.5 min before (batch line 24024): runner/run/snapshot.rs of_snapshot should drop it by l7r_shared::lane_log::less_ejected; reproduce against the live log and fix; 477 T467 made the resulting eject settled, not a stop
       research: rendering
+- [ ] T508 [kind: local/tooling] spec-cycle stops for a session ruling on items its own reviewers could rule: on 2026-12-13 486's spec and plan cycles stopped six times (open items, a disputed fact, a figure's re-count, a hook notice) each needing a fresh dispatch of ~2-20 min, the session's every ruling a restatement of the record or 'carry on'; a drafter's open item that spec-fidelity or the plan review can rule goes to that reviewer the same round, and only an item no reviewer can rule (the GM's words silent, a genuine fork) stops the cycle
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
