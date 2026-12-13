@@ -1,8 +1,8 @@
 //! PROCESS: `POOL_TREES_KEPT_BUSY`
 //!
-//! THE COORDINATOR WATCHDOG (477 T398; the GM, 2026-12-12, RN-188: "every five minutes it could check for the kinds of conditions
-//! that the stop hooks also check for ... if nothing is happening, then it could wake you"): `make watchdog`, run by the coordinator
-//! with `run_in_background: true`, checks every [`EVERY_S`] the conditions its Stop hooks hold a stop over ([`find`]) and exits with
+//! THE COORDINATOR WATCHDOG (477 T398, RN-188; the GM's ask of 2026-12-12 in 477's request: a mechanical background check of
+//! the Stop hooks' conditions that wakes the session when nothing is happening): `make watchdog`, run by the coordinator with
+//! `run_in_background: true`, checks every [`EVERY_S`] the conditions its Stop hooks hold a stop over ([`find`]) and exits with
 //! the ones that hold - its exit's notice wakes the session - but only where the session has also been inactive [`IDLE_S`] (its
 //! transcript's last write), so it never wakes the session for something it has already begun; a check with nothing found, or a
 //! session at work, wakes nothing. Each start, wake and stop is one line of `l7r-lane/watchdog.jsonl` (its time, the conditions and
@@ -26,15 +26,16 @@ pub mod judge;
 
 pub use find::Finding;
 
-/// GUESS knob (`LANE_WATCHDOG_S`, 477 T398): the seconds between two checks. The GM's "every minute" (2026-12-12); each check
-/// reads the owed list, the pool, the lane's log and a walk of the ranking - well under a second, a GUESS (unmeasured).
+/// GUESS knob (`LANE_WATCHDOG_S`, 477 T398): the seconds between two checks. About a minute, as the GM asked on 2026-12-12
+/// (477's request); each check reads the owed list, the pool, the lane's log and a walk of the ranking - well under a second, a
+/// GUESS (unmeasured).
 /// PROCESS: GUESS
 pub const EVERY_S: f64 = 60.0;
 /// The knob's variable.
 pub const EVERY_KNOB: &str = "LANE_WATCHDOG_S";
 /// GUESS knob (`LANE_WATCHDOG_IDLE_S`, 477 T398): how long the session must have written nothing to its transcript before a
-/// finding wakes it. The GM's "30-60 s" (2026-12-12): a turn at work writes a line at each tool call, so a minute's silence is a
-/// session stopped, or one waiting on a long call.
+/// finding wakes it. A minute, within the range of 30 s to two minutes the GM gave on 2026-12-12 (477's request): a turn at work
+/// writes a line at each tool call, so a minute's silence is a session stopped, or one waiting on a long call.
 /// PROCESS: GUESS
 pub const IDLE_S: f64 = 60.0;
 /// The knob's variable.

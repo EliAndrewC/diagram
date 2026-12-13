@@ -4665,6 +4665,95 @@
      "why": "Procedure inside the task; consistent with the GM's sequencing of the roll-out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T50 (483 T48's finding: watchdog.rs's knob docs quote words as the GM's that 477's request did not then hold)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T50-route",
+     "summary": "Take the task line's second route: the GM's 2026-12-12 words on the check interval and idle wait are recorded in 477's request, so the knobs' docs attribute to him and the 'relayed by the session' rewording is not needed.",
+     "class": "within",
+     "why": "request-477.md line 152 (GM 2026-12-12, 'The GM on what catches a stopped coordinator') holds 'run it something like every minute, but then you need to have been inactive for two minutes, or inactive for a full minute, let's say, or something like that or 30 seconds'. The words exist in a request, so treating them as his is correct. Whether to QUOTE them in code is a separate decision, ruled under T50-every-quote and T50-idle-quote. The line-number difference (124 in the source file, 152 in the bundle's concatenation) is not a finding."
+    },
+    {
+     "id": "T50-every-quote",
+     "summary": "EVERY_S's doc comment in rust/gate/crates/lane/src/watchdog.rs newly quotes the GM's sentence about running the check about every minute, verbatim, with its place.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "request.md:121 (GM 2026-12-09): 'For the history.md file, I see that I am still being quoted, which I thought we had decided not to do anywhere except the specs.' watchdog.rs is code, not a spec. Adding a new verbatim quote of the GM there carves code doc comments out of that direction. It is not physically impossible to avoid, is not implied by his words anywhere in 483's request or 477's, and quoting serves no purpose that a citation does not. Nothing makes the quote necessary: request.md:147 (GM 2026-12-09) gives the form he wants, 'simply listing the originating spec kit feature and tasks where this can be found', and FR-015 writes that same form for the pilot ('his words are named by feature and task'). A doc that cites 477's request file, or 477 T398, attributes the knob to him correctly without quoting him. Fix: EVERY_S's doc states the interval and cites 477's request (or 477 T398) as its source, quoting nothing."
+    },
+    {
+     "id": "T50-idle-quote",
+     "summary": "IDLE_S's doc comment replaces the session's relayed '30-60 s' with the GM's own range of idle waits, quoted verbatim, the knob's one-minute value presented as taken from within it (GUESS).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Ruled on its own because it differs from EVERY_S: here an existing misattribution is converted into a new verbatim quote. The plan's description of the content holds (the GM gave two minutes, a full minute, or 30 seconds, and a minute is within that). But request.md:121 asks that he not be quoted anywhere except the specs, and the fix 483 T48 found owed was the misattribution, which a citation removes as fully as a quote does. Nothing makes the quote necessary: request.md:147 (GM 2026-12-09) gives the form he wants, 'simply listing the originating spec kit feature and tasks where this can be found', and FR-015 writes that same form for the pilot ('his words are named by feature and task'). A doc that cites 477's request file, or 477 T398, attributes the knob to him correctly without quoting him. Fix: IDLE_S's doc gives the range in the session's words, cites 477's request or task as where the GM set it, and keeps the value marked GUESS."
+    },
+    {
+     "id": "T50-header-stays",
+     "summary": "The module header's existing quote of the GM in watchdog.rs is left as it is ('verbatim in the same file and stays'), while the block reports 'Found and left? none'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Ruled separately because this quote is pre-existing rather than new. Even so, the plan deliberately decides to keep a quote of the GM in a code file while it reworks that same file's attributions of him, and its own goal is what a reader of watchdog.rs finds attributed to the GM. request.md:121 (GM 2026-12-09): 'For the history.md file, I see that I am still being quoted, which I thought we had decided not to do anywhere except the specs.' Being verbatim answers 483 T48's accuracy finding. It does not answer his direction against quoting him outside specs, and keeping it preserves the behavior he named. Fix: the header cites 477's request/task in place of the quote. At the least, the block should record it under 'Found and left?' rather than 'none'."
+    },
+    {
+     "id": "T50-doc-only",
+     "summary": "Doc comments only: no knob value (EVERY_S, IDLE_S stay GUESS), behavior or test moves.",
+     "class": "within",
+     "why": "T50's task line asks for a rewording of the docs only. 477 T398's values are untouched, and both sit inside the GM's own words (request-477.md:152). Nothing on the map or in the watchdog's behavior changes."
+    },
+    {
+     "id": "T50-checklist",
+     "summary": "Checklist part A: green exit is make builder-checks on the lane crate; red goes through make arbiter-ask; the search for the relayed phrases over docs/process, rust/gate and scripts finds them in watchdog.rs alone; one landing.",
+     "class": "within",
+     "why": "These are execution details. None narrows what 483's request or T50's task line asks for. The adequacy of the grep's search space is plan quality, not fidelity."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T50 (483 T48's finding: watchdog.rs's knob docs quote words as the GM's that 477's request did not then hold)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-quote-nowhere",
+     "summary": "watchdog.rs's module header, EVERY_S and IDLE_S docs drop every quotation of the GM (the header's quote and both knobs' attributed phrases) and say what he asked in the file's own words.",
+     "class": "within",
+     "why": "The GM, 483 request 2026-12-09: 'I see that I am still being quoted, which I thought we had decided not to do anywhere except the specs.' The task line's first route is 'reword'. This clears all three round-1 NOT LEGITIMATE items (the new EVERY_S quote, the new IDLE_S quote, the header quote left standing)."
+    },
+    {
+     "id": "T50-source-by-feature-task",
+     "summary": "The docs name 477's request and T398 as the source of what he asked.",
+     "class": "within",
+     "why": "The GM, 2026-12-09, on why.md: the source is given by 'simply listing the originating spec kit feature and tasks where this can be found', and 477 / T398 are that feature and task. The request file's path and line number are evidence in the plan; the block does not put them in the code."
+    },
+    {
+     "id": "T50-paraphrase-content",
+     "summary": "Header: his ask for a background check that wakes an idle session; EVERY_S: about a minute; IDLE_S: a minute, within his range of 30 s to two minutes (LANE_WATCHDOG_IDLE_S, a GUESS).",
+     "class": "within",
+     "why": "This matches 477's request, the GM 2026-12-12: 'run something like every minute, but then you need to have been inactive for two minutes, or inactive for a full minute, let's say, or something like that or 30 seconds', and the background check that wakes the session only 'when the proper conditions are met'. The '30-60 s' range the session relayed, which the task flagged, is replaced by his range."
+    },
+    {
+     "id": "T50-docs-only",
+     "summary": "No knob value (each a GUESS, unchanged), behavior or test moves; the exit is the lane crate's builder-checks being clean.",
+     "class": "within",
+     "why": "The task is docs/tooling: a correction of doc attribution, which asks for no change in behavior."
+    },
+    {
+     "id": "T50-search-and-done",
+     "summary": "The relayed phrases are grepped over docs/process, rust/gate and scripts (found in watchdog.rs alone). Done is measured as no double-quoted words attributed to the GM in watchdog.rs.",
+     "class": "within",
+     "why": "The search makes sure the finding has no other copy. The done test measures exactly the GM's 'not quoted anywhere except the specs' as it applies to this file."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5174,6 +5263,18 @@
   },
   "### T42 Approach (checklist part A)": {
    "sha256": "eadc0b70e70aa7a9e83816e65e3412b120ecd253696c9d548c3b53cd9e804c18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T50 (483 T48's finding: watchdog.rs's knob docs quote words as the GM's that 477's request did not then hold)": {
+   "sha256": "92ff9773a84742ab2ebb54378159b6979bd7f5dec3b485a333517f1ee84964e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "2055f02ffe64399133f91bad1b78987a660999a6190c7da9f1092ea9d48811ab",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
