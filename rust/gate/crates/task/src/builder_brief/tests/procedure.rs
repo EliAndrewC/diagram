@@ -13,9 +13,12 @@ use super::{env, pool_of, real_length, run, words, world, HAND_IN};
 /// The procedure file as 485 T01 wrote it, its three parts and its `replaces:` line, cut to a step each.
 const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record.\n";
 
-const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n";
+const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n- [ ] T27 [procedure: process-decision-conversion] convert `NO_POLLING`, editing its spec\n- [ ] T28 [procedure: process-decision-conversion] convert `NO_POLLING`, its whole feature directory\n";
 
-const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/plan-review.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\n";
+const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
+
+/// The opening check's refusal of a `files=` path past the conversion's scope, after the path.
+const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, docs/process/claims-index.json, docs/process/claims-blocks.json)";
 
 /// The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
 fn filed(root: &Path) {
@@ -118,7 +121,22 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
         "docs/process/NOT_THERE/ is no directory at the tree's base",
     );
     // a citation of another ident (`NO_POLLING_TOO`) is no citation of this one
-    refused(&ask("T24"), "T24", "its queue entry's files= path rust/x/src/guard.rs is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is not specs/9001-x/");
+    refused(
+        &ask("T24"),
+        "T24",
+        &format!("its queue entry's files= path rust/x/src/guard.rs {OUT}"),
+    );
+    // 485 T10 (plan D4 as amended): of the feature's directory only the conversion's own records, never its spec or the whole
+    refused(
+        &ask("T27"),
+        "T27",
+        &format!("its queue entry's files= path specs/9001-x/spec.md {OUT}"),
+    );
+    refused(
+        &ask("T28"),
+        "T28",
+        &format!("its queue entry's files= path specs/9001-x {OUT}"),
+    );
     // the plan review's round 1: a scope no queue entry declares cannot be checked, so it is refused
     refused(&ask("T26"), "T26", "its queue entries declare no files=, so its scope cannot be checked: queue it naming them (make queue-add F=9001 T=T26 KIND=fix FILES=\"docs/process/NO_POLLING ...\")");
     assert!(pool_of(&root).is_empty());

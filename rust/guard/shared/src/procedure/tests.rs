@@ -1,7 +1,22 @@
 //! 485 T02: the procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its
 //! file or US3's list.
 
-use super::{check, find, is_name, of, parse, tagged, Replaces, DIR, LISTED};
+use super::{check, conversion_records, find, is_name, of, parse, tagged, Replaces, DIR, LISTED};
+
+/// 485 T10: a conversion's own records, the feature's three under its directory and the claims triage's two.
+#[test]
+fn a_conversion_s_own_records_are_its_feature_s_three_and_the_triage_s_two() {
+    assert_eq!(
+        conversion_records("9001-x"),
+        [
+            "specs/9001-x/tasks.md",
+            "specs/9001-x/plan.md",
+            "specs/9001-x/plan-review.json",
+            "docs/process/claims-index.json",
+            "docs/process/claims-blocks.json",
+        ]
+    );
+}
 
 /// A file of T01's shape (`process-decision-conversion.md`): prose and a PROCESS comment before the first part, pitfall lines nested
 /// under the steps of every part, the Close-out's among them (T01's closing builder: the reader must accept those).

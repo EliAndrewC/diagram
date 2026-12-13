@@ -245,6 +245,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T10 (485 T03's opening check admits any file under specs/<feature>/ for a conversion; the amended D4 names only the conversion's own records)": {
+   "sha256": "032ed66ebf5e61fcf8b05a61dcaefdb839b94b5ae2efa5dd5ee6c79b91d83539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "e9822a6417878c37add1a08173d92694c332fe97a37a5fd3ce8e6dc89de341c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1312,6 +1324,64 @@
      "class": "narrowing",
      "why": "LEGITIMATE: D6's arbiter-accept route remains for that case, so the trial is not stranded; the case arises only on a third run; filed and landing before T05.",
      "ruling": "LEGITIMATE"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T10 (485 T03's opening check admits any file under specs/<feature>/ for a conversion; the amended D4 names only the conversion's own records)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-1 exact-path records",
+     "summary": "The opening check stops admitting any files= path under specs/<feature>/ and admits only the conversion's own records by exact path (tasks.md, plan.md, plan-review.json); the ident directory and citing files stay admitted.",
+     "class": "within",
+     "why": "Carries out amended D4 as written ('no other file of specs/<feature>/ is in it ... T10 narrows its opening check to this scope') and FR-006 (a task reaching past the decision's directory and its citing comments is not a conversion). It tightens the check toward the spec, so it does not narrow what was asked."
+    },
+    {
+     "id": "T10-2 two docs/process claims records admitted",
+     "summary": "The shared list also admits docs/process/claims-index.json and claims-blocks.json, the five-record list T04's close-out by_path already holds.",
+     "class": "within",
+     "why": "D4 defines the admitted records as 'the files a make target writes for it', and D6 already leaves claims-index.json outside the builder's edits because the triage's record writes it. Admitting the same make-target-written records at the opening check lets the opening and close-out checks use one scope, which is D4/D6's design. Neither file is under specs/<feature>/, so D4's 'no other file' clause is not crossed."
+    },
+    {
+     "id": "T10-3 one shared list",
+     "summary": "The record list lives once in l7r_shared::procedure::conversion_records, read by the opening check now and by T04's close-out after T14.",
+     "class": "within",
+     "why": "This is an implementation choice that keeps the two checks consistent, which D4/D6 require. It narrows nothing."
+    },
+    {
+     "id": "T10-4 refusal wording",
+     "summary": "The refusal names the five records in place of 'is not specs/<feature>/'.",
+     "class": "within",
+     "why": "D4 asks that a refusal name the task and the default. Rewording the scope part changes no behavior that was asked for."
+    },
+    {
+     "id": "T10-5 T04 inline list left, filed T14",
+     "summary": "T04's scope.rs keeps its inline copy of the five records because T04 is not at this tree's base. T14 switches it to the shared list.",
+     "class": "within",
+     "why": "The two lists are equal today, so no wrong outcome is left. Switching the file waits only for it to reach the base, and that change is filed."
+    },
+    {
+     "id": "T10-6 roll-over plan/ and tasks/ parts left, filed T15",
+     "summary": "Neither list admits the specs/<feature>/plan/ and tasks/ parts that make task-add's roll-over writes. A conversion whose filing rolls over would be refused. T15 decides this and lands before T06.",
+     "class": "within",
+     "why": "The spec (FR-006) does not name these parts, and D4 names its three records explicitly, so leaving them out does not narrow the request or the accepted spec. The case could wrongly refuse good work, but it is filed with a landing before T06 and is not carried past the step it would affect."
+    },
+    {
+     "id": "T10-7 order and exits",
+     "summary": "T10 runs after T03/T04 and before 483's single-decision trial (483 T53). Green exit: the procedure tests 6/6, the shared list's test and builder-checks clean. Red exit: arbiter-ask.",
+     "class": "within",
+     "why": "This follows the GM's 2026-12-12 order: the conversion kind and its blockers come before the next single-decision trial."
+    },
+    {
+     "id": "T10-8 tasks briefed with spec.md now refused",
+     "summary": "A conversion whose files= names specs/<feature>/spec.md, or the whole feature directory, is now refused and its task re-filed as a default one.",
+     "class": "within",
+     "why": "This is FR-006 and US2 scenario 5 applied literally. The default procedure (FR-002) is the stated fallback."
     }
    ]
   }
