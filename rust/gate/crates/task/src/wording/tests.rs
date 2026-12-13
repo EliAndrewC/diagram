@@ -165,10 +165,12 @@ fn handed(root: &Path, lines: &[(&str, &str)]) {
     );
     for (detail, commit) in lines {
         let row = json!({"event": "done", "tree": "/b", "detail": detail, "commit": commit, "handed_in": true});
-        text.push_str(&format!("{row}\n"));
+        text.push_str(&row.to_string());
+        text.push('\n');
     }
     let fix_up = json!({"event": "done", "tree": "/b", "detail": "main r1", "commit": "0", "repair_of": "r1"});
-    text.push_str(&format!("{fix_up}\n"));
+    text.push_str(&fix_up.to_string());
+    text.push('\n');
     std::fs::write(root.join(".git/builder-pool.log"), text).unwrap();
 }
 

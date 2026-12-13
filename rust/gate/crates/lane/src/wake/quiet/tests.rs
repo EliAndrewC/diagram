@@ -1,5 +1,5 @@
 //! RED FIRST (477 T446): at `run-dispatch=runner` with a run list standing, `make lane-wait` still ended on every waking `owed` line
-//! - a batch red, a fix-up's appended reds, the 60-minute heartbeat while the runner worked - and on the lane drained. These run the
+//! (a batch red, a fix-up's appended reds, the 60-minute heartbeat while the runner worked) and on the lane drained. These run the
 //! quiet wait on a scratch common directory and a clock of its own: only what the session owes, the list's landing and a stall
 //! with nothing alive end it.
 
@@ -20,6 +20,22 @@ const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/g
 const BEAT: &str = "lane: origin/main (abc) has not moved for 60 minutes while the lane has work";
 const LANDED: &str =
     "lane: the run list set 2026-12-12T19:45:13Z is ticked whole on develop (3 tasks)";
+
+/// The lane at work at every sleep, and nothing done at a sleep: named, not closures, so a test that never sleeps or never asks
+/// leaves no line unreached.
+fn works(_: usize) -> bool {
+    true
+}
+
+fn nothing(_: usize) {}
+
+fn yes() -> bool {
+    true
+}
+
+fn no() -> bool {
+    false
+}
 
 fn owed(common: &Path, fields: &Value) {
     log::append(common, "2026-12-13T03:00:00Z", "owed", fields).unwrap();
@@ -81,7 +97,7 @@ fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_li
         c,
         &json!({"why": "check-red", "tier": "check", "repair": "r479", "line": "lane: the correctness tier's snapshot is red"}),
     );
-    let (lines, sleeps) = run(c, &|_| true, None, &|n| {
+    let (lines, sleeps) = run(c, &works, None, &|n| {
         if n == 3 {
             owed(c, &json!({"why": "run", "on": "develop", "line": LANDED}));
         }
@@ -104,7 +120,7 @@ fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
     let t = TempDir::new("lane-wake-quiet-still");
     let c = t.path();
     owed(c, &json!({"why": "heartbeat", "line": BEAT}));
-    let (lines, sleeps) = run(c, &|n| n < 4, None, &|_| {});
+    let (lines, sleeps) = run(c, &|n| n < 4, None, &nothing);
     assert_eq!(lines, [BEAT]);
     assert_eq!(sleeps, 4);
 }
@@ -120,7 +136,7 @@ fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
         c,
         &json!({"why": "owed-tick", "task": "477 T402", "line": said}),
     );
-    let (lines, sleeps) = run(c, &|_| true, None, &|_| {});
+    let (lines, sleeps) = run(c, &works, None, &nothing);
     assert_eq!(lines, [said]);
     assert_eq!(sleeps, 0);
 }
@@ -132,7 +148,7 @@ fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
     let c = t.path();
     let said = "lane: batch lane-9 stopped: make land's first pass refused";
     owed(c, &json!({"batch": "lane-9", STOPPED: true, "line": said}));
-    let (lines, sleeps) = run(c, &|_| true, None, &|_| {});
+    let (lines, sleeps) = run(c, &works, None, &nothing);
     assert_eq!(lines, [said]);
     assert_eq!(sleeps, 0);
 }
@@ -145,9 +161,9 @@ fn the_lane_drained_wakes_no_quiet_wait() {
     let polls = Cell::new(0);
     let drained = || {
         polls.set(polls.get() + 1);
-        (polls.get() > 2).then(|| "tip".to_owned())
+        (polls.get() > 2).then_some("tip".to_owned())
     };
-    let (lines, sleeps) = run(c, &|_| true, Some(&drained), &|n| {
+    let (lines, sleeps) = run(c, &works, Some(&drained), &|n| {
         if n == 5 {
             owed(
                 c,
@@ -177,12 +193,12 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
         "fixup-unbuilt",
         "declines",
     ] {
-        assert!(wakes(&json!({"why": why}), &|| true), "{why}");
+        assert!(wakes(&json!({"why": why}), &yes), "{why}");
     }
-    assert!(wakes(&json!({}), &|| true));
+    assert!(wakes(&json!({}), &yes));
     for why in ["heartbeat", "frozen"] {
-        assert!(!wakes(&json!({"why": why}), &|| true), "{why}");
-        assert!(wakes(&json!({"why": why}), &|| false), "{why}");
+        assert!(!wakes(&json!({"why": why}), &yes), "{why}");
+        assert!(wakes(&json!({"why": why}), &no), "{why}");
     }
     // work a builder takes: held, whatever the lane does
     for l in [
@@ -190,9 +206,9 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
         json!({"batch": "lane-426", "repair": "r465"}),
         json!({"appended": ["rust/guard lint"]}),
     ] {
-        assert!(!wakes(&l, &|| false), "{l}");
+        assert!(!wakes(&l, &no), "{l}");
     }
-    assert!(wakes(&json!({STOPPED: true, "repair": "r1"}), &|| true));
+    assert!(wakes(&json!({STOPPED: true, "repair": "r1"}), &yes));
     // the lane's liveness asked only where a stall is held
     let asked = Cell::new(0);
     let working = || {
@@ -234,6 +250,12 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_standing() {
     )
     .unwrap();
     assert!(on(&common));
+    // `make lane-wait` itself quiet: a held stall asks the lane's real liveness (`/proc`), and with nothing alive it wakes
+    owed(&common, &json!({"why": "heartbeat", "line": BEAT}));
+    let got = super::super::wait_cli(&common, &|k| {
+        (k == "LANE_WAIT_POLL_S").then(|| "0.01".to_owned())
+    });
+    assert_eq!((got.code, got.stdout.lines().last()), (0, Some(BEAT)));
 }
 
 #[test]

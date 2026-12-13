@@ -62,13 +62,10 @@ fn round_two() -> String {
     agent(&sub, "agent-cycle", "spec-cycle", cycle, said, 2000);
     std::fs::write(feat.join("plan.md"), "# Plan\n\nD1 stands, FR-001 kept.\n").unwrap();
     let o = send("MODE 2: SPECIFICATION REVIEW of feature specs/301-x, plan round 1 applied.");
-    o.answer
-        .iter()
-        .find_map(|a| match a {
-            crate::protocol::Answer::Rewrite(v) => v["prompt"].as_str().map(str::to_owned),
-            _ => None,
-        })
+    super::tests::rewritten(&o)["prompt"]
+        .as_str()
         .unwrap()
+        .to_owned()
 }
 
 #[test]
