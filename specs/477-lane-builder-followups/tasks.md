@@ -53,6 +53,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T507 [kind: local/tooling] an answered GM question still holds every task it names: make gm-reviewed records the GM's words and a reviewed date on a question row but leaves its status kept, and set_down_hooks/builders.rs asks_the_gm holds a task named by any question row owed or kept - so 477 T500 (the last fix landing waits on), T456, T458, T470, T490, T492 and T498, named in 477's answered rows 5-6, are passed over by builder-next ('a ruling, a parked stage or a wait holds it') though the GM answered 2026-12-13: a question row the GM has reviewed (its reviewed field) holds nothing; red-first on 477's gm-review.jsonl rows of 2026-12-13
       research: rendering
+- [ ] T506 [kind: mechanism/tooling] lane-444 formed with 483 T59 (7237f27e26) in its changes though the lane log's eject line (check-2512, r488, lane.jsonl line 24016) read it ejected 3.5 min before (batch line 24024): runner/run/snapshot.rs of_snapshot should drop it by l7r_shared::lane_log::less_ejected; reproduce against the live log and fix; 477 T467 made the resulting eject settled, not a stop
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

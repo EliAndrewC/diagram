@@ -29,6 +29,9 @@
 //!   `integrate` entry (`why` `revert`, its units the paths the change's own revert leaves unmerged - what its repair's tree, which
 //!   reverts the change alone, holds, 477 T20 - its `attempt` each stopping path with why) and its `eject` line.
 //!
+//! - A CHANGE ALREADY REVERTED (477 T467, [`Ejected::Settled`]): one with code outside the record whose revert stages nothing on the
+//!   tip - an earlier ejection took it out - is settled, never an error: nothing reverted, filed or logged, the reverting commit named
+//!   where a message names the change. lane-444's runner stopped three times on 483 T59, reverted from staging by db397c48e7.
 //! - AN ENTRY ALREADY FILED (464 T103, [`Ejection::repair`]): the change is ejected under it - its `eject` line naming it, no new
 //!   entry - so a red develop's ONE repair names every change ejected for that red.
 //!
@@ -134,6 +137,10 @@ pub enum Ejected {
         trigger: String,
         with: Vec<Back>,
     },
+    /// ALREADY REVERTED (477 T467): the change's code is already out of the branch - an earlier ejection's revert (`revert`, the
+    /// newest first-parent commit after the change whose message names it, none where no message does) took it out - so the eject
+    /// is settled: nothing reverted, filed or logged, the branch unmoved.
+    Settled { revert: Option<String> },
 }
 
 /// A git call that must succeed: its output.
@@ -266,8 +273,15 @@ type Stop = (Option<usize>, Vec<String>);
 /// keep reverting the change alone (477 T20) - and each stopping path with why it stops.
 type Cannot = (Vec<String>, Vec<String>);
 
-/// The revert made and its changes reverted with it (oldest first), or why it cannot be made.
-type Made = Result<(String, Vec<String>, Untick), Cannot>;
+/// Why a revert was not made: it cannot be, or the change is already out of the branch (477 T467, [`Ejected::Settled`]: the revert that
+/// took it out, where a message names it).
+enum Unmade {
+    Cannot(Cannot),
+    Settled(Option<String>),
+}
+
+/// The revert made and its changes reverted with it (oldest first), or why it was not.
+type Made = Result<(String, Vec<String>, Untick), Unmade>;
 
 /// The reverts of `change` and of `with` (chain indexes), newest first, made uncommitted on `tip`: none stopping, or the reverted
 /// commit and the paths that stop.
@@ -358,6 +372,18 @@ fn foreign(
     Ok(out)
 }
 
+/// The revert that took `change` out of `tip`'s chain (477 T467): the newest first-parent commit after it whose message names it - an
+/// eject's (`eject: revert <feature> <tasks> (<short>)`) or git's own (`This reverts commit <sha>.`) - none where no message does.
+fn reverted_by(tree: &Path, tip: &str, change: &str) -> Result<Option<String>, String> {
+    let range = format!("{change}..{tip}");
+    let grep = format!("--grep={}", short(change));
+    let out = must(
+        tree,
+        &["log", "--first-parent", "-F", &grep, "--format=%H", &range],
+    )?;
+    Ok(lines(&out).into_iter().next())
+}
+
 /// The revert made and committed on `tip`: the commit and the changes reverted with it (oldest first), or the paths that stop with
 /// the revert's words (the tree back at `tip`).
 fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
@@ -405,13 +431,17 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
                         )
                     })
                     .collect();
-                return Ok(Err((own, why)));
+                return Ok(Err(Unmade::Cannot((own, why))));
             }
         }
     }
     kept(tree, tip, &e.record_red)?;
     if git(tree, &["diff", "--cached", "--quiet", tip])?.0 == 0 {
         back_to(tree, tip)?;
+        // A CHANGE WITH CODE WHOSE REVERT STAGES NOTHING IS ALREADY OUT (477 T467): an earlier ejection reverted it - settled
+        if touched(tree, &e.change)?.iter().any(|p| !of_record(p)) {
+            return Ok(Err(Unmade::Settled(reverted_by(tree, tip, &e.change)?)));
+        }
         return Err(format!(
             "{} changes nothing outside the record - nothing to revert",
             short(&e.change)
@@ -420,7 +450,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     let other = foreign(tree, tip, &e.change, &taken)?;
     if !other.is_empty() {
         back_to(tree, tip)?;
-        return Ok(Err((own, other)));
+        return Ok(Err(Unmade::Cannot((own, other))));
     }
     // the tick of a task ticked after the change taken back with its work (477 T354, [`untick`])
     let undone = untick::untick(tree, tip, e).or_else(|why| back_to(tree, tip).and(Err(why)))?;
@@ -679,7 +709,8 @@ fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String, St
 ///
 /// # Errors
 ///
-/// A tree that is not clean, a branch that names nothing, a change not on its chain or holding nothing outside the record, a revert
+/// A tree that is not clean, a branch that names nothing, a change not on its chain or holding nothing outside the record (one with code already reverted is
+/// [`Ejected::Settled`]), a revert
 /// whose end did not verify, the swap lost [`TAKE_TRIES`] times, or the log or the repairs' file unwritable - each a line saying
 /// which.
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
@@ -710,7 +741,8 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         tries += 1;
         let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
-            Err(no) => return cannot(&common, now, e, no),
+            Err(Unmade::Cannot(no)) => return cannot(&common, now, e, no),
+            Err(Unmade::Settled(revert)) => return Ok(Ejected::Settled { revert }),
         };
         between();
         match branches::advance(tree, &e.branch, &to, &old)? {

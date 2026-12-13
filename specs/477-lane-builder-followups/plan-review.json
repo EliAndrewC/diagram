@@ -4410,6 +4410,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T467 (lane-444's runner stopped three times on \"7237f27e26 changes nothing outside the record - nothing to revert\", 2026-12-13 11:20Z-11:27Z)": {
+   "sha256": "6821da1dcff95cfb9df1648c294a3d97ac3b39992b6c8d5756e652a8968dcad8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T467 Approach (checklist part A)": {
+   "sha256": "8846aa2afa480a863de12a6564fb265b63f2167e1cf9e0eb89fbbd3ba96ede85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16581,6 +16593,70 @@
      "summary": "A repair entry no longer open excuses nothing",
      "class": "within",
      "why": "The requested case is the repair's own hand-in, which happens while its entry is open. A done line answering the entry means the hand-in has already happened, and leaving later hand-ins waiting keeps 461 T136 (an ejected done commit still waits for every other hand-in), which the control test checks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T467 (lane-444's runner stopped three times on \"7237f27e26 changes nothing outside the record - nothing to revert\", 2026-12-13 11:20Z-11:27Z)",
+    "### T467 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T467-settled",
+     "summary": "An eject of a change that touches a path outside the record, whose staged revert holds nothing outside the record, returns a new outcome Ejected::Settled { revert } (nothing reverted, filed or logged, branch unmoved) instead of the error; both callers handle it.",
+     "class": "within",
+     "why": "This is the task itself: the task line's 'an eject of an already-reverted change is settled, not an error: skip it and go on'. It serves the feature's charter of tooling findings filed into 477 (FR-006) and the GM's 2026-12-12 complaint about the coordinator and lane sitting stopped. The arbiter's ask:lane-444-double-eject names T467 as the standing fix. Nothing is logged or filed again because the earlier ejection's eject line and repair already stand (D21 steps 3-4), so the record is not doubled."
+    },
+    {
+     "id": "T467-record-only-keeps-error",
+     "summary": "A change touching only the record keeps the existing 'changes nothing outside the record' error (refusals_move_nothing unchanged).",
+     "class": "within",
+     "why": "This is the plan's one 'except', and its class falls outside what the task line asks about. A record-only change cannot be 'already reverted' by an eject: D21 step 3 has an eject revert the CODE, not the record, so a change with no code has nothing an earlier ejection could have taken out. Its empty revert means something different, namely that there is nothing to eject, not that it was ejected before. D21's 'where the red is the record's own' clause reverts a record FILE as part of a change's eject. Nothing in the bundle shows that path reaching this error for a change that is record-only. Keeping existing behavior for a case the request does not name is not a narrowing of the request."
+    },
+    {
+     "id": "T467-revert-field",
+     "summary": "Settled carries `revert`: the newest first-parent commit after the change whose message names it (an eject's 'eject: revert ... (<short>)' or git's 'This reverts commit <sha>.'; reverted_by), or none.",
+     "class": "within",
+     "why": "This is a mechanism for saying which commit already settled the change, so the runner can carry that revert onto the candidate. It adds no behavior the task line does not imply."
+    },
+    {
+     "id": "T467-runner-gone",
+     "summary": "The lane runner's snapshot batch drops the settled change (`gone`), and its repair is the earlier ejection's, so no second repair is filed.",
+     "class": "within",
+     "why": "This is 'skip it and go on' at the runner, where lane-444 stopped three times. It is also the arbiter's ruling: record the change as already reverted and file no second repair."
+    },
+    {
+     "id": "T467-candidate-branches",
+     "summary": "On the candidate: where its ref already holds none of the change's code, one info `owed` line; else the revert is picked onto the candidate by onto_candidate (else the change is reverted alone there) with a `revert` line, as an ejection's; where neither applies, the change is held out (468 T176).",
+     "class": "within",
+     "why": "The cited constraints are 464 T02/T28 (the ejection made twice, on staging and then on the candidate) and 468 T176 (a revert the candidate cannot take holds the change out). The block itself states both. 468 T176 is not in spec-cited.md, and I ruled on the block's own text without fetching it from the repository. Taking the change out of the candidate is what 'skip it' means for a batch whose candidate still holds its code. It is not a second repair, and none of the three branches stops the runner, which is the task's goal. Holding the change out is the existing outcome for a revert that cannot be applied, not a new carve-out from 'go on'."
+    },
+    {
+     "id": "T467-take-out-empty",
+     "summary": "candidate.rs's take_out no longer counts an empty commit list as picked, so a settled change that no message names is reverted alone.",
+     "class": "within",
+     "why": "This corrects the mechanism the previous decision depends on for the case where `revert` is none. It is within the task."
+    },
+    {
+     "id": "T467-tier",
+     "summary": "The correctness tier (snapshot/red.rs's `one`) writes one info `owed` line and leaves staging unmoved.",
+     "class": "within",
+     "why": "This is the same settle-not-error rule at the second caller of `eject`. 'Said once' is the goal of the Approach's item 1."
+    },
+    {
+     "id": "T467-T506-root-cause",
+     "summary": "The reason lane-444 formed with a change the lane log already read as ejected (of_snapshot's less_ejected) is not fixed here; it is filed as T506, independent of T467.",
+     "class": "within",
+     "why": "The task line asks that an already-reverted change be settled rather than stop the runner. It does not ask why the batch admitted that change. The wrong outcome the GM would see (a runner stopped until the arbiter and a hand lane-end) is the one T467 removes. The cause is a separate defect, and it is filed as its own task (T506), not dropped or left unrecorded. That is consistent with the GM's 2026-12-13 'wouldn't that kind of pause just leave a bunch of known bugs in place?', because the defect is carried as a task. Nothing in request.md asks that a fix cover its root cause in the same task."
+    },
+    {
+     "id": "T467-order-exits-budget",
+     "summary": "Order: none, since every other outcome of eject is left as it was. Exits: the red-first tests and both crates green; on red, the failure recorded and a claim that it cannot be done ruled via make arbiter-ask. Budget: one landing.",
+     "class": "within",
+     "why": "These are process framing and settle nothing the request left open."
     }
    ]
   }
