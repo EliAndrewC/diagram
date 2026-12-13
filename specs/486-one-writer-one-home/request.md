@@ -47,3 +47,14 @@ transitive; TASK_TICK_BRANCH cited by 6 code files while 216 non-test gate sourc
 work's own hand-in, and promotion and landing write no task state of their own; (2) every other state write - ledger rows,
 gm-review rows - goes through staging too; (3) a minimal flow test built alongside, its cases tonight's failures: hand-in,
 promotion, landing, main merged back, eject; (4) a dead runner restarts itself.)
+
+> I agree that tests and specs should be excluded.  What are "guides" in this context?
+
+> Why do we have both the docs/process/ directory and the guard/guide/ directory?  That sounds redundant.  I mean, if there's an entire class of documentation where we're saying "This is what explains the implementation of our rules, but it never mentions the rule idents by name" then... what the heck is it even for?!?!
+
+(2026-12-13. The session's answer, for the conversion phase: the `rust/*/guide/` file tables - 55 KB in rust/guard alone, 36 of
+~170 rows naming an ident - are a third hand-written copy of each rule beside the decision and the module header; they retire as
+each cluster converts, replaced by each decision's generated site list and a file index built from module headers;
+`04-writing-a-guard.md` is instructions, so it moves to the procedures (485). Conversion runs one cluster at a time - serial within
+a cluster, parallel across clusters sharing no code or rules - from a first-pass duplicate map; descriptive docs are excluded from
+a rule's sites, while instructing docs (agent files, builder rules, skills) count as sites.)
