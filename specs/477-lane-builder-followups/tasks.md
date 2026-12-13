@@ -76,6 +76,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T488 [kind: mechanism/tooling] make watchdog (477 T398) starts with no session: nothing launches it at a session's start, and the pool-idle Stop (rust/guard/src/guards/pool_idle_hooks/lane.rs) accepts it but names make lane-wait first, so the coordinator ran lane-wait alone and the watchdog stood unstarted from T398's landing to 2026-12-13 ~14:30Z (owed #251) - start the watchdog for the coordinator's tree at session start (a SessionStart hook, idempotent by its lock), name it first in the Stop's block, and fold the per-notice lane-wait restarts into T486's owed-only wake so the watchdog is the coordinator's one standing wake source
       research: rendering
+- [ ] T489 [kind: local/tooling] make builder-status reported 'No builder of an open task reads as running ... nothing live' while the session's r497 builder (477 T440, b4) was alive and working (2026-12-13 ~14:25Z), so the session briefed a second builder into b4 - builder-status reads the Stop list of its last write, not live agents: read the session's background agents (their trees and last tool time) before saying nothing is live, and a hand brief into a tree whose holder is alive is refused (477 T484's case, from the session's side)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
