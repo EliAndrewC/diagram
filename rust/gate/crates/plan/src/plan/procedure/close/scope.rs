@@ -5,8 +5,9 @@
 //!
 //! IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
 //! conversion, which stand outside the builder's own edits - `make task-add`'s `specs/<feature>/tasks.md` line and its
-//! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row - and the process claims triage's
-//! records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
+//! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
+//! roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
+//! claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
 //! names the index, the blocks file beside it this task's reading), the list `l7r_shared::procedure::conversion_records` holds for
 //! the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
 //! path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
@@ -31,12 +32,10 @@ pub(super) struct Scope<'a> {
 
 impl Scope<'_> {
     /// Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
-    /// opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14).
+    /// opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || l7r_shared::procedure::conversion_records(self.feature)
-                .iter()
-                .any(|r| r == path)
+            || l7r_shared::procedure::is_conversion_record(self.feature, path)
     }
 
     /// Whether `path` is one the queue entry declares: the path itself or under a declared directory.

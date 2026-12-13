@@ -193,7 +193,7 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "4b6e66f1e622477991a28c37b0263ff1aa753a3ceafebe8804134b28d5acb0ba",
+   "sha256": "646431a4d0022f2aafbc55692e603bd58aa1d835ac7a6ead5a43c8b67c2035fe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -278,6 +278,18 @@
   },
   "### T02 Approach (checklist part A, repair r481)": {
    "sha256": "cb631ac0416b5a20c7dddd59442d705c9507bb21bf2366030bf87fc0abd5afc2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T15 (a conversion's filing that rolls plan.md or tasks.md over, or archives, is refused by its own close-out)": {
+   "sha256": "f3358e802486e0944d62641b05ed6437262420c1140558e691f468639c6bc03c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "7cd9429d2c37ab74adc409cd5640f87672bdc5c837d3a269b3f8c9c3e1bc601c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -1628,6 +1640,99 @@
      "summary": "The checklist approach: goal staging holds main with 485's records whole (T02, T04 ticked, T10 kept); exits 0 unmerged paths, every index part on disk, make builder-done clean; red path through make arbiter-ask.",
      "class": "within",
      "why": "States the repair's done condition; consistent with the repair block and narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Decisions",
+    "### T15 (a conversion's filing that rolls plan.md or tasks.md over, or archives, is refused by its own close-out)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "[procedure: <name>] tag, one shared reader, task-add/queue-add write and copy it; untagged runs the default",
+     "class": "within",
+     "why": "Unchanged from the text judged CLEAR (word diff against earlier.md); carries FR-003/FR-002 as asked."
+    },
+    {
+     "id": "D2",
+     "summary": "docs/process/procedures/<name>.md with three parts and a replaces: line, linted by make quick",
+     "class": "within",
+     "why": "Unchanged; FR-001's three-part procedure."
+    },
+    {
+     "id": "D3",
+     "summary": "the brief names the procedure's parts in place of the plan-review lines; default brief unchanged and tested",
+     "class": "within",
+     "why": "Unchanged; SC-003/FR-002."
+    },
+    {
+     "id": "D4-records-close-out",
+     "summary": "T15: the close-out's by-path scope check (D6) admits a filing's roll-over parts under specs/<feature>/plan/ and tasks/ as the conversion's own records",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005/FR-006 name the decision's directory and its citing comments; records are a third thing, so admitting more of them narrows the refusal. It passes the purpose test: these files are written by make task-add for the conversion's own filing (the same tool write that the earlier CLEAR text already admitted as tasks.md and the plan stub, merely relocated by the roll-over of 477 T328/T330). Applied literally, a conversion in a feature whose plan or tasks has rolled over (485 itself, observed 2026-12-12 by ls) is refused at make procedure-close for the tool's own write and can never close out, defeating the GM's request that process-decision conversion be its own working kind of task. Nothing of the decision-editing scope FR-006 guards is widened: no source file outside the ident and its citing comments is admitted."
+    },
+    {
+     "id": "D4-records-opening-check",
+     "summary": "T15: the brief's opening check admits those parts in a queue entry's declared files=",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A different moment (declared scope, before any edit), ruled separately. The same argument reaches it: a session that declares the files its own filing will write (the parts, when the filing rolls over) is otherwise refused at the brief for declaring the tool's write, and 485 T14 holds the opening check and close-out to one list so a declaration the brief refuses is not one the close-out admits. Still bounded to the feature's own record paths, not any repository file."
+    },
+    {
+     "id": "D4-records-archive",
+     "summary": "T15 (found and fixed as found): the archive step's plan-done.md, tasks-done.md tails and archive/ parts are records too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on the task line; judged on its own. Same class as the roll-over parts, not a different thing: 484 T59's archive step is part of the same make task-add filing (observed 2026-12-12 by reading wrote::records, every path a filing writes), so a conversion whose filing archives is refused for the tool's write - the same wrong outcome, a defect, fixed as found per FIX AS WE GO."
+    },
+    {
+     "id": "D6-hand-edit-by-path",
+     "summary": "T15 Found-and-left: a builder's hand edit of any file under plan/, tasks/ or archive/, or of the done tails, passes the close-out by path alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This loosens the plan's own D6 diff check, not a requirement the GM stated; FR-006 asks the opening check to refuse a declared scope past the decision, which it still does. It is the same by-path limit D6 already accepted for plan.md and tasks.md, extended to the same content relocated by the tool, and no wrong outcome (a map, a research claim, a check passing bad work) is shown to follow from a conversion builder hand-editing a closed plan section. Noted: the T15 block asserts the plan-text edit hold and tick line checks stand behind the parts and tails without an observation that they reach them, and plan-done.md is read by no review, so for the archive that backstop is asserted, not measured; an unseen gap, not a defect under constitution XIV, and D6's GUESS (revisited if a trial shows one) covers it."
+    },
+    {
+     "id": "D5",
+     "summary": "the gates: status.rs judges the close-out record for a replacing procedure; hold at tick, push and landing; builder-stop quiet",
+     "class": "within",
+     "why": "Unchanged; FR-004's placement left to the plan, previously judged."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close records the close-out row after checking format, quiz, triage and the diff's scope",
+     "class": "within",
+     "why": "Unchanged apart from the T15 clause ruled above; carries US1 scenario 4's recorded close-out."
+    },
+    {
+     "id": "D7",
+     "summary": "the quiz-sample knob conversion-quiz-every, 1 on trial then 5",
+     "class": "within",
+     "why": "Unchanged; FR-005's 1 in 5 with the trial quizzed, as previously judged."
+    },
+    {
+     "id": "D8",
+     "summary": "order: the conversion kind first, 483's trial waits on it",
+     "class": "within",
+     "why": "Unchanged; the GM's stated order."
+    },
+    {
+     "id": "D9",
+     "summary": "working checklist: source-notes rule and path, cheap checks first",
+     "class": "within",
+     "why": "Unchanged."
+    },
+    {
+     "id": "T15-shared-matcher",
+     "summary": "FEATURE_RECORDS gains the tails, FEATURE_RECORD_DIRS names plan/, tasks/, archive/, is_conversion_record asked by both the brief and Scope::by_path",
+     "class": "within",
+     "why": "Mechanism carrying the D4 rulings above in one place, as 485 T14 asks; decides no scope of its own."
     }
    ]
   }

@@ -72,7 +72,9 @@ none). For `process-decision-conversion`: the task line names exactly one ident 
 directory at the tree's base, and each path of the queue entry's `files=` is under that directory, is a file carrying a
 `PROCESS: <IDENT>` citation, or is one of the conversion's own records, the files a make target writes for it:
 `specs/<feature>/tasks.md` and the plan stub `make task-add` writes for a filing, and `specs/<feature>/plan-review.json`, whose
-row `make procedure-close` writes (D6). The scope bounds the builder's own edits: what `make task-add`, `make procedure-close`
+row `make procedure-close` writes (D6); with them (485 T15) the rest a filing writes - its roll-over's `plan/` and `tasks/` parts
+(477 T328, T330) and its archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts (484 T59), every file under those
+directories. The scope bounds the builder's own edits: what `make task-add`, `make procedure-close`
 and the other make targets that write records write is the tool's write, not the conversion's edit, and stands outside it; no
 other file of `specs/<feature>/` is in it (this plan's choice; its source notes are outside the tree, D9). T03 as built admits any
 file under `specs/<feature>/`; T10 narrows its opening check to this scope. A diff that grows past that scope later is caught by
@@ -104,8 +106,8 @@ last of the stopping rule's runs and passes, or an arbiter ruling of accept is n
 `unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
 outside the ident's directory is in the queue entry's declared `files=` or carries the ident's `PROCESS: <IDENT>` citation, and
 changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or Python file, `<!--` in a `.md` file, a GUESS of
-what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, `make
-procedure-close`'s `plan-review.json` row), which stand outside the builder's own edits, and `docs/process/claims-index.json`,
+what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, and
+with them, 485 T15, its roll-over's and archive step's parts and tails, `make procedure-close`'s `plan-review.json` row), which stand outside the builder's own edits, and `docs/process/claims-index.json`,
 which the triage's record writes. A refusal names the
 evidence missing; there is no escape, as `reviewer_records` has none. The check tells a make target's write from a builder's
 hand edit by path alone, and for the first cut that is enough (this plan's choice). What already stands behind it: a hand edit of
@@ -149,35 +151,8 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/05-t07-to-t08.md`
 - `plan/06-t09-to-t12.md`
 - `plan/07-t13-to-t14.md`
+- `plan/08-t15.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
-
-### T15 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T15 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 ### T02 repair r481 (origin/main a7104f6867's tick of T02 met staging's fold of 485's done files)
 

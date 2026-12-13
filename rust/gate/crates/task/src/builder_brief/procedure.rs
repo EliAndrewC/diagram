@@ -8,8 +8,8 @@
 //! escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
 //! `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
 //! a file carrying a `PROCESS: <IDENT>` citation, or is one of the conversion's own records (485 T10, D4 as amended:
-//! `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read - never any other file of
-//! `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked.
+//! `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
+//! them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked.
 //!
 //! The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 //! `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
@@ -248,7 +248,7 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     if let Some(out) = files.iter().find(|f| {
         let f = f.trim_end_matches('/');
         !within(f, &dir)
-            && !records.iter().any(|r| r == f)
+            && !procedure::is_conversion_record(o.name, f)
             && !text_at(o.clone, o.staged, f).is_some_and(|t| cites(&t, id))
     }) {
         return Err(format!("its queue entry's files= path {out} is outside {dir}/, cites no `PROCESS: {id}` and is none of the conversion's own records ({})", records.join(", ")));

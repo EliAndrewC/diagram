@@ -107,6 +107,35 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
     }
 }
 
+/// 485 T15: what `make task-add` writes beyond tasks.md and plan.md - its roll-over's `plan/` and `tasks/` parts (477 T328, T330)
+/// and its archive step's flat tails and `archive/` parts (484 T59) - is a make target's write, in scope by its path; a part of
+/// another feature, or a file beside the parts' directories, is not.
+#[test]
+fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "485-f",
+        declared: &[],
+    };
+    for r in [
+        "specs/485-f/plan/03-t15.md",
+        "specs/485-f/plan/decisions-01-d1-to-d4.md",
+        "specs/485-f/tasks/01-t1-to-t9.md",
+        "specs/485-f/plan-done.md",
+        "specs/485-f/tasks-done.md",
+        "specs/485-f/archive/plan/01-t1.md",
+    ] {
+        assert!(scope.by_path(r), "{r}");
+    }
+    for r in [
+        "specs/999-g/plan/03-t15.md",
+        "specs/485-f/planned.md",
+        "specs/485-f/spec.md",
+    ] {
+        assert!(!scope.by_path(r), "{r}");
+    }
+}
+
 #[test]
 fn citations_and_openers() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));
