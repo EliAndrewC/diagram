@@ -3910,7 +3910,7 @@
    "declared": "spec-fidelity"
   },
   "### T464 (2026-12-13: 15 of the session's own filings sat held overnight under a run list, among them 477 T453, the runner's retry)": {
-   "sha256": "4e1ef4e539dc5386fcc0a34b6483234608eeb715e7cb56514c816e3acdb34790",
+   "sha256": "087dbb8c04bb2aaea5a17d5ac10a19a0e14d4d5820d6de23845d32542955d301",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14272,6 +14272,71 @@
      "summary": "Removal of T461's plan section and its Approach checklist, both the unfilled make task-add template with no content",
      "class": "within",
      "why": "The earlier text is placeholders only (<why...>, <what changes...>, an empty table, an unfilled checklist): it carried no decision, so removing it drops no requirement, approach or finding the request or spec carries."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T464 (2026-12-13: 15 of the session's own filings sat held overnight under a run list, among them 477 T453, the runner's retry)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T464 D1",
+     "summary": "'by the session' read as a filing with no parents (no held pool tree, no L7R_TASK_ADD_PARENTS); a lane's own filings from its tree count as the session's",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR. The task line asks that the session's own tooling or bug filings join the run; no-parents is the fact that separates them from a listed task's follow-ups, and the GM's 2026-12-10 words ('anything that you filed ... I also want you to do') put the session's filings inside the run."
+    },
+    {
+     "id": "T464 D2",
+     "summary": "a bug is the local kind (filer words take bugfix); mechanism/map or untagged filings stay held",
+     "class": "within",
+     "why": "Unchanged. The task line names tooling or bug filings only; holding the rest is the existing behavior the line does not ask to change."
+    },
+    {
+     "id": "T464 D3",
+     "summary": "joins the run list's END, moved to the head by make prioritize",
+     "class": "within",
+     "why": "Unchanged. The task line says 'at its end, or by make prioritize'."
+    },
+    {
+     "id": "T464 D4",
+     "summary": "the pause and make pool-hold FILINGS=on still hold every filing",
+     "class": "within",
+     "why": "Unchanged. The task line asks about the run list's hold only; the pause and FILINGS=on are explicit holds it does not touch."
+    },
+    {
+     "id": "T464 mechanism",
+     "summary": "new hold_filed_as taking the domain with the kind; hold_filed_by calls it; task-add passes the tag's domain; a session filing is recorded in run.rs's session list with its kind's follow depth and never counts against a follow-up cap; filed again, listed once",
+     "class": "within",
+     "why": "Unchanged. Implementation of the task line's 'joins the run list'; it adds no behavior beyond what that line asks for."
+    },
+    {
+     "id": "T464 hold-output",
+     "summary": "a filing still held says why and names make prioritize in its own output; the pool-run help and run.rs header state the exception",
+     "class": "within",
+     "why": "Unchanged. The task line says 'a hold is said in the filing's own output'."
+    },
+    {
+     "id": "T464 Repair r498 restore",
+     "summary": "lane-446's eject of ec8a3b600c took T464's code off staging after check-2518 had already ticked T464 onto develop; the repair puts the seven files back on staging matching develop's copy (git diff develop over them, empty, observed 2026-12-13)",
+     "class": "within",
+     "why": "Restores the already-ticked T464 code so staging's next promotion does not take it off develop. It brings in no new behavior and leaves nothing of T464 out, so it narrows nothing. The match with develop shows the restore is complete; the restore is not held to an exactness standard."
+    },
+    {
+     "id": "T464 Repair r498 plan-review.json",
+     "summary": "plan-review.json is left at staging's version, which is newer than the eject's",
+     "class": "within",
+     "why": "Bookkeeping that keeps the newer review record. It does not change what T464 builds."
+    },
+    {
+     "id": "T461 stub removal",
+     "summary": "the unfilled template stub headed '### T461 (<why: ...>)' and its unfilled checklist 'T461 Approach (checklist part A)' are removed; T464's own section is the one in this part",
+     "class": "within",
+     "why": "Every field of both removed blocks is a template placeholder, so removing them drops no approach, decision or measurement and narrows no task. Their earlier CLEAR judged empty template text."
     }
    ]
   }

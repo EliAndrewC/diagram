@@ -92,3 +92,58 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
         .collect();
     assert_eq!(kinds, [(r.joined[0].as_str(), "local")]);
 }
+
+/// 477 T464: under a run list a tooling or bug filing by the session (from no held pool tree, no parents named) joins the run's end
+/// in place of being held for the GM's go, FOLLOW on or off; a map filing that is no bug, or a filing with no kind, is held, its own
+/// output saying why and how it joins; under the pause every filing stays held.
+#[test]
+fn a_session_s_tooling_or_bug_filing_joins_a_run() {
+    use l7r_shared::pool_hold;
+    let (_dir, root) = quick_repo("task-add-session-run");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    landed(&root);
+    let common = common_of(&root);
+    let names = pool_hold::run::parse("9001 T01").unwrap();
+    pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let file = |title: &str| cli(&words(&["9001"]), &root, title);
+    for title in [
+        "[kind: local/tooling] a session's bug",
+        "[kind: mechanism/tooling] a session's tool",
+        "[kind: local/map] a map bug",
+    ] {
+        let said = file(title);
+        let joins = said
+            .stdout
+            .contains("joins the end of the run list, the session's own");
+        assert!(joins, "{title}: {}{}", said.stdout, said.stderr);
+    }
+    let r = pool_hold::run::read(&common).unwrap();
+    assert_eq!((r.tasks.len(), r.tasks[0].as_str()), (4, "9001 T01"));
+    assert!(r.joined.is_empty());
+    assert_eq!(
+        r.kind.get(&r.tasks[2]).map(String::as_str),
+        Some("mechanism")
+    );
+    assert_eq!(r.depth.get(&r.tasks[2]), Some(&2));
+    assert!(pool_hold::read(&common).is_empty());
+    for title in ["[kind: mechanism/map] a map tool", "a filing with no kind"] {
+        let said = file(title);
+        let held = said
+            .stdout
+            .contains(" held as it is filed - make pool-run's list stands")
+            && said
+                .stdout
+                .contains("no tooling or bug filing of the session")
+            && said.stdout.contains("make prioritize");
+        assert!(held, "{title}: {}", said.stdout);
+    }
+    assert_eq!(pool_hold::read(&common).len(), 2);
+    pool_hold::pause(&common, "a pause", "t").unwrap();
+    let said = file("[kind: local/tooling] a bug under the pause");
+    assert!(
+        said.stdout.contains("the pool is paused"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(pool_hold::run::read(&common).unwrap().tasks.len(), 4);
+}
