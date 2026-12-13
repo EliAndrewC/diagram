@@ -329,6 +329,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T13 (make procedure-close's FORMAT= takes only a 0-finding verdict or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run, cannot be recorded: found by T04's closing half, filed 2026-12-13)": {
+   "sha256": "4a21aca0e0322ad35a9f2d1aeb431af1e2d071016c9bfc2d2c6ea5d9c3e526fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "0b93f6a4f6a669da0085ce77e1af8058b569da552c45195199ea033de69d5d8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1895,6 +1907,46 @@
      "summary": "Done when the module is green with the update delayed past the old ceiling (1,500 ms probe) and make builder-checks CRATE=guard is clean; red-first shown by the same probe failing the old test.",
      "class": "within",
      "why": "Verification that the fix does what it says: the red reproduces the observed failure, the green shows it gone. Enforcement of the fix, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T13 (make procedure-close's FORMAT= takes only a 0-finding verdict or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run, cannot be recorded: found by T04's closing half, filed 2026-12-13)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-a",
+     "summary": "format_refusal also passes the agent's reply on the ident's newest bundle when it is the third run or later and every BROKEN block is new ground; a first or second run's findings keep the old refusal",
+     "class": "within",
+     "why": "D6 has procedure-close take FORMAT when it is the last of the stopping rule's runs and passes; FR-005 makes the close-out process-format under its stopping rule. Accepting the third-run new-ground-fixed stop the rule names brings the tool into line with D6 and FR-005, and removes a fourth run or arbiter ask the procedure does not owe (the request's purpose of cutting time spent on steps that are not needed)."
+    },
+    {
+     "id": "T13-b",
+     "summary": "New ground is classed by the tool against the bundles on disk: a finding's WORDS (whitespace collapsed) are in no earlier bundle's fenced section of its AT file, or the file is new to the bundle; no class word added to the reply form",
+     "class": "within",
+     "why": "This is the mechanism for applying the stopping rule's third_run_classed; it decides how, not whether, the requested check happens, and keeps the classing a checked fact rather than a session's claim (D6: 'after checking each')."
+    },
+    {
+     "id": "T13-c",
+     "summary": "A finding on text an earlier run saw, or one with no AT or WORDS to class it by, is refused by name and sent to make arbiter-ask",
+     "class": "within",
+     "why": "Old text goes to the arbiter as the stopping rule's old_text_to_arbiter says; an unclassifiable finding cannot be shown to be new ground, and D6 already provides the arbiter-accept route, so nothing the GM asked for is withheld - the close-out stays reachable."
+    },
+    {
+     "id": "T13-d",
+     "summary": "Whether each new-ground finding was in fact fixed is not read; the fix is the fix-round builder's",
+     "class": "within",
+     "why": "The stopping rule as the block cites it ends on a fix with no further run, so no verdict exists to read the fix from; D6 checks that FORMAT is the stopping rule's last run and passes under that rule, which is what the tool now checks. This takes nothing from D6's other checks (QUIZ, TRIAGE, scope) and adds no exception to the request."
+    },
+    {
+     "id": "T13-e",
+     "summary": "Checklist part A: order after T04 and T20, one landing, red-first test then builder-checks green as done, red exit recorded and ruled through arbiter-ask",
+     "class": "within",
+     "why": "Execution and verification of the requested fix only; the red-first test enforces the behavior the task line asks for."
     }
    ]
   }

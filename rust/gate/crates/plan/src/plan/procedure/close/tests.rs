@@ -234,3 +234,117 @@ fn the_ident_and_the_row() {
     let row = recorded(json!({"tasks": 3, "blocks": {}}), "T1", &e, "now");
     assert!(row["blocks"].is_object() && row["tasks"]["T1"]["verdict"] == "CLEAR");
 }
+
+/// A bundle at `<root>/.git/l7r-process-format/<run>/<ident>.md` holding each `(file, text)` as `bundle_text` writes it, a heading
+/// and a fenced block; its path.
+fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]) -> String {
+    let dir = root.join(".git/l7r-process-format").join(run);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(format!("{ident}.md"));
+    let mut md = format!("BUNDLE: {}\n\n## The ident's files\n", path.display());
+    for (file, text) in files {
+        md.push_str(&format!("\n### {file}\n\n````text\n{text}````\n"));
+    }
+    std::fs::write(&path, md).unwrap();
+    path.display().to_string()
+}
+
+/// Whether `got` is one refusal, saying `what`.
+fn sole(got: &[String], what: &str) -> bool {
+    got.len() == 1 && got[0].contains(what)
+}
+
+/// A BROKEN block in `.claude/agents/process-format.md`'s reply form.
+fn broken(file: &str, words: &str) -> String {
+    format!("no_title: BROKEN\nAT: {file}, line 2\nWORDS: \"{words}\"\nWHY: w\nFIX: f\n")
+}
+
+/// RED FIRST (485 T13): the stopping rule's third run, its findings all new ground (text a fix wrote, or a file new to the
+/// bundle), fixed with no further run (`new_ground_fixed`), passes; one on text an earlier run saw is the round arbiter's, and a
+/// first or second run's findings are fixed and run again.
+#[test]
+fn a_third_run_whose_findings_are_all_new_ground_passes() {
+    let root = repo();
+    let card = "docs/process/X_Y/CLAUDE.md";
+    bundle(
+        &root,
+        "20261201T000000Z",
+        "X_Y",
+        &[(card, "The rule holds\nacross a line.\n")],
+    );
+    bundle(
+        &root,
+        "20261202T000000Z",
+        "X_Y",
+        &[(card, "The rule holds\nacross a line.\n")],
+    );
+    let third = bundle(
+        &root,
+        "20261203T000000Z",
+        "X_Y",
+        &[
+            (card, "The rule holds\nacross a line. A fix wrote this.\n"),
+            ("docs/process/X_Y/why.md", "All new.\n"),
+        ],
+    );
+    let reply = |findings: &[String]| {
+        format!(
+            "BUNDLE: {third}\nprocess-format: X_Y - {} finding(s)\nterse_card: HOLDS\n{}",
+            findings.len(),
+            findings.concat()
+        )
+    };
+    let refused = |text: &str| {
+        std::fs::write(root.join("f3"), text).unwrap();
+        refusals(
+            &root,
+            "X_Y",
+            &Evidence {
+                format: "f3",
+                quiz: "q",
+                triage: "t",
+            },
+        )
+        .into_iter()
+        .filter(|w| w.starts_with("FORMAT="))
+        .collect::<Vec<_>>()
+    };
+    let fix_wrote = broken(card, "A fix wrote this.");
+    let new_file = broken("docs/process/X_Y/why.md", "All new.");
+    assert!(refused(&reply(&[fix_wrote.clone(), new_file.clone()])).is_empty());
+    // the words an earlier run saw, a wrapped line joined, are the arbiter's
+    let seen = broken(card, "holds  across");
+    let got = refused(&reply(&[fix_wrote.clone(), seen]));
+    assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
+    assert!(got[0].contains("\"holds  across\""), "{got:?}");
+    // a finding with no AT or WORDS cannot be classed
+    let got = refused(&reply(&["no_title: BROKEN\nWHY: w\n".to_owned()]));
+    assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
+    // a fourth bundle makes the third no longer the newest
+    bundle(&root, "20261204T000000Z", "X_Y", &[(card, "x\n")]);
+    let got = refused(&reply(&[fix_wrote.clone()]));
+    assert!(sole(&got, "is not the verdict on X_Y's newest"), "{got:?}");
+    // a second run's findings, new ground or not, are fixed and run again
+    let other = repo();
+    bundle(&other, "20261201T000000Z", "X_Y", &[(card, "a\n")]);
+    let second = bundle(&other, "20261202T000000Z", "X_Y", &[(card, "a b\n")]);
+    std::fs::write(
+        other.join("f2"),
+        format!(
+            "BUNDLE: {second}\nprocess-format: X_Y - 1 finding(s)\n{}",
+            broken(card, "b")
+        ),
+    )
+    .unwrap();
+    let got = refusals(
+        &other,
+        "X_Y",
+        &Evidence {
+            format: "f2",
+            quiz: "q",
+            triage: "t",
+        },
+    );
+    let again = got.iter().any(|w| w.starts_with("FORMAT=f2 does not pass"));
+    assert!(again, "{got:?}");
+}
