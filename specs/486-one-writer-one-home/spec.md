@@ -279,3 +279,4 @@ The lane's runner and the correctness tier's runner restart without the session 
   not hold the fix's hand-in; and ejecting the fix's hand-in leaves its row open again in the revert commit.
 
 ## Review history
+- 2026-12-13, round 1: FAITHFUL.
