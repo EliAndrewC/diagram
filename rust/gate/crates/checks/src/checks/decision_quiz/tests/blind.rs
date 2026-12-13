@@ -72,6 +72,14 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
             "Read input names docs/process/SOME_RULE",
         ),
         (
+            // a name inside a list of the input is searched as well
+            vec![call(
+                "Grep",
+                &serde_json::json!({"paths": ["src", format!("{DIR}/SOME_RULE/why.md")]}),
+            )],
+            "Grep input names docs/process/SOME_RULE",
+        ),
+        (
             vec![attached(&card)],
             "had docs/process/SOME_RULE/CLAUDE.md attached",
         ),

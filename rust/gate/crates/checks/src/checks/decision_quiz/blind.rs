@@ -33,7 +33,7 @@ fn find(s: &Step<'_>, bundle_dir: &str) -> Result<PathBuf, String> {
             .is_some_and(|m| m.get("agentType").and_then(Value::as_str) == Some(WRITER))
     };
     let mut hits: Vec<(PathBuf, f64)> = subagent_files(&s.transcripts, &|n: &str| {
-        n.starts_with("agent-") && n.ends_with(".jsonl")
+        n.starts_with("agent-") && Path::new(n).extension().is_some_and(|e| e == "jsonl")
     })
     .into_iter()
     .filter(|(f, _)| typed(f) && std::fs::read_to_string(f).is_ok_and(|t| t.contains(bundle_dir)))
