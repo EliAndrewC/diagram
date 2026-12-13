@@ -145,7 +145,6 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/01-t01-to-t02.md`
-- `plan/02-t03-to-t04.md`
 - `plan/03-t05.md`
 - `plan/04-t06-to-t10.md`
 - `plan/05-t07-to-t08.md`
