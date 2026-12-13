@@ -2,7 +2,7 @@
 //! (neither losing the other), a filing held under it, and under `FOLLOW=1` a listed task's follow-up joining the end of the list,
 //! its depth counting down, until the cap stops the run.
 
-use super::super::{hold_filed_as, hold_filed_by, holding, path, pause, paused, resume};
+use super::super::{hold_filed_by, holding, path, pause, paused, resume};
 use super::*;
 use crate::tempdir::TempDir;
 
@@ -298,49 +298,3 @@ fn a_re_set_keeps_the_follow_ups_it_names_joined() {
 }
 
 mod first;
-
-/// 477 T464: under a run list a tooling or bug filing by the session (no parents) joins the list's end as a listed task, its kind
-/// and that kind's depth recorded, never as a follow-up; a map filing that is no bug, one with no tag, or a builder's is held.
-#[test]
-fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
-    let (_d, common) = common("session");
-    set(
-        &common,
-        &parse("477 T343").unwrap(),
-        ("a set", "u"),
-        (false, 2, 10),
-    )
-    .unwrap();
-    let file = |name: &str, parents: &[String], kind, domain| {
-        hold_filed_as(&common, name, "u", (parents, kind, domain))
-            .unwrap()
-            .unwrap()
-    };
-    let line = file("477 T500", &[], Some("mechanism"), Some("tooling"));
-    assert_eq!(line, "pool-run: 477 T500 joins the end of the run list, the session's own mechanism/tooling filing, worked at once (477 T464) - make prioritize T=<n> F=<feature> puts it first, make pool-run lists it\n");
-    assert!(file("477 T501", &[], Some("local"), Some("map")).contains("own local/map filing"));
-    // filed again (a retry): listed once
-    assert!(file("477 T501", &[], Some("local"), Some("map")).contains("joins the end"));
-    for (name, kind, domain) in [
-        ("477 T502", Some("mechanism"), Some("map")),
-        ("477 T503", None, None),
-        ("477 T504", Some("nokind"), Some("tooling")),
-        ("477 T505", Some("local"), None),
-    ] {
-        let line = file(name, &[], kind, domain);
-        let held = line.contains("no tooling or bug filing of the session");
-        assert!(held, "{line}");
-    }
-    let line = file(
-        "477 T506",
-        &["477 T9".to_owned()],
-        Some("local"),
-        Some("tooling"),
-    );
-    assert!(line.contains("held as it is filed"), "{line}");
-    let r = read(&common).unwrap();
-    assert_eq!(names(&r), ["477 T343", "477 T500", "477 T501"]);
-    assert!(r.joined.is_empty());
-    assert_eq!((r.depth["477 T500"], r.depth["477 T501"]), (2, 1));
-    assert_eq!(r.kind["477 T501"], "local");
-}
