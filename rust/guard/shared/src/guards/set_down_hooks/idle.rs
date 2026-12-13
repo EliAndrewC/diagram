@@ -255,6 +255,22 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
     lines.extend(found.working);
     lines.extend(found.stalls.iter().map(stalls::Stall::line));
     lines.extend(waiters.iter().map(Waiter::line));
+    // 477 T489: every other builder whose own transcript moved within the bound is live, whatever its task reads as - the r497
+    // builder (477 T440, b4) went unnamed at ~14:25Z on 2026-12-13, its task ticked, and the session briefed a second into its tree
+    let named = |id: &str| {
+        let head = format!("- {id} ");
+        lines.iter().any(|l| l.starts_with(&head))
+    };
+    let others: Vec<String> = crate::builder_brief::live::live(
+        &super::subagents(Path::new(field(input, "transcript_path"))),
+        Duration::from_secs(bound),
+        std::time::SystemTime::now(),
+    )
+    .iter()
+    .filter(|l| !named(&l.id))
+    .map(|l| format!("{} (no open task read as in progress).", l.line()))
+    .collect();
+    lines.extend(others);
     if lines.len() == 1 {
         lines.push("No builder of an open task reads as running.".to_owned());
     }

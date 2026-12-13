@@ -728,6 +728,14 @@ pub(crate) fn hinted(
             return refused(why);
         }
     }
+    // 477 T489: ...and any hand brief whose tree a live builder of the session holds (r497's second builder, 2026-12-13)
+    let (held_key, held_tasks) = repair.as_ref().map_or((key.as_str(), &bundle[..]), |r| {
+        (r.key.as_str(), &r.tasks[..])
+    });
+    match alive::holder(held_key, held_tasks, &common, env) {
+        Ok(note) => notes.push_str(&note),
+        Err(why) => return refused(why),
+    }
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
     let (name, all) = match spec_of(&clone, &key, main, env.staged) {
@@ -920,6 +928,8 @@ pub(crate) fn hinted(
     )
 }
 
+// 477 T489: a hand brief into a tree a live builder of the session holds is refused
+mod alive;
 mod arbiter;
 mod by_repair;
 // 477 T407: the first tier's CHECKS line and its waits

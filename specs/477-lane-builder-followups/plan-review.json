@@ -4237,6 +4237,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T489 (2026-12-13 ~14:25Z: `make builder-status` said \"No builder of an open task reads as running\" while the session's r497 builder of 477 T440 worked in b4, so the session briefed a second builder into b4)": {
+   "sha256": "cc8d3bf9a037a401920321ed38f1471b0b125489699b6d3585c158f7564e76e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T489 Approach (checklist part A)": {
+   "sha256": "dcf6d7289e5ac702077fa997bdf71c4d5c177f715d9fc673dea0ff3c62af2cfa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -15316,6 +15328,73 @@
      "summary": "The 'Found and left?' entry recording the removal of plan/58-t479-to-t484.md's duplicate T479/T480/T484 stubs is replaced by 'none'.",
      "class": "within",
      "why": "That stub cleanup was incidental housekeeping and was never part of T487's task line (a held tree with no live builder past a ceiling wakes the session once) or of the GM's request; whether or not T487 carries it, nothing asked of T487 is narrowed. D1 to D4 and items 1 to 12 are unchanged from the CLEAR round."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T489 (2026-12-13 ~14:25Z: `make builder-status` said \"No builder of an open task reads as running\" while the session's r497 builder of 477 T440 worked in b4, so the session briefed a second builder into b4)",
+    "### T489 Approach (checklist part A)",
+    "(removed) ### T472 (477 T450's find: T402's open box stands beside its archived tick)",
+    "(removed) ### T472 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T489-1 live reader",
+     "summary": "A shared reader (builder_brief::live) names every agent of the session's subagents directory whose prompt holds a brief marker and whose own transcript moved within LIVE_SECS, with its tree and silence; status adds a line for each such builder it has not named, so 'No builder ...' is said only where none is.",
+     "class": "within",
+     "why": "The task line asks builder-status to read the session's background agents (their trees and last tool time) before saying nothing is live. Transcript movement is the mechanism for 'last tool time'; it reads the directory itself, not the task state that dropped r497. The observed defect (the probe said nothing ran while r497 wrote b4) does not survive it."
+    },
+    {
+     "id": "T489-2 LIVE_SECS 600 s",
+     "summary": "Live means the transcript moved within 600 s, the stall bound STALL_SECS already uses (labeled a GUESS); a builder silent longer is not named and a second brief passes.",
+     "class": "within",
+     "why": "The figure is labeled a GUESS and borrowed from the existing stall bound, so the tooling stays consistent: a builder silent that long is already read as stalled. Builders wait in 170 s tail loops that write to the transcript. The incident's builder moved until 14:48:42Z, so the defect observed is covered. This is a mechanism choice, not a narrowing."
+    },
+    {
+     "id": "T489-3 HOLDER_OK",
+     "summary": "The refusal of a second brief into a held tree can be passed with HOLDER_OK=\"<why, two words or more>\", exported and logged as REPAIR_HAND_OK is.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is an exception to 'a hand brief into a tree whose holder is alive is refused', so it is ruled. On the purpose test: the defect was a session that briefed blind because the probe told it nothing was live. The refusal names the builder and its silence first. Passing it takes a stated reason and is logged, so the uninformed second brief the task exists to stop cannot happen through this exit. The liveness reading is an mtime heuristic, and a builder the session itself has just stopped reads live for up to 600 s; a refusal with no exit would hold the repair of a dead builder to that guess. Being like REPAIR_HAND_OK is not the ground. The ground is that an informed, recorded override does not restore the uninformed case."
+    },
+    {
+     "id": "T489-4 asking session only",
+     "summary": "The refusal reads only the ASKING session's live builders (CLAUDE_CODE_SESSION_ID's subagents); another session's live holder does not refuse.",
+     "class": "within",
+     "why": "The task line scopes it to 'the session's background agents' and 'from the session's side'. The incident was the session's own builder. Another actor's builder is T484's side or outside this task."
+    },
+    {
+     "id": "T489-5 runner left to T484",
+     "summary": "The lane runner's own brief (env.lane_agent) is not checked; 477 T484 carries that side.",
+     "class": "within",
+     "why": "The task line itself says this is T484's case 'from the session's side'. The runner side is filed as its own task, not dropped."
+    },
+    {
+     "id": "T489-6 idle check unchanged",
+     "summary": "The idle check (watched) keeps its stall and hand-on notices; only the status probe's list and builder-brief change.",
+     "class": "within",
+     "why": "The task line names builder-status's 'nothing live' report and the hand brief. The idle check does not say 'nothing live', and the defect observed is fixed in the probe and the brief."
+    },
+    {
+     "id": "T489-7 part 58 removed",
+     "summary": "plan/58-t479-to-t484.md held only unfilled stubs of T479, T480 and T484, each also present in another part, and the spec lint refused make decide for the feature; the part is removed and dropped from plan.md's list.",
+     "class": "within",
+     "why": "Housekeeping of duplicates that blocked the feature's tooling. Per the block, the live sections of T479, T480 and T484 stand in parts 59, 62 and 64, so no task's plan is dropped. It narrows nothing that was asked."
+    },
+    {
+     "id": "T489-8 guard-messages suite left as T499",
+     "summary": "make guard-messages SUITE=set-down-hooks reads 15 cases red in a runner-started builder because the runner's L7R_LANE_AGENT and CLAUDE_CODE_ENTRYPOINT reach the suite's Stop cases; not fixed here, filed as T499, landing before T487.",
+     "class": "within",
+     "why": "It is a defect (a check that refuses good work in that environment), but it belongs to the suite's environment, not to this task's probe or brief. It is filed as its own task with an order, not dropped and not carried silently. No step boundary of a port applies."
+    },
+    {
+     "id": "T472 removal (both blocks)",
+     "summary": "The T472 block and its Approach (remove T402's stray open line, a data fix, earlier verdict CLEAR) are removed from the plan.",
+     "class": "within",
+     "why": "The bundle gives no reason for the removal and holds no T472 task line or tick, and the review reads nothing in the repository, so I could not establish whether T472 landed and its sections moved to plan-done.md. The removed text decided nothing beyond a one-line data fix already judged CLEAR. Removing a plan section narrows no part of the request. Whether T472 is finished is the tick's question, not this review's."
     }
    ]
   }

@@ -10,6 +10,8 @@
 //! task's own brief did) carries no block.
 // GUARD_EDIT_OK: feature 451 T334 - a new operation, the builder brief's marker, which the gate writes and the new guard reads
 
+pub mod live;
+
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 

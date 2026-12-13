@@ -49,6 +49,9 @@ fn env(dir: &Path) -> Env {
         waits: String::new(),
         repair_hand: String::new(),
         lane_agent: false,
+        session: String::new(),
+        config: dir.join("config"),
+        holder_ok: String::new(),
         tools: dir.join("tools"),
         cgroup: dir.join("cgroup"),
         proc: dir.join("proc"),
@@ -664,6 +667,8 @@ fn ask_of(t: &str) -> super::Ask<'_> {
     }
 }
 
+// 477 T489: a hand brief into a tree a live builder of the session holds
+mod alive;
 mod arbiter;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;

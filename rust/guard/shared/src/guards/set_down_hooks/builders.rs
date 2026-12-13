@@ -1,8 +1,6 @@
 //! THE BUILDERS AND THE GM'S QUESTIONS (449 T268): which running agents are builders and of which tasks - one, or a bundle's - and which
 //! open tasks an open GM question holds; split out of `set_down_hooks.rs` past the file-scale bar.
 
-use std::fs::File;
-use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -194,24 +192,8 @@ pub(super) fn brief_text(dir: &Path, id: &str) -> String {
     format!("{description}\n{prompt}")
 }
 
-/// An agent's prompt: its own transcript's first record's text, "" where it has none.
+/// An agent's prompt: its own transcript's first record's text, "" where it has none (477 T489: the one reader,
+/// `builder_brief::live::prompt`, which the status probe's live builders read too).
 fn prompt_text(transcript: &Path) -> String {
-    let Ok(file) = File::open(transcript) else {
-        return String::new();
-    };
-    // A line that cannot be read leaves `first` unparsable (empty, or a valid prefix cut short), so it reads as no prompt below.
-    let mut first = String::new();
-    let _ = BufReader::new(file).read_line(&mut first);
-    let record: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
-    let content = &record["message"]["content"];
-    let text = content.as_str().map_or_else(
-        || {
-            content
-                .as_array()
-                .and_then(|blocks| blocks.iter().find_map(|b| b["text"].as_str()))
-                .unwrap_or_default()
-        },
-        |t| t,
-    );
-    text.to_owned()
+    crate::builder_brief::live::prompt(transcript)
 }

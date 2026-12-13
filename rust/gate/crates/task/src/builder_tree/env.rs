@@ -74,6 +74,12 @@ pub(crate) struct Env {
     pub repair_hand: String,
     /// The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set, 468 T153): the runner's own dispatch.
     pub lane_agent: bool,
+    /// The session the brief is asked from (`CLAUDE_CODE_SESSION_ID`, 477 T489), whose live builders a hand brief may not brief over.
+    pub session: String,
+    /// Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`), where that session's agents are kept (477 T489).
+    pub config: PathBuf,
+    /// `HOLDER_OK`: the ground on which `make builder-brief` briefs a tree a live builder of the session holds (477 T489).
+    pub holder_ok: String,
     /// The container's cgroup directory (`/sys/fs/cgroup`), whose process slots a new tree's handout reads (463 T108).
     pub cgroup: PathBuf,
     /// `/proc`, whose command names the process slots' refusal names (463 T108).
@@ -138,6 +144,9 @@ impl Env {
             lane_agent: l7r_shared::lane_wake::agent::started_by(Some(&var(
                 l7r_shared::lane_wake::agent::ENV,
             ))),
+            session: var("CLAUDE_CODE_SESSION_ID"),
+            config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
+            holder_ok: var("HOLDER_OK"),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
             tools: PathBuf::from(or(
