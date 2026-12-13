@@ -487,11 +487,14 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
         .filter_map(|c| c.get(2))
         .flat_map(|t| l7r_shared::plan_text::leading_tasks(t.as_str()))
         .collect();
+    // a task whose procedure replaces the plan review writes no Approach block (485 T03, plan D3; 483 T60)
+    let replaced = super::procedure::replacing_in(spec_dir).tasks;
     OPEN_TASK
         .captures_iter(&tasks)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
         .filter(|t| !have.contains(t) && headed.contains(&t.as_str()))
+        .filter(|t| !replaced.contains_key(t))
         .collect()
 }
 

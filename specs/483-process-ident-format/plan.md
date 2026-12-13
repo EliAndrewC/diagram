@@ -150,31 +150,55 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - **Review**: the procedure `process-decision-conversion` stands in for the plan review; its close-out reviews this change -
   process-format run 2, the decision quiz and `make procedure-close`.
 
-### T60 (<why: the finding or measurement that files it>)
+### T60 (T59's finding: make preflight's help and make done's flag named a coverage step gone with pytest)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the root `Makefile`'s help and `done` lines and a test's flag list. (1) `preflight:`'s help line (Makefile:1131) said the
+  target also ran "the changed engine lines a quick test runs", a step `rust/gate/crates/measure/src/preflight.rs` does not
+  have (its `run` refuses stray probe tests, regenerates `DERIVED` - docs, building-programs, glossary - builds the record and
+  resolves its pointers, then `make quick` unless `--skip-quick`); reworded to those steps as `GATE_PREFLIGHT_FIRST`'s
+  `cheap_first` states them: "a probe test left in the tree refused, the derived files regenerated (docs, building-programs,
+  glossary), the record built and its pointers resolved, make quick - the first failure stops it (feature 375;
+  GATE_PREFLIGHT_FIRST cheap_first)". (2) `done:`'s preflight call (Makefile:80) passed `--no-coverage`, which `preflight.rs`'s
+  `parse` drops in its `_ => {}` arm; dropped, so the phase runs exactly as before. (3) `preflight/tests.rs`'s `flags_are_read`
+  listed `--no-coverage` among the flags; dropped, its `--other` still pinning the ignored-word arm.
+  - Red-first: not run - no behavior moves (the flag was read by nothing; the help is text); the old and new `make done`
+    preflight call parse to the same `Asked`, which `flags_are_read` pins.
+  - Decisions the task line left open: (a) the help names the probe-test refusal too, since `cheap_first` names it ahead of the rest and
+    `preflight.rs` runs it (observed 2026-12-13, method: a read of both); (b) the history entries that quote `--no-coverage` (`GATE_PREFLIGHT_FIRST/history.md`'s 405 T47
+    entry, the quiz answer naming T60, and the other idents' history tables quoting the old help) are left: each is dated
+    history of what was so then, not a statement of the tool now.
+- **Fixed in passing**: `make plan-delta F=483` refused this section's review for T59 alone, "open tasks with no `### Txx
+  Approach (checklist part A)` block" - T59 runs procedure `process-decision-conversion`, which replaces the plan review and
+  writes no Approach block, yet its repair r488 section heads it (observed 2026-12-13, method: the refusal's own output).
+  `rust/gate/crates/plan/src/plan/lint.rs`'s `tasks_without_approach` now leaves out every task `procedure::replacing_in` names,
+  as `delta_keys` and `make decide` already do (485 T04). Red-first (2026-12-13): `procedure/tests.rs`'s
+  `plan_delta_owes_no_approach_block_of_a_procedure_task` on the old code, 6 passed, 1 failed; green with the fix, the
+  untagged task still owing its block.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the help and the flag | the stale help reworded, the ignored flag gone; `flags_are_read` pins the parse | n/a, no engine output | none | n/a |
+| the Approach-block ask | a procedure task replacing the review no longer owes one, pinned by `procedure/tests.rs` | n/a, no engine output | none | n/a |
 
 ### T60 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** `make help` says what `make preflight` does, and `make done` passes no flag nothing reads.
+2. **The constraints.** `GATE_PREFLIGHT_FIRST` (`cheap_first`); 405 T47 (the coverage step out of the gate); 449 phase 4 (pytest and the Python step gone).
+3. **Where each comes from.** O: `preflight.rs`'s `parse` and `run` read 2026-12-13; R: `docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md`'s `cheap_first`; the task line (483 T59's finding).
+4. **Do they describe the world here?** Yes: `grep -rn no-coverage` over the tree's code (2026-12-13) found the Makefile's call and the one test word alone; `make help` prints the new line.
+5. **The order.** After T59; nothing waits on it.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/measure rust/gate/crates/plan"` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/measure rust/gate/crates/plan"` green (measured 2026-12-13, its log: measure 590 passed, plan 333; nine dependents checked clean, their reaching tests clean).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of `make help` is no longer told `make preflight` runs a coverage step it does not; `make done`'s phase is unchanged.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
+
 

@@ -90,7 +90,6 @@ fn flags_are_read() {
             "t",
             "--skip-quick",
             "--quiet",
-            "--no-coverage",
             "--other",
         ]
         .map(str::to_owned),
