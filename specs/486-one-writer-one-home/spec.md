@@ -62,8 +62,8 @@ naming the components that read what a change changes and adding one test throug
 "**All** of the state" (his words) is the tracked files the branches carry and merge: the tasks and their archive, the plan's
 sections, the review ledger's rows, the gm-review rows (`specs/*/gm-review.jsonl`), the round arbiter's rows
 (`specs/*/arbiter.jsonl`), a fix's done or pending state among them (US2 scenario 5), and the research queues
-(`specs/*/queue.txt`). The append-only run logs in the git common directory - the lane's log (`l7r-lane/lane.jsonl` and its
-siblings there), `l7r-events`, `l7r-reports` - are out of scope: no branch carries them, so no promotion, landing or merge back
+(`specs/*/queue.txt`). The append-only run logs in the git common directory - the lane's log (`l7r-lane/lane.jsonl`),
+`l7r-events`, `l7r-reports` - are out of scope: no branch carries them, so no promotion, landing or merge back
 ever merges them, and the conflict this phase removes cannot arise in them (this spec's reading). A run log may not hold state a
 branch's work depends on: a fix's done-ness, which today stands as a pending entry in the clone's git directory that the
 landing's tick commit settles (`arbiter/fixes.rs`), moves into the tracked record by US2 scenario 5; what becomes of that entry
@@ -142,8 +142,8 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
    snapshot's. So merging main back into `develop` and `staging` after a lane landing brings nothing they do not already hold
    (this spec's inference from scenario 3; work main takes by another route - the direct route, 461 T233, `make land-tooling` -
    still brings its own changes back).
-5. A round-arbiter fix's done-ness is tracked state: the fix's own hand-in writes it into `arbiter.jsonl` (the row's `open`
-   becoming its done state) in the one commit that carries the fix, so the fix is done on every branch that holds its work and
+5. A round-arbiter fix's done-ness is tracked state: the fix's own hand-in writes it into its `arbiter.jsonl` row (how the
+   row records it is the plan's) in the one commit that carries the fix, so the fix is done on every branch that holds its work and
    open on every branch that does not, and nothing settles it at landing. A fix pending on a task (`make builder-done ...
    ARBITER_FIX=`, `make arbiter-fix-done ... LANDING=`) holds that pending state in the tracked row too, written by the commit
    that pends it. On 2026-12-13 three open rows held 26 hand-ins out of lane-448 and lane-449 though two of those fixes were on
