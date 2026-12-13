@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T497 [kind: local/tooling] make land's tick still judges a box it has just said lands unticked (filed after main, 477 T187/T198): lane-447-3 (/diagram/.git/l7r-lane/attempts/lane-447-3.log) printed 'landed unticked' for 477 T466, T468, T472, then refused all three for no Approach block in the lane tree's plan.md (main's, older than the snapshot's plan part 55), ejecting T466 (23cc17f0f5) whose filled section and CLEAR stood in the snapshot - skip the tick's section check for a box landed unticked
       research: rendering
+- [ ] T498 [kind: local/tooling] the correctness tier is red twice (check-2527, check-2529) in hooks-changed: tests/hooks l7r-guard.sh case 'settings: each entry reaches the dispatcher by its event, or the setup (write it as "$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>)' fails - an entry of .claude/settings.json (likely 477 T488's new session-start watchdog hook) does not route through l7r-hook; route it through the dispatcher (or the setup) so the suite passes; whole log /diagram/.git/l7r-hooks-failed/20261213T170713.519683856Z-l7r-guard.sh-p963541.log
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
