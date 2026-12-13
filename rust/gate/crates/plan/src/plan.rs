@@ -24,7 +24,6 @@ pub use inside::{box_suffix, built_inside, built_inside_box, Host};
 mod lint;
 mod merge;
 mod once;
-mod procedure;
 pub use merge::{merge_carried, merge_files, Carried};
 mod record;
 pub use record::{feature_task, task_ids, Accepted};
@@ -272,13 +271,6 @@ fn decide(
     // a bundle, `T=a,b,c` (451 T141): its first task's section, which every member must share
     let members = bundle_members(&words[2]);
     let lead = members.first().cloned().unwrap_or_default();
-    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) owes no section and no `make decide`: its close-out is
-    // named, nothing is written, and the run passes
-    if let Some(dir) = dir.as_ref().filter(|_| verb == "decide") {
-        if let Some(name) = procedure::replacing_in(dir).tasks.get(&lead) {
-            return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out is the session's, recorded by make procedure-close F={} T={lead} (docs/process/procedures/{name}.md)\n", words[1]));
-        }
-    }
     let mut sections = task_sections(&plan);
     let missing = members.iter().find(|t| !sections.contains_key(*t)).cloned();
     let section = sections.remove(&lead).filter(|_| missing.is_none());
@@ -635,7 +627,7 @@ pub fn section_wording_only(section: &str) -> bool {
 }
 
 /// The verbs `answer` takes.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <quiz>|unsampled <triage>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -697,11 +689,6 @@ fn answer(
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
         ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),
-        // A PROCEDURE TASK'S CLOSE-OUT (485 T04, plan D6): its evidence checked, its row written as the plan review's verdict is
-        ("procedure-close", _) => {
-            let (code, text) = procedure::close::run(root, &words[1..], &now_utc());
-            reply(text, String::new(), code)
-        }
         // THE REQUEST'S SPLIT (477 T294): request.md past the md-size bar cut into request/ parts, whole dated sections each
         ("request-split", 2) => {
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("request.md").is_file())
@@ -806,20 +793,6 @@ fn answer(
         }
         _ => fail(USAGE, 2),
     }
-}
-
-/// The close-out a task of `spec_dir` owes (485 T04, plan D5): a hold's reason where its procedure replaces the plan review and its
-/// close-out is unrecorded, else None. The tick asks it at every review tier, where past the builder's it asks no plan gate.
-#[must_use]
-pub fn procedure_owed(spec_dir: &Path, task: &str) -> Option<String> {
-    procedure::held(spec_dir, task)
-}
-
-/// Whether `task` of `spec_dir` runs a procedure that replaces the plan review, its close-out recorded or not (485 T04): the
-/// builder-stop hold, the hand-in and the tier's batched review leave it out.
-#[must_use]
-pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
-    procedure::replaces_review(spec_dir, task)
 }
 
 /// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening; 461 T173's seam, wired by 464 T09): what the plan

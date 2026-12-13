@@ -167,43 +167,6 @@ fn past_the_builder_review_tier_no_section_is_owed() {
     ));
 }
 
-/// RED FIRST (485 T04, plan D5): a task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the
-/// gate unasked - its close-out is the session's after the hand-in; a `replaces: nothing` procedure, a listed kind with no file and
-/// a file the reader refuses run the default, held as before.
-#[test]
-fn a_procedure_task_replacing_the_review_stops_unasked() {
-    let w = World::new("procedure");
-    let file = |replaces: &str| {
-        format!("# x\n\n## Opening check\n\nreplaces: {replaces}\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n")
-    };
-    put(
-        &w.tree.join("docs/process/procedures/conv.md"),
-        &file("plan review"),
-    );
-    put(
-        &w.tree.join("docs/process/procedures/keep.md"),
-        &file("nothing"),
-    );
-    put(
-        &w.tree.join("docs/process/procedures/bad.md"),
-        "# no parts\n",
-    );
-    let tagged = |name: &str| {
-        put(
-            &w.tree.join("specs/451-x/tasks.md"),
-            &format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
-        );
-    };
-    let never = |_: &Path, _: &[&str]| -> (i32, String) { panic!("the gate was asked") };
-    tagged("conv");
-    assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    for name in ["keep", "research", "bad"] {
-        tagged(name);
-        let held = matches!(w.judged(&w.input("done"), 1, NOT_DECIDED), Said::Held(..));
-        assert!(held, "{name}");
-    }
-}
-
 /// The stops that are no builder's of a started task pass before the gate is asked.
 #[test]
 fn every_other_stop_passes_unasked() {

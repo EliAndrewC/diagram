@@ -309,7 +309,7 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     } else {
         let at = Pass::HandIn {
             base: asked.base.to_owned(),
-            section: procedure::section_for(asked.kind, &d, asked.tasks),
+            section: section_of(asked.kind),
         };
         land.cheap_refusals(&d, asked.tasks, asked.note, &at, None)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
@@ -983,7 +983,6 @@ mod integrate;
 mod late;
 mod page;
 mod plan;
-mod procedure;
 mod record;
 use record::{record_refusal, RECORDS};
 mod md_size;

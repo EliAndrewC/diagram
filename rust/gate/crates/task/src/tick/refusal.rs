@@ -467,15 +467,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // brief carried, not the one in force at the ask (477 T309: a switch is never applied to work briefed before it)
     let later =
         ask.section != Section::Owed || !super::briefed::tier(root, dir, gated).at_builder();
-    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is held on its close-out record at every tier, a hand-in
-    // (`Section::Closing`) aside: its close-out asked here in place of the plan gate and its Approach block, at every tier
-    let procedure = l7r_gate_plan::plan::replaces_plan_review(dir, task);
-    let (permitted, message) = if procedure {
-        match l7r_gate_plan::plan::procedure_owed(dir, task) {
-            Some(why) if ask.section == Section::Owed => (false, why),
-            _ => (true, String::new()),
-        }
-    } else if later {
+    let (permitted, message) = if later {
         (true, String::new())
     } else {
         l7r_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
@@ -519,7 +511,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
-            None if later || procedure => String::new(),
+            None if later => String::new(),
             None => l7r_gate_plan::plan::approach_refusal(dir, root, task).unwrap_or_default(),
         },
         wording::refusal(root, dir, task, section.as_deref())?,

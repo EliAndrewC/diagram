@@ -351,9 +351,6 @@ pub(super) struct Scope {
     /// these keys alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`]); a
     /// push's, those and the blocks it changes or removes (477 T317, [`push_scope`])
     outside: Option<BTreeSet<String>>,
-    /// each task whose procedure replaces the plan review (485 T04, [`super::procedure::replacing`]) and its procedure's name: its own
-    /// blocks owed by no judgment, its close-out record by each judgment whose scope holds it ([`finish`])
-    pub(super) procedures: super::procedure::Replacing,
 }
 
 /// The tasks a tick of `asked` answers for (feature 451 T84): `asked` and every task ticked before it - a `[x]` box of `tasks`, the
@@ -379,7 +376,6 @@ pub(super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
         tasks: all,
         withdrawn,
         outside: None,
-        procedures: super::procedure::Replacing::default(),
     }
 }
 
@@ -425,7 +421,6 @@ fn cited_scope(
         tasks: own,
         withdrawn: wide.withdrawn,
         outside: Some(outside),
-        procedures: super::procedure::Replacing::default(),
     }
 }
 
@@ -537,15 +532,11 @@ pub(super) fn tick_held(
     };
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    let procedures =
-        super::procedure::replacing(super::procedure::root_of(spec_dir), &tasks, number);
-    let mut scope = cited_scope(&tasks, asked, text, sections, number);
-    scope.procedures.clone_from(&procedures);
+    let scope = cited_scope(&tasks, asked, text, sections, number);
     let held = finish(base, Some(&history), Some(&scope));
     let rest = if unasked && held.is_none() {
-        let mut wide = scope_of(&tasks, asked);
-        wide.procedures = procedures;
-        finish(base, Some(&history), Some(&wide)).map_or_else(Vec::new, |(.., keys)| keys)
+        finish(base, Some(&history), Some(&scope_of(&tasks, asked)))
+            .map_or_else(Vec::new, |(.., keys)| keys)
     } else {
         Vec::new()
     };
@@ -648,22 +639,6 @@ fn in_scope(
         .collect()
 }
 
-/// Whether block `key` is one of the own blocks of a task of `tasks` (485 T04): inside its own section (its heading opens with the
-/// id), or a removed block whose heading opened with it.
-fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>) -> bool {
-    if let Some(gone) = key.strip_prefix(REMOVED) {
-        return leading_tasks(&heading_text(gone))
-            .iter()
-            .any(|t| tasks.contains_key(*t));
-    }
-    layout.offsets.get(key).is_some_and(|at| {
-        layout
-            .spans
-            .iter()
-            .any(|(t, own, span)| *own && inside(&[*span], *at) && tasks.contains_key(t))
-    })
-}
-
 /// The blocks `make plan-delta` owes a review (FR-043): the whole plan's owed and BLOCKED keys, but an unwritten section's, read through
 /// [`in_scope`] with every task in scope - so a `(removed)` block a task's CLEAR verdict answers for is owed there exactly as a tick
 /// owes it. WHY (451 T487, 2026-11-27): the two readers asked different questions of one record - plan-delta owed `(removed) ### T475
@@ -695,9 +670,7 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
             .tasks
             .extend(leading_tasks(&title).into_iter().map(str::to_owned));
     }
-    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it;
-    // nor does a task whose procedure replaces the plan review (485 T04, plan D5): its close-out record stands for it
-    every.procedures = super::procedure::replacing_in(spec_dir);
+    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
         if !keys.contains(&key) {
@@ -826,27 +799,6 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
     // an unwritten section is owed by no judgment but its own task's (451 T462): judged per scope, so after the shared base (451 T464)
     let kept = scope.map_or_else(BTreeSet::new, |s| s.tasks.clone());
     let (owed_keys, blocked) = owed_in(base, history, scope, &kept);
-    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is judged on its close-out record alone ([`owed_in`] owes
-    // none of its own blocks): a scoped task, unwithdrawn, with no close-out row is held for it
-    if let Some(scope) = scope {
-        let open: Vec<(&String, &String)> = scope
-            .procedures
-            .tasks
-            .iter()
-            .filter(|(t, _)| scope.tasks.contains(*t) && !scope.withdrawn.contains(*t))
-            .filter(|(t, _)| !super::procedure::closed(review, t))
-            .collect();
-        if let Some((task, name)) = open.first() {
-            let number = scope.procedures.number.as_str();
-            let mut reason = super::procedure::owed_reason(number, task, name);
-            if open.len() > 1 {
-                let rest: Vec<&str> = open[1..].iter().map(|(t, _)| t.as_str()).collect();
-                reason.push_str(&format!("; and so do {}", rest.join(", ")));
-            }
-            let keys = open.iter().map(|(t, _)| (*t).clone()).collect();
-            return Some(("procedure-close-owed", reason, keys));
-        }
-    }
     if !owed_keys.is_empty() {
         return Some((
             "plan-review-stale",
@@ -905,13 +857,6 @@ fn owed_in(
             let layout = layout.get_or_init(|| Layout::of(review, text, sections));
             keys.0 = in_scope(keys.0, review, layout, scope, history);
             keys.1 = in_scope(keys.1, review, layout, scope, history);
-            // a task whose procedure replaces the plan review owes none of its own blocks (485 T04, plan D5): a CLEAR verdict on them
-            // stands for nothing, its close-out record for the review
-            if !scope.procedures.tasks.is_empty() {
-                let theirs = |k: &String| !procedure_block(k, layout, &scope.procedures.tasks);
-                keys.0.retain(theirs);
-                keys.1.retain(theirs);
-            }
         }
     }
     keys

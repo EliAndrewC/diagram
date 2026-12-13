@@ -234,11 +234,6 @@ pub(crate) fn judge_at(
     if !crate::shared::tiers::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
-    // GUARD_EDIT_OK: 485 T04 (plan D5) a task whose procedure replaces the plan review owes no plan section, `make decide` or plan
-    // review, and its close-out is the session's dispatch after the hand-in: the stop asks neither, the tick and the push hold it
-    if replaces_plan_review(&tree, &dir, &task) {
-        return Said::Quiet;
-    }
     if let Some(id) = review_in_flight(&own) {
         return Said::Passed("review-in-flight", format!("{feature} {task}: {id}"));
     }
@@ -306,25 +301,6 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
             .unwrap_or_default()
             .lines()
             .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
-}
-
-/// Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
-/// file, or a file the reader refuses, runs the default.
-// GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_shared::procedure
-fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
-    use crate::shared::procedure::{find, of, Replaces};
-    let open = format!("- [ ] {task} ");
-    crate::shared::speckit::tasks::open_text(dir)
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| format!("{} ", l.trim_start()).starts_with(&open))
-        .filter_map(|l| of(l)?.ok())
-        .any(|name| {
-            find(tree, &name)
-                .ok()
-                .flatten()
-                .is_some_and(|p| p.replaces == Replaces::PlanReview)
-        })
 }
 
 /// The id of a spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched

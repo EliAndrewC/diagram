@@ -2,32 +2,12 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
-    },
-    {
-      "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
       "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
@@ -39,19 +19,13 @@
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/TASK_TICK_BRANCH/decision.md",
-    "docs/process/audits/decision-quiz-agents.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "rust/gate/crates/land/src/land/hand_in/procedure.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/history/index.rs",
-    "rust/gate/crates/plan/src/plan/procedure.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/guard/shared/src/procedure.rs",
     "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
     "specs/483-process-ident-format/archive/plan-done/030-T45-T45.md",
@@ -174,10 +148,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "483 T33"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "483 T40"
     },
     {
@@ -187,10 +157,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "483 T45"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "485 T04"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",

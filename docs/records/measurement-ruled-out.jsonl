@@ -253,4 +253,3 @@
 {"target":"process-format-owed","reason":"lists the new-layout idents a delta owes a process-format review, not a figure"}
 {"target":"watchdog","reason":"the coordinator watchdog (477 T398): it wakes the session over a Stop condition and records the wake; make watchdog-report is its figure"}
 {"target":"watchdog-stop","reason":"records the session's reason for being idle (477 T398), no figure"}
-{"target":"procedure-close","reason":"records a procedure task's close-out row in plan-review.json after checking its evidence (485 T04), no figure"}

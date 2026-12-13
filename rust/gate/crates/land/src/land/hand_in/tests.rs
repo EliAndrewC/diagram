@@ -30,7 +30,6 @@ mod moved;
 mod page;
 mod phases;
 mod plan;
-mod procedure;
 mod record;
 mod relocated;
 mod since_base;
