@@ -3972,6 +3972,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T461 (<why: the finding or measurement that files it>)": {
+   "sha256": "bfaed98636bf2a827813f1f2fb241599780b7d0f729b482a6c531ed319b95f8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T461 Approach (checklist part A)#2": {
+   "sha256": "3ac04ab9a015a16a31335f962a966de1957e93837a4c327b96b649caeda82767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T453 repair r493 (lane-446 ejected 477 T453, 470b606d50, on its first-pass tick's refusal \"T453's Approach block leaves part A item(s) 12 unanswered\", and the eject's revert on staging could not be made, 2026-12-13, /diagram/.git/l7r-lane/attempts/lane-446-3.log)": {
+   "sha256": "8c90f4e557ac4317294368df759be42eb29e17d206265dfb320a0e31c5a8176a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T453 Approach (checklist part A, repair r493)": {
+   "sha256": "d78d3c65f675552ce755425bba4a6bbbdde281759413550f971888df59f90453",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13940,6 +13964,48 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task line scopes the refusal to sections 'across a plan's parts' and its motivating case is an unfilled make task-add stub beside the landed section; both of those are caught in every placement (stub anywhere, any cross-file pair). The excluded case - two written sub-sections of one task in one unsplit file - was measured 2026-12-13 (417 T31's conversions C2 and C1, lines 131 and 491) to be correct, written work rather than a copy; refusing it would make the check refuse good work in a touched old plan, which defeats the purpose of a check (a check that refuses good work is a defect, constitution XIV). The literal reading would defeat the task's own purpose, so the carve-out is legitimate."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T453 Approach (checklist part A, repair r493)",
+    "### T453 repair r493 (lane-446 ejected 477 T453, 470b606d50, on its first-pass tick's refusal \"T453's Approach block leaves part A item(s) 12 unanswered\", and the eject's revert on staging could not be made, 2026-12-13, /diagram/.git/l7r-lane/attempts/lane-446-3.log)",
+    "### T461 (<why: the finding or measurement that files it>)",
+    "### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T453 r493-1",
+     "summary": "Abort the eject's revert of 470b606d50 (git revert --abort) and keep T453 standing on staging's tip; the repair lands no change to the lane crate, its guide rows or run-dispatch.md.",
+     "class": "within",
+     "why": "T453 is this feature's own task, ticked at develop by the correctness tier; keeping already-landed requested work rather than reverting it for a refusal its code does not cause narrows nothing the GM asked (and keeps the tick-at-develop decision of 2026-12-08 intact)."
+    },
+    {
+     "id": "T453 r493-2",
+     "summary": "The first-pass refusal ('item 12 unanswered') is attributed to the lane reading a task ticked at promotion as owed, the clash already filed as 477 T480, not to T453's code; no fix is made in this repair.",
+     "class": "within",
+     "why": "Not a defect left unfiled: the clash is an open task of this feature (T480) and the block names it; the claim is backed by the archived filled section and six other tasks refused alike in lane-446-3.log. Leaving the fix to its own filed task narrows no request."
+    },
+    {
+     "id": "T453 r493-3",
+     "summary": "This section is written as T453's open Approach block with every part-A item answered, so the lane's tick finds one.",
+     "class": "within",
+     "why": "Process conformance for the repair itself; decides no scope of any request."
+    },
+    {
+     "id": "T453 r493-4",
+     "summary": "Green exit: make builder-checks CRATE=rust/gate/crates/lane clean at staging's tip with T453 standing (1,102/1,102, measured 2026-12-13, its result lines) and this section's review CLEAR; red exit via make arbiter-ask.",
+     "class": "within",
+     "why": "Verification that the kept work still works; the figure carries a dated one-shot label and method."
+    },
+    {
+     "id": "T453 r493-5",
+     "summary": "Revert of T453 named as the last resort and refused, since the clash would survive the revert.",
+     "class": "within",
+     "why": "Avoids undoing requested, working behavior (constitution XIII, no known regressions); no narrowing."
     }
    ]
   }
