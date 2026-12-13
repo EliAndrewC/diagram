@@ -74,9 +74,6 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/08-t21-to-t29.md`
 - `plan/09-t30-to-t32.md`
 - `plan/10-t34-to-t36.md`
-- `plan/12-t40-to-t41.md`
-- `plan/13-t42-to-t47.md`
-- `plan/14-t49-to-t50.md`
 - `plan/15-t53.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
