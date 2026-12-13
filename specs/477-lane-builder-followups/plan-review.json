@@ -2156,6 +2156,45 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T428": {
+   "section_sha256": "447e92b29fdeaaf7e9579e7c3d209fc786db9861c2d36383362e1004f2ed9ad1",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 stage-3 index",
+     "summary": "resolve judges a same-name part, for both the fold (465 T05) and the rename-or-split choice (465 T06), by listed() over the incoming side's index (stage 3), as archive_index.rs parts does (477 T372)",
+     "class": "within",
+     "why": "Exactly what the task line asks: 'give resolve the same test (side 3's index)'. It serves the goal stated in part A item 1: each archived task's box once, whichever side added the part."
+    },
+    {
+     "id": "D2 merged-index fallback",
+     "summary": "where the archive index is not in conflict, resolve reads the MERGED index in place of the incoming side's",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for side 3's index with no carve-out. The block's own approach says the merged index 'also names the stopped side's own new parts under their own names wherever nothing collides', and that is the bug. T428's case is the incoming side adding no part while the stopped side adds one. Nothing in the block shows that an index in that case is always in conflict. If the stopped side's added row merges cleanly, the merged index lists the stopped side's part, listed() is true, and the task is reported folded but left uncut, which is the old behavior on the very case the task names. The 15/15 green does not settle it, because the block does not say whether the new test's fixture holds the index in conflict, so it may only exercise the stage-3 path. Neither literal application is impossible, since with no stage 3 the incoming side's index still exists at the merge head (MERGE_HEAD:<index path>), so this is not the physical impossibility that makes an exception legitimate. Fix: read the incoming side's index in the non-conflict case too (from the merge head), with a test whose index merges cleanly; or show in the plan, by test, that the non-conflict case cannot hold a part only the stopped side added."
+    },
+    {
+     "id": "D3 new in-place test",
+     "summary": "add a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place, repeating archive_index.rs's in-place test in a working tree, red-first on the old code",
+     "class": "within",
+     "why": "The task line asks for it ('with the in-place case's test'), and it enforces the requested behavior."
+    },
+    {
+     "id": "D4 existing same-name tests unchanged",
+     "summary": "the a_same_name_part_* tests stand unchanged because a same-name part the incoming side added is listed in its own index too",
+     "class": "within",
+     "why": "It keeps 465 T06's behavior, which the task does not ask to change."
+    },
+    {
+     "id": "D5 exits and done",
+     "summary": "done means the 15 merge tests pass and builder-checks on rust/guard/shared is clean; one landing; nothing found and left",
+     "class": "within",
+     "why": "Ordinary exit criteria that narrow nothing the task asked for."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {
@@ -3571,6 +3610,18 @@
   },
   "### T431 Approach (checklist part A)": {
    "sha256": "7221cead94959a11fffec5b4bf12856f8cd4044f4f5849d458169243daa28b61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T428 (the working-tree archive resolver judged a same-name part by the merged index, so a twice-archived part went uncut)": {
+   "sha256": "9e8b4466e4cfc2f1d8d135407d1f000b8c530918f28407674d2e33be34a4df79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T428 Approach (checklist part A)": {
+   "sha256": "02e25ff7dbd2b508c5b297463da93eaeea2252259e34ab3985928bd8b6915054",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -12328,6 +12379,90 @@
      "summary": "the preamble's wording (T432) is left to its own task, ordered beside it",
      "class": "within",
      "why": "Scheduling between two filed tasks; T431's task line does not include the preamble wording, so nothing of T431's ask is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T428 (the working-tree archive resolver judged a same-name part by the merged index, so a twice-archived part went uncut)",
+    "### T428 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 stage-3 index",
+     "summary": "resolve judges a same-name part, for both the fold (465 T05) and the rename-or-split choice (465 T06), by listed() over the incoming side's index (stage 3), as archive_index.rs parts does (477 T372)",
+     "class": "within",
+     "why": "Exactly what the task line asks: 'give resolve the same test (side 3's index)'. It serves the goal stated in part A item 1: each archived task's box once, whichever side added the part."
+    },
+    {
+     "id": "D2 merged-index fallback",
+     "summary": "where the archive index is not in conflict, resolve reads the MERGED index in place of the incoming side's",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for side 3's index with no carve-out. The block's own approach says the merged index 'also names the stopped side's own new parts under their own names wherever nothing collides', and that is the bug. T428's case is the incoming side adding no part while the stopped side adds one. Nothing in the block shows that an index in that case is always in conflict. If the stopped side's added row merges cleanly, the merged index lists the stopped side's part, listed() is true, and the task is reported folded but left uncut, which is the old behavior on the very case the task names. The 15/15 green does not settle it, because the block does not say whether the new test's fixture holds the index in conflict, so it may only exercise the stage-3 path. Neither literal application is impossible, since with no stage 3 the incoming side's index still exists at the merge head (MERGE_HEAD:<index path>), so this is not the physical impossibility that makes an exception legitimate. Fix: read the incoming side's index in the non-conflict case too (from the merge head), with a test whose index merges cleanly; or show in the plan, by test, that the non-conflict case cannot hold a part only the stopped side added."
+    },
+    {
+     "id": "D3 new in-place test",
+     "summary": "add a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place, repeating archive_index.rs's in-place test in a working tree, red-first on the old code",
+     "class": "within",
+     "why": "The task line asks for it ('with the in-place case's test'), and it enforces the requested behavior."
+    },
+    {
+     "id": "D4 existing same-name tests unchanged",
+     "summary": "the a_same_name_part_* tests stand unchanged because a same-name part the incoming side added is listed in its own index too",
+     "class": "within",
+     "why": "It keeps 465 T06's behavior, which the task does not ask to change."
+    },
+    {
+     "id": "D5 exits and done",
+     "summary": "done means the 15 merge tests pass and builder-checks on rust/guard/shared is clean; one landing; nothing found and left",
+     "class": "within",
+     "why": "Ordinary exit criteria that narrow nothing the task asked for."
+    }
+   ],
+   "tasks": [
+    "T428"
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T428 (the working-tree archive resolver judged a same-name part by the merged index, so a twice-archived part went uncut)",
+    "### T428 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 incoming-index listed test",
+     "summary": "resolve reads the incoming side's index (stage 3) and asks listed of it, for both the in-place fold and the rename-or-split choice, as archive_index.rs's parts does (477 T372)",
+     "class": "within",
+     "why": "This is the task line verbatim: give resolve the same test (side 3's index) as the fast track's tree merge."
+    },
+    {
+     "id": "D2 no merged-index fallback",
+     "summary": "No fallback judges by the merged index; where archive/index.json is not conflicted resolve runs no merged at all, as before, so the two listed loops run zero times and only the existing sweep reads the index",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE D2 (a fallback to the merged index - the very test the task line names as the bug) is removed. Leaving the unconflicted-index path unchanged is no narrowing of T428: its line concerns how resolve judges a same-name part inside merged, which only runs when the index conflicts."
+    },
+    {
+     "id": "D3 clean-merged-index gap found and left as T462",
+     "summary": "Where git merges archive/index.json clean and only INDEX.md or a part conflicts, both mergers take the merged index as all three sides and fold nothing; not fixed in T428, filed as T462, landing before T347",
+     "class": "within",
+     "why": "A distinct defect in both mergers (three sides not read from the merge's commits), found in this task's plan review and outside T428's line, which is about the listed test over the merged index. It is filed as its own task in 477 (FR-006) and scheduled, not dropped or narrowed out of the request."
+    },
+    {
+     "id": "D4 the in-place test, red-first",
+     "summary": "New test a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place with the index itself conflicted (stage-3 path); failed on the old code, 1 of 15, observed 2026-12-13 by make rust-test",
+     "class": "within",
+     "why": "The task line asks for the in-place case's test; it enforces exactly the requested behavior. Figures carry a date and method."
+    },
+    {
+     "id": "D5 exits, order, budget, search smell",
+     "summary": "Green on the 15 merge tests and builder-checks; after 477 T372; one landing; existing a_same_name_part_* tests held unchanged",
+     "class": "within",
+     "why": "Verification and sequencing of the requested change only; adds no behavior."
     }
    ]
   }

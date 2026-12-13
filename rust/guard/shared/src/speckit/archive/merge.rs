@@ -356,14 +356,19 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
                 serde_json::from_str(&t).map_err(|e| format!("{at} (stage {n} is not JSON: {e})"))
             })
         };
-        let (index, renamed, folded) = if unmerged.contains(&at) {
-            merged(&side(1)?, &side(2)?, &side(3)?)
+        // a same-name part is judged by the incoming side's index (477 T428, as the fast track's `parts`): the merged one names
+        // the stopped side's own unrenamed parts too, so a twice-archived part the incoming side never added went uncut
+        let (index, theirs, renamed, folded) = if unmerged.contains(&at) {
+            let theirs = side(3)?;
+            let (index, renamed, folded) = merged(&side(1)?, &side(2)?, &theirs);
+            (index, theirs, renamed, folded)
         } else {
-            (side(0)?, BTreeMap::new(), Vec::new())
+            let index = side(0)?;
+            (index.clone(), index, BTreeMap::new(), Vec::new())
         };
         let mut gone = Vec::new();
         for (part, ids, whole) in &folded {
-            if listed(&index, part) {
+            if listed(&theirs, part) {
                 // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
                 gone.push(format!("{part} ({}, ticked on both sides)", ids.join(", ")));
             } else {
@@ -371,7 +376,7 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
             }
         }
         for (from, to) in &renamed {
-            if listed(&index, from) {
+            if listed(&theirs, from) {
                 let cut = folded
                     .iter()
                     .find(|(f, _, _)| f == from)
