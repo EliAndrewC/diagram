@@ -110,8 +110,17 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
         Some(("485 T01".to_owned(), entry.to_owned()))
     );
     assert_eq!(listed(&idle("483 T53", entry, &[]), &run), None);
+    // 477 T482: a lane repair the walk names is the runner's, by its own name (the ranking keeps only the run's repairs)
     let repair = "477 T416 (repair r3), a FRESH builder";
-    assert_eq!(listed(&idle(repair, entry, &[]), &run), None);
+    let fix = "make builder-brief T=T416 F=477 KIND=fix REPAIR=r3";
+    let mut r = idle(repair, fix, &[]);
+    r.pick.repair = true;
+    assert_eq!(
+        listed(&r, &run),
+        Some(("477 T416 (repair r3)".to_owned(), fix.to_owned()))
+    );
+    r.command = "make repair-moot R=r3".to_owned();
+    assert_eq!(listed(&r, &run), None);
     assert_eq!(
         listed(&idle("", "", &[("477 T416", "make queue-add F=477")]), &run),
         None
@@ -122,6 +131,7 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
 fn the_marker_prompt_and_report_are_read_from_the_task_and_its_block() {
     assert_eq!(marker("477 T416"), "run-477-T416");
     assert_eq!(marker("477  T401,T410"), "run-477-T401,T410");
+    assert_eq!(marker("477 T455 (repair r492)"), "run-477-T455-r492");
     let p = prompt(
         "BUILDER-BRIEF 477 T416 KIND=fix\nSTOP POINT x\n\n",
         "477 T416",

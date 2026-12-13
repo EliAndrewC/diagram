@@ -197,8 +197,9 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
 }
 
 /// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
-/// picks the runner briefs itself within its poll - never a repair, and never a task that runner gave back (`run-refused` under
-/// this list); with the knob at `session`, or no runner living, every piece is kept as before.
+/// picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
+/// piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
+/// kept as before.
 #[test]
 fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let (_dir, clone) = world("run-runners", "");
@@ -218,7 +219,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let held = crate::tool::flock_within(&lane.join(crate::lane_wake::RUNNER_LOCK), 1.0).unwrap();
     let held = held.unwrap();
     assert_eq!(asked(), (all.clone(), Vec::new()));
-    // runner, the runner living: the two listed tasks passed over, the repair kept
+    // runner, the runner living: the two listed tasks and the run's repair passed over (477 T482: the repair is the runner's too)
     let by = crate::tiers::By {
         why: "477 T419's test",
         who: "test",
@@ -226,18 +227,20 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     };
     crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let (kept, passed) = asked();
-    assert_eq!(kept, ["462 T301"]);
-    assert_eq!(passed, ["461 T81", "462 T301"]);
+    assert!(kept.is_empty(), "{kept:?}");
+    assert_eq!(passed, ["462 T301 (repair r1)", "461 T81", "462 T301"]);
     // a task the runner gave back under this run list is the session's; one refused under another list is not
     let utc = r.run.as_ref().unwrap().run.utc.clone();
     put(
         &lane.join("lane.jsonl"),
         &format!(
-            "{}\n{}\n",
+            "{}\n{}\n{}\n",
             serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "461 T81", "run": utc}),
             serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "462 T301", "run": "another"}),
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "462 T301 (repair r1)", "run": utc}),
         ),
     );
+    // the repair given back by its own name, not its task's
     let (kept, passed) = asked();
     assert_eq!(kept, ["462 T301", "461 T81"]);
     assert_eq!(passed, ["462 T301"]);

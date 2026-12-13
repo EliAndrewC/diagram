@@ -2334,6 +2334,45 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T482": {
+   "section_sha256": "23991502500e49be38fcf30b3bcdea26f07c804aec886556072fd85c7d66beb3",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T482-pass-over",
+     "summary": "policy::run::runners passes over the run's lane repairs (a repair of a listed task, or one listed by id, under a standing run list) at run-dispatch=runner while the runner lives, so make builder-next, the pool-idle Stop, lane-wait's offer and the watchdog no longer offer them",
+     "class": "within",
+     "why": "This is the task line's second clause verbatim in effect: 'the session's offers pass them over as T419 does the run list's picks'. It reuses T419's one pass-over, which is the mechanism the line names."
+    },
+    {
+     "id": "T482-runner-takes",
+     "summary": "dispatch::run::listed takes a repair pick its walk names (free_verdict / runner_walk_in), by its runner_name ('477 T455 (repair r492)'), with marker run-477-T455-r492; T416's brief, builder, end and wake unchanged",
+     "class": "within",
+     "why": "Carries 'the runner dispatches every lane repair it owns at run-dispatch=runner'; the naming and marker are how it is done, and keeping T416's dispatch unchanged adds nothing unrequested."
+    },
+    {
+     "id": "T482-give-back",
+     "summary": "a repair the runner refused is given back by a run-refused move under the repair's own name alone (not its task's), the back-off tested by the new pure holds; such a repair is the session's again",
+     "class": "within",
+     "why": "Mirrors T419/T453's give-back for tasks, which the task line points to ('as T419 does'); scoping the refusal to the repair's own name keeps the task's own handling unchanged rather than widening or narrowing it."
+    },
+    {
+     "id": "T482-brief-only",
+     "summary": "only a repair whose command is a make builder-brief is taken by the runner; a repair whose command is no brief is not",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'every lane repair it owns' this narrows on its face, but the runner's dispatch (T416) is briefing a headless builder; a repair whose command is not a brief is not a builder dispatch the runner can perform. The GM's complaint - five builder subagents in the session - is about briefed builders, all of which this covers, so the purpose is not gutted; the exclusion is the physical limit of what the runner does."
+    },
+    {
+     "id": "T482-owns-is-confine",
+     "summary": "'every lane repair it owns' read as the repairs the run keeps (confine): with no run list standing the runner briefs nothing and a repair stays the session's; an off-list repair stays passed over for both as before (OFF); with no runner or at session every offer as before",
+     "class": "within",
+     "why": "The task line bounds the clause by 'it owns' and 'at run-dispatch=runner', and ties it to 'as T419 does the run list's picks': at run-dispatch=runner the runner owns the standing run list and nothing else (T416), so no-list repairs were never its own. The off-list and no-runner behavior is left exactly as it was, not changed. The observed case (lane-446's eject repairs of run work, named e.g. 477 T455 (repair r492)) falls inside this reading, so the fix reaches the incident."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4043,6 +4082,18 @@
   },
   "### T480 Approach (checklist part A)": {
    "sha256": "8895d5c15595fb371e4f338317ba2b982bd50755d42c9a4bf093c2be0270d26b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T482 (the GM saw five builder subagents in the session on 2026-12-13: lane-446's per-task eject repairs r492-r498 were offered to the session, not the runner)": {
+   "sha256": "6542dc99a2c08e54731576a5ec04a7580569f095e1cabfdef629e6ae5a13b870",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T482 Approach (checklist part A)": {
+   "sha256": "ac3ece94c2c186ad89f43dde403502c1eafd0180bcb1906d567fdd74bbbea752",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14337,6 +14388,47 @@
      "summary": "the unfilled template stub headed '### T461 (<why: ...>)' and its unfilled checklist 'T461 Approach (checklist part A)' are removed; T464's own section is the one in this part",
      "class": "within",
      "why": "Every field of both removed blocks is a template placeholder, so removing them drops no approach, decision or measurement and narrows no task. Their earlier CLEAR judged empty template text."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T482 (the GM saw five builder subagents in the session on 2026-12-13: lane-446's per-task eject repairs r492-r498 were offered to the session, not the runner)",
+    "### T482 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T482-pass-over",
+     "summary": "policy::run::runners passes over the run's lane repairs (a repair of a listed task, or one listed by id, under a standing run list) at run-dispatch=runner while the runner lives, so make builder-next, the pool-idle Stop, lane-wait's offer and the watchdog no longer offer them",
+     "class": "within",
+     "why": "This is the task line's second clause verbatim in effect: 'the session's offers pass them over as T419 does the run list's picks'. It reuses T419's one pass-over, which is the mechanism the line names."
+    },
+    {
+     "id": "T482-runner-takes",
+     "summary": "dispatch::run::listed takes a repair pick its walk names (free_verdict / runner_walk_in), by its runner_name ('477 T455 (repair r492)'), with marker run-477-T455-r492; T416's brief, builder, end and wake unchanged",
+     "class": "within",
+     "why": "Carries 'the runner dispatches every lane repair it owns at run-dispatch=runner'; the naming and marker are how it is done, and keeping T416's dispatch unchanged adds nothing unrequested."
+    },
+    {
+     "id": "T482-give-back",
+     "summary": "a repair the runner refused is given back by a run-refused move under the repair's own name alone (not its task's), the back-off tested by the new pure holds; such a repair is the session's again",
+     "class": "within",
+     "why": "Mirrors T419/T453's give-back for tasks, which the task line points to ('as T419 does'); scoping the refusal to the repair's own name keeps the task's own handling unchanged rather than widening or narrowing it."
+    },
+    {
+     "id": "T482-brief-only",
+     "summary": "only a repair whose command is a make builder-brief is taken by the runner; a repair whose command is no brief is not",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'every lane repair it owns' this narrows on its face, but the runner's dispatch (T416) is briefing a headless builder; a repair whose command is not a brief is not a builder dispatch the runner can perform. The GM's complaint - five builder subagents in the session - is about briefed builders, all of which this covers, so the purpose is not gutted; the exclusion is the physical limit of what the runner does."
+    },
+    {
+     "id": "T482-owns-is-confine",
+     "summary": "'every lane repair it owns' read as the repairs the run keeps (confine): with no run list standing the runner briefs nothing and a repair stays the session's; an off-list repair stays passed over for both as before (OFF); with no runner or at session every offer as before",
+     "class": "within",
+     "why": "The task line bounds the clause by 'it owns' and 'at run-dispatch=runner', and ties it to 'as T419 does the run list's picks': at run-dispatch=runner the runner owns the standing run list and nothing else (T416), so no-list repairs were never its own. The off-list and no-runner behavior is left exactly as it was, not changed. The observed case (lane-446's eject repairs of run work, named e.g. 477 T455 (repair r492)) falls inside this reading, so the fix reaches the incident."
     }
    ]
   }

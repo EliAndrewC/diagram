@@ -201,15 +201,20 @@ pub const RUNNER_REFUSED: &str = "run-refused";
 /// Why the session's offer passes over a run-list pick the lane's runner takes ([`runners`]).
 pub const RUNNER_TAKES: &str = "the lane's runner takes it (run-dispatch=runner), briefing the run list's next task as a tree frees";
 
+// GUARD_EDIT_OK: feature 477 T482 - adding an operation: the run's lane repairs passed over as the runner's too
 /// THE RUN LIST'S PICKS THE LANE'S RUNNER TAKES (477 T419): where the run list `run` stands, the `run-dispatch` knob is `runner`
 /// (`crate::tiers::run_dispatches`) and the lane's runner lives (`crate::lane_wake::runner_lives`), each piece of `work` the
-/// runner's sweep would brief itself - a listed task (no repair) whose command is a `make builder-brief`, as the lane crate's
-/// `dispatch::run::listed` takes it - is passed over, unless that runner logged a [`RUNNER_REFUSED`] move for it under this run
+/// runner's sweep would brief itself - a listed task, or a lane repair the run keeps ([`confine`]: of a listed task or listed by
+/// its id; 477 T482), whose command is a `make builder-brief`, as the lane crate's `dispatch::run::listed` takes it - is passed
+/// over (named by [`runner_name`]), unless that runner logged a [`RUNNER_REFUSED`] move for it under this run
 /// list (it gave the task back). The work kept, and each piece passed over by name. Asked by the session's offers alone - `make
 /// builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's free tree - never by the runner's own walk
 /// (`super::super::runner_walk_in`). WHY: those offers named the pick the runner takes within its 5 s poll, so a session that
 /// briefed it in that window gave the task's held tree to a second builder - as `repairs::runner_owned` passes the runner's
-/// repairs over (468 T141). Where no runner lives (or the knob is `session`) the session's offer is as before.
+/// repairs over (468 T141). Where no runner lives (or the knob is `session`) the session's offer is as before. And the run's
+/// lane repairs (477 T482): on 2026-12-13 lane-446's per-task eject repairs r492-r498, ranked "an owed repair first of all", were
+/// offered to the session alone, which briefed them as builder subagents of its own, each waking it.
+// GUARD_EDIT_OK: feature 477 T482 - the doc's why for the repairs passed over
 #[must_use]
 pub fn runners<'a>(
     read: &crate::lane_wake::Reading,
@@ -235,14 +240,27 @@ pub fn runners<'a>(
                 && l["task"] == name
         })
     };
+    // GUARD_EDIT_OK: feature 477 T482 - the run's lane repairs are the runner's too, said and given back by their own name
     let (taken, kept): (Vec<&Ranked>, Vec<&Ranked>) = work.into_iter().partition(|w| {
-        let name = w.work.name();
-        !matches!(w.work.source, Source::Repair(_))
-            && w.work.command.starts_with("make builder-brief ")
-            && run.place(&name).is_some()
-            && !given_back(&name)
+        let name = runner_name(&w.work);
+        let ours = matches!(w.work.source, Source::Repair(_)) || run.place(&name).is_some();
+        ours && w.work.command.starts_with("make builder-brief ") && !given_back(&name)
     });
-    (kept, taken.into_iter().map(|w| w.work.name()).collect())
+    (
+        kept,
+        taken.into_iter().map(|w| runner_name(&w.work)).collect(),
+    )
+}
+
+// GUARD_EDIT_OK: feature 477 T482 - adding an operation, the name the runner briefs and gives back a piece of work by
+/// The name the lane's runner briefs the work `w` by, and gives it back by ([`RUNNER_REFUSED`]): a listed task's `477 T416`, a lane
+/// repair's `477 T455 (repair r492)` - so a repair's refusal gives back the repair alone, never its task (477 T482).
+#[must_use]
+pub fn runner_name(w: &Work) -> String {
+    match &w.source {
+        Source::Repair(id) => format!("{} (repair {id})", w.name()),
+        _ => w.name(),
+    }
 }
 
 // GUARD_EDIT_OK: feature 477 T419 - adding an operation, the runner's picks as make builder-next says them

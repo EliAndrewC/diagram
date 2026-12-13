@@ -75,12 +75,21 @@ pub const RETRY_S: f64 = 60.0;
 #[must_use]
 pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
     let run = l7r_shared::pool_hold::run::read(common)?;
-    let held = |p: &l7r_shared::handout::Pick| {
-        p.tasks
-            .iter()
-            .any(|t| back.contains(&format!("{} {t}", p.key)))
-    };
+    let held = |p: &l7r_shared::handout::Pick| holds(back, p);
     of_verdict(crate::wake::offer::free_verdict(common, &held), &run)
+}
+
+/// Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own name
+/// `<feature> <tasks> (repair <id>)` (477 T482), never by its task's - nor its task by the repair's.
+#[must_use]
+pub fn holds(back: &[String], p: &l7r_shared::handout::Pick) -> bool {
+    if p.repair {
+        let name = format!("{} {} (repair ", p.key, p.tasks.join(","));
+        return back.iter().any(|b| b.starts_with(&name));
+    }
+    p.tasks
+        .iter()
+        .any(|t| back.contains(&format!("{} {t}", p.key)))
 }
 
 /// What [`held_back`] compares: the coordinator's `HEAD` and `staging`'s tip under `common`, as `git rev-parse` prints them (a name
@@ -136,24 +145,32 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
     }
 }
 
-/// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A lane repair (its
-/// name decorated `(repair r<n>)`) is the lane's or the session's, never taken here.
+/// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A LANE REPAIR the walk
+/// names (477 T482: the ranking keeps only the run's own, of a listed task or listed by its id) is taken too, by its name
+/// `477 T455 (repair r492)` (`l7r_shared::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
+/// the session's offers pass it over as the runner's while it lives. WHY: on 2026-12-13 lane-446's per-task eject repairs
+/// r492-r498 were left to the session, which briefed them as builder subagents of its own, each waking it.
 #[must_use]
 pub fn listed(idle: &Idle, run: &Run) -> Option<(String, String)> {
-    let (name, cmd) = idle.unlisted.first().map_or_else(
-        || (idle.tasks.clone(), idle.command.clone()),
-        |u| (u.tasks.clone(), u.command.clone()),
-    );
-    (run.place(&name).is_some() && cmd.starts_with("make builder-brief ")).then_some((name, cmd))
+    let (name, cmd) = match idle.unlisted.first() {
+        _ if idle.pick.repair => (
+            idle.tasks.trim_end_matches(", a FRESH builder").to_owned(),
+            idle.command.clone(),
+        ),
+        Some(u) => (u.tasks.clone(), u.command.clone()),
+        None => (idle.tasks.clone(), idle.command.clone()),
+    };
+    let ours = idle.pick.repair || run.place(&name).is_some();
+    (ours && cmd.starts_with("make builder-brief ")).then_some((name, cmd))
 }
 
-/// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`.
+/// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's
+/// `477 T455 (repair r492)` -> `run-477-T455-r492`.
 #[must_use]
 pub fn marker(name: &str) -> String {
-    format!(
-        "run-{}",
-        name.split_whitespace().collect::<Vec<_>>().join("-")
-    )
+    let words = name.split_whitespace().filter(|w| *w != "(repair");
+    let words: Vec<&str> = words.map(|w| w.trim_end_matches(')')).collect();
+    format!("run-{}", words.join("-"))
 }
 
 /// The run-list builder's prompt: the block, then its task.

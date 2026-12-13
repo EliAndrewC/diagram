@@ -139,3 +139,27 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     assert!(read);
     assert_eq!(moves_named(&common, super::super::ENDED).len(), 1);
 }
+
+/// 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
+/// the repair's.
+#[test]
+fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
+    use l7r_shared::handout::Pick;
+    let pick = |tasks: &[&str], repair: bool| Pick {
+        key: "477".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        measurement: false,
+        repair,
+    };
+    let back = [
+        "477 T455 (repair r492)".to_owned(),
+        "477 T1,T2 (repair r9)".to_owned(),
+    ];
+    assert!(super::super::holds(&back, &pick(&["T455"], true)));
+    assert!(super::super::holds(&back, &pick(&["T1", "T2"], true)));
+    assert!(!super::super::holds(&back, &pick(&["T455"], false)));
+    assert!(!super::super::holds(&back, &pick(&["T45"], true)));
+    let task = ["477 T455".to_owned()];
+    assert!(super::super::holds(&task, &pick(&["T455"], false)));
+    assert!(!super::super::holds(&task, &pick(&["T455"], true)));
+}
