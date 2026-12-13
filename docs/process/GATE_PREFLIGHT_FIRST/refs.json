@@ -15,6 +15,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/measure/src/preflight.rs",
+    "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/483-process-ident-format/arbiter.jsonl",
