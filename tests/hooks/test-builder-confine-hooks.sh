@@ -95,6 +95,21 @@ done
 run "" Bash "$(bg "cd $T && make crate-checks CRATE=rust/guard")"
 [ "$RC" -eq 0 ] && ! grep -qF 'updatedInput' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the main session rewritten: $OUT"; }
 
+# --- 477 T413: a call that only sleeps while its plan review is unanswered names make wait-reply; a wait on a process passes, and
+# once the review's notification has come the sleep passes
+O=/tmp/claude-1000/x/tasks/abc123.output
+jq -nc '{type:"assistant",message:{content:[{type:"tool_use",id:"tu1",name:"Agent",input:{subagent_type:"spec-fidelity"}}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+jq -nc --arg t "Async agent launched successfully.
+agentId: abc123 (internal)
+output_file: $O" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"tu1",content:[{type:"text",text:$t}]}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+expect_block a1 Bash "$(b 'timeout 170 tail -f /dev/null')" "make wait-reply FORM=plan-review OUTPUT=$O"
+expect_block a1 Bash "$(b 'sleep 150  # REVIEW_SLEEP_OK')" 'with no reason'
+expect_allow a1 Bash "$(b 'timeout 170 tail --pid=4242 -f /dev/null')"
+expect_allow a1 Bash "$(b 'sleep 150  # REVIEW_SLEEP_OK: a file lock held elsewhere')"
+expect_allow "" Bash "$(b 'sleep 150')"
+jq -nc '{type:"user",message:{content:"<task-notification>\n<task-id>abc123</task-id>\n"}}' >> "$W/s/subagents/agent-a1.jsonl"
+expect_allow a1 Bash "$(b 'sleep 150')"
+
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 

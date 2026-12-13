@@ -31,6 +31,9 @@
 //!
 //! ITS PLAN READ BY `make plan-section` (472 T23, `plan.rs`): its Read, Grep or shell read of a plan file refused, `PLAN_READ_OK`
 //! the escape.
+//!
+//! ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
+//! unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
 use std::fmt::Write as _;
@@ -60,6 +63,7 @@ pub const GUARD: Guard = Guard {
 
 mod background;
 mod plan;
+mod sleep;
 mod stray;
 
 /// The escape's token, in a Bash command or opening a line of the brief.
@@ -89,6 +93,8 @@ struct Builder {
     plan_granted: Option<String>,
     /// the marker's tree, whose `specs/` says which plan sections `make plan-section` prints (472 T23)
     home: PathBuf,
+    /// its own transcript, where its plan review's launch and notification stand (477 T413)
+    own: PathBuf,
 }
 
 /// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
@@ -123,6 +129,7 @@ fn builder(input: &Value) -> Option<Builder> {
         granted: grant(TOKEN),
         plan_granted: grant(plan::TOKEN),
         home: marker.tree,
+        own,
     })
 }
 
@@ -226,6 +233,12 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     let said = confine(event, session, open, home);
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
+    // 477 T413: a call that only sleeps while its plan review is unanswered waits on the reply instead
+    if said.is_empty() && event.tool() == "Bash" && sleep::only_sleeps(field(input, "command")) {
+        if let Some(refused) = sleep_verdict(event, session, field(input, "command")) {
+            return refused;
+        }
+    }
     // 468 T263: a call the confinement lets through, a builder's long make in the background, runs in the foreground
     match background::long(input).filter(|_| said.is_empty() && event.tool() == "Bash") {
         Some(target) if builder(&event.input).is_some() => {
@@ -240,6 +253,41 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             background::rewrite(input, &target)
         }
         _ => said,
+    }
+}
+
+/// The refusal of a builder's call `cmd` that only sleeps while the plan review it launched is unanswered (477 T413); None passes it.
+fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
+    let b = builder(&event.input)?;
+    let review = crate::guards::builder_stop_hooks::review_in_flight(&b.own)?;
+    let record = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(400).collect();
+        log::fire(
+            "builder-confine",
+            what,
+            &detail,
+            rule,
+            &event.input,
+            session,
+        );
+    };
+    match escape_or_refuse(cmd, sleep::TOKEN) {
+        Escape::Escaped(why) => {
+            record("escaped", &why, "review-sleep-ok");
+            None
+        }
+        Escape::Refused(text) => {
+            record("blocked", cmd, "REVIEW_SLEEP_OK-no-reason");
+            Some(vec![Answer::Refuse(text)])
+        }
+        Escape::None => {
+            record("blocked", cmd, "review-sleep");
+            let who = format!("{} {}", b.feature, b.task);
+            Some(vec![Answer::Refuse(sleep::refusal(
+                &who,
+                review.output.as_deref(),
+            ))])
+        }
     }
 }
 

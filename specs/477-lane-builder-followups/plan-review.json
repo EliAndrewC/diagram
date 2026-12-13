@@ -3466,6 +3466,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T413 (477 T407's rule held by a guard: a builder's fixed sleep while its plan review is unanswered)": {
+   "sha256": "e25f6de74a58c08a730814045092ef26b45312b6ffbacf321ee3952be637c6d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T413 Approach (checklist part A)": {
+   "sha256": "dcef4bb898fb263fc6178102b4c01dd8a3a1ef1be711b5a32ae412f68599d4ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T413 (<why: the finding or measurement that files it>)": {
+   "sha256": "4a464b253d79d6e6fe1ceeda0d5d742e5c216b35708f2c293568957a8b62e87a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T413 Approach (checklist part A)#2": {
+   "sha256": "bea1c6fd24ec9e2d0815638182c18303f6ca31f26864b6dc41bb5a7c1610be05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11449,6 +11473,78 @@
      "summary": "an amended block left without a CLEAR (T435) is not handled here and stays owed",
      "class": "within",
      "why": "That is a different root cause filed as its own task. An amended block's new text matches no digest on staging, so it stays owed, which is correct under FR-043. Nothing is carved out of T425's scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T413 (477 T407's rule held by a guard: a builder's fixed sleep while its plan review is unanswered)",
+    "### T413 (<why: the finding or measurement that files it>)",
+    "### T413 Approach (checklist part A)",
+    "### T413 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T413-guard",
+     "summary": "builder-confine-hooks gains a sleep.rs operation refusing a builder's sleep-only Bash call while its spec-fidelity review has sent no notification, naming make wait-reply FORM=plan-review with the launch's output_file",
+     "class": "within",
+     "why": "Exactly the task line's mechanism (a builder guard naming make wait-reply FORM=plan-review on a Bash call that only sleeps while the plan-review dispatch has no reply); its reach is builders only, sleep-only calls, review in flight - nothing beyond what the task enforces."
+    },
+    {
+     "id": "T413-grammar",
+     "summary": "the sleep forms read: sleep <n>, tail -f /dev/null, tail --pid=$$, bare or under timeout, beside only cd/echo/printf/true/:/date",
+     "class": "within",
+     "why": "Covers every form the task line's measurement names (timeout 170 tail -f /dev/null, sleep 150, tail --pid=$$); the neutral companions keep 'only sleeps' meaning what it says."
+    },
+    {
+     "id": "T413-process-wait",
+     "summary": "tail --pid=<number> (a wait on a process the harness moved to the background, 464 T86) passes",
+     "class": "within",
+     "why": "A wait on a real process is not a fixed sleep; the task refuses only calls that only sleep, and 464 T86's process wait is the sanctioned way to wait on a moved check. Not a carve-out of the refused class."
+    },
+    {
+     "id": "T413-passes",
+     "summary": "a call doing anything more, no review in flight, the notification already come, and the main session all pass; a non-sleep call reads no transcript",
+     "class": "within",
+     "why": "These are the boundaries of the task line's own condition (builder, only sleeps, review unanswered), not exceptions to it."
+    },
+    {
+     "id": "T413-escape",
+     "summary": "escape REVIEW_SLEEP_OK=\"<reason>\", recorded under guard-log rules review-sleep / review-sleep-ok",
+     "class": "within",
+     "why": "The project's guard rules require an escape and a message naming the compliant command; recorded escapes keep the rule measurable."
+    },
+    {
+     "id": "T413-shared-reader",
+     "summary": "builder_stop_hooks::review_in_flight made pub(crate) and returning output_file beside the id, so both guards read one launch the same way",
+     "class": "within",
+     "why": "Implementation placement serving the requested guard; behavior of the Stop hold unchanged and pinned by its existing test."
+    },
+    {
+     "id": "T413-tests",
+     "summary": "red-first test a_sleep_while_the_plan_review_is_unanswered_is_refused_naming_make_wait_reply with pass cases pinned; message suite renders both messages",
+     "class": "within",
+     "why": "Enforcement of the requested behavior only; deleting the guard leaves these nothing to check."
+    },
+    {
+     "id": "T413-guide-row-deferred",
+     "summary": "03-guards.md row for sleep.rs not added (19,908 bytes, a 125-byte row would cross the 20,000-byte md-size bar); entry stands in builder_confine_hooks.rs header; split filed as T444, lands before T347",
+     "class": "within",
+     "why": "Neither the GM's request, the accepted spec nor the task line asks for a guide index row; it is a house documentation convention, the module is still documented in its header, and the deferral is filed with an order. Nothing asked for is left undone."
+    },
+    {
+     "id": "T413-done-measure",
+     "summary": "done measured by builder-checks green and, in the field, review-sleep firings and plan-review idle against T407's 4,636 s over 151",
+     "class": "within",
+     "why": "Measures the requested effect (idle after a review's reply) and nothing beyond it."
+    },
+    {
+     "id": "T413-template-blocks",
+     "summary": "a second '### T413' heading and '### T413 Approach' carrying only unfilled template placeholders",
+     "class": "within",
+     "why": "Decide nothing - placeholders with no content; no ruling owed. (Housekeeping aside: they duplicate the filled sections' headings and read as stray boilerplate.)"
     }
    ]
   }

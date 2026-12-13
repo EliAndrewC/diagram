@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T443 [kind: mechanism/tooling] make file-staged stops on docs/process/reviewer-notes/part-<n>.md where one side moved an item out (staging's roll-over took RN-190 from part-15) and the other appended an item after it (the clone's RN-191): carry/words.rs says 'both sides changed the same words: ``' - the session's hand merge ebad2a52ac on 2026-12-12, replayed by 477 T427 through take_main::merge_as, still stops; merge a notes part by item (<!-- item: RN-<n> --> blocks) as a set
       research: rendering
+- [ ] T444 [kind: docs/tooling] rust/guard/guide/03-guards.md is 19,908 bytes (measured 2026-12-12, wc -c), so 477 T413's row for builder_confine_hooks/sleep.rs (~125 bytes) would pass the 20,000-byte md-size bar: split the part by whole lines (plan D1 of 481) and add the row
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

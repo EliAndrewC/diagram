@@ -340,8 +340,10 @@ aa086f67589361c8	PASS	448	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (disca
 aa3386be61fd00db	BASELINE	309	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 aa351e44197ce05e	BASELINE	370	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: glyph-check--kiln--glyphmap is owed but not yet due - due at N:N
 aac02b07c0b22175	PASS	651	finished-run-hooks	refuse	message-check a6ff2fc0f7f9545cd		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
+ab3fdd5d99ccc9fe	PASS	409	builder-confine-hooks	refuse	a80824fa59262076d		BLOCKED (builder-confine): N TN's plan review has no reply yet and this
 ab6158ccff04f17f	BASELINE	616	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
 ab9d6b142b4753bb	PASS	833	clone-sync-hooks	notice	a8aaf8dd775383c99		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
+abcc154991d38173	PASS	169	builder-confine-hooks	refuse	a80824fa59262076d		BLOCKED: REVIEW_SLEEP_OK with no reason given. Give one where the token is,
 abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a6b3eebea2a8587d9 (round 3), 2026-11-23		House style was applied to this command for you (`centre` -> `center`).
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 ac22a7a46ec69b9e	BASELINE	1331	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has

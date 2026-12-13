@@ -241,8 +241,11 @@ pub(crate) fn judge_at(
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
     }
-    if let Some(id) = review_in_flight(&own) {
-        return Said::Passed("review-in-flight", format!("{feature} {task}: {id}"));
+    if let Some(review) = review_in_flight(&own) {
+        return Said::Passed(
+            "review-in-flight",
+            format!("{feature} {task}: {}", review.id),
+        );
     }
     let root = tree.to_string_lossy();
     let (code, out) = ask(&tree, &["plan", "decided", &root, &feature, &task]);
@@ -329,12 +332,20 @@ fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
         })
 }
 
-/// The id of a spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
-/// agent (`agentId: <id>`), its completion a `<task-id><id></task-id>` notification later in the transcript.
-fn review_in_flight(own: &Path) -> Option<String> {
+/// A spec-fidelity review the builder launched whose notification has not come: its id and, where the launch named it, its output
+/// file, the transcript `make wait-reply` reads (477 T413).
+pub(crate) struct InFlight {
+    pub(crate) id: String,
+    pub(crate) output: Option<String>,
+}
+
+/// The spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
+/// agent (`agentId: <id>`) and its transcript (`output_file: <path>`), its completion a `<task-id><id></task-id>` notification
+/// later in the transcript.
+pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
     let text = std::fs::read_to_string(own).ok()?;
     let mut calls: Vec<String> = Vec::new();
-    let mut launched: Vec<String> = Vec::new();
+    let mut launched: Vec<InFlight> = Vec::new();
     for row in text
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -359,7 +370,17 @@ fn review_in_flight(own: &Path) -> Option<String> {
                     .nth(1)
                     .and_then(|r| r.split(|c: char| !c.is_ascii_alphanumeric()).next())
                 {
-                    launched.push(id.to_owned());
+                    // the content read as JSON text: a path ends at its escaped newline, a space or the closing quote
+                    let output = said
+                        .split("output_file: ")
+                        .nth(1)
+                        .and_then(|r| r.split(['\\', ' ', '"']).next())
+                        .filter(|p| !p.is_empty())
+                        .map(str::to_owned);
+                    launched.push(InFlight {
+                        id: id.to_owned(),
+                        output,
+                    });
                 }
             }
         }
@@ -367,7 +388,7 @@ fn review_in_flight(own: &Path) -> Option<String> {
     launched
         .into_iter()
         .rev()
-        .find(|id| !text.contains(&format!("<task-id>{id}</task-id>")))
+        .find(|l| !text.contains(&format!("<task-id>{}</task-id>", l.id)))
 }
 
 /// The tail of the gate's no-CLEAR why (`task::task_refusal`): the review to dispatch and the fix, which the block says once, with
