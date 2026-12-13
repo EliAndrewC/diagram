@@ -6,7 +6,7 @@
 
 **Status**: Open
 
-**Affects**: tooling, landing lane
+**Affects**: tooling
 
 **Approved**: the GM, 2026-12-13, "Yes please file that feature but don't work it yet, since I want to talk more before we kick that off."
 
