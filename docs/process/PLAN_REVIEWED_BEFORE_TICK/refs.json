@@ -41,6 +41,7 @@
     "specs/483-process-ident-format/tasks.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan.md",
+    "specs/485-task-procedures-by-kind/plan/01-t01-to-t02.md",
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
