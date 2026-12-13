@@ -26,9 +26,9 @@ fn index_of(rows: usize) -> String {
     text
 }
 
-/// The size of `rel` as `rev` holds it.
-fn size_at(w: &World, rev: &str, rel: &str) -> usize {
-    git(&w.root, &["cat-file", "-s", &format!("{rev}:{rel}")])
+/// The size of `path` as `rev` holds it.
+fn size_at(w: &World, rev: &str, path: &str) -> usize {
+    git(&w.root, &["cat-file", "-s", &format!("{rev}:{path}")])
         .parse()
         .unwrap()
 }
