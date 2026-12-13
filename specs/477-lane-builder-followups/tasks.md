@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T482 [kind: mechanism/tooling] the lane's per-task eject repairs (a repair of one ejected change, rNNN, e.g. r492-r498 of lane-446) are still offered to the session - make builder-next and the pool-idle Stop name them 'an owed repair first of all' - so the session briefs them as its own subagents, each waking it, though run-dispatch=runner and lane-dispatch=runner hand the run list and batch fix-ups to the runner (the GM saw five builder subagents in the session on 2026-12-13): the runner dispatches every lane repair it owns at run-dispatch=runner, and the session's offers pass them over as T419 does the run list's picks
       research: rendering
+- [ ] T507 [kind: local/tooling] an answered GM question still holds every task it names: make gm-reviewed records the GM's words and a reviewed date on a question row but leaves its status kept, and set_down_hooks/builders.rs asks_the_gm holds a task named by any question row owed or kept - so 477 T500 (the last fix landing waits on), T456, T458, T470, T490, T492 and T498, named in 477's answered rows 5-6, are passed over by builder-next ('a ruling, a parked stage or a wait holds it') though the GM answered 2026-12-13: a question row the GM has reviewed (its reviewed field) holds nothing; red-first on 477's gm-review.jsonl rows of 2026-12-13
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
