@@ -5279,6 +5279,52 @@
      "why": "Process bookkeeping that settles no scope beyond the task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T57 (T41's plan review: the pilot's stored quiz questions may have been written with the card in view)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T57-a",
+     "summary": "Rewrite the whole stored set (history and scenario questions) on T41's blind bundle, not the scenario questions alone as the task line asked",
+     "class": "within",
+     "why": "Wider than the task line, not narrower. The GM's purpose (2026-12-12): the quiz 'determines whether or not our process decision conveys enough information'; FR-030 keys questions from outside the decision and D14's writer is given the source, not the decision's files. The history writer cat'd CLAUDE.md and ident.json, so its questions carry the same contamination; keeping them would leave a known defect in the measurement the GM will read before deciding."
+    },
+    {
+     "id": "T57-b",
+     "summary": "Retire the stored set with git rm of questions.md, -2.md, -3.md and regenerate refs.json by make process-refs, so make decision-quiz asks the writer and the new set's blob makes a run owed",
+     "class": "within",
+     "why": "Mechanism for T57-a through the existing D15 tooling (no questions -> writer dispatched; questions*.md blob change -> run owed); adds no behavior."
+    },
+    {
+     "id": "T57-c",
+     "summary": "The four closed runs stay as records, cited by no history.md",
+     "class": "within",
+     "why": "D14/D15 keep each run under measurements/quiz/<UTC>Z/ outside results/ and unlisted by history.md (US7 scenario 6's exception); unchanged."
+    },
+    {
+     "id": "T57-d",
+     "summary": "The rerun T36 is a whole new set and names all three readers (reader, no-history, full-source) because the controls' figures were taken on the old set",
+     "class": "within",
+     "why": "FR-028 asks for the no-history control and, on the pilot, the full-source control; with a new set the old controls' figures no longer apply, so measuring them again holds FR-028 rather than narrowing it. D15's 'a rerun names only reader' covers a rerun of the same set."
+    },
+    {
+     "id": "T57-e",
+     "summary": "Writer intake not checked against the writer's transcript here; filed as T58, ordered to land before T36",
+     "class": "within",
+     "why": "T57 asked to decide whether the set is rewritten; an intake guard is a new mechanism nobody asked of T57, and it is not dropped: T58 is ordered before the run it would guard, so no quiz PASS is read on an unguarded set. This narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T57-f",
+     "summary": "Order (after T41, before the pilot's next quiz run and the GM's decision), exits, and done-measured (decision-quiz prints the writer prompt; check process-idents clean but BUILDER_PRE_REVIEW's date trigger)",
+     "class": "within",
+     "why": "Sequencing and completion test for T57-a/b; FR-028 places the pilot's run before the GM decides, which this ordering keeps."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5836,6 +5882,18 @@
   },
   "### T55 Approach (checklist part A)": {
    "sha256": "4447295cf2bbbdecafe42ceb8eb40a2e229e2042049bb84667eeda60b1593a72",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T57 (T41's plan review: the pilot's stored quiz questions may have been written with the card in view)": {
+   "sha256": "19f2f6d99ce594847e82d316dafafc8ce54b37be292dcbac45adae7941b3b12c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "a9b74fcf06c8caf6b708442a04ae5f53919cccf901ab623941dc4a8036dbc0f3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
