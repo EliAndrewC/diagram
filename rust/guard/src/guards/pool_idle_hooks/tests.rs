@@ -953,6 +953,8 @@ mod free;
 mod run;
 // GUARD_EDIT_OK: feature 477 T385 - the Stop over open owed items with no wake source, its own module (the file-scale bar)
 mod unwoken;
+// GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its own module
+mod watched;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing (an open
 /// batch still holds it, 477 T400); a subagent's stop reads no pause; the resume holds it again.

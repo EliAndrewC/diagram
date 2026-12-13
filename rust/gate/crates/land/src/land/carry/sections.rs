@@ -20,7 +20,8 @@
 //! Approach, its performance checklist, then each `part <n>`'s the same way, then its `part B` ones - each kind in the order the
 //! merge left it. It STOPS, saying which, where both sides changed one section differently, where each side added the same heading
 //! differently, where both replaced one section with different headings (a stub filled on both sides), where one side removed a
-//! section the other changed, where both changed the opening's words (a split plan's parts list and markers, which both sides
+//! section the other changed (but one that side ARCHIVED leaves the plan, the other's words carried into its archive part:
+//! [`merged_with`], 477 T501), where both changed the opening's words (a split plan's parts list and markers, which both sides
 //! change as they roll over and tick, merged as sets: [`opening`], 477 T427), or where a side holds one heading twice.
 //!
 //! ARCHIVE MARKERS ARE THE CLONE'S (461 T74): a landing's archive step moves finished sections to plan-done.md and writes a
@@ -244,8 +245,42 @@ fn replaced_twice(base: &[Section], ours: &[Section], theirs: &[Section]) -> Opt
         })
 }
 
-/// The plan of the three sides merged by section, or why it is left to a hand.
+/// The plan of the three sides merged by section, or why it is left to a hand: [`merged_with`] where no side archived anything
+/// (the rule's own tests; every merge asks [`merged_with`], 477 T501).
+#[cfg(test)]
 pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
+    merged_with(base, ours, theirs, &mut |_, _| Ok(false)).map(|(text, _)| text)
+}
+
+/// The side of a merge a plan's section stands on: the clone's (ours) or the builder's (theirs).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::land) enum Whose {
+    Clone,
+    Builder,
+}
+
+/// A side's open words of a section the other side archived (477 T501), owed to that section's archive part: its heading, the
+/// base's text where the base held it, and the open side's text.
+#[derive(Debug, PartialEq, Eq)]
+pub(in crate::land) struct Carried {
+    pub head: String,
+    pub was: Option<String>,
+    pub open: String,
+}
+
+/// The plan of the three sides merged by section, asking `archived(side, heading)` whether `side` archived the section during the merge (its archive holds the
+/// heading, the other side's does not) where the rule would otherwise stop on a section one side removed and the other changed or
+/// added (477 T501): there the ARCHIVED SECTION WINS - it leaves the merged plan, the open side's archive markers in it handed to
+/// the text before it - and the open side's text is returned beside the plan, to be carried into its archive part
+/// ([`archived::into_part`]). WHY: on 2026-12-13 `develop` ticked 477 T457 and 483 T58 at promotion, `origin/main` held their
+/// sections open with a builder's change, and every handout's merge of main onto develop stopped here ("the builder changed the
+/// section ..., which the clone removed") and froze landing; the GM: an archived section wins, and the merge never stops for a person.
+pub(in crate::land) fn merged_with(
+    base: &str,
+    ours: &str,
+    theirs: &str,
+    archived: &mut dyn FnMut(Whose, &str) -> Result<bool, String>,
+) -> Result<(String, Vec<Carried>), String> {
     let side = |text: &str, whose: &str| {
         split(text).map_err(|head| format!("{whose} holds the heading {} twice", named(&head)))
     };
@@ -265,23 +300,28 @@ pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<St
     if let Some(why) = replaced_twice(&base, &ours, &theirs) {
         return Err(why);
     }
+    let mut carried = Vec::new();
     let mut out: Vec<Section> = Vec::new();
     for (head, text) in &ours {
         let name = named(head);
-        let kept = match (of(&base, head), of(&theirs, head)) {
+        let was = of(&base, head);
+        // the builder archived it and the clone changed or added it: archived, the clone's words carried (477 T501)
+        let lost = of(&theirs, head).is_none()
+            && !was.as_ref().is_some_and(|w| same_words(text, w))
+            && archived(Whose::Builder, head)?;
+        let kept = match (was, of(&theirs, head)) {
+            _ if lost => {
+                carried.push(Carried {
+                    head: head.clone(),
+                    was: of(&base, head),
+                    open: text.clone(),
+                });
+                None
+            }
             // only the clone has it
             (None, None) => Some(text.clone()),
             // the builder removed it, where the clone changed no more than its markers: those go to the text before it
-            (Some(was), None) if same_words(text, &was) => {
-                let markers: String = text.split_inclusive('\n').filter(|l| marker(l)).collect();
-                if !markers.is_empty() {
-                    // a text before a section ends at its line end
-                    out.last_mut()
-                        .map_or(&mut opening, |s| &mut s.1)
-                        .push_str(&markers);
-                }
-                None
-            }
+            (Some(was), None) if same_words(text, &was) => None,
             (Some(_), None) => {
                 return Err(format!(
                     "the builder removed the section {name}, which the clone changed"
@@ -297,13 +337,33 @@ pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<St
                 return Err(format!("both sides wrote the section {name}, differently"))
             }
         };
+        // a section left out hands its markers to the text before it
+        if kept.is_none() {
+            let markers: String = text.split_inclusive('\n').filter(|l| marker(l)).collect();
+            if !markers.is_empty() {
+                // a text before a section ends at its line end
+                out.last_mut()
+                    .map_or(&mut opening, |s| &mut s.1)
+                    .push_str(&markers);
+            }
+        }
         out.extend(kept.map(|t| (head.clone(), t)));
     }
     for (head, text) in &theirs {
         if of(&ours, head).is_some() {
             continue;
         }
-        match of(&base, head) {
+        let was = of(&base, head);
+        // the clone archived it and the builder changed or added it: archived, the builder's words carried (477 T501)
+        if !was.as_ref().is_some_and(|w| same_words(text, w)) && archived(Whose::Clone, head)? {
+            carried.push(Carried {
+                head: head.clone(),
+                was,
+                open: text.clone(),
+            });
+            continue;
+        }
+        match was {
             None => {
                 // after the last section of its own task, else at the end
                 let id = section_id(head);
@@ -339,9 +399,10 @@ pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<St
         }
         before = Some(head);
     }
-    Ok(merged)
+    Ok((merged, carried))
 }
 
+pub(in crate::land) mod archived;
 mod opening;
 
 #[cfg(test)]

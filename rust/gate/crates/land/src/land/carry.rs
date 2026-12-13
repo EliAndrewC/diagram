@@ -495,7 +495,13 @@ fn ruled(
     }
     if plan_file(path) {
         return Ok((
-            sections::merged(&sides[0], &sides[1], &sides[2])?,
+            sections::archived::by_section(
+                root,
+                path,
+                "HEAD",
+                sha,
+                [&sides[0], &sides[1], &sides[2]],
+            )?,
             "by section",
         ));
     }

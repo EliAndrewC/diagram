@@ -2,12 +2,15 @@
 //! the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due (`l7r_shared::owed_due`), a
 //! free tree with work offered (`wake::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
 //! dispatch no event log holds (`lane_wake::owed`), `origin/main` stalled past the heartbeat with no runner alive
-//! (`lane_wake::heartbeat`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
+//! (`lane_wake::heartbeat`), the lane's `owed` lines past the read mark that would end `make lane-wait` (477 T494, `crate::wake::owing`: taken at the wake as the wait takes them, so no lane-wait need run beside it for them), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 //! A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
+
+/// The kind of the lane's owed lines' finding, whose line the wake replaces by the lines it takes (477 T494, `super::watch`).
+pub const LANE: &str = "lane-owed";
 
 /// One condition that holds: its kind, the line said, and what the report reads later to judge the wake (`judge.rs`).
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +36,8 @@ pub struct Readers<'a> {
     pub busy: &'a dyn Fn() -> bool,
     /// The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
+    /// The lane's `owed` lines past the read mark that would end `make lane-wait` now (477 T494, `crate::wake::owing`).
+    pub lane: &'a dyn Fn() -> Vec<String>,
 }
 
 /// Every condition that holds, in the order above; open owed items count only with nothing running.
@@ -66,6 +71,14 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             kind: "dispatch",
             line: format!("watchdog: the lane owes a dispatch no log holds - {line}"),
             evidence: json!({"bundle": bundle}),
+        });
+    }
+    let owed = (r.lane)();
+    if !owed.is_empty() {
+        out.push(Finding {
+            kind: LANE,
+            line: owed.join("\n"),
+            evidence: json!({"lines": owed.len()}),
         });
     }
     if let Some(line) = (r.stall)() {

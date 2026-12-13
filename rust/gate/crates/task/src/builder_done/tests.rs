@@ -648,6 +648,7 @@ mod at_base;
 mod branch;
 mod build_on;
 mod delta;
+mod ejected;
 mod found;
 mod gone;
 mod layout;

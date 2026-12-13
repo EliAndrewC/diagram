@@ -61,6 +61,8 @@ pub struct Watch<'a> {
     pub find: &'a dyn Fn() -> Vec<Finding>,
     /// The session's last activity, epoch seconds; none where it cannot be read (then any finding wakes).
     pub active: &'a dyn Fn() -> Option<f64>,
+    /// The lane's owed lines taken at a wake on them, the mark moved (477 T494, `crate::wake::take_owing`).
+    pub take: &'a dyn Fn() -> Vec<String>,
 }
 
 /// The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
@@ -134,6 +136,19 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let idle = (w.active)().map(|t| (now - t).max(0.0));
         if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
             continue;
+        }
+        // 477 T494: the lane's lines taken as the wait takes them; where another reader (the prompt's) took them first, none
+        let mut found = found;
+        if let Some(i) = found.iter().position(|f| f.kind == find::LANE) {
+            let taken = (w.take)();
+            if taken.is_empty() {
+                found.remove(i);
+            } else {
+                found[i].line = taken.join("\n");
+            }
+            if found.is_empty() {
+                continue;
+            }
         }
         let said: Vec<Value> = found
             .iter()
@@ -220,6 +235,11 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         open: &|| l7r_shared::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        lane: &|| {
+            crate::wake::owing(common, now(), &|| {
+                crate::wake::quiet::alive(common, Path::new("/proc"))
+            })
+        },
     };
     let w = Watch {
         common,
@@ -229,6 +249,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         sleep: &|s| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0))),
         find: &|| find::find(&readers),
         active: &|| find::last_write(transcript.as_deref()),
+        take: &|| crate::wake::take_owing(common),
     };
     lines_reply(watch(&w))
 }
