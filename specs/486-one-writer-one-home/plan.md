@@ -9,7 +9,7 @@ citations, cluster by cluster; the shared-fact library; retiring the `rust/*/gui
 ## Summary
 
 The flow test lands first: a scratch repository with `staging`, `develop` and main, the real hand-in, promotion, landing, merge
-back and ejection run on it, each of US3's five cases red today held out by name until the task that turns it green (D1). Then the
+back and ejection run on it, each of US3's five cases (measured 2026-12-13 (`spec/01-user-scenarios.md`'s US3, scenarios 1 to 5)) red today held out by name until the task that turns it green (D1). Then the
 fixes, each with its case: `waits=` reads `develop` before anything else moves (D6); the hand-in writes its task's tick, archive
 move, plan-review ledger rows and feature report into its one commit, after the tick's checks (D2); promotion, the lane's three
 routes onto main and `make land` tick nothing (D3); the ejection reverts the tick inside the ejected commit (D4); `make tick`
@@ -56,8 +56,8 @@ no dead-runner line, so a restart and a death line never both wake the session. 
 stopper's `stop` line, written after its kill, is read) and judges it by US4 scenario 1: a stop by design (a `stop` line - `make
 lane-stop`, `NOW=1`, the idle exit, the hold's) ends the supervisor with it, as does a child that left with no `stop` line because a hold stands (`work_cli`'s leave
 under a hold; `hold::release` starts the runner again) or another runner holds the lock; a death with work waiting starts the runner again as
-its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log - `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S`
-(5 s) after the death, under `RESTART_S`, the bound SC-007's test asserts; a death with no work
+its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log - `LANE_DEAD_GRACE_S` (30 s, a GUESS knob, `wake.rs`) plus the start's `START_WAIT_S`
+(5 s, a GUESS, `runner.rs`) after the death, under `RESTART_S`, the bound SC-007's test asserts; a death with no work
 waiting ends it, the next hand-in starting both as today. The plan's choice over the runners restarting each other: each idles
 out by its own clock (`LANE_IDLE_S`, `runner.rs`, `runner/check.rs`), so one may have stopped by design when the other dies with
 work waiting, and none would restart it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS
@@ -68,8 +68,8 @@ scenario 2 by `spec-fidelity` (2026-12-13, round 3)**: a supervisor that is itse
 its runner unsupervised, restarted only by the next hand-in or `make lane-start` until then, the lane's wait writing its
 dead-runner line as today.
 
-**D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (26 files name
-it, 2026-12-13, `git grep -l`; a rename touches each for no reader's gain): its decision says a box ticks inside the hand-in that
+**D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (29 files name
+it, 26 before 486's own files did, measured 2026-12-13 (`git grep -l TASK_TICK_BRANCH` at 4cd2405d15 and at 9c6411955e); a rename touches each for no reader's gain): its decision says a box ticks inside the hand-in that
 carries the work, so it reaches `develop` with that hand-in, the landing and promotion tick nothing, and `waits=` is met on
 `develop`; its history records the 477 T198 mechanism replaced by 486 and why; `ident.json` notes the change.
 

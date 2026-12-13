@@ -10,7 +10,7 @@ scratch repository with a bare origin, as `land/src/land/branches/tests.rs` make
 cohort, the claims round) are the only stubs, each by the seam the crates' own tests use. A case red on today's code lands marked
 `#[ignore = "red until 486 T<n>: <the defect>"]`, its red run recorded in its task's plan section (`cargo test -- --ignored`,
 dated); the task that fixes it deletes that line, so its own hand-in runs the case green. No test in the repository carries
-`#[ignore]` today (2026-12-13, `git grep`: two hits, both inside test strings), so T01 runs `make builder-checks` over one ignored
+`#[ignore]` today (measured 2026-12-13 (`git grep -n '#\[ignore' -- '*.rs'`): two hits, both inside test strings), so T01 runs `make builder-checks` over one ignored
 case first; where any check refuses it, each red case lands instead as an assertion of today's defect, which its fix task inverts.
 The case that cannot be red today (the eject, if 477 T354's untick already reverts a later tick in the revert commit) lands green
 and pinned, said so. T17 refuses to close with an `#[ignore` left in the flow test.
