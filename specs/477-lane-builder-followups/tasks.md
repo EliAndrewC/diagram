@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T487 [kind: mechanism/tooling] a repair builder that ends without handing in or reporting leaves its tree held and its repair 'in flight' (r497, 477 T440, b4: builder gone by ~14:15Z, builder-status 'nothing live', 2 staged files idle), and the correctness tier's snapshot, cut short behind that repair, freezes promotion with nothing working it (19 commits queued, 45+ min) - the runner or the watchdog sees a held repair tree with no live builder past a ceiling and re-dispatches it (the runner's own, per T482) or wakes the session once, naming it
       research: rendering
+- [ ] T488 [kind: mechanism/tooling] make watchdog (477 T398) starts with no session: nothing launches it at a session's start, and the pool-idle Stop (rust/guard/src/guards/pool_idle_hooks/lane.rs) accepts it but names make lane-wait first, so the coordinator ran lane-wait alone and the watchdog stood unstarted from T398's landing to 2026-12-13 ~14:30Z (owed #251) - start the watchdog for the coordinator's tree at session start (a SessionStart hook, idempotent by its lock), name it first in the Stop's block, and fold the per-notice lane-wait restarts into T486's owed-only wake so the watchdog is the coordinator's one standing wake source
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
