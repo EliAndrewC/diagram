@@ -39,7 +39,3 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T13 [kind: local/tooling] make procedure-close's FORMAT= passes only a 0-finding verdict on the ident's newest bundle or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run (process-format.md's new_ground_fixed), cannot be recorded: take the third run's verdict with its findings classed fixed (rust/gate/crates/plan/src/plan/procedure/close.rs format_refusal)
       research: rendering
-- [ ] T15 [kind: mechanism/tooling] a conversion's own records (l7r_shared::procedure::conversion_records, 485 T10; scope.rs's by_path, T04) name specs/<feature>/tasks.md and plan.md alone, but make task-add's roll-over (task_add.rs rolled, 477 T328/T330) writes the filing into specs/<feature>/plan/<nn>-*.md and tasks/ parts - a conversion's filing that rolls over is refused by the close-out's scope check; decide whether the parts are records (plan D4/D6 amendment)
-      research: rendering
-- [x] T16 [kind: local/tooling] 485 T02's archive on main (a7104f6867, the lane's step tick) moved ### T02 to plan-done.md but left ### T02 Approach (checklist part A) in specs/485-task-procedures-by-kind/plan/01-t01-to-t02.md: the archive misses the task's Approach heading (found by repair r481) Withdrawn 2026-12-13: not a defect: the Approach main left was archived by the next fold (task-add's, repair r481)
-      research: rendering
