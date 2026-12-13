@@ -28,7 +28,12 @@ main, and the round arbiter's open fixes holding hand-ins on 2026-12-13: `specs/
 nine `"fix": "open"` rows (counted at 11fb64e09b), and lane-449's hold line (`l7r-lane/attempts/lane-449-1.log` in the git common
 directory: "tick: refused - the round arbiter's tooling fix is open") named three of them, `ask:take-main-stall-1a64a0691d`,
 `ask:lane-446-eject-cascade` and `ask:tier-cut-1e9f056751`, over 26 of 477's hand-ins (lane-448's attempt log names the same
-three), though two of those fixes (477 T476, T480) were already on `develop` (the session's account).
+three). Two of those fixes' own hand-ins held with the rest: 477 T476 (its task line repeats the first ask's text) and T480 (the
+second ask names it) stand in lane-448's first-pass hold line ("477:T480" among them), and a lane batch's changes are only the
+hand-ins whose commits lie between `origin/main` and `develop`'s frozen tip (`rust/gate/crates/lane/src/runner/run/snapshot.rs`,
+step 1 FORM, at 32d9845c4c), so both were on `develop` when they held. Both logs also hold 485 T18 on a fourth open fix, 485's
+own `ask:tier-dcd61d460b-no-carry` (`specs/485-task-procedures-by-kind/arbiter.jsonl`, open at 32d9845c4c), and their first line
+drops 485 T20 from the landing's tick as "already ticked".
 
 ## Why
 
@@ -110,8 +115,13 @@ Promotion and landing write no task state of their own.
    it is a round-arbiter fix's hand-in, its own write to that fix's `arbiter.jsonl` row, done or pending (US2 scenario 5). The
    revert undoes that write, so the row reads open again, as it read before the hand-in, and the fix is open again. Every other
    record file stays kept as the ruling says, the other rows of `arbiter.jsonl` among them. The fix row's place in this class is
-   the session's ruling of 2026-12-13, not the GM's words, which name work and tick: an exception to the round arbiter's
-   ruling, widened past tick and archive move, for `spec-fidelity` to rule on.
+   the session's ruling of 2026-12-13, not the GM's words. It rests on the approved proposal's part 1 (request.md, "The proposal
+   the GM approved (477#5)": "All state - ticks, archive moves, ledger rows, gm-review rows - is a commit filed onto staging
+   through the normal hand-in route; a task's tick travels inside its own hand-in, so an eject reverts work and tick together")
+   and his words on the tick riding in the hand-in (2026-12-13: "A builder's commit that lands its work should include landing
+   the tick that indicates the work was done"); neither names a fix's row, and part 1's list is ticks, archive moves, ledger
+   rows and gm-review rows. It is an exception to the round arbiter's ruling, widened past tick and archive move, for
+   `spec-fidelity` to confirm or reject.
 5. A tick with no builder hand-in (a session's own task, a research box): `make tick` in the clone puts the tick and its archive
    move onto `staging` by the normal filing route there (today `make file-staged`), never onto main or `develop` (the GM: "`make
    tick` puts something onto staging through the normal tooling that handles merges").
@@ -155,7 +165,8 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
    ARBITER_FIX=`, `make arbiter-fix-done ... LANDING=`) holds that pending state in the tracked row too, written by the commit
    that pends it. That write is the hand-in's own state, so an ejection of the fix's hand-in reverts it with the work and the fix
    is open again (US1 scenario 4). On 2026-12-13 lane-449's hold line named three of `arbiter.jsonl`'s nine open rows over 26 of
-   477's hand-ins though two of those fixes (477 T476, T480) were on `develop` (Input) - the same defect as the tick's, state
+   477's hand-ins though two of those fixes (477 T476, T480) were on `develop`, and both lane logs held 485 T18 on 485's open
+   `ask:tier-dcd61d460b-no-carry` (Input) - the same defect as the tick's, state
    written apart from the work it records. The
    writers and readers of a fix's state are found by `grep -rlnE 'open_fixes|fix_hold|pend_fix|pend_at_hand_in|settle_fix|"fix"'
    rust/gate/crates scripts --include=*.rs --include=*.sh`, tests and fixtures left out; run at 57b0d5f446 it names 22 files,
