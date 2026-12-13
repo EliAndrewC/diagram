@@ -269,6 +269,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T02 repair r481 (origin/main a7104f6867's tick of T02 met staging's fold of 485's done files)": {
+   "sha256": "7bdfa6bd372626634d62d0c73ddb78b6bc2beca08bf8a6e5d36e18febbf18ee4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A, repair r481)": {
+   "sha256": "cb631ac0416b5a20c7dddd59442d705c9507bb21bf2366030bf87fc0abd5afc2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1564,6 +1576,58 @@
      "summary": "Order after 485 T04 and T10, before T15; green exit make builder-checks on the plan crate, red exit recorded and ruled through make arbiter-ask; one landing.",
      "class": "within",
      "why": "Sequencing and exits that the dependency on T04/T10 dictates; decides nothing the spec left open about scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T02 Approach (checklist part A, repair r481)",
+    "### T02 repair r481 (origin/main a7104f6867's tick of T02 met staging's fold of 485's done files)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1-fold-stands-new-tail",
+     "summary": "The merge conflict on tasks-done.md/plan-done.md is resolved as the archive's merge rule would: staging's fold stands and main's T02 additions start a new flat tail (header plus T02's entry/section).",
+     "class": "within",
+     "why": "Mechanical repair of a merge conflict in 485's own records; it keeps every record whole and changes nothing the GM's request or the spec asks of the procedure-by-kind feature."
+    },
+    {
+     "id": "R2-tasks-md-drops-both",
+     "summary": "tasks.md drops both T02's and T04's lines, each ticked on one side.",
+     "class": "within",
+     "why": "Takes both sides' ticks; no requirement narrowed."
+    },
+    {
+     "id": "R3-restore-part-001",
+     "summary": "Git's rename detection wrote T02's section over T10's in archive/plan-done/001-T01-T10.md and moved INDEX.md's byte count; both restored to staging's.",
+     "class": "within",
+     "why": "Undoes a lost record (T10's archived section); restores, does not narrow."
+    },
+    {
+     "id": "R4-tail-not-hand-fold",
+     "summary": "A new flat tail rather than folding T02 into part 001 by hand; the later make task-add fold archived the tails and main's leftover ### T02 Approach, and this repair section is put back in the open plan.",
+     "class": "within",
+     "why": "Leaves folding to the tool that owns it; record-keeping mechanics outside anything the request settles."
+    },
+    {
+     "id": "R5-477-orphan-parts-filed",
+     "summary": "477's archive has two parts its index.json omits (plan-done/142-T397-T402.md, tasks-done/187-T402-T402.md); not fixed in this merge, filed as 477 T447 to land before 485 T06.",
+     "class": "within",
+     "why": "A defect in another feature's archive, pre-existing on both sides and not this merge's doing; it is filed and ordered, not left. Nothing in 485's request or spec is narrowed by not fixing it inside this repair."
+    },
+    {
+     "id": "R6-T16-withdrawn",
+     "summary": "485 T16 (main's leftover ### T02 Approach) filed and withdrawn as not a defect: the next fold archives it, as it did.",
+     "class": "within",
+     "why": "Not a wrong outcome; the fold that ran confirmed it. No requirement touched."
+    },
+    {
+     "id": "A1-approach-goal-exits",
+     "summary": "The checklist approach: goal staging holds main with 485's records whole (T02, T04 ticked, T10 kept); exits 0 unmerged paths, every index part on disk, make builder-done clean; red path through make arbiter-ask.",
+     "class": "within",
+     "why": "States the repair's done condition; consistent with the repair block and narrows nothing asked."
     }
    ]
   }

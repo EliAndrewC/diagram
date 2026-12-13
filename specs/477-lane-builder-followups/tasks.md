@@ -20,11 +20,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/01-t31-to-t368.md`
 - `tasks/02-t369.md`
 - `tasks/03-t370-to-t406.md`
-- `tasks/04-t407.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T411 [kind: structural/tooling] the md-size bar stalls the lane on files that only grow by appending (RN-190; at least seven stalls 2026-12-10 to -12, each a repair or hand split and a lane round): every rolling-series file (request.md, plan.md, tasks.md, a row-index CLAUDE.md) is rolled over where it is written - make task-add, make file-staged, a builder's hand-in and the lane's own landing roll it with the existing tools instead of refusing - and a non-rolling .md over the bar is refused at commit time in the writer's tree, never first at the lane
-      research: rendering
 - [ ] T414 [kind: local/tooling] the plan review's bundle (make plan-delta, make decide) holds only its own feature's request.md, so a task filed from another feature's request (477 T408 from 483's request.md, the GM's four cuts of 2026-12-12) was reviewed without the GM's words - the reviewer said so on 2026-12-12; pull in the request a block or task line cites
       research: rendering
 - [ ] T416 [kind: structural/tooling] the run list dispatched without the coordinator (RN-191; the GM, 2026-12-12): the lane's runner, which already dispatches its own fix-up builders, briefs and dispatches the run list's next task as a tree frees, so a builder's finish wakes the coordinator only when its report owes the session something (a FOR THE SESSION item, a refusal, a GM question, a filed follow-up to place) or the run list is done or has landed on develop and main (one summary wake); measure the coordinator's wakes per landed task before and after
@@ -66,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T445 [kind: local/tooling] make wait-reply FORM=plan-review misses a CLEAR worded 'I recorded **CLEAR** ...' (bold, mid-sentence) and waits its full 160 s (477 T413's builder, 2026-12-12) - read the verdict the reviewer recorded (plan-review.json) or match the bold form, with a test on each wording seen
       research: rendering
 - [ ] T446 [kind: mechanism/tooling] make lane-wait still wakes the coordinator for every lane event (a batch landed, a red, a fix-up owed and alive, a 60-minute stall line) - the GM's RN-191 asked for a wake only when something is owed the session or the run list has all landed on develop and again on main: give lane-wait a quiet mode at run-dispatch=runner that wakes on (a) a repair or question owed the session, (b) the run list wholly on develop, (c) wholly on main, (d) a stall past a ceiling with nothing alive working it; measure the coordinator's wakes per landed task before and after (T421)
+      research: rendering
+- [ ] T447 [kind: local/tooling] specs/477-lane-builder-followups/archive holds 2 parts its index.json lists nowhere, plan-done/142-T397-T402.md and tasks-done/187-T402-T402.md, on staging 4b99c9c07e and main a7104f6867 alike (found by repair r481)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
