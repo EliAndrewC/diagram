@@ -540,7 +540,8 @@ fn kept(
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
-    closed(d, &filing.tid, paused(root, d, &filing.tid, ended, env))
+    let ended = closed(d, &filing.tid, paused(root, d, &filing.tid, ended, env));
+    procedure::queued(at, &filing.tid, title, ended) // 485 T18: a conversion queued
 }
 
 /// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
@@ -821,8 +822,7 @@ impl Drop for Unmark<'_, '_> {
     }
 }
 
-/// The bytes a filing's section adds to plan.md: the SECTION= file's, else the template's, with PERF=1's checklist and the blank line
-/// before it ([`add_section`]).
+/// The bytes a filing's section adds to plan.md: the SECTION= file's or the template's, PERF=1's checklist, its blank line before.
 fn incoming(section: &str, section_path: &Path, performance: bool) -> usize {
     let base = if section.is_empty() {
         TEMPLATE.len()

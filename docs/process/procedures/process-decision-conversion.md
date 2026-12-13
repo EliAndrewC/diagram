@@ -26,6 +26,9 @@ the default, re-filing it without the tag, with no escape.
   - A change reaching past the directory and the comment lines citing it (a guard's behavior, a check's code) is not of this
     kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). A diff that grows
     past the declared scope later is refused at the close-out's record (`make procedure-close`, plan D6).
+  - `make task-add PROCEDURE=process-decision-conversion` writes that queue entry when it files the task (485 T18): `files=`
+    the ident's directory and each tracked file a `git grep` finds citing it; filed outside the coordinator's tree, it prints
+    the `make queue-add` to run there. A scope wider than that is mended on the entry's line before the first brief.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 

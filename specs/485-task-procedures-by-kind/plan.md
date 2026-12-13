@@ -100,6 +100,14 @@ non-clone tree a notice with the command, not a refusal (the box already written
 41 the bare `quick_engine_last` staging already holds, so `check process-idents` over this tree's delta is clean and the hand-in
 onto `staging` carries no change to it.
 
+Repair r500 (lane-447's gate, 2026-12-13, log `lane-447-3.log`): the gate refused T18's tick because its snapshot 3a52536776
+held the unfilled stub and no CLEAR review, so the lane ejected 101021e353 from `staging` while `develop` kept it (ticked by
+check-2520), and the correctness tier's check-2527 caught the revert. The repair re-applies the ejected change's code on
+`staging`'s tip byte-identical to `develop`'s copy (`git diff --cached develop` over the eight code and doc files: none,
+2026-12-13) and keeps this section inline here, filled; the commit's `plan/09-t18.md` part, the same text, is dropped so the
+section stands once. No new decision: the code is the one reviewed above; `make builder-checks CRATE="rust/gate/crates/task"`
+clean (607 passed, 2026-12-13).
+
 ### T18 Approach (checklist part A)
 
 1. **The goal, in the world.** A conversion filed by `make task-add PROCEDURE=process-decision-conversion` in the coordinator's

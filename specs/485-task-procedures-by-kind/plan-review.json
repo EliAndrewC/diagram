@@ -343,7 +343,7 @@
    "declared": "spec-fidelity"
   },
   "### T18 (483 T59's conversion brief was refused a second time, its queue entry declaring no `files=`, 2026-12-13)": {
-   "sha256": "aedd5ad1388838df73fd13e3c58750c9719c3399b48a072c54e65f52cede67ca",
+   "sha256": "5535034befb8c735c6382c8c7845ea354a5cead02fe5986486a7444aa25638af",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -2064,6 +2064,70 @@
      "summary": "Checklist part A: goal, constraints (D6, 479 T15 form), exits (green by builder-checks, red ruled by arbiter-ask), budget one landing, done = 3 red cases green and claims/plan suites whole; nothing found and left.",
      "class": "within",
      "why": "Procedural items that settle no scope question; figures carry dates and methods (2026-12-13, make rust-test / make builder-checks)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T18 (483 T59's conversion brief was refused a second time, its queue entry declaring no `files=`, 2026-12-13)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-entry-at-filing",
+     "summary": "a kept filing whose line runs process-decision-conversion writes its queue entry with files=docs/process/<IDENT>,<citing files> procedure=process-decision-conversion",
+     "class": "within",
+     "why": "exactly the task line's fix: make task-add PROCEDURE= writes the queue entry with files= when it files the task, so the brief is not refused for missing files= (serves FR-003, a conversion task's queue entry carrying its kind)"
+    },
+    {
+     "id": "T18-one-writer",
+     "summary": "the entry is written through builder_queue::run(\"queue-add\") in process, not a second writer",
+     "class": "within",
+     "why": "an implementation route; the entry and its checks are what a hand make queue-add gives, nothing asked is dropped"
+    },
+    {
+     "id": "T18-citing-files",
+     "summary": "citing files are git grep -l -F <IDENT> over tracked files, kept only where the brief's own cites() finds a PROCESS: line naming the ident whole; files under the directory left to the directory path",
+     "class": "within",
+     "why": "the task line names git grep for the files citing the ident; filtering by the brief's own reading makes files= match what the brief checks (FR-005/FR-006's scope: one decision's directory and its citing comments)"
+    },
+    {
+     "id": "T18-non-clone",
+     "summary": "a filing from a tree other than the clone keeps its box and prints the exact make queue-add command to run there, instead of writing the entry or refusing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since round 1's LEGITIMATE. The brief reads the clone's queue alone and queue-add's clone-only rule stands, so an entry written from a pool tree would not reach the brief; the purpose (the first brief not refused for want of files=) is served by the exact command printed with the box already kept, and refusing after the box is written would be worse for the same purpose"
+    },
+    {
+     "id": "T18-crates-dash",
+     "summary": "the entry declares crates=- since a conversion's code change is comment lines alone; citing crates are checked by the working checklist's make builder-checks",
+     "class": "within",
+     "why": "the task line asks for files=, not crates=; crates=- matches FR-005's scope of comment edits and the checks still run via the checklist"
+    },
+    {
+     "id": "T18-docs",
+     "summary": "the procedure file's opening check and make task-add's help say it",
+     "class": "within",
+     "why": "the task line names that neither says so; saying it is the fix asked"
+    },
+    {
+     "id": "T18-not-folded",
+     "summary": "not folded into T17 because T17 landed first",
+     "class": "within",
+     "why": "the task line conditions the fold on T17 being built first; it was not, so building separately follows the line"
+    },
+    {
+     "id": "T18-questions-md",
+     "summary": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md taken from staging's text so check process-idents over the delta is clean and the hand-in carries no change to it",
+     "class": "within",
+     "why": "a merge-hygiene choice that changes no behavior asked for and drops nothing"
+    },
+    {
+     "id": "T18-repair-r500",
+     "summary": "repair after the lane ejected the ticked change: the same reviewed code re-applied on staging's tip identical to develop's copy; the section kept inline and filled, the duplicate plan/09-t18.md part dropped so it stands once",
+     "class": "within",
+     "why": "restores the already-reviewed change rather than altering it (the diff against develop over the eight files is stated empty, builder-checks clean); de-duplicating the plan section is document housekeeping; no new behavior, scope or carve-out is introduced"
     }
    ]
   }
