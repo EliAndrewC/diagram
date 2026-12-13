@@ -24,8 +24,11 @@ archive move riding with the tick, "promotion and landing write nothing of their
 runner's restart are the session's proposal and list, which he approved and answered, not his words. Four facts below are the
 session's, not in request.md: the duplicate T472 line on 2026-12-13 that check-2565 refused (commit 8d1f7e9c28), the correctness
 tier's runner dying twice that day and stalling landing until noticed, `make land` writing review-ledger rows straight onto
-main, and three `"fix": "open"` rows in `specs/477-lane-builder-followups/arbiter.jsonl` holding 26 hand-ins out of lane-448 and
-lane-449 on 2026-12-13 though two of those fixes (477 T476, T480) were already on `develop`.
+main, and the round arbiter's open fixes holding hand-ins on 2026-12-13: `specs/477-lane-builder-followups/arbiter.jsonl` held
+nine `"fix": "open"` rows (counted at 11fb64e09b), and lane-449's hold line (`l7r-lane/attempts/lane-449-1.log` in the git common
+directory: "tick: refused - the round arbiter's tooling fix is open") named three of them, `ask:take-main-stall-1a64a0691d`,
+`ask:lane-446-eject-cascade` and `ask:tier-cut-1e9f056751`, over 26 of 477's hand-ins (lane-448's attempt log names the same
+three), though two of those fixes (477 T476, T480) were already on `develop` (the session's account).
 
 ## Why
 
@@ -103,8 +106,12 @@ Promotion and landing write no task state of their own.
    words, "A builder's commit that lands its work should include landing the tick that indicates the work was done". Today an
    ejection's revert (`eject_revert.rs`) puts "the record" - everything under `specs/` and the review ledger's month files - back
    as the tip has it, so the revert covers the code alone (the round arbiter's ruling of 2026-11-28, 461 plan D21 step 3). This
-   requirement supersedes that ruling for the ejected hand-in's own tick and archive move only; the rest of the record stays
-   kept as the ruling says.
+   requirement supersedes that ruling for one class alone, the ejected hand-in's own state: its tick, its archive move and, where
+   it is a round-arbiter fix's hand-in, its own write to that fix's `arbiter.jsonl` row, done or pending (US2 scenario 5). The
+   revert undoes that write, so the row reads open again, as it read before the hand-in, and the fix is open again. Every other
+   record file stays kept as the ruling says, the other rows of `arbiter.jsonl` among them. The fix row's place in this class is
+   the session's ruling of 2026-12-13, not the GM's words, which name work and tick: an exception to the round arbiter's
+   ruling, widened past tick and archive move, for `spec-fidelity` to rule on.
 5. A tick with no builder hand-in (a session's own task, a research box): `make tick` in the clone puts the tick and its archive
    move onto `staging` by the normal filing route there (today `make file-staged`), never onto main or `develop` (the GM: "`make
    tick` puts something onto staging through the normal tooling that handles merges").
@@ -146,8 +153,10 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
    row records it is the plan's) in the one commit that carries the fix, so the fix is done on every branch that holds its work and
    open on every branch that does not, and nothing settles it at landing. A fix pending on a task (`make builder-done ...
    ARBITER_FIX=`, `make arbiter-fix-done ... LANDING=`) holds that pending state in the tracked row too, written by the commit
-   that pends it. On 2026-12-13 three open rows held 26 hand-ins out of lane-448 and lane-449 though two of those fixes were on
-   `develop` (the session's account, Input) - the same defect as the tick's, state written apart from the work it records. The
+   that pends it. That write is the hand-in's own state, so an ejection of the fix's hand-in reverts it with the work and the fix
+   is open again (US1 scenario 4). On 2026-12-13 lane-449's hold line named three of `arbiter.jsonl`'s nine open rows over 26 of
+   477's hand-ins though two of those fixes (477 T476, T480) were on `develop` (Input) - the same defect as the tick's, state
+   written apart from the work it records. The
    writers and readers of a fix's state are found by `grep -rlnE 'open_fixes|fix_hold|pend_fix|pend_at_hand_in|settle_fix|"fix"'
    rust/gate/crates scripts --include=*.rs --include=*.sh`, tests and fixtures left out; run at 57b0d5f446 it names 22 files,
    among them `arbiter/src/arbiter/fixes.rs`, `reviews/src/reviews/closing/landing.rs`, `land/src/land/hand_in.rs` and
@@ -211,9 +220,10 @@ The lane's runner and the correctness tier's runner restart without the session 
   scenario 3's search, goes or becomes a hand-in's own tick; the three routes that tick on main (461 T233, T235, 477 T24) are
   each removed or, where they cover a case no hand-in carries, file their tick onto `staging`, the plan naming which (US1
   scenario 3).
-- **FR-004**: An ejection's revert reverts the hand-in's own tick and archive move with its work, in one commit, as the GM
-  approved; for those two alone it supersedes the round arbiter's ruling of 2026-11-28, and the rest of the record stays kept
-  (US1 scenario 4).
+- **FR-004**: An ejection's revert reverts the hand-in's own state with its work, in one commit: its tick and archive move, as
+  the GM approved, and, for a round-arbiter fix's hand-in, its own write to the fix's `arbiter.jsonl` row, so the fix is open
+  again (the session's ruling); for that class alone it supersedes the round arbiter's ruling of 2026-11-28, an exception for
+  `spec-fidelity` to rule on, and every other record file stays kept (US1 scenario 4).
 - **FR-005**: `make tick` outside a hand-in files onto `staging` by the normal filing route (US1 scenario 5).
 - **FR-006**: `waits=` reads a task's box on `develop`, so a wait is met when the task's hand-in reaches `develop`, the same
   moment as today (US1 scenario 6, a consequence this spec derives, not the GM's request).
@@ -224,8 +234,8 @@ The lane's runner and the correctness tier's runner restart without the session 
   rows included; the writers are found by US2 scenario 3's search; the append-only run logs in the git common directory are out
   of scope as Scope says (US2).
 - **FR-011**: A round-arbiter fix's done or pending state lives in its tracked `arbiter.jsonl` row, written by the commit that
-  carries or pends the fix (the fix's own hand-in for done), never settled at landing; its writers and readers are found by US2
-  scenario 5's search (US2 scenario 5).
+  carries or pends the fix (the fix's own hand-in for done), never settled at landing, and reverted with the work when that
+  hand-in is ejected (FR-004); its writers and readers are found by US2 scenario 5's search (US2 scenario 5).
 - **FR-009**: A flow test over a scratch repository with `staging`, `develop` and main runs the real hand-in, promotion, landing,
   merge back and ejection, with the five cases of US3 scenarios 1 to 5, where the gate's tests run; a later change to those steps
   extends it (US3).
@@ -254,7 +264,7 @@ The lane's runner and the correctness tier's runner restart without the session 
   it - and no writer the plan names still commits onto `develop` or main after this phase lands. Each of the three routes that
   tick on main (461 T233, T235, 477 T24) is named removed or filed onto `staging`, none left ticking on main.
 - **SC-009** (FR-011): in a test, a fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no
-  landing; a hand-in waiting on that fix is not held at `develop` by it; and the fix's row is open still on a branch that does
-  not hold the fix's hand-in.
+  landing; a hand-in waiting on that fix is not held at `develop` by it; the fix's row is open still on a branch that does
+  not hold the fix's hand-in; and ejecting the fix's hand-in leaves its row open again in the revert commit.
 
 ## Review history
