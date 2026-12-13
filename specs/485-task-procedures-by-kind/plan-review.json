@@ -305,6 +305,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T08 (485 T02 added three modules with no row in their crate's file table: `checks/CLAUDE.md` and `task/CLAUDE.md` stood within 300 bytes of the md-size bar, observed 2026-12-12, method: wc -c)": {
+   "sha256": "872bba67ac99efbab60c67f8d068f7ec694d8b979990b6cf2f555959bd3d85b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "d0d9bf6cb76d95704988d92d5562beebd5a034a375c7d89298e2433df11035c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1797,6 +1809,40 @@
      "summary": "The block's counts remain the '- ' lines of each part parse returns, as before; the brief still names parts and counts, not their text.",
      "class": "within",
      "why": "D3 settles that the brief names the parts and their counts and does not print their text; unchanged by this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T08 (485 T02 added three modules with no row in their crate's file table: `checks/CLAUDE.md` and `task/CLAUDE.md` stood within 300 bytes of the md-size bar, observed 2026-12-12, method: wc -c)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-no-second-split",
+     "summary": "No second split of checks/CLAUDE.md or task/CLAUDE.md is made: 483 T18 and 477 T411/T436 already moved rows out, leaving 17,781 and 16,063 bytes (observed 2026-12-13, wc -c), 2,219 and 3,937 under the 20,000-byte bar.",
+     "class": "within",
+     "why": "The split is the task line's means (the session's build), not the GM's words; neither request.md nor the spec asks for any split. The task line's purpose was room for the three rows, and its premise (files within 300 bytes of the bar) was re-measured and no longer holds, so the rows go in without one. The GM's own remark on file-size snags as a process bug points the same way. Nothing asked is dropped."
+    },
+    {
+     "id": "T08-row-placement",
+     "summary": "Rows placed one per line in their topic's part: check procedures at the end of checks/CLAUDE.md; task_add/procedure.rs beside builder_brief/procedure.rs in task/CLAUDE.md; builder_queue/procedure.rs in task/guide/01-pool-and-queue.md, per that file's own table; wording from each module's //! head.",
+     "class": "within",
+     "why": "Adds the three rows the task line names, under the standing conventions (468 T03, 477 T411). Placement and wording are an index's layout, not scope."
+    },
+    {
+     "id": "T08-hand-in-row",
+     "summary": "Found and fixed: land's hand_in/procedure.rs (485 T04) also had no file-table row; a row is added in land/guide/01-carry-and-hand-in.md beside hand_in/md_size.rs (11,734 to 12,077 bytes, 2026-12-13, wc -c). The search space is stated: find rust -name 'procedure*.rs' against grep over rust/gate and rust/guard .md files.",
+     "class": "within",
+     "why": "It is the same class as the three named rows: a module 485 added with no index row, and the plan states the search that found it. It serves the task's stated goal (a session finds each of 485's procedure modules in its crate's table), adds no behavior, and fixes a known gap instead of carrying it forward."
+    },
+    {
+     "id": "T08-exits-and-done",
+     "summary": "Green when every module has its row and every touched .md is under the bar (wc -c, grep); red sets the task down and routes a can't-do claim through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "The done test is the task's own goal; it narrows nothing."
     }
    ]
   }
