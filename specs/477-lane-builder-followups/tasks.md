@@ -82,6 +82,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T482 [kind: mechanism/tooling] the lane's per-task eject repairs (a repair of one ejected change, rNNN, e.g. r492-r498 of lane-446) are still offered to the session - make builder-next and the pool-idle Stop name them 'an owed repair first of all' - so the session briefs them as its own subagents, each waking it, though run-dispatch=runner and lane-dispatch=runner hand the run list and batch fix-ups to the runner (the GM saw five builder subagents in the session on 2026-12-13): the runner dispatches every lane repair it owns at run-dispatch=runner, and the session's offers pass them over as T419 does the run list's picks
       research: rendering
+- [ ] T484 [kind: local/tooling] make builder-brief gave the session a tree (b5) already held by the lane runner's own builder of the same task (477 T480: the runner's b5-f0 since 14:03Z, the session's hand brief at ~14:05Z printed 'Tree (held for T480): b5'), so two builders wrote different fixes into one tree - a hand brief of a task the runner has already started is refused, naming the runner's builder
+      research: rendering
+- [ ] T486 [kind: mechanism/tooling] make lane-wait wakes the coordinator only for what it owes: a repair or arbiter trigger the runner does not take, a runner stopped on an error, a tick a promotion could not make, a builder report with a real FOR THE SESSION item, and once each when the run list is wholly on develop and on main (the GM's RN-191) - no line for a run-list builder ending with nothing owed or a blank FOR THE SESSION, a refused run-list brief, a batch landed, a promotion, or a stall alarm while something alive is working it (a running check, a held repair); measure wakes per landed task before and after (T459) - 2026-12-13: roughly a third of tonight's lane-wait wakes owed the session anything
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
