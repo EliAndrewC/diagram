@@ -28,10 +28,11 @@ main, and the round arbiter's open fixes holding hand-ins on 2026-12-13: `specs/
 nine `"fix": "open"` rows (counted at 11fb64e09b), and lane-449's hold line (`l7r-lane/attempts/lane-449-1.log` in the git common
 directory: "tick: refused - the round arbiter's tooling fix is open") named three of them, `ask:take-main-stall-1a64a0691d`,
 `ask:lane-446-eject-cascade` and `ask:tier-cut-1e9f056751`, over 26 of 477's hand-ins (lane-448's attempt log names the same
-three). Two of those fixes' own hand-ins held with the rest: 477 T476 (its task line repeats the first ask's text) and T480 (the
-second ask names it) stand in lane-448's first-pass hold line ("477:T480" among them), and a lane batch's changes are only the
-hand-ins whose commits lie between `origin/main` and `develop`'s frozen tip (`rust/gate/crates/lane/src/runner/run/snapshot.rs`,
-step 1 FORM, at 32d9845c4c), so both were on `develop` when they held. Both logs also hold 485 T18 on a fourth open fix, 485's
+three). Two of those fixes' own hand-ins held with the rest: 477 T476 (its task line restates the first ask) and T480 (the
+second ask names it) stand in lane-448's first-pass hold line ("477:T480" among them); lane-448 was a snapshot batch of `develop` af5132a1d3
+(its `batch` line in `l7r-lane/lane.jsonl`, `"mode":"snapshot"`), whose changes are only the hand-ins whose commits lie between
+`origin/main` and that tip (`rust/gate/crates/lane/src/runner/run/snapshot.rs`, step 1 FORM, at 32d9845c4c), so both were on
+`develop` when they held. Both logs also hold 485 T18 on a fourth open fix, 485's
 own `ask:tier-dcd61d460b-no-carry` (`specs/485-task-procedures-by-kind/arbiter.jsonl`, open at 32d9845c4c), and their first line
 drops 485 T20 from the landing's tick as "already ticked".
 
@@ -164,9 +165,8 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
    open on every branch that does not, and nothing settles it at landing. A fix pending on a task (`make builder-done ...
    ARBITER_FIX=`, `make arbiter-fix-done ... LANDING=`) holds that pending state in the tracked row too, written by the commit
    that pends it. That write is the hand-in's own state, so an ejection of the fix's hand-in reverts it with the work and the fix
-   is open again (US1 scenario 4). On 2026-12-13 lane-449's hold line named three of `arbiter.jsonl`'s nine open rows over 26 of
-   477's hand-ins though two of those fixes (477 T476, T480) were on `develop`, and both lane logs held 485 T18 on 485's open
-   `ask:tier-dcd61d460b-no-carry` (Input) - the same defect as the tick's, state
+   is open again (US1 scenario 4). On 2026-12-13 lane-449's hold line named three of 477's `arbiter.jsonl`'s nine open rows over
+   26 of 477's hand-ins though two of those fixes (477 T476, T480) were on `develop` (Input) - the same defect as the tick's, state
    written apart from the work it records. The
    writers and readers of a fix's state are found by `grep -rlnE 'open_fixes|fix_hold|pend_fix|pend_at_hand_in|settle_fix|"fix"'
    rust/gate/crates scripts --include=*.rs --include=*.sh`, tests and fixtures left out; run at 57b0d5f446 it names 22 files,
