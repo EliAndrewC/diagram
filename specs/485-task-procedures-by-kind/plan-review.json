@@ -78,9 +78,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "b1bf6de400e67421ad60227e1de8e810e7057b64547110c2c6d6370cf07b2daa",
+   "sha256": "67519bd92949bd84353a39c0fd39eaff321bc6e86224d51c5430719b97725768",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -96,15 +96,15 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "f681de43732f6a6608bc7cdf1a071f0c27d988f3150263b8fc85f881eb627247",
+   "sha256": "4b6e66f1e622477991a28c37b0263ff1aa753a3ceafebe8804134b28d5acb0ba",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Review history": {
-   "sha256": "2196e09fd0ae4645153f53d760883a88fd140ed011ef0ecb0766f60bc18c5e70",
+   "sha256": "c89e7e9361ab826c967a474df8cc682f0148a163de4091ebfec3360e0a3b6495",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Task sections": {
@@ -917,6 +917,96 @@
      "summary": "T03 and T03 Approach removed from plan.md to plan-done.md by the FR-044 archive (generated line present).",
      "class": "within",
      "why": "Feature 375 FR-044: finished sections of a ticked task with a CLEAR verdict leave the plan, and a removed section owes no review. T03's blocks carried CLEAR."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "## Summary"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary",
+     "summary": "The Summary restates D1-D8; its one change is the brief now NAMES the procedure (its parts, counts and file) in place of the default opening steps where it replaces the plan review, and beside them where it does not.",
+     "class": "within",
+     "why": "It decides nothing beyond D3 and is judged with D3 below."
+    },
+    {
+     "id": "D1",
+     "summary": "Tag [procedure: <name>] on the task line and procedure=<name> in the queue entry; untagged or no-file names from US3's list run the default.",
+     "class": "within",
+     "why": "Unchanged text, last judged CLEAR. It carries FR-003 and FR-002, and nothing changed elsewhere interacts with it."
+    },
+    {
+     "id": "D2",
+     "summary": "Procedure file docs/process/procedures/<name>.md: three parts and a replaces: line, checked by make quick; a replaces: plan review file must name its recorder.",
+     "class": "within",
+     "why": "Unchanged, last judged CLEAR. It carries FR-001 and US1 scenario 4's 'no replacement named, no skip'."
+    },
+    {
+     "id": "D3-names-not-prints",
+     "summary": "For a procedure that replaces the plan review, the brief names the file's three parts, their counts and the file, in place of the plan-section, decide and plan-review lines. It does not print their text: the builder reads the file whole, as common.md's new THE PROCEDURE paragraph tells it to. The plan's own reading of SC-003's 'carries'.",
+     "class": "within",
+     "why": "Judged on purpose, not on 'as T03 built it' or the prompt-size bar, which would not justify a narrowing. The GM asked that a kind of task have its own step-by-step checklist with pitfall instructions, and that it replace the one-size-fits-all opening steps. FR-003/SC-003 ask that the builder's brief deliver that procedure and drop the default opening steps. Under D3 the brief does both: it removes the plan-section, decide and plan-review lines; it names the procedure's file and each of its three parts with the count of each; and the builder's standing instructions (common.md, THE PROCEDURE) tell it to read the file whole. So the steps and pitfalls are in the builder's hands before its first edit, and the counts let a short read be noticed. A file handed by reference is how the spec itself delivers material to this kind: FR-005's opening check is 'process-format.md read, before the first edit', a named file the builder reads. Naming instead of inlining is how the procedure is carried, not a reduction of what is carried. Nothing the GM asked for or SC-003 tests (the conversion brief has the procedure's parts and not the default's opening steps; a default brief is unchanged) is lost. Inlining would also put the same text in every dispatch, against the request's stated aim of saving tokens."
+    },
+    {
+     "id": "D3-replaces-nothing",
+     "summary": "A replaces: nothing procedure's brief names its three parts BESIDE the plan-section, decide and plan-review lines, with today's STOP POINT.",
+     "class": "within",
+     "why": "Under FR-004 a kind replaces the plan review only where its procedure names the replacing close-out, and SC-002 holds such a task for the plan review exactly as today. Keeping the default lines and stop point does that, and adding the procedure's parts carries FR-003 for a task that has a procedure. FR-002's 'unchanged' covers a task with no kind or no procedure, which this task is not. The default-brief test is unchanged."
+    },
+    {
+     "id": "D3-default-test",
+     "summary": "A default task's brief is tested to keep its plan-section, decide and plan-review lines and STOP POINT, and none of a procedure's text.",
+     "class": "within",
+     "why": "Unchanged, last judged CLEAR. It enforces FR-002 and SC-003."
+    },
+    {
+     "id": "D4-records-admitted",
+     "summary": "Besides the ident's directory and files citing PROCESS: <IDENT>, the conversion's declared scope admits only its own make-written records: specs/<feature>/tasks.md and the plan stub make task-add writes, and plan-review.json, whose row make procedure-close writes. No other file of specs/<feature>/ is admitted. T10 narrows T03's opening check (which admits any specs/<feature>/ file) to this scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, FR-005/FR-006 allow only the decision's directory and its citing comments, so admitting any other path is an exception, and it is presumed wrong. It is legitimate because the literal reading is physically impossible for the spec's own kind. A conversion task cannot exist without its tasks.md line and the stub make task-add writes when filing it, and FR-004/US1 scenario 4 require its close-out to be 'recorded as the plan review's verdict is', which is the plan-review.json row. Refusing those records would refuse every conversion and defeat FR-005. The exception covers three cases, and each is a record the task needs; it is limited to tool writes, and no other file of specs/<feature>/ is admitted. This replaces the earlier text, last judged CLEAR, which admitted all of specs/<feature>/, so the change moves toward the spec. FR-006's purpose (a task reaching into other content is not a conversion) is untouched, because none of these records is decision content. T10 is not in D8's order before 483's trial; that is ordering, not fidelity, and D6's recorder holds the narrower scope in any case."
+    },
+    {
+     "id": "D5",
+     "summary": "Gates judge a replacing procedure's task on its close-out record through status.rs. The builder-stop hold and the hand-in are quiet; the hold is at the tick, the push and the landing's first pass. Any further caller T04 finds is handled through plan decided, and is quiet only if it is a hold at the builder's stop or the hand-in.",
+     "class": "within",
+     "why": "The change removes the earlier text's open 'or quiet' for any further caller. Now every gate except the builder-stop hold (which FR-004 names as 'a hold at the hand-in', and whose placement was ruled legitimate in round 1) asks the close-out instead, which is FR-004 as written. This tightens toward the spec."
+    },
+    {
+     "id": "D6-recorder",
+     "summary": "make procedure-close checks the format verdict, the quiz summary or a permitted 'unsampled', and the triage, and holds the diff to D4's scope (comment-only edits outside the ident's directory), apart from the make-written records and claims-index.json. It has no escape.",
+     "class": "within",
+     "why": "It carries FR-004's recorded close-out and FR-005's three close-out parts. The diff check enforces FR-006 on the work actually done, which serves the request (enforcement, not new scope). The records it admits are the same ones D4 legitimately admits, plus claims-index.json, which FR-005's own close-out step (the process claims triage) writes. It is narrower than the earlier text, last judged CLEAR, which admitted all of specs/<feature>/."
+    },
+    {
+     "id": "D6-path-limit",
+     "summary": "The recorder tells a make target's write from a builder's hand edit by path alone. A hand edit of tasks.md or plan.md inside a conversion passes it, except where the plan-text edit hold or the tick's line checks catch it. This is accepted as a limit of the first cut (a GUESS, revisited if a trial shows one).",
+     "class": "within",
+     "why": "What the spec asks for is FR-005/FR-006's scope check on the declared scope at the opening, and D4 does that. The recorder's diff check is the plan's own extra enforcement, so a residual gap in it does not narrow what was asked. The gap is smaller than in the text cleared before: that text admitted every file under specs/<feature>/, and this one admits two record files by path. It is not a defect under constitution XIV's definition (a wrong outcome). No run has shown a conversion builder hand-editing its own tasks.md or plan.md, the plan names the holds that already cover part of it, and it commits to revisiting if a trial shows one."
+    },
+    {
+     "id": "D7",
+     "summary": "The quiz-sample knob conversion-quiz-every is 1 during the trial and 5 at batches. 485's 1-in-5 stands past 483 FR-035, and whether to set it to 0 goes to the GM with T05.",
+     "class": "within",
+     "why": "Unchanged, last judged CLEAR. It carries FR-005 ('1 in 5 past the trial, GUESS') and puts the open interaction with 483 FR-035 to the GM rather than deciding it."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01 and T02, then T03 and T04; 483's single-decision trial waits on T01-T04; T05 after T04; T06 after the trial lands.",
+     "class": "within",
+     "why": "Unchanged, last judged CLEAR. It follows the GM's order: the conversion kind first, then the single-decision trial, with blockers for the trial first."
+    },
+    {
+     "id": "D9",
+     "summary": "The working checklist names T410's source_notes rule and path (outside the tree) and runs the cheap checks before make quick.",
+     "class": "within",
+     "why": "Unchanged, last judged CLEAR. It carries US2 scenario 2 and folds in the GM's four cuts."
     }
    ]
   }
