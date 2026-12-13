@@ -1,6 +1,8 @@
 //! A split plan's opening both sides changed (477 T427): the parts list and the archive markers merged as sets, the other words
 //! judged whole - the shapes of `make file-staged`'s four stops on 477's plan.md on 2026-12-12 (0540f15f4d, e95bfb4d15, e50c3a6a99).
 
+use std::fmt::Write as _;
+
 use super::super::sections;
 
 const MARK: &str = "<!-- plan split into plan/ (477 T238): the parts listed below -->\n";
@@ -13,11 +15,11 @@ fn marker(t: &str) -> String {
 
 /// A split plan: its head, the parts listed by number, the markers after the list's end and the sections' ids.
 fn plan(head: &str, parts: &[u32], markers: &[&str], sections: &[&str]) -> String {
-    let list: String = parts
-        .iter()
-        .map(|n| format!("- `plan/{n:02}-t{n}.md`\n"))
-        .collect();
-    let mut out = format!("# Plan\n\n{head}\n\n{MARK}{list}{END}\n");
+    let mut out = format!("# Plan\n\n{head}\n\n{MARK}");
+    for n in parts {
+        writeln!(out, "- `plan/{n:02}-t{n}.md`").unwrap();
+    }
+    writeln!(out, "{END}").unwrap();
     for t in markers {
         out += &marker(t);
     }
@@ -25,7 +27,7 @@ fn plan(head: &str, parts: &[u32], markers: &[&str], sections: &[&str]) -> Strin
         out.push('\n');
     }
     for id in sections {
-        out += &format!("### T{id}\n\nits stub\n\n");
+        write!(out, "### T{id}\n\nits stub\n\n").unwrap();
     }
     out
 }
@@ -60,6 +62,24 @@ fn both_sides_rolled_lines_are_merged_as_sets_and_their_sections_kept() {
             &plan("words", &[1, 2, 3, 5], &["T9"], &[]),
         ),
         plan("words", &[1, 2, 3, 5, 6], &["T9"], &[])
+    );
+    // both sides changed the parts list: a marker the other side dropped leaves the frame with the blank line before it, and one
+    // each side added stands after the frame's own
+    assert_eq!(
+        ok(
+            &plan("words", &[1], &["T1"], &["1"]),
+            &plan("words", &[1, 2], &["T1"], &["1"]),
+            &plan("words", &[1, 3], &[], &["1"]),
+        ),
+        plan("words", &[1, 2, 3], &[], &["1"])
+    );
+    assert_eq!(
+        ok(
+            &plan("words", &[1], &[], &["1"]),
+            &plan("words", &[1, 2], &["T1"], &["1"]),
+            &plan("words", &[1, 3], &["T2"], &["1"]),
+        ),
+        plan("words", &[1, 2, 3], &["T1", "T2"], &["1"])
     );
     // the words one side changed are that side's, the clone's (ours) or the builder's (theirs)
     let changed = plan("new words", &[1, 2], &[], &[]);

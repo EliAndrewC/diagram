@@ -121,3 +121,15 @@ fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {
     hold_filed_by(&common, "477 T44", "u", (&by("477 T3"), None)).unwrap();
     assert_eq!(standing_priority(&common), ["477 T3", "477 T41", "477 T44"]);
 }
+
+/// A priority file that cannot be written or removed - a directory standing in its place - is an error naming its path.
+#[test]
+fn a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file() {
+    let (_d, common) = common("priority-stuck");
+    let file = common.join(PRIORITY_FILE);
+    std::fs::create_dir_all(file.join("x")).unwrap();
+    let named = |got: Result<(), String>| got.unwrap_err().starts_with(&file.display().to_string());
+    assert!(named(write_priority(&common, &[], "u")));
+    assert!(named(write_priority(&common, &["477 T3".to_owned()], "u")));
+    std::fs::remove_dir_all(&file).unwrap();
+}

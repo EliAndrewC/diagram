@@ -191,3 +191,107 @@ fn a_ticked_unknown_or_unnamed_task_is_refused() {
         ["9001 T01", "9001 T02", "9001 T03"]
     );
 }
+
+/// A wait already pulled is said once and visited once, a follow-up already ahead as a wait pulled no second time, a wait in a
+/// feature that does not exist said with no open box, and the binary's verb with no `PRIORITIZE_*` set refused for its usage.
+#[test]
+fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_words() {
+    let (_dir, root) = layout_world("prioritize-twice");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n\
+- [ ] T01 the goal, after T02, after T03, after 9003 T01\n\
+- [ ] T02 the shared wait\n\
+- [ ] T03 a wait on the shared wait, after T02\n\
+- [ ] T04 a follow-up that lands before T01 (9001 T01's follow-up)\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the waits"]);
+    assert_eq!(run(&root, &words("9001 T01"), "u").code, 0);
+    let got = prioritize(&root, "T01", "9001");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert_eq!(
+        pool_hold::run::read(&common_of(&root)).unwrap().tasks,
+        ["9001 T02", "9001 T03", "9001 T04", "9001 T01"]
+    );
+    assert_eq!(
+        got.stdout.matches("9001 T02 ahead").count(),
+        1,
+        "{}",
+        got.stdout
+    );
+    assert!(!got.stdout.contains("9001 T04 beside it"), "{}", got.stdout);
+    assert!(
+        got.stdout.contains(
+            "prioritize: 9003 T01 named as a wait of 9001 T01 (after 9003 T01) - no open box"
+        ),
+        "{}",
+        got.stdout
+    );
+    // the listing names a prioritized task so
+    let listed = crate::cli("pool-run", &[], &root);
+    assert!(
+        listed.stdout.contains("9001 T02 (") && listed.stdout.contains(", prioritized)"),
+        "{}",
+        listed.stdout
+    );
+    let usage = super::super::prioritize::cli(&root);
+    assert!(
+        usage.stderr.contains("usage: make prioritize"),
+        "{}",
+        usage.stderr
+    );
+}
+
+/// No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
+#[test]
+fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
+    let none = l7r_shared::tempdir::TempDir::new("prioritize-none");
+    let got = put_first(&none, ("T01", "9001", false), "u");
+    assert!(
+        got.code != 0 && got.stderr.starts_with("prioritize: "),
+        "{}",
+        got.stderr
+    );
+    let (_dir, root) = world("prioritize-stuck");
+    let common = common_of(&root);
+    // a directory standing in the priority file's place: neither removed nor written
+    let file = common.join(pool_hold::run::PRIORITY_FILE);
+    std::fs::create_dir_all(file.join("x")).unwrap();
+    let clear = put_first(&root, ("", "", true), "u");
+    assert!(
+        clear.code == 1 && clear.stderr.contains("prioritize: not written - "),
+        "{}",
+        clear.stderr
+    );
+    let got = prioritize(&root, "T01", "9001");
+    assert!(
+        got.code == 1 && got.stderr.contains("prioritize: not written - "),
+        "{}",
+        got.stderr
+    );
+    std::fs::remove_dir_all(&file).unwrap();
+    // a run list whose write's scratch file is a directory
+    assert_eq!(run(&root, &words("9001 T01"), "u").code, 0);
+    let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
+    std::fs::create_dir_all(scratch.join("x")).unwrap();
+    let got = prioritize(&root, "T02", "9001");
+    assert!(
+        got.code == 1 && got.stderr.contains("prioritize: not written - "),
+        "{}",
+        got.stderr
+    );
+    std::fs::remove_dir_all(&scratch).unwrap();
+    put(
+        &root,
+        "docs/settings/switches.json",
+        "{\"run-follow-cap\": {\"state\": \"many\"}}\n",
+    );
+    let got = prioritize(&root, "T02", "9001");
+    assert!(
+        got.code == 2 && got.stderr.contains("run-follow-cap takes a whole number"),
+        "{}",
+        got.stderr
+    );
+}
