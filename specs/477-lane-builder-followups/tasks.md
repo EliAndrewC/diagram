@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T496 [kind: local/tooling] make builder-next says of repairs r501-r503 and r500 'the lane's runner takes it (run-dispatch=runner)' (477 T482's offer change, live) while the runner briefs none of them for 30+ minutes with trees free (2026-12-13 ~16:50Z, lane-447 frozen) - the session's offers and the runner's own walk disagree on who owns a lane repair; make them read one rule, with a test that a repair builder-next passes over is briefed by the runner within a sweep
       research: rendering
+- [ ] T497 [kind: local/tooling] make land's tick still judges a box it has just said lands unticked (filed after main, 477 T187/T198): lane-447-3 (/diagram/.git/l7r-lane/attempts/lane-447-3.log) printed 'landed unticked' for 477 T466, T468, T472, then refused all three for no Approach block in the lane tree's plan.md (main's, older than the snapshot's plan part 55), ejecting T466 (23cc17f0f5) whose filled section and CLEAR stood in the snapshot - skip the tick's section check for a box landed unticked
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

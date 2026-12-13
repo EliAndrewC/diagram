@@ -37,6 +37,32 @@ pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
         .collect()
 }
 
+/// Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span
+/// to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
+/// hand-in. Built here: T437 - the left count, filed by ..."), its hand-in no `make builder-done ALSO=`, so T437's tick found no host
+/// ([`built_inside`]) and was refused for its unfilled stub; `make decide` names the own-line form instead.
+pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
+    static AT: LazyLock<Regex> =
+        LazyLock::new(|| re(r"(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - "));
+    static CODE_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
+    // a span blanked byte for byte, so each offset is the section's own
+    let masked = CODE_SPAN.replace_all(section, |c: &fancy_regex::Captures<'_>| {
+        " ".repeat(c[0].len())
+    });
+    AT.captures_iter(&masked)
+        .map_while(Result::ok)
+        .filter_map(|c| {
+            let at = c.get(0)?.start();
+            let line_start = section[..at].rfind('\n').map_or(0, |p| p + 1);
+            if matches!(&section[line_start..at], "" | "- ") {
+                return None;
+            }
+            let shown = section[at..].lines().next().unwrap_or_default().trim_end();
+            Some(((at, at + shown.len()), c[1].to_owned(), shown.to_owned()))
+        })
+        .collect()
+}
+
 /// What a host found by its hand-in's `also` list built ([`built_inside`]), as `make builder-done ALSO=` writes it in the commit.
 pub const ALSO: &str = "built in full by this hand-in (make builder-done ALSO=)";
 

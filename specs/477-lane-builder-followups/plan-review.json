@@ -2373,6 +2373,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T466": {
+   "section_sha256": "5f7abe9109ae48222be608dc38d250bcd66c11cec944562ff401e8f9f3778146",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T466-D1",
+     "summary": "make decide flags a 'Built here: T<n> - ' (or bold-field form) that does not stand at a line's start as a new finding kind BuiltHereMidLine, via inside::mid_line and lint.rs decide_findings",
+     "class": "within",
+     "why": "Exactly the task line's fix: 'make decide flags a mid-line Built here: T<n> - in a section'."
+    },
+    {
+     "id": "T466-D2",
+     "summary": "An indented Built here: line (anything before it but '- ') is flagged as well as a mid-line one",
+     "class": "within",
+     "why": "The same failure the task names: inside.rs reads the line only at a line's start, so an indented line goes unread exactly as a mid-line one does; flagging it is part of the flag the task asks for, not added scope."
+    },
+    {
+     "id": "T466-D3",
+     "summary": "Code spans are masked byte for byte, so a mention of the form inside a code span is not flagged and offsets are preserved",
+     "class": "within",
+     "why": "Keeps the flag to claims, not mentions (this section itself names the form); a flag on every mention would refuse good work. Serves the requested flag."
+    },
+    {
+     "id": "T466-D4",
+     "summary": "The finding's words name the own-line form, the line's other forms (bold field) and the code span for a mention that claims nothing",
+     "class": "within",
+     "why": "Task line: the flag is 'naming the own-line form'; naming the alternatives serves the same purpose."
+    },
+    {
+     "id": "T466-D5",
+     "summary": "Judged at make decide alone, not at make plan-delta, as BuiltHere is",
+     "class": "within",
+     "why": "The task line puts the flag at make decide; plan-delta reads an already-decided section."
+    },
+    {
+     "id": "T466-D6",
+     "summary": "477 T437 itself is closed by the session (its carrier's line or a withdrawal), not by this builder editing T424's archived section",
+     "class": "within",
+     "why": "The task line assigns this to the session verbatim: 'T437 is closed by the session'."
+    },
+    {
+     "id": "T466-D7",
+     "summary": "Repair r502: re-apply 23cc17f0f5's three files to staging unchanged after a lane eject whose tick read an older plan.md lacking this section",
+     "class": "within",
+     "why": "Restores the same accepted change; no change to what the task does."
+    },
+    {
+     "id": "T466-D8",
+     "summary": "The lane tick judging a box the land said lands unticked is not fixed here; filed as T497",
+     "class": "within",
+     "why": "A separate lane-tooling defect beside this task, not part of what T466 or its task line asked; it is filed, not dropped, so nothing this task owes is narrowed. (Its 'Found and left? none' line does not mention T497 - a bookkeeping note, not a fidelity finding.)"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3973,7 +4029,7 @@
    "declared": "spec-fidelity"
   },
   "### T466 (477 T455's found-and-left: 477 T437, built inside T424 with no `make builder-done ALSO=` and named only mid-line there, still finds no host, its tick refused for its unfilled stub)": {
-   "sha256": "a943589c040ecf5c8eac961807c88189410368abab974635205453100ab93686",
+   "sha256": "8db128520573921ce4511decf1bf654dcd1b316c34827fa4a7542e77af94ae2c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -15162,6 +15218,64 @@
      "summary": "The four T344/T419 tests that used the world's r1 as a bystander mark it answered (settled); new test an_owed_lane_repair_off_the_list_is_offered_first pins the rule; exits and done-measure as in the checklist.",
      "class": "within",
      "why": "Keeps the existing tests testing what they tested now that an owed r1 would be offered first, and the new test enforces the requested behavior - enforcement of the request, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T466 (477 T455's found-and-left: 477 T437, built inside T424 with no `make builder-done ALSO=` and named only mid-line there, still finds no host, its tick refused for its unfilled stub)",
+    "### T466 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T466-D1",
+     "summary": "make decide flags a 'Built here: T<n> - ' (or bold-field form) that does not stand at a line's start as a new finding kind BuiltHereMidLine, via inside::mid_line and lint.rs decide_findings",
+     "class": "within",
+     "why": "Exactly the task line's fix: 'make decide flags a mid-line Built here: T<n> - in a section'."
+    },
+    {
+     "id": "T466-D2",
+     "summary": "An indented Built here: line (anything before it but '- ') is flagged as well as a mid-line one",
+     "class": "within",
+     "why": "The same failure the task names: inside.rs reads the line only at a line's start, so an indented line goes unread exactly as a mid-line one does; flagging it is part of the flag the task asks for, not added scope."
+    },
+    {
+     "id": "T466-D3",
+     "summary": "Code spans are masked byte for byte, so a mention of the form inside a code span is not flagged and offsets are preserved",
+     "class": "within",
+     "why": "Keeps the flag to claims, not mentions (this section itself names the form); a flag on every mention would refuse good work. Serves the requested flag."
+    },
+    {
+     "id": "T466-D4",
+     "summary": "The finding's words name the own-line form, the line's other forms (bold field) and the code span for a mention that claims nothing",
+     "class": "within",
+     "why": "Task line: the flag is 'naming the own-line form'; naming the alternatives serves the same purpose."
+    },
+    {
+     "id": "T466-D5",
+     "summary": "Judged at make decide alone, not at make plan-delta, as BuiltHere is",
+     "class": "within",
+     "why": "The task line puts the flag at make decide; plan-delta reads an already-decided section."
+    },
+    {
+     "id": "T466-D6",
+     "summary": "477 T437 itself is closed by the session (its carrier's line or a withdrawal), not by this builder editing T424's archived section",
+     "class": "within",
+     "why": "The task line assigns this to the session verbatim: 'T437 is closed by the session'."
+    },
+    {
+     "id": "T466-D7",
+     "summary": "Repair r502: re-apply 23cc17f0f5's three files to staging unchanged after a lane eject whose tick read an older plan.md lacking this section",
+     "class": "within",
+     "why": "Restores the same accepted change; no change to what the task does."
+    },
+    {
+     "id": "T466-D8",
+     "summary": "The lane tick judging a box the land said lands unticked is not fixed here; filed as T497",
+     "class": "within",
+     "why": "A separate lane-tooling defect beside this task, not part of what T466 or its task line asked; it is filed, not dropped, so nothing this task owes is narrowed. (Its 'Found and left? none' line does not mention T497 - a bookkeeping note, not a fidelity finding.)"
     }
    ]
   }
