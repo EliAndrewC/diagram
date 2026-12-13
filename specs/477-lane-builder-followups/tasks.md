@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T498 [kind: local/tooling] the correctness tier is red twice (check-2527, check-2529) in hooks-changed: tests/hooks l7r-guard.sh case 'settings: each entry reaches the dispatcher by its event, or the setup (write it as "$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>)' fails - an entry of .claude/settings.json (likely 477 T488's new session-start watchdog hook) does not route through l7r-hook; route it through the dispatcher (or the setup) so the suite passes; whole log /diagram/.git/l7r-hooks-failed/20261213T170713.519683856Z-l7r-guard.sh-p963541.log
       research: rendering
+- [ ] T500 [kind: mechanism/tooling] the correctness tier re-snapshots staging cut short at the eject revert dcd61d460b (check-2527 to check-2536, ~10 min each, 2026-12-13) and so never reaches the commits after it that fix its reds - repair r500's re-apply of 485 T18 (3c6e616e31) and the hooks fix (477 T498) - nor any command to carry it past (the arbiter's ruling ask:tier-dcd61d460b-stuck said 'carry the tier on that head' and no make target does): a tier snapshot whose stuck commit has a repair handed in after it snapshots through that repair; and a make target carries the tier past a commit on the arbiter's ruling, as make lane-end does a batch
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
