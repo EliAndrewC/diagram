@@ -41,7 +41,5 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T13 [kind: local/tooling] make procedure-close's FORMAT= passes only a 0-finding verdict on the ident's newest bundle or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run (process-format.md's new_ground_fixed), cannot be recorded: take the third run's verdict with its findings classed fixed (rust/gate/crates/plan/src/plan/procedure/close.rs format_refusal)
       research: rendering
-- [ ] T14 [kind: local/tooling] 485 T04's close-out scope check (rust/gate/crates/plan/src/plan/procedure/close/scope.rs, Scope::by_path) keeps its own inline list of a conversion's records; switch it to l7r_shared::procedure::conversion_records, which 485 T10's opening check (rust/gate/crates/task/src/builder_brief/procedure.rs) reads, so the two hold one list (T04 is on staging only, not at T10's develop base)
-      research: rendering
 - [ ] T15 [kind: mechanism/tooling] a conversion's own records (l7r_shared::procedure::conversion_records, 485 T10; scope.rs's by_path, T04) name specs/<feature>/tasks.md and plan.md alone, but make task-add's roll-over (task_add.rs rolled, 477 T328/T330) writes the filing into specs/<feature>/plan/<nn>-*.md and tasks/ parts - a conversion's filing that rolls over is refused by the close-out's scope check; decide whether the parts are records (plan D4/D6 amendment)
       research: rendering
