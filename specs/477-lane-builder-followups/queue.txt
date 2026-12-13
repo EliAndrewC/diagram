@@ -56,3 +56,5 @@ T416 fix crates=- files=- waits=lane:r472
 T414 fix crates=- files=- waits=lane:r472
 T415 fix crates=- files=- waits=lane:r472
 T437 fix crates=- files=- waits=T424 note=built inside T424 (262bfe9789); tick it with T424's landing, never brief it
+T441 fix crates=- files=- waits=T436 note=built inside T436 (3e2ec1d4d3); ticks with its landing, never briefed
+T442 fix crates=- files=- waits=T436 note=built inside T436 (3e2ec1d4d3); ticks with its landing, never briefed
