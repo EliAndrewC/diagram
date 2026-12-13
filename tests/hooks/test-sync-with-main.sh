@@ -1119,6 +1119,31 @@ grep -q '^[^ ]* [^ ]* layout common$' "$glog" && grep -q '^[^ ]* [^ ]* land --me
 grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's take could build: $(grep -v '^1 1 ' "$glog")" || yes_
 }
 
+case_45() {  # 477 T452: not yet measured
+echo "45. under the staged tiers the coordinator's tree takes develop, never GitHub main; another tree still takes main (477 T452)"
+# red before T452: the prompt hook's sync-in merged GitHub main into the coordinator's tree (7e997e81f6, 2026-12-13), an archive
+# staging did not hold, and every later make file-staged stopped on it; promotion's integrate brings main, never this sync
+D=$(topology staged-main)
+local M c gh dv; M="$D/main"; c="$M/.worktrees/c"
+( cd "$c" && printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > docs/settings/switches.json \
+  && git add docs/settings/switches.json && git commit -qm staged && git update-ref refs/heads/develop HEAD )
+( cd "$D/seed" && echo upstream > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+gh=$(git -C "$D/github.git" rev-parse main)
+OUT=$(syncmain "$D" sync-in); check "staged: sync-in with GitHub main ahead" 0 $?
+git -C "$c" merge-base --is-ancestor "$gh" HEAD && no_ "the staged coordinator's tree took GitHub main: $OUT" || yes_
+expect_out "takes develop, never GitHub main"
+[ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "the mirror was not refreshed to GitHub main"
+# develop still moves it
+( cd "$c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
+dv=$(git -C "$M" rev-parse refs/heads/develop)
+OUT=$(syncmain "$D" sync-in); check "staged: sync-in with develop ahead" 0 $?
+git -C "$c" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "the staged coordinator's tree did not take develop's tip: $OUT"
+# a tree the registry does not name the coordinator's still takes main
+git -C "$M" worktree add -q --detach "$M/.worktrees/b1" "$gh~1"
+OUT=$(cd "$M/.worktrees/b1" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "staged: another tree's sync-in" 0 $?
+git -C "$M/.worktrees/b1" merge-base --is-ancestor "$gh" HEAD && yes_ || no_ "a tree not the coordinator's did not take GitHub main: $OUT"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -1126,7 +1151,7 @@ grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's take could
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44 case_45)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

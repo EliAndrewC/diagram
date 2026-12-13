@@ -262,9 +262,24 @@ then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD -
 # coordinator files onto staging, which develop is promoted from - so after GitHub main the tree takes develop's tip too, and clone-sync
 # judges it stale against develop as well as main (`clone_sync_hooks.rs`, `behind`), never refusing what this sync cannot mend. Only in
 # the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
+coordinator_tree() { [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ]; }
+
+# UNDER THE STAGED TIERS THE COORDINATOR'S TREE TAKES NO GITHUB MAIN (477 T452): it files onto staging and takes develop's tip; the
+# correctness tier's promotion brings main in by its integrate. WHY: on 2026-12-13 this sync-in merged GitHub main into the tree
+# (7e997e81f6), giving it an archive staging did not hold, so every later `make file-staged` stopped on 477's archive and the runner's
+# handouts were refused for the tree's unfiled commits until the session moved the tree back onto staging's tip by hand. True where
+# this tree is the registry's coordinator tree, its record (`docs/settings/switches.json`) holds `hand-in-base` `staged` and develop
+# exists (`tools_develop`, the tools' own reading); clone-sync judges that tree against develop alone (`clone_sync_hooks.rs`, `staged`).
+staged_coordinator() {
+  # shellcheck source=hooks/lib/tool-source.sh
+  source "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/tool-source.sh"
+  tools_develop "$ROOT"
+  [ -n "$TOOLS_WANT" ] && coordinator_tree
+}
+
 take_develop() {
   local dev
-  [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ] || return 0
+  coordinator_tree || return 0
   dev=$(git rev-parse -q --verify refs/heads/develop) || return 0
   git merge-base --is-ancestor "$dev" HEAD && return 0
   git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
@@ -317,8 +332,10 @@ sync_in() { # [--mirror-only] [--background-render] [--hook]
   local take owed pre
   pre=$(git rev-parse HEAD)
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
-  owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
-  if [ -n "$owed" ]; then
+  if staged_coordinator; then
+    echo "sync-with-main: the staged tiers: the coordinator's tree takes develop, never GitHub main (promotion's integrate brings main)"
+  elif owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
+    [ -n "$owed" ]; then
     echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
     # through built_only (477 T188): the take's archive merge asks `layout common` and `land --merge-archive`, and its tasks driver
     # `land --merge-tasks`, each a child of take-tip's Python that inherits this environment - so the hook's take builds no gate

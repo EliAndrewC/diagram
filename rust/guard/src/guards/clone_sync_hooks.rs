@@ -196,7 +196,9 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
 /// One line of context for a dirty clone's test run behind main, or None (`behind_main_notice`).
 fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
     let cmd = cx.tool_input("command");
+    // GUARD_EDIT_OK: 477 T452 - fixing a guard: the staged coordinator's tree, whose sync takes no main, is told nothing of main
     if cx.event.tool() != "Bash"
+        || staged(cx)
         || cmd.is_empty()
         || !targets(cmd)
             .iter()
@@ -357,7 +359,8 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 }
 
 /// A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
-/// can be. The base is main's HEAD, and for the registry's coordinator tree (`registry`) `develop`'s tip as well, once it holds main.
+/// can be. The base is main's HEAD, and for the registry's coordinator tree (`registry`) `develop`'s tip as well, once it holds main -
+/// under the staged tiers `develop`'s tip alone (477 T452, [`staged`]).
 ///
 /// WHY `develop` there (463 T100): in the develop branch layout the coordinator's tree tracks `develop` - the tools build from it,
 /// its builders start there (464 T62) and its filings go onto `staging`, which `develop` is promoted from - so a tree holding main
@@ -445,11 +448,18 @@ stale, re-read the file and retry."
 // GUARD_EDIT_OK: 477 T324 - fixing a slow guard: the stale-base check asks one walk where the tree holds its bases, the same verdicts
 fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String)> {
     // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, so the check below never fired
+    let develop = "refs/heads/develop";
+    // GUARD_EDIT_OK: 477 T452 - fixing a guard: under the staged tiers the coordinator's tree is judged against develop alone, as
+    // its sync-in takes develop alone - a stale base made of main's own commits was refused, and the sync could not mend it
+    if registry && staged(cx) {
+        let tip = git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out;
+        let holds = git(clone, &["merge-base", "--is-ancestor", &tip, "HEAD"]).ok();
+        return (!tip.is_empty() && !holds).then_some(("develop", tip));
+    }
     let head = git(&cx.main, &["rev-parse", "--verify", "-q", "HEAD"]).out;
     if head.is_empty() {
         return None;
     }
-    let develop = "refs/heads/develop";
     let mut walk = vec!["rev-list", "-n1"];
     if registry {
         walk.extend(["--ignore-missing", develop]);
@@ -467,6 +477,23 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
         .then(|| git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out)
         .filter(|d| !d.is_empty() && !holds(d))
         .map(|d| ("develop", d))
+}
+
+/// Whether the session's tree is the develop branch layout's coordinator tree at the staged tiers (`hand-in-base` `staged`), whose
+/// sync-in takes `develop` and never GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`).
+///
+/// WHY (477 T452): on 2026-12-13 the prompt's sync-in merged GitHub main into the coordinator's tree (7e997e81f6), giving it an
+/// archive `staging` did not hold: every later `make file-staged` stopped on 477's archive and the runner's handouts were refused for
+/// the tree's unfiled commits, until the session moved the tree back onto `staging`'s tip by hand. Under the tiers the tree files onto
+/// `staging` and takes `develop`; promotion's integrate brings main. A tree judged stale against main would be refused at every edit
+/// once its sync stopped taking main, so the guard and the sync answer the same question.
+// GUARD_EDIT_OK: 477 T452 - fixing a guard: the staged tiers read for the coordinator's tree, so it is judged as its sync-in moves it
+fn staged(cx: &Ctx) -> bool {
+    Layout::of(&cx.main).is_some_and(|l| {
+        l.shape() == Shape::Layout
+            && crate::shared::tiers::hand_in_base(l.common())
+                == Ok(crate::shared::builder_pool::Base::Staged)
+    })
 }
 
 /// A tool's output with the lines `sync-with-main.sh` marks as worth reading kept.

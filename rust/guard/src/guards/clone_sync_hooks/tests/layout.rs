@@ -229,3 +229,41 @@ fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
 }
+
+/// The coordinator's tree's switch record set to `hand-in-base` `staged`, committed there so the tree stays clean.
+fn staged(tree: &Path) {
+    std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
+    std::fs::write(
+        tree.join("docs/settings/switches.json"),
+        json!({"hand-in-base": {"state": "staged"}}).to_string(),
+    )
+    .unwrap();
+    git(tree, &["add", "docs/settings/switches.json"]);
+    git(tree, &["commit", "-q", "-m", "staged"]);
+}
+
+/// 477 T452: under the staged tiers the coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose
+/// commits promotion's integrate brings - so a clean tree holding `develop` but not main's newest commit is no stale base: its edit
+/// is let through, nothing merged; and a dirty tree's test run is told nothing of main. `develop` still binds it.
+#[test]
+fn a_staged_coordinators_tree_is_never_judged_against_main() {
+    let w = World::new("layout-staged");
+    let tree = w.clone.clone();
+    staged(&tree);
+    let head = git(&tree, &["rev-parse", "HEAD"]).out;
+    git(&tree, &["update-ref", "refs/heads/develop", "HEAD"]);
+    advance(&w);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(got.is_empty(), "{got:?}");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]).out, head);
+    std::fs::write(tree.join("wip.txt"), "mid-task").unwrap();
+    let ran = w.run(
+        "PreToolUse",
+        json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": "make quick"}}),
+    );
+    assert!(ran.is_empty(), "{ran:?}");
+    std::fs::remove_file(tree.join("wip.txt")).unwrap();
+    developed(&w, &tree);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
+}

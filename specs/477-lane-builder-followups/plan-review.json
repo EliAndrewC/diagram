@@ -3514,6 +3514,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T452 (the clone-sync hook's automatic merge of GitHub main into the coordinator's tree, 7e997e81f6, 2026-12-13: every later make file-staged stopped on 477's archive)": {
+   "sha256": "e439bdb307ff786de44a7ac922528fdbb88e42f9ba9fa45e27a1a173f9ceacfa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T452 Approach (checklist part A)": {
+   "sha256": "096035392c148872ef96b1fa4927f602741c7f27788f705471388c03fab5ca2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11886,6 +11898,52 @@
      "summary": "Checklist part A: goal, constraints (T344, T424, the set-down hook's readings, the owed repair), order after T424, budget of one landing. Found and left: all three defects are fixed here.",
      "class": "within",
      "why": "Nothing in it is left unfixed, and the constraints it names come from features the GM approved."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T452 (the clone-sync hook's automatic merge of GitHub main into the coordinator's tree, 7e997e81f6, 2026-12-13: every later make file-staged stopped on 477's archive)",
+    "### T452 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T452-a",
+     "summary": "sync-with-main's sync_in: the registry's coordinator tree under hand-in-base staged with develop existing takes no GitHub main (one line says so) and take_develop moves it; mirror still refreshed",
+     "class": "within",
+     "why": "Exactly the task line's fix: under the staged tiers the coordinator's tree takes staging (or develop), never main directly; promotion's integrate brings main. Taking develop is one of the two the line names."
+    },
+    {
+     "id": "T452-a-scope",
+     "summary": "any other tree, and the coordinator's tree under the origin base, take main as before",
+     "class": "within",
+     "why": "The task line concerns only the coordinator's tree under the staged tiers; leaving other trees and other bases as they were changes nothing the line asks to change, and no defect in them is recorded."
+    },
+    {
+     "id": "T452-b",
+     "summary": "clone_sync_hooks.rs stale: staged, the registry's tree is judged against develop's tip alone, and behind_main's notice to a dirty tree's test run is not said there",
+     "class": "within",
+     "why": "Needed for the fix to work at all: once the sync stops taking main, judging against main would refuse every clean edit as a stale base the sync cannot mend; the guard and the sync judge the same base (463 T100)."
+    },
+    {
+     "id": "T452-b-scope",
+     "summary": "old shape (no layout), origin and clone bases unchanged; no guard message wording changed",
+     "class": "within",
+     "why": "Outside the staged coordinator case the task line names nothing to change; unchanged wording is checked by make guard-messages."
+    },
+    {
+     "id": "T452-tests",
+     "summary": "red-first case_45 of test-sync-with-main.sh and the layout test a_staged_coordinators_tree_is_never_judged_against_main",
+     "class": "within",
+     "why": "Tests whose only effect is to make the requested behavior happen and keep happening; enforcement of the task, not added scope."
+    },
+    {
+     "id": "T452-exits",
+     "summary": "exits: green on both red-first tests and the guard's suite and messages; red recorded, a cannot-be-done claim through make arbiter-ask; one landing; nothing found and left",
+     "class": "within",
+     "why": "Process for this task; leaves no known defect (the hand reset already restored the tree and re-filed T448/T449 as T450/T451)."
     }
    ]
   }
