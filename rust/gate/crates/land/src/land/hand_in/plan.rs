@@ -114,4 +114,4 @@ fn guides_rolled(hand: &Hand) -> Result<String, String> {
     Ok(said)
 }
 
-mod guides;
+pub(in crate::land) mod guides;

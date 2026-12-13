@@ -8,6 +8,7 @@ use std::path::Path;
 
 use l7r_shared::speckit::archive::{self, plan_parts, series::Series, tasks_parts};
 
+use super::super::hand_in::plan::guides;
 use super::super::unfinished::git;
 
 /// The rolling files a filing rolls over: the plan (477 T328) and the open tasks (477 T330).
@@ -105,7 +106,43 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
             ));
         }
     }
+    for (dir, paths) in guides_rolled(tree, mine)? {
+        let mut add = vec!["add", "--"];
+        add.extend(paths.iter().map(String::as_str));
+        super::must(tree, &add)?;
+        said.push(format!(
+            "file-staged: {dir}/CLAUDE.md, a crate's row index past the {}-byte md-size bar, rolled over by topic (477 T423) and was filed with its parts: {}",
+            archive::MD_BOUND,
+            parts_of(&paths)
+        ));
+    }
     Ok(said)
+}
+
+/// THE CRATES' ROW INDEXES AT THE FILING (477 T463): each crate directory whose `CLAUDE.md` or `guide/` part one of `paths` names,
+/// rolled over by topic in place by the hand-in's own step ([`guides::roll`], 477 T423), with the paths written from the tree's
+/// root (the index first); a crate where nothing moved left out. WHY: only the hand-in rolled a crate index, so one the session grew
+/// past the bar was held by the filing's md-size (477 T411) until a hand-in touching the crate rolled it.
+fn guides_rolled(tree: &Path, paths: &[String]) -> Result<Vec<(String, Vec<String>)>, String> {
+    let mut out = Vec::new();
+    for dir in guides::crates_of(paths) {
+        let written = guides::roll(&tree.join(&dir))?;
+        if !written.is_empty() {
+            let paths = written.iter().map(|w| format!("{dir}/{w}")).collect();
+            out.push((dir, paths));
+        }
+    }
+    Ok(out)
+}
+
+/// A crate roll's written paths but its index, as its line names them.
+fn parts_of(paths: &[String]) -> String {
+    paths
+        .iter()
+        .filter(|p| !p.ends_with("/CLAUDE.md"))
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// A rolling file of a feature directory as [`carried`] rolls it: the file, its parts' directory, its writer (which stages the file
@@ -192,6 +229,33 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
                 parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
             ));
         }
+    }
+    // a crate's row index (477 T463), rolled by topic: one the session is still editing is left as it stands, the filing's md-size
+    // refusing it where it stands past the bar
+    let changed: Vec<String> = changed.lines().map(str::to_owned).collect();
+    let mut clean = Vec::new();
+    for dir in guides::crates_of(&changed) {
+        let (index, guide) = (format!("{dir}/CLAUDE.md"), format!("{dir}/guide"));
+        if super::must(tree, &["status", "--porcelain", "--", &index, &guide])?.is_empty() {
+            clean.push(index);
+        }
+    }
+    for (dir, paths) in guides_rolled(tree, &clean)? {
+        let mut add = vec!["add", "--"];
+        add.extend(paths.iter().map(String::as_str));
+        super::must(tree, &add)?;
+        let name = dir.rsplit('/').next().unwrap_or(&dir);
+        let subject = format!(
+            "{name}: CLAUDE.md rolled over by topic at the md-size bar (make file-staged, 477 T463)"
+        );
+        let mut commit = vec!["commit", "-q", "-m", &subject, "--"];
+        commit.extend(paths.iter().map(String::as_str));
+        super::must(tree, &commit)?;
+        said.push(format!(
+            "file-staged: {dir}/CLAUDE.md, a crate's row index past the {}-byte md-size bar, rolled over by topic (477 T423) in a commit of its own on the clone's HEAD, its parts: {}",
+            archive::MD_BOUND,
+            parts_of(&paths)
+        ));
     }
     Ok(Ok(said))
 }

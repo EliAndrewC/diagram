@@ -982,7 +982,7 @@ pub use fixup::lane_pass;
 mod integrate;
 mod late;
 mod page;
-mod plan;
+pub(super) mod plan;
 mod procedure;
 mod record;
 use record::{record_refusal, RECORDS};

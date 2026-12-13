@@ -917,6 +917,7 @@ mod by_ref;
 mod committed;
 mod coverage;
 mod develop;
+mod guides;
 mod held;
 mod locked;
 mod pages;

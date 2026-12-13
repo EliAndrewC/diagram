@@ -3673,6 +3673,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T463 (477 T423 rolls a crate's row index only at the hand-in, so one the session grows past the bar and files through `make file-staged` is held by the filing's md-size (477 T411) until a hand-in touching the crate rolls it; the task line, 2026-12-13)": {
+   "sha256": "46ede5659618d8c8e0ce5a3173bb6b56aa6c48d7fbd5b22878480f6dd3297a6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T463 Approach (checklist part A)": {
+   "sha256": "8344c11864855651dc0149392fe04cdac7240465e117b4a8c8390769d8405a6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12712,6 +12724,46 @@
      "summary": "A second, duplicate '### T443 Approach (checklist part A)' heading is deleted; its text was the bare checklist template with every answer still a <placeholder>.",
      "class": "within",
      "why": "The removed block held no content: twelve unanswered placeholders and the template's trailing prompts, a duplicate of the heading (#2). It settled no goal, constraint, scope or deferral, so deleting it narrows nothing the GM asked for or the spec carries (FR-001..FR-010); T443's own Approach section stays as the one that answers the checklist."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T463 (477 T423 rolls a crate's row index only at the hand-in, so one the session grows past the bar and files through `make file-staged` is held by the filing's md-size (477 T411) until a hand-in touching the crate rolls it; the task line, 2026-12-13)",
+    "### T463 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T463 approach",
+     "summary": "make file-staged rolls a crate row index (CLAUDE.md / guide/ parts) by the hand-in's own roll step (477 T423), in the filing's own commit and, for one a clone commit carried, in a commit of its own on HEAD; hand_in.rs's plan and plan.rs's guides opened to crate::land so both doors share one step",
+     "class": "within",
+     "why": "This is the task line's fix as written (filed under FR-006/FR-007's follow-up channel): the filing rolls a session-grown index as it already rolls request.md, plan.md and tasks.md, removing the md-size hold until a later hand-in. Opening visibility to share the step is the implementation, not a scope change."
+    },
+    {
+     "id": "D1",
+     "summary": "the filing rolls any crate index it commits or carries, within the bar or not, exactly as the hand-in's guides_rolled does",
+     "class": "within",
+     "why": "The task line asks the filing to roll by hand_in/plan/guides.rs's roll; using that step with its existing trigger keeps one rule at both doors. Nothing beyond what the hand-in already does is added."
+    },
+    {
+     "id": "D2",
+     "summary": "a carried crate index under an uncommitted edit is left as it stands; the filing's existing md-size check refuses it past the bar, with no second refusal added",
+     "class": "within",
+     "why": "The task line says to roll the index 'as they roll request.md, plan.md and tasks.md', and 477 T411's rule for those is that a file under an uncommitted edit stays the session's. Mirroring that rule follows the instruction rather than carving a case out of it; the session's committed growth (the case the task names) is rolled. No defect is left: the uncommitted edit is the session's to commit, after which it rolls."
+    },
+    {
+     "id": "D3",
+     "summary": "the carried roll's commit subject is '<crate>: CLAUDE.md rolled over by topic at the md-size bar (make file-staged, 477 T463)'",
+     "class": "within",
+     "why": "Wording of a commit subject; the request and spec settle nothing about it."
+    },
+    {
+     "id": "last resort / exits",
+     "summary": "md-size's refusal at the filing stays as the last resort; red exit is the task set down and an impossibility claim ruled via make arbiter-ask",
+     "class": "within",
+     "why": "Keeps the existing guard as backstop and the standard exits; no part of the asked fix is dropped."
     }
    ]
   }

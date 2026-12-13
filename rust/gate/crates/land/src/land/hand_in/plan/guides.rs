@@ -21,7 +21,7 @@ use std::path::Path;
 use l7r_shared::speckit::archive::MD_BOUND;
 
 /// The crates whose row indexes this rolls, `docs/settings/md-rolling.jsonl`'s rows for them (477 T423).
-pub(super) const CRATES: &str = "rust/gate/crates/";
+pub(in crate::land) const CRATES: &str = "rust/gate/crates/";
 const INDEX: &str = "CLAUDE.md";
 const GUIDE: &str = "guide/";
 const TABLE: &str = "| crate | look here when | builds on |";
@@ -31,7 +31,7 @@ const PARTS: &str = "| part | its rows |";
 const DEEPEST: usize = 6;
 
 /// Each crate directory (`rust/gate/crates/<crate>`) whose index or a part of it one of `paths` names.
-pub(super) fn crates_of(paths: &[String]) -> Vec<String> {
+pub(in crate::land) fn crates_of(paths: &[String]) -> Vec<String> {
     let mut out: Vec<String> = paths
         .iter()
         .filter_map(|p| {
@@ -48,7 +48,7 @@ pub(super) fn crates_of(paths: &[String]) -> Vec<String> {
 }
 
 /// The crate at `dir` rolled over in place: the files written, relative to `dir` (the index first), none where nothing moved.
-pub(super) fn roll(dir: &Path) -> Result<Vec<String>, String> {
+pub(in crate::land) fn roll(dir: &Path) -> Result<Vec<String>, String> {
     let read = |rel: &str| {
         std::fs::read_to_string(dir.join(rel))
             .map_err(|e| format!("hand-in: reading {}: {e}", dir.join(rel).display()))
