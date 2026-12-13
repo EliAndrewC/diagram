@@ -63,8 +63,9 @@ fn a_quiz_past_the_bar_is_stored_in_parts_and_its_run_goes_on_reading_them_whole
         "## Q1\nanswer: cannot tell\n\n## Q2\nanswer: cannot tell\n",
     );
     let said = step_ok(&root, &out, first, None);
+    let typed = said.contains("dispatch the grader, a `decision-quiz-grader` agent, on");
     assert!(
-        said.contains("answers-reader.md taken in") && said.contains("dispatch the grader on"),
+        said.contains("answers-reader.md taken in") && typed,
         "{said}"
     );
     let run = q.join(first);

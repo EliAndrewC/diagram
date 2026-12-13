@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// agent, model, effort.
-const TIERS: [(&str, &str, &str); 38] = [
+const TIERS: [(&str, &str, &str); 39] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -70,14 +70,16 @@ const TIERS: [(&str, &str, &str); 38] = [
     ("process-measurer", "sonnet", "medium"), // 479 T10 (plan D18): runs a run's recorded commands and reports each figure, judging nothing; no tier measured (a GUESS)
     ("process-format", "opus", "medium"), // 483 T14 (plan D13): an ident's format against the GM's standards, record-format's shape and tier (a GUESS)
     ("process-assessor", "opus", "high"), // 479 T10 (plan D18): rules a self-assessment checklist on the figures alone; no lower tier tried (a GUESS)
+    ("decision-quiz-reader", "sonnet", "medium"), // 483 T18: answers a quiz from its bundle alone, reading; the pilot's readers ran sonnet (a GUESS tier)
 ];
 
 /// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
-/// that BUILDS rather than checks. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root
-/// CLAUDE.md; a builder ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the
-/// session's model, following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's
-/// switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
-const SESSION_TIER: [&str; 1] = ["builder"];
+/// that BUILDS, or that JUDGES where the GM's 2026-11-24 ruling (451 T216: "inheriting the parent session model for anything that
+/// judges") holds it, not a check of this table: the decision quiz's writer and grader (483 T18), whose pilot runs ran on the
+/// session's. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root CLAUDE.md; a builder
+/// ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the session's model,
+/// following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
+const SESSION_TIER: [&str; 3] = ["builder", "decision-quiz-writer", "decision-quiz-grader"];
 
 /// `pinned` without the [`SESSION_TIER`] agents, which the tier rules do not hold.
 fn tiered(mut pinned: Pinned) -> Pinned {
@@ -102,7 +104,7 @@ fn session_pinned(pinned: &Pinned) -> Vec<String> {
 const KEEPS_CLAUDE_MD: [(&str, &str); 0] = [];
 
 /// The frontmatter's `key: value` lines, split at the first colon, a later key overriding an earlier; None for a file with none.
-pub(super) fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
+pub(crate) fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
     let caps = re(r"(?s)\A---\n(.*?)\n---").captures(text).ok()??;
     Some(
         splitlines(&caps[1])

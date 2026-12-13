@@ -4388,6 +4388,70 @@
      "why": "This is sequencing and a measured exit for the decision above. It is within what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T18 (filed by 483 T16's build half, 2026-12-11: the quiz's writer, readers and grader dispatched as general-purpose agents, the root CLAUDE.md loaded and every tool given, a blind reader's blindness resting on its bundle's words alone)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-types",
+     "summary": "Three defined agent types under .claude/agents/ (decision-quiz-writer, -reader, -grader), each omitClaudeMd: true, and every quiz dispatch line routed through one dispatch(role, kind, bundle) helper naming the type",
+     "class": "within",
+     "why": "Exactly what the T18 task line asks (writer, reader and grader defined as agent types with tools and model, dispatched typed); serves FR-028/D14's blind reader and separate grader. Nothing the quiz does is dropped."
+    },
+    {
+     "id": "T18-one-reader-type",
+     "summary": "One reader type serves the reader, no-history and full-source roles",
+     "class": "within",
+     "why": "What each reader may read is the bundle's, unchanged; all three readers of FR-028/D14/D15 still run. Implementation choice, no role removed."
+    },
+    {
+     "id": "T18-reader-tier",
+     "summary": "Reader pinned to sonnet at medium effort, marked a GUESS with an audit entry's falsifier",
+     "class": "within",
+     "why": "The request and spec set no reader model; the pilot's readers ran on sonnet. A knob, not a narrowing of the quiz."
+    },
+    {
+     "id": "T18-writer-grader-session-model",
+     "summary": "Writer and grader pin no model or effort and join SESSION_TIER",
+     "class": "within",
+     "why": "Follows the GM's 2026-11-24 ruling (451 T216) that judging inherits the session's model; matches what the pilot ran."
+    },
+    {
+     "id": "T18-tools",
+     "summary": "Reader and grader get Read and Write only; writer keeps Read, Grep, Glob, Bash, Write",
+     "class": "within",
+     "why": "Removing search tools from the blind reader strengthens FR-028's 'blind reader'; the writer keeps what D14/D15 need it to do (read source, make plan-section). No requested capability is removed."
+    },
+    {
+     "id": "T18-role-word",
+     "summary": "Dispatch line keeps the role word beside the type because AGENTS= keys on the role",
+     "class": "within",
+     "why": "Preserves D15's AGENTS= recording of named roles."
+    },
+    {
+     "id": "T18-tests-audit",
+     "summary": "New test decision_quiz/tests/agents.rs holds each role to its type and each file to its tools, omitClaudeMd and tier; agent_models TIERS/SESSION_TIER updated, frontmatter made pub(crate); audit entry decision-quiz-agents.md",
+     "class": "within",
+     "why": "Enforcement of the typed dispatch the task asks for and of the existing agent_models rules; verification of what was asked, not new behavior."
+    },
+    {
+     "id": "T18-dispatch-list-left",
+     "summary": "Found and left: the three types are not added to the coordinating session's standing dispatch list; the GM is asked (483#6)",
+     "class": "within",
+     "why": "Not a defect (a defined type dispatches without the list) and the list is the GM's to extend; leaving it with his question asked narrows nothing he asked for."
+    },
+    {
+     "id": "T18-done-by-tests",
+     "summary": "Done is measured by checks crate tests and builder-checks; no typed dispatch tried live",
+     "class": "within",
+     "why": "An exit choice for this task; the quiz runs FR-028/FR-030/FR-035 require are still owed by their own tasks, which will dispatch these types."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4827,6 +4891,18 @@
    "sha256": "e0308bc95226f460c84c9c170e42fc031f62e79f53a1313085734da033dcdcff",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (filed by 483 T16's build half, 2026-12-11: the quiz's writer, readers and grader dispatched as general-purpose agents, the root CLAUDE.md loaded and every tool given, a blind reader's blindness resting on its bundle's words alone)": {
+   "sha256": "edca2dbde25ce15e3dbc6dfcdee65bad5cef07d05e60bba50e646cd4325d778e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "4d3b33e607790b7c9c905089d9761ef23ea50455ee50315cb1b3b95312c28228",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   }
  }

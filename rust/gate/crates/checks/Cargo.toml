@@ -12,6 +12,7 @@ reads = ["."]
 # - 75 of 407 tests, 5.4 s of 29.3 s run one at a time (2026-12-08). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
 # outside them is refused by `make rust-test` until it is named here.
 readers = [
+  "checks::decision_quiz::tests::agents::",
   "checks::documents::",
   "checks::guard_deps::feature_sets::",
   "checks::tests::a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes",

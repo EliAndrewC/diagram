@@ -9,7 +9,8 @@
 //! the quiz would measure history.md against itself; blind readers answer them from the ident's directory alone (the directory
 //! whole, a control without history.md, and on the pilot alone a control with the full source), each answering or saying it cannot
 //! tell; a separate grader scores each answer right, cannot tell or confidently wrong. The agents are the session's dispatches, as
-//! any check bundle's are: this tool writes each one's bundle, takes in what it wrote and records the run.
+//! any check bundle's are: this tool writes each one's bundle, names the defined type it is dispatched as ([`WRITER`], [`READER`],
+//! [`GRADER`], 483 T18), takes in what it wrote and records the run.
 //!
 //! RENAMED BY 483 T30, the GM, 2026-12-12: "the goal is to have a quiz which determines whether or not our process decision conveys
 //! enough information about the process decision and its associated rules to not be misunderstood". The history quiz became the
@@ -56,6 +57,24 @@ use runs::owed;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 
+/// The defined agent types the quiz's roles are dispatched as (483 T18), each a file of `.claude/agents/` with its tools and model:
+/// the question-writer and the grader judge, on the session's model (`documents/agent_models.rs`' `SESSION_TIER`); every reader
+/// reads, on sonnet, with Read and Write alone so a blind reader cannot search the repository for its key. WHY typed: dispatched as
+/// `general-purpose`, each carried the root CLAUDE.md and every tool, and its model was the dispatcher's call each time.
+pub const WRITER: &str = "decision-quiz-writer";
+/// The readers' type: the reader, the no-history control and the pilot's full-source control.
+pub const READER: &str = "decision-quiz-reader";
+/// The grader's type.
+pub const GRADER: &str = "decision-quiz-grader";
+
+/// A dispatch line's ask: the role, the type it is dispatched as, and its bundle.
+fn dispatch(role: &str, kind: &str, bundle: &Path) -> String {
+    format!(
+        "dispatch the {role}, a `{kind}` agent, on {}",
+        bundle.display()
+    )
+}
+
 /// The pilot, the one ident whose quiz has the full-source control (spec FR-028: "on the pilot alone", for the GM's cost concern).
 pub const PILOT: &str = "COORDINATOR_ONLY_ORCHESTRATES";
 
@@ -80,6 +99,14 @@ impl Reader {
             Self::Blind => "reader",
             Self::NoHistory => "no-history",
             Self::FullSource => "full-source",
+        }
+    }
+
+    /// The defined agent type its bundle is dispatched to: one for every reader, its bundle saying what it may read.
+    #[must_use]
+    pub fn agent(self) -> &'static str {
+        match self {
+            Self::Blind | Self::NoHistory | Self::FullSource => READER,
         }
     }
 
@@ -204,8 +231,8 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
             }
             let bundle = bundles::writer(root, ident, &s.out, pilot, None)?;
             return Ok(format!(
-                "decision-quiz: {ident} has no questions - dispatch the question-writer on {}; then make decision-quiz IDENT={ident} again\n",
-                bundle.display()
+                "decision-quiz: {ident} has no questions - {}; then make decision-quiz IDENT={ident} again\n",
+                dispatch("question-writer", WRITER, &bundle)
             ));
         };
         intake::check(&text, pilot, ident, &citing).map_err(|p| {
@@ -303,9 +330,8 @@ fn start(
         let bundle = bundles::reader(ident, dir, &s.out, reader, questions, &sources)?;
         let _ = writeln!(
             said,
-            "decision-quiz: dispatch the {} on {}",
-            reader.word(),
-            bundle.display()
+            "decision-quiz: {}",
+            dispatch(reader.word(), reader.agent(), &bundle)
         );
     }
     let _ = writeln!(
@@ -387,9 +413,8 @@ fn go_on(
             bundle = bundles::reader(ident, &dir, &s.out, *reader, questions, &sources)?;
         }
         owed.push(format!(
-            "decision-quiz: dispatch the {} on {}\n",
-            reader.word(),
-            bundle.display()
+            "decision-quiz: {}\n",
+            dispatch(reader.word(), reader.agent(), &bundle)
         ));
     }
     let closing = s.agents.is_some();
@@ -409,7 +434,11 @@ fn go_on(
                 ));
             }
             let bundle = bundles::grader(ident, stored, run_dir, &s.out, &readers)?;
-            return Ok(said + &format!("decision-quiz: dispatch the grader on {}; then make decision-quiz IDENT={ident} again\n", bundle.display()));
+            return Ok(said
+                + &format!(
+                    "decision-quiz: {}; then make decision-quiz IDENT={ident} again\n",
+                    dispatch("grader", GRADER, &bundle)
+                ));
         };
         form::grades(&text, questions, &readers).map_err(|p| {
             problems(

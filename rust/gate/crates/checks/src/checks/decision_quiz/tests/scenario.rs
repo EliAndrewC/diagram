@@ -105,7 +105,11 @@ fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
     put(&quiz, "2026-12-11T10-00-00Z/summary.md", "closed\n");
     let s = "2026-12-12T10-00-00Z";
     let said = step(&at(&root, "SOME_RULE", &out, s, None)).unwrap();
-    assert!(said.contains("short of scenario questions"), "{said}");
+    let typed = said.contains("dispatch the question-writer, a `decision-quiz-writer` agent, on");
+    assert!(
+        said.contains("short of scenario questions") && typed,
+        "{said}"
+    );
     let bundle = std::fs::read_to_string(out.join("writer/bundle.md")).unwrap();
     assert!(
         bundle.contains("0 scenario and 2 history")
