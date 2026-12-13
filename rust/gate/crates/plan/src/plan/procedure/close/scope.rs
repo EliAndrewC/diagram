@@ -108,7 +108,7 @@ fn files_of(diff: &str) -> Vec<Touched> {
 pub(super) fn out_of_scope(
     diff: &str,
     scope: &Scope,
-    text_of: impl Fn(&str) -> Option<String>,
+    text_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
     let mut why = Vec::new();
     for f in files_of(diff) {
@@ -196,7 +196,7 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
             ));
             continue;
         };
-        why.extend(out_of_scope(&diff, &scope, |p| {
+        why.extend(out_of_scope(&diff, &scope, &|p| {
             git(root, &["show", &format!("{c}:{p}")])
         }));
     }

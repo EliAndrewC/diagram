@@ -369,7 +369,7 @@ pub fn sweep(
 /// lane serves hand-ins (`origin` or `staged`, as the hand-in's start asks; at `clone` the coordinator lands by hand), starts the
 /// runner as a hand-in does, its line after the verb's; any other verb or case is `done` unchanged, and the start's failure (a
 /// hold, a build) is said without changing the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here: it is `l7r-gate
-/// land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: POOL_TREES_KEPT_BUSY
+/// land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
 #[must_use]
 pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply {
     if verb != "pool-run" || done.code != 0 {

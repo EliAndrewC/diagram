@@ -194,9 +194,18 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
             &format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
         );
     };
-    let never = |_: &Path, _: &[&str]| -> (i32, String) { panic!("the gate was asked") };
+    let asks = std::cell::Cell::new(0);
+    let never = |_: &Path, _: &[&str]| {
+        asks.set(asks.get() + 1);
+        (0, String::new())
+    };
     tagged("conv");
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
+    // the one ask is this line's own: the stop above never asked the gate
+    assert_eq!(
+        (never(Path::new("/"), &[]), asks.get()),
+        ((0, String::new()), 1)
+    );
     for name in ["keep", "research", "bad"] {
         tagged(name);
         let held = matches!(w.judged(&w.input("done"), 1, NOT_DECIDED), Said::Held(..));

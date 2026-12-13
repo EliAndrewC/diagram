@@ -1,6 +1,8 @@
 //! 485 T04 (plan D6): the close-out holds the task's hand-in diff to the opening check's scope - the ident's directory and the
 //! make targets' records by path, any other file only where declared or citing and changing comment lines alone.
 
+use std::fmt::Write as _;
+
 use super::super::super::super::tests::{feature_at, git, repo};
 use super::{cites, opener, out_of_scope, refusals, Scope};
 
@@ -8,10 +10,10 @@ use super::{cites, opener, out_of_scope, refusals, Scope};
 fn section(path: &str, added: &[&str], removed: &[&str]) -> String {
     let mut s = format!("diff --git a/{path} b/{path}\nindex 1..2 100644\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n");
     for r in removed {
-        s.push_str(&format!("-{r}\n"));
+        writeln!(s, "-{r}").unwrap();
     }
     for a in added {
-        s.push_str(&format!("+{a}\n"));
+        writeln!(s, "+{a}").unwrap();
     }
     s
 }
@@ -25,7 +27,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
         declared: &declared,
     };
     let citing = |p: &str| (p != "gone.rs").then(|| format!("// PROCESS: `X_Y` - {p}\n"));
-    let check = |diff: &str| out_of_scope(diff, &scope, citing);
+    let check = |diff: &str| out_of_scope(diff, &scope, &citing);
     // in scope by path: the ident's directory and every record a make target writes, whatever they change
     let by_path = [
         "docs/process/X_Y/why.md",
@@ -79,7 +81,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
             feature: "485-f",
             declared: &[],
         };
-        let got = out_of_scope(&section(path, &["// c"], &[]), &scope, |p| {
+        let got = out_of_scope(&section(path, &["// c"], &[]), &scope, &|p| {
             (p == "x").then(String::new)
         });
         let ok =

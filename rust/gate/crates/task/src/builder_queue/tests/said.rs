@@ -166,19 +166,19 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
-    let line = format!(
+    let wanted = format!(
         "  passed over: 9001 T02 - {}",
         l7r_shared::builder_queue::policy::run::RUNNER_TAKES
     );
     assert!(
-        said.contains(&line) && !said.contains("T=T02 F=9001"),
+        said.contains(&wanted) && !said.contains("T=T02 F=9001"),
         "{said}"
     );
     assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(
-        said.contains("T=T02 F=9001") && !said.contains(&line),
+        said.contains("T=T02 F=9001") && !said.contains(&wanted),
         "{said}"
     );
 }

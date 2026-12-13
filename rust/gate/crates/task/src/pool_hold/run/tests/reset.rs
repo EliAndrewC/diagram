@@ -31,6 +31,14 @@ fn a_re_set_keeps_joined_and_in_flight_names_and_drops_ticked_ones() {
     assert_eq!(run(&root, &words("9001 T02:2", "1"), "u").code, 0);
     // 9001 T30 joins from 9001 T02's builder's tree, its line in that tree alone
     pool_hold::hold_filed_by(&common, "9001 T30", "t", (&["9001 T02".to_owned()], None)).unwrap();
+    // 9001 T31 joins too, filed with its kind
+    pool_hold::hold_filed_by(
+        &common,
+        "9001 T31",
+        "t",
+        (&["9001 T02".to_owned()], Some("local")),
+    )
+    .unwrap();
     // 9001 T40 is in flight: a builder's tree holds it, its line not on any branch yet
     let b1 = builder_pool::Tree {
         tree: root.join("../b1"),
@@ -49,20 +57,25 @@ fn a_re_set_keeps_joined_and_in_flight_names_and_drops_ticked_ones() {
     );
     assert_eq!(
         pool_hold::run::read(&common).unwrap().tasks,
-        ["9001 T02", "9001 T30"]
+        ["9001 T02", "9001 T30", "9001 T31"]
     );
     // the re-set: the joined follow-up and the task in flight kept, the ticked task dropped and its repair listed in its place
     repair_of_t09(&common);
     let set = run(
         &root,
-        &words("9001 T02 9001 T30 9001 T09 9001 T40", "1"),
+        &words("9001 T02 9001 T30 9001 T31 9001 T09 9001 T40", "1"),
         "u",
     );
     assert_eq!(set.code, 0, "{}{}", set.stdout, set.stderr);
     let r = pool_hold::run::read(&common).unwrap();
-    assert_eq!(r.tasks, ["9001 T02", "9001 T30", "r7", "9001 T40"]);
+    assert_eq!(
+        r.tasks,
+        ["9001 T02", "9001 T30", "9001 T31", "r7", "9001 T40"]
+    );
     // the follow-up is still a joined one, its depth its parent's less one, counted against the cap as before
-    assert_eq!(r.joined, ["9001 T30"]);
+    assert_eq!(r.joined, ["9001 T30", "9001 T31"]);
+    // the follow-up joined with its kind keeps it through the re-set, its line in no tasks.md yet
+    assert_eq!(r.kind.get("9001 T31").map(String::as_str), Some("local"));
     assert_eq!(r.depth["9001 T30"], 1);
     assert!(
         set.stdout
@@ -72,7 +85,7 @@ fn a_re_set_keeps_joined_and_in_flight_names_and_drops_ticked_ones() {
     );
     assert!(
         set.stdout
-            .contains("pool-run: 9001 T30, 9001 T40 kept with no open box read yet"),
+            .contains("pool-run: 9001 T30, 9001 T31, 9001 T40 kept with no open box read yet"),
         "{}",
         set.stdout
     );

@@ -103,13 +103,6 @@ fn walk_as<R>(
     let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
-    // GUARD_EDIT_OK: feature 470 T160 - the quiet exits said as a walk's verdict
-    let quiet = || Walk {
-        verdict: Verdict::Quiet,
-        passed: Vec::new(),
-        refused: None,
-        run_done: None,
-    };
     let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {
         return quiet();
     };
@@ -164,6 +157,18 @@ fn walk_as<R>(
         verdict: Verdict::Idle(i),
         passed: s.passed,
         refused: s.refused,
+        run_done: None,
+    }
+}
+
+// GUARD_EDIT_OK: feature 470 T160 - the quiet exits said as a walk's verdict; lane-437 fix-up r483: out of the generic walk, whose
+// closure each caller's instantiation owned, so the runner's walk left it unreached
+/// The walk's quiet verdict: nothing to hand out, nothing passed or refused.
+fn quiet<R>() -> Walk<R> {
+    Walk {
+        verdict: Verdict::Quiet,
+        passed: Vec::new(),
+        refused: None,
         run_done: None,
     }
 }
