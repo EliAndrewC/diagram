@@ -86,6 +86,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T486 [kind: mechanism/tooling] make lane-wait wakes the coordinator only for what it owes: a repair or arbiter trigger the runner does not take, a runner stopped on an error, a tick a promotion could not make, a builder report with a real FOR THE SESSION item, and once each when the run list is wholly on develop and on main (the GM's RN-191) - no line for a run-list builder ending with nothing owed or a blank FOR THE SESSION, a refused run-list brief, a batch landed, a promotion, or a stall alarm while something alive is working it (a running check, a held repair); measure wakes per landed task before and after (T459) - 2026-12-13: roughly a third of tonight's lane-wait wakes owed the session anything
       research: rendering
+- [ ] T487 [kind: mechanism/tooling] a repair builder that ends without handing in or reporting leaves its tree held and its repair 'in flight' (r497, 477 T440, b4: builder gone by ~14:15Z, builder-status 'nothing live', 2 staged files idle), and the correctness tier's snapshot, cut short behind that repair, freezes promotion with nothing working it (19 commits queued, 45+ min) - the runner or the watchdog sees a held repair tree with no live builder past a ceiling and re-dispatches it (the runner's own, per T482) or wakes the session once, naming it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
