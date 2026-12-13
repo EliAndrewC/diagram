@@ -1,5 +1,7 @@
 //! What `make decide` refuses before a plan section reaches its review (feature 385 T84 and T86; feature 449 T066, from `plan_lint.py`).
 //! The evening of 2026-10-18 sent 42 plan reviews, and four came back unreviewable for what a script can see first.
+//!
+//! PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
 use std::fmt::Write as _;
 use std::path::Path;

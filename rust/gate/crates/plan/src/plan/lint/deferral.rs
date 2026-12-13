@@ -5,6 +5,8 @@
 //! An item passes untouched when it says it is fixed in the task (`fixed here`, `fixed in this task`, `before its tick`, `before T<own>
 //! lands`) or that it is no defect (`not a defect`, `no wrong outcome`: constitution XIV), and the whole answer when it opens with
 //! `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts.
+//!
+//! PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
 use std::collections::BTreeSet;
 use std::path::Path;

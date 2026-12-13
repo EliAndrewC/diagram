@@ -17,6 +17,8 @@
 //!
 //! THE EXITS: [`TOKEN`] with a reason in the final message (no other: a builder whose next step needs only the run's end waits for
 //! it in the foreground), recorded; past the context cap, recorded (its calls but the handoff are refused, so it cannot wait).
+//!
+//! PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

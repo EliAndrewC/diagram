@@ -1,0 +1,7 @@
+{
+  "label": "CONVENTION",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a hold that misfires, or STOP_OK or BACKGROUND_STOP_OK taken on most of a week's holds, as make guard-log GUARD=builder-stop-hooks shows"}],
+  "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/builder_stop_hooks.rs and builder_stop_hooks/background.rs cite it: a dispatched builder's SubagentStop held while its task is not ready to land or its own background shell runs"}],
+  "self_assessment": {"none": "no self-assessment checklist yet; its guard's firings are recorded by FR-013's route (481 plan D21)"}
+}

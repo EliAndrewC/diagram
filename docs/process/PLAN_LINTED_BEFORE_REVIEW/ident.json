@@ -1,0 +1,7 @@
+{
+  "label": "CONVENTION",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a plan review round spent on a finding the lint could have made, or DEFER_FORM_OK taken as routine, as make guard-log GUARD=plan-gate shows"}],
+  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/plan/src/plan/lint.rs and lint/deferral.rs cite it: make decide and make plan-delta refuse a plan section's mechanical findings before its review"}],
+  "self_assessment": {"none": "no self-assessment checklist yet; its escapes and refusals are recorded by FR-013's route (481 plan D21)"}
+}

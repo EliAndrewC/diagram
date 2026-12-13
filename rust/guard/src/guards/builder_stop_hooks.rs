@@ -24,6 +24,8 @@
 //!
 //! FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
 //! runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
+//!
+//! PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;

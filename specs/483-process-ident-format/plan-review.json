@@ -4607,6 +4607,64 @@
      "why": "Puts the fix ahead of the trial the GM asked to judge by one quiz (2026-12-12). The byte-equality check confirms the copy is faithful, which is an integrity check rather than an exactness standard on a port."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T42 (the builder-stop hold, make decide's lint and its deferral form cite no process ident; 483 T40 and T45 ruled them out of PLAN_REVIEWED_BEFORE_TICK, other_holds)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-own-idents",
+     "summary": "Two new idents (BUILDER_STOPS_READY_TO_LAND, PLAN_LINTED_BEFORE_REVIEW) rather than homes in existing idents (LIVE_RUN_NOT_ABANDONED, BUILDER_PRE_REVIEW, SPEC_LINTED_BEFORE_REVIEW)",
+     "class": "within",
+     "why": "T42's line offers exactly this choice ('give each its own ident or home'); choosing own idents, with each history entry saying why not the neighbor, narrows nothing the GM asked."
+    },
+    {
+     "id": "T42-grouping",
+     "summary": "The not-ready hold and the background hold share one ident; the lint and its deferral form share one ident",
+     "class": "within",
+     "why": "Every named check still cites a process decision; how they are grouped is a design choice inside 'its own ident or home', and nothing is left uncited."
+    },
+    {
+     "id": "T42-lint-included",
+     "summary": "make decide's lint itself (385 T84, T86) is given an ident alongside the deferral form; T42's line in tasks.md names only the deferral form, and the plan rests the lint's inclusion on a folded line the bundle does not carry",
+     "class": "within",
+     "why": "Widens rather than narrows: the lint is the check the deferral form is one finding of, the change is a citation comment with no behavior, and it serves the same end as the line (each check cites its rule, 483#0/#2). No narrowing, so no ruling; the folded line itself was not available to this review."
+    },
+    {
+     "id": "T42-old-layout-now",
+     "summary": "The idents are written now in the old layout (decision.md, ident.json, history.md), to be converted at the roll-out, rather than created at the roll-out or in the new layout",
+     "class": "within",
+     "why": "The GM's 2026-12-12 direction is no roll-out yet and conversions one at a time through the trial; FR-001 bars restyling another ident's directory before then, and a new-layout ident written outside the trial would be exactly that. Old layout is how every unconverted ident stands (FR-009 accepts both); the request says nothing about newly created idents' layout. Homing them earlier than 'at the roll-out' drops nothing asked, and creating new directories restyles no existing one."
+    },
+    {
+     "id": "T42-labels",
+     "summary": "Labels CONVENTION, no values, event triggers, self-assessment none, as the old-layout siblings carry them",
+     "class": "within",
+     "why": "Matches the old-layout siblings. The GM's 2026-12-09 note that every ident should be measurable is carried by the accepted spec as a new-layout requirement (FR-016, FR-018 refuse a 'none' self-assessment in the new layout), applied when an ident is converted; two old-layout idents with 'none' until the roll-out converts them leave that requirement where the spec put it, not narrowed."
+    },
+    {
+     "id": "T42-neighbor-untouched",
+     "summary": "PLAN_REVIEWED_BEFORE_TICK's card and history are left as they stand (its T40 entry already names T42; 481 T16's verbatim rows stay)",
+     "class": "within",
+     "why": "Leaving an already-correct pointer and verbatim moved rows in place narrows nothing; no defect is left."
+    },
+    {
+     "id": "T42-no-behavior",
+     "summary": "Code change is one //! PROCESS: comment line in each of four files; no gate or guard behavior changes; not treated as a defect fix",
+     "class": "within",
+     "why": "The task is to give the checks a cited rule; a citation-only change is the whole of it."
+    },
+    {
+     "id": "T42-order-exits",
+     "summary": "Ordered after T40/T45 and before the roll-out; green exit is check process-idents green plus CLEAR plan review; red exit recorded and ruled via make arbiter-ask; budget one landing",
+     "class": "within",
+     "why": "Procedure inside the task; consistent with the GM's sequencing of the roll-out."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5104,6 +5162,18 @@
   },
   "### T41 Approach (checklist part A)": {
    "sha256": "e2686229692db4916f8d43f1d6001b15c1e2f5ec308d257c68ec7ef32ea85069",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (the builder-stop hold, make decide's lint and its deferral form cite no process ident; 483 T40 and T45 ruled them out of PLAN_REVIEWED_BEFORE_TICK, other_holds)": {
+   "sha256": "1bf3b68b08b22ccd04741a78a0eb325cffb1faf9e5b8b20a745f7e33adc2227f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "eadc0b70e70aa7a9e83816e65e3412b120ecd253696c9d548c3b53cd9e804c18",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
