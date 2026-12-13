@@ -3842,7 +3842,7 @@
    "declared": "spec-fidelity"
   },
   "### T461 (2026-12-13: the Stop's \"A MAKE RUN THIS SESSION STARTED IS STILL RUNNING\" named the lane runner's own `make builder-brief` as the coordinator's, pids 3825500 and 3441702)": {
-   "sha256": "e278df349d4baf9332400f951e8b9c11cf3ea43122e509ace5be32131898408d",
+   "sha256": "fe6f384a9a1bce555c3d6e1226f299fe30ae0c54b4e01fd03c508d17d9799751",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14006,6 +14006,69 @@
      "summary": "Revert of T453 named as the last resort and refused, since the clash would survive the revert.",
      "class": "within",
      "why": "Avoids undoing requested, working behavior (constitution XIII, no known regressions); no narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T461 (2026-12-13: the Stop's \"A MAKE RUN THIS SESSION STARTED IS STILL RUNNING\" named the lane runner's own `make builder-brief` as the coordinator's, pids 3825500 and 3441702)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T461-a",
+     "summary": "judge_runs_by sets aside a root make whose ancestry, read up to its nearest harness, holds a lane runner (l7r-gate lane --work ...)",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; it is the task line's own fix (count only make runs whose ancestry is the session's, not the runner's)."
+    },
+    {
+     "id": "T461-b",
+     "summary": "a harness nearer than the runner (a headless builder the runner started) still holds its own runs, judged as before",
+     "class": "within",
+     "why": "Unchanged; keeps the guard's existing reach for builder sessions, narrows nothing the GM asked for."
+    },
+    {
+     "id": "T461-c",
+     "summary": "a session's own detached make (no runner above it) is still refused; not every harness-less make is set aside",
+     "class": "within",
+     "why": "Unchanged; preserves the guard's purpose (feature 246's detached run) and fixes only the misattribution the task names."
+    },
+    {
+     "id": "T461-d",
+     "summary": "builder_pool_hooks::runner::is_runner reused as the one matcher of the runner, made pub(crate)",
+     "class": "within",
+     "why": "Unchanged; an implementation choice inside the task."
+    },
+    {
+     "id": "T461-e",
+     "summary": "red-first: two new tests fail on the old code and pass on the fix",
+     "class": "within",
+     "why": "Unchanged; enforcement of the fix the task asks for."
+    },
+    {
+     "id": "T461-r495-1",
+     "summary": "Repair r495: the five rust/guard files re-applied byte-identical to develop after the eject's revert took them out of staging",
+     "class": "within",
+     "why": "Restores the already-judged fix unchanged; no new behavior and nothing narrowed."
+    },
+    {
+     "id": "T461-r495-2",
+     "summary": "the duplicate unfilled make task-add stub (28 lines) removed from plan.md; stale plan-part split resolved to staging's side",
+     "class": "within",
+     "why": "Housekeeping that removes a duplicate heading the tick refused on; it changes no requirement or task scope."
+    },
+    {
+     "id": "T461-r495-3",
+     "summary": "no red-first for the repair since no code changed; first tier is make builder-checks CRATE=rust/guard plus make guard-messages SUITE=finished-run-hooks",
+     "class": "within",
+     "why": "The code is byte-identical to the version whose red-first was already recorded; the checks still run, so nothing the request or task asks is skipped."
+    },
+    {
+     "id": "T461-r495-4",
+     "summary": "the failure class (a stub beside a landed section, read twice) is left to 477 T479 and T465, not filed again",
+     "class": "within",
+     "why": "Declining a duplicate filing of a class already filed in this feature narrows nothing; the work is held by those tasks."
     }
    ]
   }

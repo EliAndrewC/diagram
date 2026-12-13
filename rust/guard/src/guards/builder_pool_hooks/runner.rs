@@ -29,7 +29,7 @@ Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 type Live = (String, String, String);
 
 /// Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
-fn is_runner(argv: &[&str]) -> bool {
+pub(crate) fn is_runner(argv: &[&str]) -> bool {
     matches!(argv, [exe, "lane", "--work", ..] if exe.rsplit('/').next() == Some("l7r-gate"))
 }
 

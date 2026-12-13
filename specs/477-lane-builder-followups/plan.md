@@ -58,6 +58,15 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
   (feature 246). Red first, measured 2026-12-13 (`make rust-test` ONLY the new tests, its result line): 0 passed, 2 failed on the old code (`a_make_the_lane_runner_started_is_not_the_session_s`, the Stop
   refused; `a_harness_under_the_runner_still_holds_its_own_run`, the runner's `make x` counted a root); both pass on the fix, the
   two guards' 46 module tests green, measured 2026-12-13 (`make rust-test CRATE=rust/guard ONLY=...`, its summary line).
+- **Repair r495** (lane-446's eject of bb2a4d8a0c, refusal): the gate's tick refused T461 because the plan held, beside this
+  filled section, a second `### T461` heading that was the unfilled `make task-add` stub (`.git/l7r-lane/attempts/lane-446-3.log`),
+  and the eject's revert 63905205c0 took the code and the tick out of staging with it, while develop still has both (8ebde2da3a).
+  The repair: the five `rust/guard` files re-applied unchanged (byte-identical to develop), the duplicate stub's 28 lines removed from plan.md, measured 2026-12-13 (`git diff develop`
+  over the five empty; `git diff --cached --stat` on plan.md), and the stale plan-part split the commit carried
+  (`plan/54-t460-to-t462.md`, `plan/55-t464-to-t465.md`, `plan-review.json`) resolved to staging's side. No code changed, so no
+  red-first: the first tier is `make builder-checks CRATE=rust/guard` with 1,080 passed and 0 failed, and `make guard-messages
+  SUITE=finished-run-hooks` green with 9 wordings, both measured 2026-12-13. The class (a stub beside a landed section, read
+  twice) is 477 T479's and T465's, not filed again.
 
 ### T461 Approach (checklist part A)
 
@@ -85,34 +94,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Performance work?** no
 
 **Decided by a measurement?** no
-
-### T461 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T461 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 ### T440 (2026-12-12, twice: `make wait-for COND="ref:refs/heads/develop <commit>"` answered "is no condition" while its own usage names `ref:<ref> <commit>`)
 

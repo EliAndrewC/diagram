@@ -188,7 +188,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(text.to_owned())]
 }
 
-mod runner;
+// `pub(crate)`: `finished_run_hooks` reads a lane runner by its `is_runner` (477 T461)
+pub(crate) mod runner;
 
 #[cfg(test)]
 mod tests;
