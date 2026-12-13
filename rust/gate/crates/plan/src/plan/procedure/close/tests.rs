@@ -53,7 +53,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     // no hand-in yet: the diff cannot be read
     let said = close(&format, &quiz, &triage);
     assert!(
-        said.code == 1 && said.stdout.contains("no hand-in ref stands for 375-T06"),
+        said.code == 1 && said.stdout.contains("no commit carries 375-T06"),
         "{}",
         said.stdout
     );
@@ -170,6 +170,25 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         &put("tt/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
     )
     .is_empty());
+    // 485 T21: a triage names every claim it read `cited`, its never-judged ones too (owed process-drift, no triage): the ident's
+    // there and owed it no triage, its NONE or another ident's reply stands
+    std::fs::create_dir_all(root.join("tz")).unwrap();
+    put(
+        "tz/triage.json",
+        r#"{"units": {}, "checked": [], "cited": ["a.rs::f#X_Y"]}"#,
+    );
+    assert!(refused(&good_f, &good_q, &put("tz/reply.md", "NONE\n")).is_empty());
+    std::fs::create_dir_all(root.join("ty")).unwrap();
+    put(
+        "ty/triage.json",
+        r#"{"units": {"a.rs::f#X_YZ": {}}, "checked": [], "cited": ["a.rs::f#X_Y", "a.rs::f#X_YZ"]}"#,
+    );
+    assert!(refused(
+        &good_f,
+        &good_q,
+        &put("ty/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
+    )
+    .is_empty());
     for (f, q, t, why) in [
         (
             "none",
@@ -200,6 +219,12 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         (
             &good_f,
             &good_q,
+            "tw/reply.md",
+            "TRIAGE=tw/reply.md names no claim of X_Y",
+        ),
+        (
+            &good_f,
+            &good_q,
             "tn",
             "TRIAGE=tn is NONE, but no triage.json",
         ),
@@ -225,6 +250,13 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         std::fs::create_dir_all(root.join("tc")).unwrap();
         put("tc/triage.json", r#"{"units": {"a.rs::f#X_YZ": {}}}"#);
         put("tc/reply.md", "NONE\n");
+        // the ident owed a triage and the reply names none of its claims: cited does not clear it
+        std::fs::create_dir_all(root.join("tw")).unwrap();
+        put(
+            "tw/triage.json",
+            r#"{"units": {"a.rs::f#X_Y": {}}, "cited": ["a.rs::f#X_Y"]}"#,
+        );
+        put("tw/reply.md", "TOUCHES a.rs::f#X_YZ - another\n");
         let got = refused(f, q, t);
         assert!(got.len() == 1 && got[0].starts_with(why), "{why}: {got:?}");
     }

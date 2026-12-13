@@ -389,6 +389,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T21 (483 T59, 2026-12-13: make procedure-close still could not close GATE_PREFLIGHT_FIRST's conversion - T20's NONE triage.json read `{\"units\": {}, \"checked\": []}`, every process claim never judged and so owed process-drift, not a triage; and the hand-in ref 7237f27e26 stood on was settled away by the carry)": {
+   "sha256": "413681f1b502ddc12e101a599de0ee550a865b5a5c77a22a9163fa783ab234a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "0cfd05fca78a29750a7ebb67c5ac6b412d980c2242932cf4918bb403a7563fa9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2232,6 +2244,53 @@
      "summary": "The message says 'a procedure' without its name, to avoid a new reader in the plan crate's public surface.",
      "class": "within",
      "why": "Wording of a message; nothing asked of it is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T21 (483 T59, 2026-12-13: make procedure-close still could not close GATE_PREFLIGHT_FIRST's conversion - T20's NONE triage.json read `{\"units\": {}, \"checked\": []}`, every process claim never judged and so owed process-drift, not a triage; and the hand-in ref 7237f27e26 stood on was settled away by the carry)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-1a cited key",
+     "summary": "Every triage.json the process triage writes adds a key `cited` beside `units` and `checked`, naming every claim the triage read, never-judged ones included; `units` (read by make claims-triaged) untouched.",
+     "class": "within",
+     "why": "Carries D6's 'TRIAGE names the ident's process claims' for the case the empty triage could not show; adds a record, changes no existing reader. Task line item (1)."
+    },
+    {
+     "id": "T21-1b triage_refusal accepts an owed-no-triage reply",
+     "summary": "A reply (NONE or another ident's) stands where `cited` names a claim of the ident and no `units` key names one; an ident owed a triage still needs its TOUCHES line or NONE beside its units.",
+     "class": "within",
+     "why": "D6 asks that TRIAGE name the ident's process claims; `cited` now does, and a claim never judged is owed process-drift, not a triage, so no triage is being waived. An ident actually owed a triage is held exactly as before; no escape is added."
+    },
+    {
+     "id": "T21-2a commits by subject on --all",
+     "summary": "The close-out's scope reads the task's hand-in refs AND every non-merge commit on any ref whose subject opens `<number> <task>` not followed by a letter or digit, each once; a failed read is said, never read as none (462 T650).",
+     "class": "within",
+     "why": "Task line item (2): read the diff from the commits that carry the task once the hand-in ref is carried away. Reading more commits than the landed/staged ones makes D6's 'task's diff holds to D4's scope' check see more, not less; the word-boundary rule keeps T590 out."
+    },
+    {
+     "id": "T21-2b queue.txt by path",
+     "summary": "The feature's queue.txt, written by the task's own `make queue-add` commit, is in the close-out's scope by path as a make target's write.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It adds a path to D6's enumerated make-target records, so it is a carve-out from the scope check and is ruled. Legitimate: D4's own words already put 'the other make targets that write records' outside the builder's edits, and D6 tells a make target's write from a hand edit by path alone as the accepted first cut. Purpose test: the scope check exists so a conversion does not reach past one decision's directory and its citing comments (FR-006); a queue bookkeeping line reaches no code or document, and applying the list literally would refuse every conversion whose filing commit (now read by T21-2a) carries its queue line, defeating the close-out the GM asked for. One path, one class (a make target's record); no other file of specs/<feature>/ is admitted, and queue entry files= are still read from the tree."
+    },
+    {
+     "id": "T21-found-and-left PROCESS mid-line mention",
+     "summary": "A PROCESS: mention written mid-line in a comment (derived_quick.rs:67, Makefile:1546) is read as no process claim; not fixed here, filed as T22, to land before T06 (the next conversion trial).",
+     "class": "within",
+     "why": "Outside T21's task line (two close-out refusals); whether such a mention is a citation is an open ruling on cite.rs's forms, so it is not yet established as a defect, and it is ordered to land before the next trial rather than carried past it."
+    },
+    {
+     "id": "T21-checklist exits/budget/done",
+     "summary": "Green by make builder-checks on the claims and plan crates; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask; one landing; the 4 red cases green.",
+     "class": "within",
+     "why": "Ordinary exits and measures of the fix; decide nothing the request or spec left open."
     }
    ]
   }

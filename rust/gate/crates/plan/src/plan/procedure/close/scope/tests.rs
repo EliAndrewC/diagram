@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use super::super::super::super::tests::{feature_at, git, repo};
-use super::{cites, opener, out_of_scope, refusals, Scope};
+use super::{carries, cites, opener, out_of_scope, refusals, Scope};
 
 /// A `git diff -U0` section of `path` adding `added` and removing `removed`.
 fn section(path: &str, added: &[&str], removed: &[&str]) -> String {
@@ -160,7 +160,7 @@ fn the_hand_in_diff_read_from_its_refs() {
     std::fs::write(root.join("rust/d.rs"), "fn g() {}\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
-    assert!(refusals(&root, &dir, "T06", "X_Y")[0].starts_with("no hand-in ref stands for 375-T06"));
+    assert!(refusals(&root, &dir, "T06", "X_Y")[0].starts_with("no commit carries 375-T06"));
     std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
     std::fs::write(
         root.join("rust/c.rs"),
@@ -193,4 +193,63 @@ fn the_hand_in_diff_read_from_its_refs() {
     let bare = repo();
     std::fs::remove_dir_all(bare.join(".git")).unwrap();
     assert!(refusals(&bare, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
+}
+
+/// 485 T21: a carry settles the hand-in's ref away (483 T59, 7237f27e26), so the close-out reads the commits that carry the task -
+/// each whose subject opens `<number> <task>` - its queue entry's line (`make queue-add`'s write) in scope by path; another task's
+/// commit (`375 T060`) is not read.
+#[test]
+fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
+    std::fs::write(root.join("rust/c.rs"), "// PROCESS: `X_Y`\nfn f() {}\n").unwrap();
+    std::fs::write(root.join("rust/d.rs"), "fn g() {}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    let none = refusals(&root, &dir, "T06", "X_Y");
+    assert!(none[0].starts_with("no commit carries 375-T06"), "{none:?}");
+    std::fs::write(
+        dir.join(l7r_shared::builder_queue::FILE),
+        "T06 fix crates=- files=docs/process/X_Y\n",
+    )
+    .unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: queued with its scope"]);
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
+    std::fs::write(
+        root.join("rust/c.rs"),
+        "// PROCESS: `X_Y` - reworded\nfn f() {}\n",
+    )
+    .unwrap();
+    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    std::fs::write(root.join("rust/d.rs"), "fn g() { 1; }\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T060: another task's code"]);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    std::fs::write(root.join("rust/d.rs"), "fn g() { 2; }\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06 (fix round 1): code"]);
+    let got = refusals(&root, &dir, "T06", "X_Y");
+    let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
+    assert!(ok, "{got:?}");
+    // a ref git cannot resolve: the commits are not read, and that is said, never read as none
+    std::fs::write(
+        root.join(".git/refs/heads/broken"),
+        format!("{}\n", "1".repeat(40)),
+    )
+    .unwrap();
+    let got = refusals(&root, &dir, "T06", "X_Y");
+    let ok = got.len() == 1 && got[0].contains("git log --all failed");
+    assert!(ok, "{got:?}");
+}
+
+#[test]
+fn a_subject_carries_its_own_task_alone() {
+    assert!(carries("483 T59: converted", "483", "T59"));
+    assert!(carries("483 T59 (fix round 1): x", "483", "T59"));
+    assert!(carries("483 T59", "483", "T59"));
+    assert!(!carries("483 T590: x", "483", "T59"));
+    assert!(!carries("484 T59: x", "483", "T59"));
+    assert!(!carries("x 483 T59", "483", "T59"));
 }

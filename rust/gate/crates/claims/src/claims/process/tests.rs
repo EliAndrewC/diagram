@@ -519,7 +519,21 @@ fn a_triage_bundle_names_the_claims_owed_nothing_as_checked() {
     let data: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("triage.json")).unwrap()).unwrap();
     assert!(data["units"].get(more).is_some(), "{data}");
+    assert_eq!(data["checked"], serde_json::json!([WAIT, WAITS]));
+    assert_eq!(data["cited"], serde_json::json!([more, WAIT, WAITS]));
+}
+
+#[test]
+fn a_triage_owing_nothing_records_every_citation_it_read_even_those_never_judged() {
+    // 485 T21: where every claim is new (owed process-drift, no triage), the NONE's triage.json still names the claims it read,
+    // so make procedure-close finds the ident's citations there (483 T59's close-out: `{"units": {}, "checked": []}`).
+    let root = world("process-triage-cited");
+    let out = root.join("tr-cited");
+    let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "no process claim is owed a triage");
     let data: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("triage.json")).unwrap()).unwrap();
-    assert_eq!(data["checked"], serde_json::json!([WAIT, WAITS]));
+    assert_eq!(data["checked"], serde_json::json!([]));
+    assert_eq!(data["cited"], serde_json::json!([WAIT, WAITS]));
 }

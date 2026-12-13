@@ -1,10 +1,12 @@
 //! THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-//! hand-in commits - every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, each against its
-//! first parent - and refuses each touched file that is neither in scope by its path nor a comment-only change of a file the task
-//! may touch.
+//! commits - every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, and (485 T21: a carry
+//! settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
+//! `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
+//! path nor a comment-only change of a file the task may touch.
 //!
 //! IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
-//! conversion, which stand outside the builder's own edits - `make task-add`'s `specs/<feature>/tasks.md` line and its
+//! conversion, which stand outside the builder's own edits - `make queue-add`'s `specs/<feature>/queue.txt` entry (485 T21: the
+//! task's own commits carry its queuing, which declares the scope), `make task-add`'s `specs/<feature>/tasks.md` line and its
 //! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
 //! roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
 //! claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
@@ -35,6 +37,7 @@ impl Scope<'_> {
     /// opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
+            || path == format!("specs/{}/{}", self.feature, builder_queue::FILE)
             || l7r_shared::procedure::is_conversion_record(self.feature, path)
     }
 
@@ -147,7 +150,37 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
-/// The refusals of the task's hand-in diffs under `root`: `number-task` names its hand-in refs, `dir` its feature directory.
+/// Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>` and no digit or letter follows
+/// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`).
+pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
+    subject
+        .strip_prefix(&format!("{number} {task}"))
+        .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
+}
+
+/// The commits carrying `<number> <task>` under `root`: its hand-in refs' and every commit but a merge on any ref whose subject
+/// [`carries`] it, each once; the refusal where either read fails (462 T650's rule: never read as none).
+fn commits_of(root: &Path, number: &str, task: &str) -> Result<Vec<String>, String> {
+    let name = format!("{number}-{task}");
+    let refs =
+        task_refs::read(root).map_err(|e| format!("the task's diff could not be read: {e}"))?;
+    let log = git(root, &["log", "--all", "--no-merges", "-E", &format!("--grep=^{number} {task}([^0-9A-Za-z]|$)"), "--format=%H %s"])
+        .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {name} were not read (git log --all failed in {})", root.display()))?;
+    let mut commits: Vec<String> = refs
+        .into_iter()
+        .filter(|r| r.name == name)
+        .map(|r| r.commit)
+        .collect();
+    for l in log.lines() {
+        let (c, subject) = l.split_once(' ').unwrap_or((l, ""));
+        if carries(subject, number, task) && !commits.iter().any(|k| k == c) {
+            commits.push(c.to_owned());
+        }
+    }
+    Ok(commits)
+}
+
+/// The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory.
 pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<String> {
     let feature = dir
         .file_name()
@@ -155,16 +188,12 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
         .unwrap_or_default();
     let number = feature.split('-').next().unwrap_or_default();
     let name = format!("{number}-{task}");
-    let commits: Vec<String> = match task_refs::read(root) {
-        Ok(refs) => refs
-            .into_iter()
-            .filter(|r| r.name == name)
-            .map(|r| r.commit)
-            .collect(),
-        Err(e) => return vec![format!("the task's diff could not be read: {e}")],
+    let commits = match commits_of(root, number, task) {
+        Ok(c) => c,
+        Err(e) => return vec![e],
     };
     if commits.is_empty() {
-        return vec![format!("no hand-in ref stands for {name} (refs/l7r/done/{name} or a task/ branch naming it) - the close-out reads the task's hand-in diff, so run it after make builder-done and before the landing")];
+        return vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")];
     }
     let queue = std::fs::read_to_string(dir.join(builder_queue::FILE)).unwrap_or_default();
     let declared: Vec<String> = builder_queue::parse(&queue)
@@ -192,7 +221,7 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
             ],
         ) else {
             why.push(format!(
-                "the diff of {name}'s hand-in commit {c} could not be read (git diff {c}^ {c})"
+                "the diff of commit {c}, carrying {name}, could not be read (git diff {c}^ {c})"
             ));
             continue;
         };
