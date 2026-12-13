@@ -136,6 +136,8 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let bad = |n: &str| (n == "LANE_WATCHDOG_S").then(|| "soon".to_owned());
     assert_eq!(cli(&common, &bad).code, 2);
     assert_eq!(report_cli(&common, &bad, 0.0).code, 2);
+    let bad_orphan = |n: &str| (n == super::orphan::ORPHAN_KNOB).then(|| "late".to_owned());
+    assert_eq!(cli(&common, &bad_orphan).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {

@@ -16,16 +16,29 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         stall: &|| Some("main has not moved for 2 h".to_owned()),
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
+        orphans: &|| vec![held_b4()],
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
-    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "stall", "unwoken"]);
+    assert_eq!(
+        kinds,
+        ["owed-due", "pick", "dispatch", "stall", "orphan", "unwoken"]
+    );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
-    assert!(all[4].line.contains("#3, #4"), "{}", all[4].line);
+    assert!(all[5].line.contains("#3, #4"), "{}", all[5].line);
+    let (gone, b4) = (
+        &all[4].line,
+        "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
+    );
+    assert!(gone.contains(b4), "{gone}");
+    assert_eq!(
+        all[4].evidence,
+        json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
+    );
     busy.set(true);
-    assert_eq!(find(&r).len(), 4);
+    assert_eq!(find(&r).len(), 5);
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
@@ -33,6 +46,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         stall: &|| None,
         open: &Vec::new,
         busy: &bool::default,
+        orphans: &Vec::new,
     };
     assert!(find(&none).is_empty());
 }
@@ -148,4 +162,58 @@ fn a_main_unmoved_with_develop_ahead_and_no_runner_is_a_stall() {
     let said = live.stall(1e12).unwrap();
     assert!(said.contains("has not moved"), "{said}");
     assert!(said.contains("develop 1 commit(s) ahead"), "{said}");
+}
+
+/// r497's tree b4, held by 477 T440 since 13:57Z.
+fn held_b4() -> l7r_shared::builder_pool::Tree {
+    l7r_shared::builder_pool::Tree {
+        tree: std::path::PathBuf::from("/w/b4"),
+        feature: "477".to_owned(),
+        tasks: vec!["T440".to_owned()],
+        since: "2026-12-13T13:57:00Z".to_owned(),
+    }
+}
+
+/// The live orphan reader (477 T487): none with no transcript; a held tree past the ceiling with nothing in it and no running brief
+/// naming it is one, until a running agent's brief names it or a wake line has said it.
+#[test]
+fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
+    let t = TempDir::new("lane-watchdog-orphans");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let tree = t.path().join("b4");
+    let held = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        ..held_b4()
+    };
+    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    let events = t.path().join("events");
+    let none = Live {
+        common: &common,
+        events: &events,
+        transcript: None,
+    };
+    let late = l7r_shared::iso::parse("2026-12-13T14:40:00Z").unwrap();
+    assert!(none.orphans(late, 600.0, &proc).is_empty());
+    let file = t.path().join("s.jsonl");
+    std::fs::write(&file, "").unwrap();
+    let live = Live {
+        transcript: Some(&file),
+        ..none
+    };
+    let gone = live.orphans(late, 600.0, &proc);
+    assert_eq!(gone.len(), 1);
+    assert_eq!(gone[0].tree, tree);
+    // said once: a wake line naming the hold
+    let wake = json!({"event": "wake", "found": [{"kind": "orphan", "evidence": {"trees": [
+        {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}
+    ]}}]});
+    std::fs::write(
+        l7r_shared::lane_wake::dir(&common).join(super::super::LOG),
+        format!("{wake}\n"),
+    )
+    .unwrap();
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
 }

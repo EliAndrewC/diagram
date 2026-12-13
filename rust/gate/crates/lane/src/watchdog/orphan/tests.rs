@@ -1,0 +1,92 @@
+//! A held tree with no live builder (477 T487): said past the ceiling, once a hold, and only where no process stands in the tree and
+//! no running agent's brief names it.
+
+use std::path::{Path, PathBuf};
+
+use l7r_shared::builder_pool::Tree;
+use l7r_shared::tempdir::TempDir;
+use serde_json::json;
+
+use super::{cwd_in, named, orphaned, said};
+
+fn held(tree: &str, since: &str) -> Tree {
+    Tree {
+        tree: PathBuf::from(tree),
+        feature: "477".to_owned(),
+        tasks: vec!["T440".to_owned()],
+        since: since.to_owned(),
+    }
+}
+
+/// r497's case: b4 held since 13:57Z by 477 T440, its builder gone - said at 14:40Z (past the ten minutes), not at 14:00Z, not
+/// while its builder lives, not again once said, and never for a free tree or a hold whose time does not parse.
+#[test]
+fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
+    let at = |s: &str| l7r_shared::iso::parse(s).unwrap();
+    let b4 = held("/w/b4", "2026-12-13T13:57:00Z");
+    let free = Tree {
+        tasks: Vec::new(),
+        ..held("/w/b5", "2026-12-13T10:00:00Z")
+    };
+    let torn = held("/w/b6", "yesterday");
+    let trees = [b4.clone(), free, torn];
+    let dead = |_: &Path| false;
+    let late = at("2026-12-13T14:40:00Z");
+    assert_eq!(orphaned(&trees, late, 600.0, &dead, &[]), [b4.clone()]);
+    assert!(orphaned(&trees, at("2026-12-13T14:00:00Z"), 600.0, &dead, &[]).is_empty());
+    let b4_lives = |p: &Path| p == Path::new("/w/b4");
+    assert!(orphaned(&trees, late, 600.0, &b4_lives, &[]).is_empty());
+    let told = [("/w/b4".to_owned(), "2026-12-13T13:57:00Z".to_owned())];
+    assert!(orphaned(&trees, late, 600.0, &dead, &told).is_empty());
+    // a new hold of the same tree is a new hold
+    let again = [("/w/b4".to_owned(), "2026-12-13T09:00:00Z".to_owned())];
+    assert_eq!(orphaned(&trees, late, 600.0, &dead, &again), [b4]);
+}
+
+#[test]
+fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
+    let t = TempDir::new("lane-watchdog-orphan-proc");
+    let proc = t.path().join("proc");
+    let tree = t.path().join("b1");
+    std::fs::create_dir_all(tree.join("rust")).unwrap();
+    std::fs::create_dir_all(proc.join("self")).unwrap();
+    std::fs::create_dir_all(proc.join("12")).unwrap();
+    assert!(!cwd_in(&proc, &tree));
+    std::os::unix::fs::symlink(t.path(), proc.join("12/cwd")).unwrap();
+    assert!(!cwd_in(&proc, &tree));
+    std::fs::create_dir_all(proc.join("13")).unwrap();
+    std::os::unix::fs::symlink(tree.join("rust"), proc.join("13/cwd")).unwrap();
+    assert!(cwd_in(&proc, &tree));
+    // b10 is not b1
+    assert!(!cwd_in(&proc, &t.path().join("b")));
+    assert!(!cwd_in(&t.path().join("none"), &tree));
+}
+
+#[test]
+fn a_running_brief_naming_the_tree_is_a_live_builder() {
+    let b1 = Path::new("/diagram/.worktrees/b1");
+    let brief = |s: &str| vec![s.to_owned()];
+    assert!(named(
+        &brief("BUILDER-BRIEF 477 T5 KIND=fix TREE=/diagram/.worktrees/b1\nBlocks: none"),
+        b1
+    ));
+    assert!(named(&brief("in /diagram/.worktrees/b1"), b1));
+    assert!(named(&brief("cd /diagram/.worktrees/b1 && make"), b1));
+    assert!(!named(&brief("TREE=/diagram/.worktrees/b10"), b1));
+    assert!(!named(&brief("TREE=/diagram/.worktrees/b1-x"), b1));
+    assert!(!named(&brief("TREE=/diagram/.worktrees/b2"), b1));
+    assert!(!named(&[], b1));
+}
+
+#[test]
+fn the_holds_said_are_read_from_the_wake_lines() {
+    let lines = [
+        json!({"event": "start"}),
+        json!({"event": "wake", "found": [
+            {"kind": "pick", "evidence": {"picks": ["477 T5"]}},
+            {"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b4", "since": "s1"}, {"tree": 3}]}},
+        ]}),
+        json!({"event": "stop", "found": [{"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b9", "since": "s9"}]}}]}),
+    ];
+    assert_eq!(said(&lines), [("/w/b4".to_owned(), "s1".to_owned())]);
+}

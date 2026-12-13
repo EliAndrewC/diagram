@@ -2,7 +2,7 @@
 //! the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due (`l7r_shared::owed_due`), a
 //! free tree with work offered (`wake::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
 //! dispatch no event log holds (`lane_wake::owed`), `origin/main` stalled past the heartbeat with no runner alive
-//! (`lane_wake::heartbeat`), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
+//! (`lane_wake::heartbeat`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 //! A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it.
 
 use std::path::{Path, PathBuf};
@@ -31,6 +31,8 @@ pub struct Readers<'a> {
     pub open: &'a dyn Fn() -> Vec<usize>,
     /// Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
+    /// The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
+    pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
 }
 
 /// Every condition that holds, in the order above; open owed items count only with nothing running.
@@ -71,6 +73,33 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             kind: "stall",
             line: format!("watchdog: no lane runner lives and {line}"),
             evidence: json!({}),
+        });
+    }
+    let gone = (r.orphans)();
+    if !gone.is_empty() {
+        let named: Vec<String> = gone
+            .iter()
+            .map(|t| {
+                format!(
+                    "{} (held by {} since {})",
+                    t.tree.display(),
+                    t.holder(),
+                    t.since
+                )
+            })
+            .collect();
+        let trees: Vec<Value> = gone
+            .iter()
+            .map(|t| json!({"tree": t.tree.display().to_string(), "since": t.since, "holder": t.holder()}))
+            .collect();
+        out.push(Finding {
+            kind: super::orphan::KIND,
+            line: format!(
+                "watchdog: held tree(s) with no live builder - {} - no process stands in it and no running agent's brief names it; \
+                 brief its task or repair into it again, or free it (make builder-tree-release T=<task> F=<feature>)",
+                named.join("; ")
+            ),
+            evidence: json!({"trees": trees}),
         });
     }
     let open = (r.open)();
@@ -163,6 +192,34 @@ impl Live<'_> {
             })
         };
         held || own()
+    }
+
+    /// The builder trees held `ceiling` seconds or more at `now` whose builder is gone - no process under `proc` stands in it, no
+    /// agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487).
+    /// None with no transcript: a builder the session briefed could not be told from a gone one.
+    #[must_use]
+    pub fn orphans(
+        &self,
+        now: f64,
+        ceiling: f64,
+        proc: &Path,
+    ) -> Vec<l7r_shared::builder_pool::Tree> {
+        use super::orphan::{cwd_in, named, orphaned, said};
+        let Some(Ok(briefs)) = self
+            .transcript
+            .map(l7r_shared::guards::set_down_hooks::running_briefs)
+        else {
+            return Vec::new();
+        };
+        let trees = l7r_shared::builder_pool::read(self.common);
+        let lives = |t: &Path| cwd_in(proc, t) || named(&briefs, t);
+        orphaned(
+            &trees,
+            now,
+            ceiling,
+            &lives,
+            &said(&super::lines(self.common)),
+        )
     }
 }
 

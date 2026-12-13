@@ -23,6 +23,7 @@ use crate::runner;
 
 pub mod find;
 pub mod judge;
+pub mod orphan;
 
 pub use find::Finding;
 
@@ -172,8 +173,14 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
 /// (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let (every_s, idle_s) = match knobs(env) {
-        Ok((e, i, _)) => (e, i),
+    let (every_s, idle_s, orphan_s) = match knobs(env).and_then(|(e, i, _)| {
+        Ok((
+            e,
+            i,
+            runner::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+        ))
+    }) {
+        Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
     let lock = l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
@@ -212,6 +219,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         stall: &|| live.stall(now()),
         open: &|| l7r_shared::owed_due::open_ids(common),
         busy: &|| live.busy(),
+        orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
     };
     let w = Watch {
         common,

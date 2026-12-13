@@ -4121,6 +4121,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T487 (r497, 2026-12-13: repair r497's builder (477 T440, tree b4) ended by about 14:15Z with nothing handed in and no report; b4 stayed held, the watchdog read the hold as work under way, and promotion froze 45+ minutes with 19 commits queued and nothing working it - observed 2026-12-13, method: the task line's figures)": {
+   "sha256": "73d5af2253fc5279f0d1feb6b0c8cf163f247490aae07a301287ab7d06f2add0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T487 Approach (checklist part A)": {
+   "sha256": "712231177c6b6e459bb079d25383b1c81ce664b7585074675aabc38c922c9c9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -14898,6 +14910,67 @@
      "summary": "Ordered independent of 477 T480 (the tick refusal that caused the ejects)",
      "class": "within",
      "why": "The task line names T480 only as the cause. A guard on whatever ejects next does not depend on that cause being fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T487 (r497, 2026-12-13: repair r497's builder (477 T440, tree b4) ended by about 14:15Z with nothing handed in and no report; b4 stayed held, the watchdog read the hold as work under way, and promotion froze 45+ minutes with 19 commits queued and nothing working it - observed 2026-12-13, method: the task line's figures)",
+    "### T487 Approach (checklist part A)",
+    "(removed) ### T472 (477 T450's find: T402's open box stands beside its archived tick)",
+    "(removed) ### T472 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "Answer the stall with a watchdog wake (an 'orphan' finding), not the runner re-dispatching the repair.",
+     "class": "within",
+     "why": "The task line allows either ('re-dispatches it ... or wakes the session once, naming it'); the runner's re-dispatch of its own repairs is T482's, still open, so nothing is dropped. This serves the GM's 2026-12-12 ask ('what is it that would have caught this?') about a coordinator waiting forever with nothing in the queue."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "Check every held builder tree of the pool, not only repair trees.",
+     "class": "within",
+     "why": "This widens the task line rather than narrowing it, and the wider reach is the GM's own concern: any held tree with no builder freezes work the same way he described ('I could have left and then been waiting for another 16 hours'). It adds no new kind of behavior: the same once-only wake, sent only when its condition holds."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy keeps counting a held tree as busy; the orphan finding names that tree instead.",
+     "class": "within",
+     "why": "The stall still gets a wake, through the new finding. No requested behavior is kept back, and the other cases of the 'unwoken' rule stay as they were."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's 'since' and is LANE_WATCHDOG_ORPHAN_S, 600 s, a labeled GUESS knob.",
+     "class": "within",
+     "why": "The task line asks for 'a ceiling' and gives no value. Counting from 'since' still catches r497's case (held 45+ min), and the knob is labeled as a guess."
+    },
+    {
+     "id": "T487 once-per-hold",
+     "summary": "Each hold is reported once; a hold already reported is passed over; a new hold of the same tree is reported afresh.",
+     "class": "within",
+     "why": "This is what the task line says ('wakes the session once') and what the GM said on 2026-12-12: the check must not 'wake you every time', only 'when the proper conditions are met'."
+    },
+    {
+     "id": "T487 no-transcript-silence",
+     "summary": "With no session transcript to read, the orphan reader reports nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A builder the session briefed has no process of its own with its cwd in the tree. Without the transcript it cannot be told apart from a builder that is gone, so reporting would wake the session about every live session builder. That would defeat the GM's own stated purpose (2026-12-12: no pointless wakes; wake only when the proper conditions are met; measure the share of correct wakes). The carve-out covers only the case where the evidence that would make the wake correct does not exist."
+    },
+    {
+     "id": "T487 found-and-left",
+     "summary": "Remove plan/58-t479-to-t484.md: unfilled task-add stubs of T479, T480 and T484 standing beside their written sections.",
+     "class": "within",
+     "why": "Duplicate stubs that refused spec-lint. Removing them drops no plan content and narrows no request."
+    },
+    {
+     "id": "T472 removed",
+     "summary": "T472's plan section and its Approach removed by hand.",
+     "class": "within",
+     "why": "Judged from the earlier text: T472 was a data fix with a CLEAR verdict (remove T402's stray open box). Taking its plan text out of the live plan narrows nothing the GM asked for, and the blocks give no sign that the fix itself was withdrawn."
     }
    ]
   }
