@@ -64,7 +64,7 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
     out
 }
 
-/// THE ENGINE CHECK LAST (477 T409; PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`, the checks that cost seconds first): `mode-a ...` builds
+/// THE ENGINE CHECK LAST (477 T409; PROCESS: `GATE_PREFLIGHT_FIRST`, the checks that cost seconds first): `mode-a ...` builds
 /// `l7r-mode-a` from the tree's own sources where it is stale (342 s cold in pool tree b4, 0.7 s warm, measured 2026-12-12), and
 /// every other line of `_quick` took 0.07 to 3.4 s, so a cheap check after it (`process-idents`' `escapes_backticked`, `md-size`)
 /// went red only after the build - about 100 s, twice in 483 T33's conversion. Each cheap check line after an engine line is named.
