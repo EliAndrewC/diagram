@@ -134,3 +134,7 @@
 ## The GM on builders run as the session's subagents (2026-12-13)
 
 > Like I thought that things like this were costing us time, turns, and tokens,and that's why we didn't want to run builders as subagents of the main orchestrastion session
+
+## The GM on required fixes (2026-12-13, answering 477#3)
+
+> If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!
