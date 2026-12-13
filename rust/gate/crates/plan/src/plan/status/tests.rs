@@ -656,3 +656,56 @@ fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
     let (bath, both) = (reason.contains("## T05 the bath"), reason.contains(stubs));
     assert!(changed && bath && both, "{reason}");
 }
+
+/// RED FIRST (477 T425, from 485 T02's first plan review, 2026-12-12): a builder's tree starts at develop, which lacks the verdicts a
+/// sibling task's review wrote on staging, so `make plan-delta` judged 9 blocks where 2 were its own. It reads staging's record as
+/// its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
+/// another digest is still owed, and the tree's own verdict at the plan's digest stands over staging's.
+#[test]
+fn plan_delta_takes_staging_s_verdicts_on_blocks_whose_digests_match() {
+    let plan = "# p\n\n## Shared\n\nthe well\n\n## D3 - a rule\n\nz\n\n## D4 - another\n\ny\n\n### T05 the bath\n\n- a tub\n";
+    let root = scratch("plan-staged");
+    git(&root, &["init", "-q", "-b", "develop"]);
+    let at = |key: &str| {
+        let body = super::super::sections::blocks(plan)
+            .into_iter()
+            .find(|(k, ..)| k == key)
+            .unwrap()
+            .1;
+        block_digest(&body)
+    };
+    let clear = |key: &str| json!({"sha256": at(key), "verdict": "CLEAR"});
+    let own = json!({"blocks": {
+        "preamble": clear("preamble"),
+        "## Shared": {"sha256": at("## Shared"), "verdict": "BLOCKED"},
+    }});
+    let dir = super::super::tests::feature_at(&root, Some(plan), Some(&own), "243-x");
+    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "develop"]);
+    git(&root, &["checkout", "-q", "-b", "staging"]);
+    let section = digest(task_sections(plan)["T05"].as_bytes());
+    let staged = json!({
+        "blocks": {
+            "preamble": clear("preamble"),
+            "## Shared": clear("## Shared"),
+            "## D3 - a rule": clear("## D3 - a rule"),
+            "## D4 - another": {"sha256": digest(b"an earlier D4"), "verdict": "CLEAR"},
+        },
+        "tasks": {"T05": {"verdict": "CLEAR", "section_sha256": section, "decisions": []}},
+    });
+    std::fs::write(dir.join("plan-review.json"), staged.to_string()).unwrap();
+    git(&root, &["commit", "-q", "-am", "staging"]);
+    git(&root, &["checkout", "-q", "develop"]);
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    let owed = super::delta_keys(&dir, &history);
+    assert_eq!(
+        owed,
+        vec!["## D4 - another".to_owned(), "## Shared".to_owned()]
+    );
+    // the tree's own record is left as it was: the verdicts are read, never written
+    let kept: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
+            .unwrap();
+    assert_eq!(kept, own);
+}

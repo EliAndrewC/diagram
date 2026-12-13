@@ -3454,6 +3454,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T425 (485 T02's first plan review, 2026-12-12: 9 blocks judged where 2 were its own)": {
+   "sha256": "67774b38b56ad2dda6f4d0e9a354ba2d0c416fb0cbfc5b5b54ceacb49b9db895",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T425 Approach (checklist part A)": {
+   "sha256": "49f02dbe2634d086cf773e0943d6fa95c054f92e49840c92f3c9f0259cbc1dd9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11391,6 +11403,52 @@
      "summary": "The conflict in docs/process/reviewer-notes/part-15.md (ebad2a52ac) still stops. It is not fixed here and is filed as T443, landing before T406.",
      "class": "within",
      "why": "The task line names plan.md/tasks.md stub conflicts, and the reviewer-notes file is neither. The remaining stop is not dropped: it is filed as its own task with a stated order. This leaves alone something outside the task, which is not a narrowing of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T425 (485 T02's first plan review, 2026-12-12: 9 blocks judged where 2 were its own)",
+    "### T425 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T425-1 staging overlay",
+     "summary": "make plan-delta reads the feature's plan-review.json on refs/heads/staging beside the tree's own and keeps a block's verdict where the staging entry's sha256 is that block's digest in the tree's plan",
+     "class": "within",
+     "why": "This is the task line's own fix, and it applies feature 375 FR-043 ('a block whose text is unchanged since a CLEAR verdict keeps it') to a CLEAR verdict that is on staging but has not yet reached the tree's base. Digest matching means only a verdict on the same text is kept."
+    },
+    {
+     "id": "T425-2 task entries by section_sha256",
+     "summary": "task entries are kept the same way, by section_sha256",
+     "class": "within",
+     "why": "FR-043 defines a block as any ## to #### heading's text, and that includes a ### T<n> section. Keeping a task section's verdict at an identical digest is the same rule. It widens the overlay and narrows nothing."
+    },
+    {
+     "id": "T425-3 own record wins, BLOCKED included",
+     "summary": "where the tree's own record holds an entry at that digest, it stands, even if it is BLOCKED",
+     "class": "within",
+     "why": "This applies only when this tree's own review already judged that exact text. The case the task exists for (485 T02: the tree's record had no sibling verdict at all) is untouched, so the purpose holds. Letting staging override a BLOCKED verdict at the same text would let a block skip a verdict it actually got, which goes against FR-043."
+    },
+    {
+     "id": "T425-4 overlay on plan-delta's read alone",
+     "summary": "only plan-delta's read (read_base with delta) takes the overlay; the tick, the push and make decide read only the tree's record, as before",
+     "class": "within",
+     "why": "The task line names make plan-delta and nothing else, and both harms it names (9 blocks judged instead of 2, BLOCKED on decisions not its own) are on the review side, which a smaller bundle fixes. The bundle cannot show whether the tick then still owes the sibling blocks that are no longer bundled, so the builder should confirm it in the red-first test or in builder-checks. That is not a fidelity finding."
+    },
+    {
+     "id": "T425-5 nothing written to the tree's record",
+     "summary": "the overlay is read-only; the tree's plan-review.json is not written",
+     "class": "within",
+     "why": "The task line asks plan-delta to read staging's verdicts, not to copy them. Leaving the record alone changes nothing that was asked."
+    },
+    {
+     "id": "T425-6 T435 a separate root",
+     "summary": "an amended block left without a CLEAR (T435) is not handled here and stays owed",
+     "class": "within",
+     "why": "That is a different root cause filed as its own task. An amended block's new text matches no digest on staging, so it stays owed, which is correct under FR-043. Nothing is carved out of T425's scope."
     }
    ]
   }

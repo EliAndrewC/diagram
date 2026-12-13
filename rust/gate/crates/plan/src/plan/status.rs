@@ -16,6 +16,7 @@ use super::sections::{
 };
 
 mod scope;
+mod staged;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
@@ -570,16 +571,19 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
 }
 
 /// [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`] (the tick's and
-/// plan-delta's one read, 477 T388); `empty_record` reads a missing or unparsed record as `{}`, as `make plan-delta` bundles a first
-/// review, where a tick is held for it.
-fn read_base(spec_dir: &Path, history: &History, empty_record: bool) -> Base {
+/// plan-delta's one read, 477 T388); `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a
+/// first review where a tick is held for it, and reads staging's verdicts at the plan's digests as its own (477 T425, [`staged`]).
+fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let plan = super::once::plan_bytes(spec_dir);
     let mut review = super::once::read(&spec_dir.join(RECORD));
     let parsed = review
         .as_deref()
         .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
-    if empty_record && !parsed {
+    if delta && !parsed {
         review = Some("{}".to_owned());
+    }
+    if let (true, Some(text), Some(bytes)) = (delta, review.as_deref(), plan.as_deref()) {
+        review = Some(staged::with_staged(spec_dir, text, bytes));
     }
     let done = super::once::plan_done(spec_dir);
     base(plan.as_deref(), review.as_deref(), Some(history), &done)
