@@ -64,6 +64,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T479 [kind: local/tooling] 477's plan holds a second, unfilled copy of T462's section (plan/54-t460-to-t462.md lines 32-39, the make task-add stub) beside the landed one in plan/55-t462.md, and make arbiter-ruled recorded the stub's blocks CLEAR (2026-12-13) - remove the stub copy, and have the spec lint refuse a task with two ### T<n> sections across a plan's parts (the session's hand merges and re-files of 2026-12-12/13 left such copies)
       research: rendering
+- [ ] T474 [kind: local/tooling] a ticked task's Approach section left in an open plan part: 477 T451's '### T451 Approach (checklist part A)' stands in specs/477-lane-builder-followups/plan/50-t450-to-t451.md after T451's tick archived its '### T451' heading (marker 'T451 to T451 moved', 2026-12-13; found by 477 T465) - find why the tick's archive took the heading and left its Approach (the filing merge f1580214d7 or the tick's cut) and remove the leftover
+      research: rendering
+- [ ] T475 [kind: local/tooling] the plan read once after a merge (477 T465's plan_parts::once) runs only in carry::resolve_all's tree merges - fast_track/spec_files.rs's blob merges (a filing laid onto develop, promote's merge) and pull_archive.rs's by_section do not call it, and tasks.md's parts (tasks_parts) rolled by two trees from one base are not checked for a box read twice - run it there or show those merges cannot meet two rolls
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

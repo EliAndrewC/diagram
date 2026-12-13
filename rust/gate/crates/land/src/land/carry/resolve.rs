@@ -99,6 +99,7 @@ pub(super) fn resolve_parts(
         git(root, &["add", "--", path])?;
         done.push(format!("{path} ({rule})"));
     }
+    done.extend(kept_once(root, &merged)?);
     // the generated page last, from the Makefile as the pick and the rules above left it
     if unmerged.iter().any(|p| p == PAGE) {
         let said = l7r_gate_cohort::make_docs::write(root);
@@ -120,6 +121,30 @@ pub(super) fn resolve_parts(
     // a tasks.md git merged cleanly keeps its boxes' lines too
     done.extend(clean_boxes(root, sha, every)?);
     Ok((Vec::new(), Ok(done)))
+}
+
+/// THE PLAN READ ONCE (477 T465): each feature whose plan.md or plan part a rule resolved, its sections both sides rolled over from
+/// one base into parts of different names - both parts listed once its opening was merged as sets (477 T427) - kept once, the first
+/// in its reading order (`l7r_shared`'s `archive::plan_parts::once`), staged; each file so changed. WHY: the filing's merge
+/// f1580214d7 (2026-12-13) listed the clone's `plan/50-t450-to-t453.md` beside staging's `plan/50-t450-to-t451.md` and
+/// `plan/51-t453-to-t442.md`, and 477 T453's stub was read twice.
+fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
+    let mut dirs: Vec<String> = merged
+        .iter()
+        .filter(|p| super::plan_file(p))
+        .map(|p| super::feature_dir(p))
+        .collect();
+    dirs.dedup();
+    let mut done = Vec::new();
+    for dir in dirs {
+        let changed = l7r_shared::speckit::archive::plan_parts::once(&root.join(&dir))?;
+        done.extend(
+            changed.iter().map(|f| {
+                format!("{dir}{f} (a section both sides rolled over kept once, 477 T465)")
+            }),
+        );
+    }
+    Ok(done)
 }
 
 /// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given

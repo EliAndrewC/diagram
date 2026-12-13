@@ -376,3 +376,6 @@ impl Series {
         Ok(true)
     }
 }
+
+// GUARD_EDIT_OK: 477 T465 a unit two rolls both moved kept once after a merge ([`Series::once`]), adding no refusal
+mod once;

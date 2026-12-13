@@ -776,6 +776,7 @@ mod opening;
 mod overlap;
 mod predecessor;
 mod record;
+mod rolled_twice;
 mod spec;
 mod tasks_union;
 mod union;

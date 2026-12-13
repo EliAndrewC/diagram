@@ -31,7 +31,7 @@ use super::series::Series;
 use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
-use crate::plan_text::leading_tasks;
+use crate::plan_text::{leading_tasks, STUB_TITLE};
 
 /// The plan, feature-relative.
 pub const PLAN: &str = "plan.md";
@@ -244,6 +244,24 @@ pub fn write_room(d: &Path, adding: usize) -> Result<Vec<String>, String> {
 /// A plan or part that cannot be written or removed.
 pub fn tidy(d: &Path) -> Result<bool, String> {
     SERIES.tidy(d)
+}
+
+/// After a merge of feature directory `d`'s split plan: each task section two roll-overs both moved, read twice, kept once - the
+/// first of two with the same words, the filled one beside an unfilled stub ([`Series::once`], 477 T465); the files changed,
+/// feature-relative.
+///
+/// # Errors
+/// A plan or part that cannot be written or removed.
+// GUARD_EDIT_OK: 477 T465 the plan's duplicate sections kept once after a merge, adding no refusal
+pub fn once(d: &Path) -> Result<Vec<String>, String> {
+    SERIES.once(d, stub)
+}
+
+/// Whether a task's run of sections is the unfilled stub `make task-add` wrote: its first heading titled [`STUB_TITLE`].
+fn stub(unit: &str) -> bool {
+    unit.lines()
+        .next()
+        .is_some_and(|l| l.trim_end().ends_with(STUB_TITLE))
 }
 
 #[cfg(test)]

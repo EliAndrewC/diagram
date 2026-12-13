@@ -3948,6 +3948,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T465 (a plan part's stub read twice: two trees' roll-overs of one base both listed by a filing's merge)": {
+   "sha256": "06270199effef1cb6a290600f984fee76a7ad466bc93f7b8c599028793c5c451",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T465 Approach (checklist part A)": {
+   "sha256": "19f08211c9a92c51ccdd80a0ce3fd6a50fb81408481dd580f8fa9f3ad97e6553",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13756,6 +13768,131 @@
      "summary": "Only make pool-run replaces a standing list with given names. make prioritize and a joined follow-up only add to a list, and CLEAR=1 and make pool-resume end it, so none of them is changed.",
      "class": "within",
      "why": "The task line names make pool-run as the place where the list is replaced. The census of other paths is taken as stated, because the bundle gives no way to check it in the repository. It narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T465 (a plan part's stub read twice: two trees' roll-overs of one base both listed by a filing's merge)",
+    "### T465 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T465-writer",
+     "summary": "The writer is named as the filing's merge (carry::resolve_all settling plan.md's part lines as sets, so both trees' roll-overs stood), not one of the three candidates the task line listed.",
+     "class": "within",
+     "why": "The task line says 'find the writer' and lists candidates in parentheses; naming the writer the measurement found (git log -S / git show of f1580214d7, dated) is doing what was asked, not narrowing it."
+    },
+    {
+     "id": "T465-fix",
+     "summary": "After resolve_all writes a resolved plan.md or plan part, kept_once runs Series::once: units in reading order, a later unit whose words (markers and blank space aside) an earlier one said is taken out, archive markers left, an emptied part dropped with its line, staged.",
+     "class": "within",
+     "why": "Carries 'keep one copy' at the writer found; the red test (rolled_twice.rs) only fails when the duplicate stands, so it enforces the request."
+    },
+    {
+     "id": "T465-heal",
+     "summary": "The live plan healed: T450's duplicate copy taken out of plan/50-t450-to-t451.md.",
+     "class": "within",
+     "why": "Keeping one copy in the live plan is the task's own outcome."
+    },
+    {
+     "id": "T465-which-copy",
+     "summary": "The copy that stands is the first in reading order.",
+     "class": "within",
+     "why": "The copies are identical words, so the choice changes no content; it settles an open detail the task line left, keeping the plan's order."
+    },
+    {
+     "id": "T465-differing-copies-stub-vs-filled",
+     "summary": "Where one side filled a task's stub and the other side left it unfilled (the block's own example), both copies are kept and 'left to the merge'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is the very class the task line names (an unfilled stub read twice) and the block's own example of the carve-out. It is not undecidable: an unfilled stub is the tool-written placeholder (the task line itself calls it 'unfilled stub', written by make task-add), so keeping the filled copy loses no words and 'no file says which is newer' does not apply. Under the plan the task's section is still read twice after the merge, contrary to the block's own goal (checklist 1: 'reads each task section once') and step 12 ('a tick archives its only copy'), a wrong outcome rather than a difference. 'Left to the merge' leaves it to a merge that has already run and settled it as sets, and unlike T474/T475 nothing is filed. The rule should keep the filled copy and drop the stub (or the plan must file and schedule this case as T474/T475 are)."
+    },
+    {
+     "id": "T465-differing-copies-both-filled",
+     "summary": "Where both copies are filled with different words, both are kept and left for a person, not reduced to one.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, 'keep one copy' would have the tool discard one side's written plan with nothing in either file saying which is newer; a silently dropped Approach is a wrong outcome that defeats the task's purpose (a builder reads the task's plan). Picking here is not mechanically decidable, not merely awkward. Not observed; the observed case (identical unfilled stubs) is covered."
+    },
+    {
+     "id": "T465-left-T474",
+     "summary": "T451's orphaned Approach section in plan/50-t450-to-t451.md (left by T451's tick taking the heading section) is not fixed here; filed as 477 T474, landing before T475.",
+     "class": "within",
+     "why": "A different writer (the tick's cut) and a different defect from the duplicate copy the task line names; filing it as a 477 task is what FR-006 asks for a finding, and nothing of T465's own ask is dropped."
+    },
+    {
+     "id": "T465-left-T475",
+     "summary": "The read-once runs only in carry::resolve_all's tree merges; fast_track/spec_files.rs blob merges, pull_archive.rs's by_section and tasks.md's rolled parts are not covered here; filed as 477 T475, landing before T470.",
+     "class": "within",
+     "why": "The task asks to find THE writer of the instance it names and keep one copy; that writer is the tree merge of f1580214d7, which is fixed, and the live duplicate is healed. The other merge paths are listed with their stated search space (grep -rn \"sections::merged\" over rust/gate/crates/land/src) and filed and scheduled in this same feature as T475 rather than dropped, so the work stays owed in 477 and the request is not narrowed."
+    },
+    {
+     "id": "T465-order",
+     "summary": "Ordering stated in the plan: none waits on T465; T474 and T475 follow it; T474 lands before T475; T475 lands before T470.",
+     "class": "within",
+     "why": "FR-009 says the GM said nothing about when these tasks are worked and SC-007 bars new tags or (waits: ...) on tasks.md lines; this is plan-text sequencing of follow-ups filed from this task, writing no tag and no builder-policy line, and drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T465 (a plan part's stub read twice: two trees' roll-overs of one base both listed by a filing's merge)",
+    "### T465 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T465-writer-is-the-merge",
+     "summary": "The writer found is the filing's merge (carry::resolve_all settling plan.md's opening part lines as sets), not a roll-over, and the fix runs a read-once pass (kept_once -> Series::once) after resolve_all writes a plan or part.",
+     "class": "within",
+     "why": "The task line says 'find the writer ... and keep one copy'; its list of candidate writers is the session's guess, and the measured writer (git log -S, git show of both sides, f1580214d7's tree) is where the fix belongs."
+    },
+    {
+     "id": "T465-identical-copies-first-kept",
+     "summary": "Of two units with the same words (markers and blank space aside), the first in reading order stands; the later is taken out, leaving its archive markers.",
+     "class": "within",
+     "why": "Keeping one copy is the task; which of two identical copies stands changes no words, and first-in-reading-order keeps the plan's order."
+    },
+    {
+     "id": "T465-stub-vs-filled",
+     "summary": "An unfilled stub (heading titled STUB_TITLE) of a task another unit holds filled is taken out wherever it stands; the filled copy stands.",
+     "class": "within",
+     "why": "This is the round-1 NOT LEGITIMATE finding fixed: the observed fault (T453's stub read twice) is now reduced to one copy, and the copy kept is the one that loses no words."
+    },
+    {
+     "id": "T465-differing-copies-both-filled",
+     "summary": "Two FILLED copies of a task whose words differ are both kept rather than reduced to one.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling. The task's purpose is a plan a builder reads correctly; a tool picking between two differing written plans with nothing to say which is right could drop a written Approach, a wrong outcome that defeats that purpose. Neither observed instance (T450 identical, T453 stub) is of this kind, so the reported fault is fixed whole."
+    },
+    {
+     "id": "T465-coverage-tree-merges-only",
+     "summary": "The read-once runs only in carry::resolve_all's tree merges; fast_track blob merges, pull_archive's by_section and tasks.md's rolled parts are left, filed as T475 to land before T470.",
+     "class": "within",
+     "why": "The task is the measured writer of this duplication; the other paths are not shown to have written a duplicate, and they are filed and ordered rather than dropped. No observed defect of this task is left."
+    },
+    {
+     "id": "T465-T451-orphan-approach-left",
+     "summary": "T451's Approach left alone in plan/50-t450-to-t451.md after its tick's cut is not fixed here; filed as T474, landing before T475.",
+     "class": "within",
+     "why": "A different writer (the tick's archive cut), not the duplicate-stub writer the task names; recorded and filed, not hidden."
+    },
+    {
+     "id": "T465-live-plan-healed",
+     "summary": "The live plan healed in the same task: T450's duplicate copy taken out of plan/50-t450-to-t451.md (diff of the two copies empty).",
+     "class": "within",
+     "why": "Keeping one copy of the copies already written is the task's own ask."
+    },
+    {
+     "id": "T465-exits-and-done",
+     "summary": "Exits, budget (one landing), order (T474, T475 follow) and done measure (rolled_twice.rs green, builder-checks clean).",
+     "class": "within",
+     "why": "Process scaffolding that enforces the asked fix; the red test fails only when the duplicate reading recurs."
     }
    ]
   }
