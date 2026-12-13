@@ -3960,6 +3960,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T479 (477's plan held T462's section twice - a `make task-add` stub beside the landed one - and nothing said so)": {
+   "sha256": "59672ff00126ccb779afd8d88b5d77482f08ebea9a34687535529ae7f5b8cb1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T479 Approach (checklist part A)": {
+   "sha256": "64281f46d59dc3685584a96c68cf9479ce8bf520a400d673e53bc19f47c9d119",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13893,6 +13905,41 @@
      "summary": "Exits, budget (one landing), order (T474, T475 follow) and done measure (rolled_twice.rs green, builder-checks clean).",
      "class": "within",
      "why": "Process scaffolding that enforces the asked fix; the red test fails only when the duplicate reading recurs."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T479 (477's plan held T462's section twice - a `make task-add` stub beside the landed one - and nothing said so)",
+    "### T479 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T479-D1 remove plan/54-t460-to-t462.md and its parts-list line",
+     "summary": "The duplicate part (a byte copy of 54-t460-to-t461.md's T460 stub, T462's unfilled stub and the T463 archive marker 55-t462.md also holds) is deleted whole and dropped from plan.md's parts list, so T460 and T462 each stand once.",
+     "class": "within",
+     "why": "The task line asks to remove the stub copy; the file held only copies (T460's stub and the T463 marker are duplicated elsewhere, checked 2026-12-13 by diff and grep), so removing the whole file removes the copy and nothing written."
+    },
+    {
+     "id": "T479-D2 spec-lint check 9 names a task section opening twice across plan.md and its listed parts, with its fix",
+     "summary": "A new spec-lint check walks plan.md and each part from plan_parts::files and reports a task section opened a second time, with the fix (keep the written copy, remove the other, drop an emptied part).",
+     "class": "within",
+     "why": "This is the task line's second clause (have the spec lint refuse a task with two ### T<n> sections across a plan's parts); running in lint_held under the delta/touched modes puts it where the builder and the push run it, which is what the goal states."
+    },
+    {
+     "id": "T479-D3 addendum headings (Approach, lettered part B/C, a performance checklist) and fenced headings open no section; section opening follows the roll-over's cut rule",
+     "summary": "What counts as a section opening is defined as the roll-over (477 T238, plan_parts cuts) defines it; addenda and fenced text are not second sections.",
+     "class": "within",
+     "why": "A task's section is ### T<n> together with ### T<n> Approach and its parts (FR-002 names both as one section); an addendum is part of the one section, not a second copy of it, so excluding it is reading the task line correctly rather than narrowing it. Measured 2026-12-13: the first version flagged 417's and 444's addenda, which are not duplicates."
+    },
+    {
+     "id": "T479-D4 the check fires only when the two copies stand in different files or either is an unfilled stub",
+     "summary": "Two written headings for one task inside the same file are not reported; any stub copy is reported wherever it stands, and any cross-file pair is reported.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line scopes the refusal to sections 'across a plan's parts' and its motivating case is an unfilled make task-add stub beside the landed section; both of those are caught in every placement (stub anywhere, any cross-file pair). The excluded case - two written sub-sections of one task in one unsplit file - was measured 2026-12-13 (417 T31's conversions C2 and C1, lines 131 and 491) to be correct, written work rather than a copy; refusing it would make the check refuse good work in a touched old plan, which defeats the purpose of a check (a check that refuses good work is a defect, constitution XIV). The literal reading would defeat the task's own purpose, so the carve-out is legitimate."
     }
    ]
   }

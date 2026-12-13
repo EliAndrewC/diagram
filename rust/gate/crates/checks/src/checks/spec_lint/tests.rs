@@ -714,3 +714,59 @@ fn check_8_an_archive_index_entry_with_no_file() {
     put(&dir, "archive/index.json", "{");
     assert_eq!(check_archive_parts(&dir), Vec::<String>::new());
 }
+
+/// RED FIRST (477 T479): check 9, a task's plan section standing twice - in two of a split plan's parts (477's T462: a `make
+/// task-add` stub in `plan/54-t460-to-t462.md` beside the landed section in `plan/55-t462.md`, which `make arbiter-ruled` recorded
+/// CLEAR, 2026-12-13), or twice in one file. A task's run of headings (its section, then its Approach) is one section; a bundle's
+/// heading names each of its tasks; a fenced heading is no section; two written sections of one task in one file
+/// are the old layout's, said only where one is a stub; an addendum - its Approach, part B or
+/// performance checklist - written after other sections opens none; a plan with each task once says nothing.
+#[test]
+fn check_9_a_task_s_plan_section_standing_twice() {
+    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    assert_eq!(super::check_plan_twice(&dir), Vec::<String>::new());
+    let mark = l7r_shared::speckit::archive::plan_parts::MARK;
+    let end = l7r_shared::speckit::archive::plan_parts::END;
+    put(
+        &dir,
+        "plan.md",
+        &format!("# Plan\n\n{mark}\n- `plan/01-t1-to-t2.md`\n- `plan/02-t2.md`\n{end}\n\n### T5 (late)\n\nbody\n"),
+    );
+    put(
+        &dir,
+        "plan/01-t1-to-t2.md",
+        "<!-- Part 1 -->\n### T1 (one)\n\nx\n\n### T1 Approach (checklist part A)\n\n### T9 (nine)\n\n### T1 part B (2026-12-13)\n\n```\n### T5 (a quoted heading)\n```\n\n### T3, T4 (bundle)\n\ny\n\n### T2 (<why: the finding or measurement that files it>)\n\nstub\n",
+    );
+    put(
+        &dir,
+        "plan/02-t2.md",
+        "<!-- Part 2 -->\n### T2 (landed)\n\nz\n\n### T2 Approach (checklist part A)\n\nw\n",
+    );
+    let got = super::check_plan_twice(&dir);
+    assert_eq!(got.len(), 1, "{got:?}");
+    let twice = super::plan_twice::TWICE;
+    let want = format!("plan/02-t2.md:2: task T2's plan section stands twice, first at plan/01-t1-to-t2.md:20 {twice}");
+    assert!(got[0].ends_with(&want), "{got:?}");
+    assert!(lint(&dir, &dir)
+        .iter()
+        .any(|b| b.contains("T2's plan section stands twice")));
+    put(
+        &dir,
+        "plan/02-t2.md",
+        "<!-- Part 2 -->\n### T4 (alone)\n\nz\n\n### T1 (again)\n\nw\n",
+    );
+    let got = super::check_plan_twice(&dir);
+    assert_eq!(got.len(), 2, "{got:?}");
+    let want =
+        "plan/02-t2.md:2: task T4's plan section stands twice, first at plan/01-t1-to-t2.md:16";
+    assert!(got[0].contains(want), "{got:?}");
+    assert!(got[1].contains("plan/02-t2.md:6: task T1's"), "{got:?}");
+    let stub = l7r_shared::plan_text::STUB_TITLE;
+    put(&dir, "plan.md", &format!("# Plan\n\n### T7 (a)\n\n### T8 (b)\n\n### T7 part C (late)\n\n### T7 {stub}\n\n### T6 {stub}\n\n### T8 the part of the map\n\n### T6 (written)\n"));
+    let got = super::check_plan_twice(&dir);
+    assert_eq!(got.len(), 2, "{got:?}");
+    let want = "plan.md:9: task T7's plan section stands twice, first at plan.md:3";
+    assert!(got[0].contains(want), "{got:?}");
+    let want = "plan.md:15: task T6's plan section stands twice, first at plan.md:11";
+    assert!(got[1].contains(want), "{got:?}");
+}

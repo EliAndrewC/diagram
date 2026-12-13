@@ -8,7 +8,8 @@
 //! tree, feature 236's amendment: *"You should do the tree wide scan instead of leaving this half done"*); check 3 an orphaned
 //! requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
 //! numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
-//! archive index entry with no file (477 T381).
+//! archive index entry with no file (477 T381); check 9 a task's plan section standing twice across the plan's
+//! files (477 T479).
 //!
 //! Checks 1, 3, 4 and 7 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
 
@@ -552,6 +553,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     bad.extend(check_measured_figures(spec_dir));
     bad.extend(check_approval(spec_dir));
     bad.extend(check_archive_parts(spec_dir));
+    bad.extend(check_plan_twice(spec_dir));
     bad
 }
 
@@ -867,6 +869,9 @@ fn said(bad: &[String]) -> Outcome {
         code: 1,
     }
 }
+
+mod plan_twice;
+use plan_twice::check_plan_twice;
 
 #[cfg(test)]
 mod tests;
