@@ -3637,6 +3637,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T423 (RN-190, T411's left half: a crate's row-index CLAUDE.md grew past the md-size bar a row a task and was split by hand)": {
+   "sha256": "0a74d30eba4214c163355dbee50811ea387c870291944560a714f10fcb63500c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T423 Approach (checklist part A)": {
+   "sha256": "3f6aa3f155285f52c550bd2e4e3b991c3fdc981f3382a08c74b325f997478b98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12515,6 +12527,71 @@
      "summary": "Exits: green on the red-first test and make builder-checks for the reviews crate; red recorded and ruled through make arbiter-ask",
      "class": "within",
      "why": "Standard exits; decide nothing the task left open beyond how done is shown."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T423 (RN-190, T411's left half: a crate's row-index CLAUDE.md grew past the md-size bar a row a task and was split by hand)",
+    "### T423 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T423-D1",
+     "summary": "The roll runs at the builder's hand-in (hand_in/plan.rs rolled gains guides_rolled), over each crate whose index or guide part the staged diff under rust/gate/crates/ changed; it stages what it writes and says a line.",
+     "class": "within",
+     "why": "The GM (485 request.md, 2026-12-12) asked only that the recurring file-size snag holding up the process be fixed, naming no mechanism; rolling where the builder hands the row in is one way of fixing it, and stops the lane-round stall and the hand split he described."
+    },
+    {
+     "id": "T423-D2",
+     "summary": "The roll keeps a topic whole: a row's topic is the first backticked path in its second cell; a part claims the backticked paths its index row names, the longest claim winning.",
+     "class": "within",
+     "why": "This is how the tool moves rows, a design choice inside the request. It follows the parts' existing form (468 T281, 477 T151), so the rows end up somewhere a reader can find them."
+    },
+    {
+     "id": "T423-D3",
+     "summary": "Rule (1): a row whose topic an existing part claims moves into that part at every hand-in that touches the index, within the bar or not.",
+     "class": "within",
+     "why": "This applies the index's own standing rule (a new entry goes in its topic's part) mechanically. It keeps the index from growing back toward the bar, so it serves the GM's purpose and narrows nothing."
+    },
+    {
+     "id": "T423-D4",
+     "summary": "Rules (2) and (3): an index still past the bar moves its largest topic into a new guide/<nn>-<topic>-rows.md part, with its Load-this-file-when line and an entry in the parts table; a part past the bar sheds its largest topic one component deeper, never all its rows; DEEPEST=6 bounds the loop.",
+     "class": "within",
+     "why": "This automates the hand splits the snag kept forcing, which is the thing the GM asked to stop. The bound only ends the loop and decides no scope."
+    },
+    {
+     "id": "T423-D5",
+     "summary": "docs/settings/md-rolling.jsonl declares rust/gate/crates/*/CLAUDE.md and rust/gate/crates/*/guide/*.md rolling, so md-size's merge allowance holds a lane merge of two in-bar hand-ins and the next writer rolls it.",
+     "class": "within",
+     "why": "Without this, a merge of two hand-ins that each pass the bar would still stall a batch, which is the snag the GM described. No new setting is added."
+    },
+    {
+     "id": "T423-D6",
+     "summary": "A row naming no path, and the crate's own row, stay in the index; whatever no move brings within the bar is left to md-size's refusal at the hand-in (477 T411).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A topic split cannot place a row that has no topic: there is no part it belongs to, so the rule cannot apply to it. The crate's own row describes the whole crate and belongs in the index. The refusal stays as a backstop behind the roll, not as the only guard. The block's dated four-crate trial (observed 2026-12-13) brought every index within the bar, so no stall is shown reachable."
+    },
+    {
+     "id": "T423-D7",
+     "summary": "Found and left: file-staged's session commits that grow a crate index are not rolled there; md-size lets them through as a rolling series within twice the bar, the next hand-in rolls them, and T463 (filed) makes the filing roll too.",
+     "class": "within",
+     "why": "Nothing goes wrong: no lane round stalls and no row is lost, because the rolling declaration (D5) lets these commits through and the next hand-in rolls them. This is a difference, not a defect (constitution XIV), and the remaining case is filed as T463 rather than dropped. I took T463's existence from the block's own statement; its line is not in the bundle."
+    },
+    {
+     "id": "T423-D8",
+     "summary": "Found and left: lane/CLAUDE.md (30,009 bytes, on its 30,174-byte baseline row, measured 2026-12-13) is not rolled in this commit; the next hand-in that touches it rolls it.",
+     "class": "within",
+     "why": "md-size passes the file today on its baseline row, so nothing goes wrong. The trial shows the roll takes it to 18,754 bytes at the next hand-in that touches it. Leaving it avoids conflicts with other trees' lane rows. No defect is left."
+    },
+    {
+     "id": "T423-D9",
+     "summary": "Order: after 477 T411 (md-size at the hand-in), before 477 T416 (runner-dispatched builders); budget one landing.",
+     "class": "within",
+     "why": "This only schedules the work and changes none of what was asked."
     }
    ]
   }

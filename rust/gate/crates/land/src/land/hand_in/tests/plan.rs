@@ -162,3 +162,68 @@ fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     );
     assert!(!tree.join("specs/9001-x/request").exists());
 }
+
+const INDEX: &str = "rust/gate/crates/demo/CLAUDE.md";
+const CARRY: &str = "rust/gate/crates/demo/guide/01-carry-rows.md";
+
+/// A row of the demo crate's table for `path`, about 1,000 bytes.
+fn row(path: &str, n: usize) -> String {
+    format!(
+        "|  | `{path}` (9001 T{n:02}): {} |  |\n",
+        "a row's account of its module ".repeat(32)
+    )
+}
+
+/// A crate index of `rows` with a parts table naming its carry part, as 468 T281 split land's.
+fn index(rows: &str) -> String {
+    format!("# `rust/gate/crates/demo/` - the `demo` crate\n\nOne entry a line.\n\n| part | its rows |\n|---|---|\n| this file | every other row |\n| [`guide/01-carry-rows.md`](guide/01-carry-rows.md) | the carry (`carry.rs`, `carry/`) |\n\n| crate | look here when | builds on |\n|---|---|---|\n| `demo` | the crate | core |\n{rows}")
+}
+
+/// 477 T423 (RN-190), RED FIRST: a builder's rows carry a crate's row-index CLAUDE.md past the md-size bar, and the hand-in moves
+/// them by topic where they were written - a row of a topic a guide/ part lists into that part, the largest other topic into a new
+/// part the index lists - so the commit holds the index within the bar and every row once. Old code: refused by md-size.
+#[test]
+fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
+    let (_dir, root, tree) = pool("hand-in-guide-roll");
+    let old: String = (1..=4).map(|n| row(&format!("kept_{n}.rs"), n)).collect();
+    let carry_part = "Load this file when: the carry.\n\n| crate | look here when | builds on |\n|---|---|---|\n";
+    commit(
+        &root,
+        "the crate's index",
+        &[
+            (INDEX, &index(&old)),
+            (CARRY, &format!("{carry_part}{}", row("carry.rs", 50))),
+            ("specs/9001-x/tasks.md", "- [ ] T01 one\n"),
+        ],
+    );
+    handed_out(&root, &tree);
+    let added: String = (5..=8)
+        .map(|n| row(&format!("carry/step_{n}.rs"), n))
+        .chain((9..=24).map(|n| row(&format!("widget/part_{n}.rs"), n)))
+        .collect();
+    let grown = index(&format!("{old}{added}"));
+    assert!(grown.len() > MD_BOUND, "{}", grown.len());
+    put(&tree, INDEX, &grown);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    assert!(said.stdout.contains("hand-in: rust/gate/crates/demo/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into rust/gate/crates/demo/guide/01-carry-rows.md, rust/gate/crates/demo/guide/02-widget-rows.md"), "{}", said.stdout);
+    let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{rel}")]);
+    let (at_index, at_carry) = (show(INDEX), show(CARRY));
+    let widget = show("rust/gate/crates/demo/guide/02-widget-rows.md");
+    assert!(at_index.len() <= MD_BOUND, "{}", at_index.len());
+    assert!(
+        at_index.contains("| [`guide/02-widget-rows.md`](guide/02-widget-rows.md) |"),
+        "{at_index}"
+    );
+    for n in 1..=24 {
+        let held = [&at_index, &at_carry, &widget]
+            .iter()
+            .filter(|t| t.contains(&format!("(9001 T{n:02})")))
+            .count();
+        assert_eq!(held, 1, "row {n}");
+    }
+    assert!(at_carry.contains("`carry/step_8.rs`"), "{at_carry}");
+    assert!(widget.starts_with("Load this file when:"), "{widget}");
+    assert!(widget.contains("`widget/part_24.rs`"), "{widget}");
+}

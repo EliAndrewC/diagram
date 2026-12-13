@@ -14,7 +14,7 @@ use super::Hand;
 /// The roll-over of `hand`'s feature's plan in its tree; what the hand-in says of it, "" where it stood within the bar (or the tree
 /// holds no spec directory of the feature).
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
-    Ok(plan_rolled(hand)? + &tasks_rolled(hand)? + &request_rolled(hand)?)
+    Ok(plan_rolled(hand)? + &tasks_rolled(hand)? + &request_rolled(hand)? + &guides_rolled(hand)?)
 }
 
 /// THE OPEN TASKS ROLLED OVER AT THE HAND-IN (477 T330), as the plan is: the hand-in's feature's tasks.md past the md-size bar - the
@@ -78,3 +78,40 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
         parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")
     ))
 }
+
+/// THE CRATES' ROW INDEXES ROLLED OVER BY TOPIC AT THE HAND-IN (477 T423, RN-190): each `rust/gate/crates/<crate>/CLAUDE.md` or `guide/`
+/// part the work changed against the base, its rows moved by topic into the parts its index lists ([`guides::roll`]) and the files
+/// written staged; what the hand-in says of each crate, "" where none moved. Run on every hand-in touching an index, within the bar
+/// or not, so a row written in the index for a topic a part claims goes there.
+fn guides_rolled(hand: &Hand) -> Result<String, String> {
+    let changed = super::must(
+        &hand.tree,
+        &[
+            "diff",
+            "--cached",
+            "--name-only",
+            "HEAD",
+            "--",
+            guides::CRATES,
+        ],
+    )?;
+    let mut said = String::new();
+    for dir in guides::crates_of(&changed.lines().map(str::to_owned).collect::<Vec<_>>()) {
+        let written = guides::roll(&hand.tree.join(&dir))?;
+        if written.is_empty() {
+            continue;
+        }
+        let paths: Vec<String> = written.iter().map(|w| format!("{dir}/{w}")).collect();
+        let mut add = vec!["add", "--"];
+        add.extend(paths.iter().map(String::as_str));
+        super::must(&hand.tree, &add)?;
+        let _ = writeln!(
+            said,
+            "hand-in: {dir}/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into {}",
+            paths.iter().filter(|p| !p.ends_with("/CLAUDE.md")).cloned().collect::<Vec<_>>().join(", ")
+        );
+    }
+    Ok(said)
+}
+
+mod guides;
