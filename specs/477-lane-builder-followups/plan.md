@@ -238,37 +238,4 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T472 (477 T450's find: T402's open box stands beside its archived tick)
-
-- **Approach**: remove T402's open line and its `research:` line from
-  `specs/477-lane-builder-followups/tasks/03-t370-to-t406.md` (lines 19-20), nothing else. T402's tick stands in
-  `archive/tasks-done/187-T402-T402.md` on staging and origin/main (checked 2026-12-13, method: `git ls-tree -r --name-only`
-  of each, and the archived line read: `- [x] T402 ... verify: DONE. hand-in 3462fa3343 on develop`); the open line was put back
-  by merge e95bfb4d15 and carried by rollover ed7172feaf (the task line's figures). A data fix, no code: no red-first test
-  applies; the before state was one `- [ ] T402 ` line across the feature's task files and the after state none (observed
-  2026-12-13, method: `grep -c '^- \[ \] T402 '` over `tasks.md` and `tasks/*.md`).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T472 Approach (checklist part A)
-
-1. **The goal, in the world.** T402 is read as done everywhere: no open box of it in the open task files.
-2. **The constraints.** 477 T450 (an open box beside its archived tick is owed no tick, so the line is dead weight).
-3. **Where each comes from.** O: the task line's figures and both files as read 2026-12-13.
-4. **Do they describe the world here?** Yes: both lines read on this tree's base 23cc17f0f5.
-5. **The order.** None.
-6. **The exits.** Green: the open line gone and the archived tick unchanged. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `grep -c '^- \[ \] T402 '` over the feature's task files returns 0 in every file.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A reader of the task list saw T402 as open work, and the lane's ranking could pick it; after, it is not listed open.
-
-**Found and left?** none.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T472 to T472 moved to plan-done.md, 2026-12-13 (feature 375 FR-044) -->
