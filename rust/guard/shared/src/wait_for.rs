@@ -13,7 +13,6 @@
 //! works from any tree and from the lane's own. A poll costs one or two git processes and one log read; the wait polls every
 //! [`POLL_S`] and gives up at [`CEILING_S`], saying so, which wakes the session to arm it again or drop it.
 // GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter's conditions, read in one place
-// GUARD_EDIT_OK: feature 477 T440 - a ref: condition's ref keeps its slashes
 
 use std::fmt;
 use std::path::Path;
@@ -102,9 +101,7 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
         "landed" => {
             tasks(&words).map_or_else(bad, |(feature, tasks)| Ok(Cond::Landed { feature, tasks }))
         }
-        // GUARD_EDIT_OK: 477 T440 - fixing a refusal of correct input: a ref holds slashes (`refs/heads/develop`,
-        // `origin/main`), so its words split at whitespace alone
-        "ref" => match rest.split_whitespace().collect::<Vec<_>>()[..] {
+        "ref" => match words[..] {
             [name, commit]
                 if commit.bytes().all(|b| b.is_ascii_hexdigit()) && commit.len() >= 7 =>
             {

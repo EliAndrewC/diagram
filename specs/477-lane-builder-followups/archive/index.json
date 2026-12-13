@@ -1048,9 +1048,6 @@
       "T457": [
         "plan-done/244-T457-T457.md"
       ],
-      "T440": [
-        "plan-done/246-T440-T440.md"
-      ],
       "T464": [
         "plan-done/247-T464-T464.md"
       ]
@@ -2310,9 +2307,6 @@
       "T457": [
         "tasks-done/291-T457-T457.md"
       ],
-      "T440": [
-        "tasks-done/293-T440-T440.md"
-      ],
       "T464": [
         "tasks-done/294-T464-T464.md"
       ],
@@ -2509,7 +2503,6 @@
       "plan-done/242-T455-T455.md",
       "plan-done/243-T451-T459.md",
       "plan-done/244-T457-T457.md",
-      "plan-done/246-T440-T440.md",
       "plan-done/247-T464-T464.md"
     ],
     "tasks-done.md": [
@@ -2745,7 +2738,6 @@
       "tasks-done/288-T455-T455.md",
       "tasks-done/289-T453-T453.md",
       "tasks-done/291-T457-T457.md",
-      "tasks-done/293-T440-T440.md",
       "tasks-done/294-T464-T464.md",
       "tasks-done/295-T471-T471.md"
     ]
