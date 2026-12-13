@@ -167,7 +167,7 @@ pub(in crate::runner::run) fn origin_of(lines: &[Value], id: &str, sha: &str) ->
 
 /// Every change batch `id`'s hold-outs took off its candidate (each `held-out` line's `held` and `built_on` among `lines`, read
 /// through [`origin_of`]), in the log's order.
-pub(in crate::runner::run) fn held_all(lines: &[Value], id: &str) -> Vec<String> {
+pub(crate) fn held_all(lines: &[Value], id: &str) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
     for x in lines
         .iter()

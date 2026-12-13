@@ -52,6 +52,9 @@ use serde_json::json;
 use crate::log::{self, Batch};
 
 mod built;
+mod left;
+pub use left::remaining;
+use left::same;
 pub mod check;
 pub(crate) mod clone_of;
 mod probe;
@@ -650,28 +653,6 @@ pub struct Run<'a> {
     /// Asked after the resume and after each step: the why, where either found the tree's tool no longer this runner's build
     /// ([`built::tool_moved`]) and left its batch unformed or open - the loop ends with that `stop` line.
     pub moved: &'a dyn Fn() -> Option<String>,
-}
-
-/// Two names of one commit: equal, or one a prefix of the other (a run's `set` holds short shas).
-fn same(a: &str, b: &str) -> bool {
-    !a.is_empty() && !b.is_empty() && (a.starts_with(b) || b.starts_with(a))
-}
-
-/// The changes of `b` still to run: not ejected by its own lines, and not among `on_main` (already landed).
-#[must_use]
-pub fn remaining(b: &Batch, on_main: &BTreeSet<String>) -> Vec<String> {
-    let ejected: Vec<&str> = b
-        .lines
-        .iter()
-        .filter(|l| l["event"] == "eject")
-        .filter_map(|l| l["change"].as_str())
-        .collect();
-    b.changes
-        .iter()
-        .filter(|c| !ejected.iter().any(|e| same(c, e)))
-        .filter(|c| !on_main.iter().any(|m| same(c, m)))
-        .cloned()
-        .collect()
 }
 
 /// The stop request's pid, where one is left.

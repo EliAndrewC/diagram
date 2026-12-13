@@ -3996,18 +3996,6 @@
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
-  "### T472 (477 T450's find: T402's open box stands beside its archived tick)": {
-   "sha256": "39bd552c29a26ad57490e90975989331f3f3add921c64d045e0518e8cd459d92",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
-   "declared": "spec-fidelity"
-  },
-  "### T472 Approach (checklist part A)": {
-   "sha256": "61863f1f828beab45387da93212f2fe3ee2457762d0538487c9fc778143ccc2c",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
-   "declared": "spec-fidelity"
-  },
   "### T468 (a run list set again before it landed never got its run-landed line)": {
    "sha256": "706bd6059973b34eb920a7c8978dea79a58bcd3fa32088218a1ae6e2d83122f8",
    "verdict": "CLEAR",
@@ -4106,6 +4094,18 @@
   },
   "### T486 Approach (checklist part A)": {
    "sha256": "40c7dbe6ce847d12138ee03f1bcef357d086b4f48c7a71b1f2bbcc0bf1f751e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T485 (lane-446's attempt 3 ran 10 changes on a fix-up ref holding 3, the 7 a hold-out took off its candidate ejected r492-r498)": {
+   "sha256": "a9bb5a9e91e5f85d7849b6631631736dd23d93e29cb062efe83ab076596ee010",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T485 Approach (checklist part A)": {
+   "sha256": "07b00b9af48d688dc6e10dd4bcc1646054400c173abbbd0ece15b02c672b50f4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14573,6 +14573,99 @@
      "summary": "The two removed blocks headed T461 are the unfilled plan template (placeholders only) with no approach, figure or decision.",
      "class": "within",
      "why": "Judged from their earlier text: pure template placeholders, so removing them removes no decision and narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T485 (lane-446's attempt 3 ran 10 changes on a fix-up ref holding 3, the 7 a hold-out took off its candidate ejected r492-r498)",
+    "### T485 Approach (checklist part A)",
+    "(removed) ### T472 (477 T450's find: T402's open box stands beside its archived tick)",
+    "(removed) ### T472 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T485-D1",
+     "summary": "runner::remaining drops a held-out line's held and built_on changes (via out.rs's held_all, a picked copy read as its change) as well as eject lines' changes",
+     "class": "within",
+     "why": "A defect fix on 468's hold-out (468 T164/T176), a finding on 468's changes that request.md says is filed here: a resume named 10 changes on a ref holding 3 and the lane ejected 7 changes (r492-r498) for work the candidate never held, and with T480 such a run could record changes landed that main lacks. It changes what a resume names, not what a hold takes out; nothing asked for is narrowed."
+    },
+    {
+     "id": "T485-D2",
+     "summary": "The fix applies at every caller of remaining (fixup::poll, snapshot::review::poll, a killed runner's resume, stuck.rs's superseded_after; 5 sites by grep -rn \"remaining(\")",
+     "class": "within",
+     "why": "Every caller reads remaining as the changes the batch's ref still holds; applying the fix everywhere is the fix, not a carve-out. Search space stated."
+    },
+    {
+     "id": "T485-D3",
+     "summary": "remaining and same move to runner/left.rs (pub use from runner.rs) to keep runner.rs under its 1,000-line bar",
+     "class": "within",
+     "why": "Code layout; decides nothing the request or spec constrains."
+    },
+    {
+     "id": "T485-D4",
+     "summary": "Red-first fixture tests in runner/left/tests.rs from lane-446's lines plus a picked-copy hold-out case",
+     "class": "within",
+     "why": "Verification that enforces the fix; not unrequested scope."
+    },
+    {
+     "id": "T485-D5",
+     "summary": "Base spec-lint red fixed: plan/58-t479-to-t484.md (unfilled stubs of T479, T480, T484, each standing in another part) removed with its plan.md line",
+     "class": "within",
+     "why": "Housekeeping of duplicate stubs; the bundle shows no (removed) entry for any T479/T480/T484 heading, consistent with each standing elsewhere. No task or plan content dropped on that account."
+    },
+    {
+     "id": "T472-removed",
+     "summary": "T472's plan section and its checklist part A removed from plan.md",
+     "class": "within",
+     "why": "Judged from its earlier text (CLEAR): a one-landing data fix removing T402's stray open box. Its removal drops no task box and narrows no request clause; T472 carries no open line in the bundle's task lines. The T485 blocks give no reason for the removal (they describe part 58 as holding only T479/T480/T484 stubs), so the basis here is the earlier text alone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T485 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T485-goal",
+     "summary": "A batch resumed after a hold-out runs, and on a push records as landed, only the changes its candidate holds; held-out changes wait on staging for the next snapshot.",
+     "class": "within",
+     "why": "Fixes a wrong outcome (changes ejected as refusals, and with T480 changes recorded landed whose work main lacks); it restores the hold-out behavior 468 T164/T176 already settled and the GM's 2026-12-05 rule that a batch lands what its stop does not touch. It removes nothing the request or spec asked for."
+    },
+    {
+     "id": "T485-mechanism",
+     "summary": "runner::remaining drops a held-out line's held and built_on changes as it already drops eject lines' changes.",
+     "class": "within",
+     "why": "The mechanism of the defect fix named in the task line; no behavior beyond the batch's ref is narrowed."
+    },
+    {
+     "id": "T485-search-smell",
+     "summary": "Every production caller of remaining (4, observed 2026-12-13 by grep -rn \"remaining(\" outside the tests; was stated as 5 sites with tests included) reads it as the changes the batch's ref holds, so none wants a held-out change.",
+     "class": "within",
+     "why": "The only change since round 1's CLEAR is the census restated to production callers with its search space named (test sites excluded), which carries a one-shot label; it narrows nothing asked."
+    },
+    {
+     "id": "T485-exits",
+     "summary": "Green: two red-first fixture tests (0 of 2 on old code) then green, crate tests green; red: failure recorded, task set down, cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Verification that enforces the fix; no exception carved."
+    },
+    {
+     "id": "T485-done-live",
+     "summary": "Done measured by the fixture tests, with a live check on the next batch with a hold-out and a fix-up whose run line's set names only carried changes.",
+     "class": "within",
+     "why": "Enforcement of the fix's purpose; defers nothing the request asked for."
+    },
+    {
+     "id": "T485-found-plan-58",
+     "summary": "Remove plan/58-t479-to-t484.md (only unfilled duplicate stubs of T479, T480, T484, each standing in another part) and its plan.md line, to clear the spec-lint red on the base.",
+     "class": "within",
+     "why": "Each removed stub stands in another part (T479 and T480 written, T484 an identical stub), so no task's plan section is lost (FR-002/FR-003's no-drop is not touched); fixes a check refusal on the tree."
     }
    ]
   }
