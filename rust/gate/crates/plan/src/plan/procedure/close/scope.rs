@@ -7,7 +7,8 @@
 //! conversion, which stand outside the builder's own edits - `make task-add`'s `specs/<feature>/tasks.md` line and its
 //! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row - and the process claims triage's
 //! records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
-//! names the index, the blocks file beside it this task's reading). The check tells a make target's write from a hand edit by
+//! names the index, the blocks file beside it this task's reading), the list `l7r_shared::procedure::conversion_records` holds for
+//! the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
 //! path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
 //!
 //! ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
@@ -29,15 +30,13 @@ pub(super) struct Scope<'a> {
 }
 
 impl Scope<'_> {
-    /// Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes.
+    /// Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
+    /// opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14).
     fn by_path(&self, path: &str) -> bool {
-        let specs = format!("specs/{}/", self.feature);
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || ["tasks.md", "plan.md", "plan-review.json"]
+            || l7r_shared::procedure::conversion_records(self.feature)
                 .iter()
-                .any(|f| path == format!("{specs}{f}"))
-            || path == "docs/process/claims-index.json"
-            || path == "docs/process/claims-blocks.json"
+                .any(|r| r == path)
     }
 
     /// Whether `path` is one the queue entry declares: the path itself or under a declared directory.

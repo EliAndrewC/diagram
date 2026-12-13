@@ -257,6 +257,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T14 (T04's close-out scope check and T10's opening check each held their own list of a conversion's records)": {
+   "sha256": "ba7c6adcfebd1db7ffdc57cf3ceac2a3d5fdee4e2e1f0250441a36d6229fdc8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "1873bcc6198f4c6dd18bcdf162cdc996c3e6031abeaed3c9be6bf97885af0a65",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1518,6 +1530,40 @@
      "summary": "status.rs past the 1,000-line bar is split by moving the scope topic into status/scope.rs rather than the procedure lines; no behavior changed (status.rs now stated as 866 once formatted, was 863)",
      "class": "within",
      "why": "A behavior-free structural split to pass the file-scale check; which topic moves narrows nothing the GM asked. The only text change in this block since its CLEAR is the corrected line count, labeled with its observation and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T14 (T04's close-out scope check and T10's opening check each held their own list of a conversion's records)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-one-list",
+     "summary": "Scope::by_path (T04's close-out scope) drops its inline list of a conversion's records and reads l7r_shared::procedure::conversion_records, the list T10's opening check reads, so D4's and D6's record scope is one list.",
+     "class": "within",
+     "why": "Exactly the task line's claim. The two lists were read side by side on 2026-12-12 and held the same five paths, so D4/D6's scope (records in scope by path alone) is neither widened nor narrowed; it serves FR-005/FR-006's opening check and close-out holding the same declared scope."
+    },
+    {
+     "id": "T14-no-red-case",
+     "summary": "The new test the_records_in_scope_by_path_are_the_shared_list passed on the old code; no red case is claimed for a refactor with no wrong outcome. The test pins that each listed record is in scope by path and another feature's specs/ records are not.",
+     "class": "within",
+     "why": "A pinning test that enforces the one-list link serves the task; with no behavior moved there is no failing case to reproduce. Narrows nothing the GM asked."
+    },
+    {
+     "id": "T14-T15-left",
+     "summary": "Rolled-over plan/<nn>-*.md and tasks/ parts that make task-add writes are not added to conversion_records here: the list holds exact paths compared by equality, taking the parts needs a pattern and a D4/D6 amendment deciding they are records. Filed as T15, landing before T06.",
+     "class": "within",
+     "why": "T14's task line asks only to unify the two lists; the parts were outside both lists before and remain so, and the gap is filed as its own task sequenced before T06 rather than dropped, with its decision left to the plan amendment D4/D6 would need. Not a narrowing of the request or the accepted spec, and not a known defect carried past its step."
+    },
+    {
+     "id": "T14-order-exits",
+     "summary": "Order after 485 T04 and T10, before T15; green exit make builder-checks on the plan crate, red exit recorded and ruled through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Sequencing and exits that the dependency on T04/T10 dictates; decides nothing the spec left open about scope."
     }
    ]
   }

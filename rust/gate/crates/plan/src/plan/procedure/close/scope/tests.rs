@@ -90,6 +90,23 @@ fn the_scope_by_path_comment_lines_and_citation() {
     assert!(check("stray\n").is_empty());
 }
 
+/// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_shared::procedure::conversion_records`), and
+/// another feature's records stay out.
+#[test]
+fn the_records_in_scope_by_path_are_the_shared_list() {
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "485-f",
+        declared: &[],
+    };
+    for r in l7r_shared::procedure::conversion_records("485-f") {
+        assert!(scope.by_path(&r), "{r}");
+    }
+    for r in l7r_shared::procedure::conversion_records("999-g") {
+        assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+    }
+}
+
 #[test]
 fn citations_and_openers() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));
