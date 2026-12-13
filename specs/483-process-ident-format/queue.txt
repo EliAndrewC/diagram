@@ -11,3 +11,4 @@ T07 fix crates=- files=- waits=T06
 T09 fix crates=- files=- waits=GM:483#2
 T10 fix crates=- files=- waits=GM:483#2
 T53 fix crates=- files=- waits=session note=waits on 485 T01-T04 landing (the conversion procedure it trials); the session briefs it then
+T20 fix crates=- files=- waits=alone note=next free tree; T18's closing half took b3 first
