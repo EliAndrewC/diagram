@@ -89,10 +89,15 @@ fn items_merge_as_a_set_each_side_s_change_kept() {
     assert_eq!(merged(&base, &ours, &theirs).unwrap(), want);
     // a part with no items is its opening; one opening on a marker has none
     assert_eq!(merged("a\n", "a\n", "b\n").unwrap(), "b\n");
-    let bare = "<!-- item: RN-1 -->\none\n";
+    let on_marker = "<!-- item: RN-1 -->\none\n";
     assert_eq!(
-        merged(bare, bare, &format!("{bare}\n<!-- item: RN-2 -->\ntwo\n")).unwrap(),
-        format!("{bare}\n<!-- item: RN-2 -->\ntwo\n")
+        merged(
+            on_marker,
+            on_marker,
+            &format!("{on_marker}\n<!-- item: RN-2 -->\ntwo\n")
+        )
+        .unwrap(),
+        format!("{on_marker}\n<!-- item: RN-2 -->\ntwo\n")
     );
     // a line ending `:` with words just before it is the item before's, as a heading is: the builder's removal of 2 stops on it
     let glued = format!("{HEAD}<!-- item: RN-1 -->\none\nGlued (x):\n\n<!-- item: RN-2 -->\ntwo\n");
