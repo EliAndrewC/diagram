@@ -2195,6 +2195,51 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T468": {
+   "section_sha256": "7ade38da84f404ce51b4d9dc08a4b75bcdadec4b99058151eff66d5d85893880",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 keep each list's landing owed; carrying a refused task filed as T477",
+     "summary": "Of the task line's two fixes, build the first (every list a sweep sees stays owed its run-landed line until its tasks settle); the refused-task drop (477 T450 never briefed again) is filed as T477, ordered before T421.",
+     "class": "within",
+     "why": "The task line offers the two as alternatives ('or'); the GM's 2026-12-12 words ask to be told when a set of tasks in flight has all landed on develop or on main, which this fix delivers for a replaced list. The other defect is not left unfixed: it is filed as its own task and ordered ahead of the work that waits on it."
+    },
+    {
+     "id": "D2 lists recorded in the lane's log",
+     "summary": "Each list seen is written as a run-listed move to the lane log (re-written under the same utc when follow-ups join), not kept in the hold file.",
+     "class": "within",
+     "why": "Where the record is stored is implementation; it narrows nothing the GM or the task line asked."
+    },
+    {
+     "id": "D3 a cleared list stays owed its landing",
+     "summary": "A list cleared by CLEAR=1 / make pool-resume is still announced once its tasks settle.",
+     "class": "within",
+     "why": "Extends the notification to every set the session put in flight, as the GM asked ('notified when they have all landed on develop or ... main'); one wake per list and branch, not a routine wake."
+    },
+    {
+     "id": "D4 a replaced list's line wording",
+     "summary": "A replaced list's run-landed line says '(set again since)' and omits the standing list's make pool-run advice.",
+     "class": "within",
+     "why": "Wording of the notice; serves the request and removes advice that would be wrong for a list no longer standing."
+    },
+    {
+     "id": "D5 ticks read once per feature and branch a sweep",
+     "summary": "ticked_ids reads each feature's ticks with one git grep per branch per sweep; ticked_on reads the same way.",
+     "class": "within",
+     "why": "Implementation cost control; changes no outcome the request names."
+    },
+    {
+     "id": "D6 a list set and replaced inside one poll is never said",
+     "summary": "Search-smell item 7: a list never seen by a sweep is never recorded, so never announced.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The goal sentence says 'each run list the session sets'; this leaves out a list no sweep saw. The GM's purpose is to be told when a set of tasks IN FLIGHT has landed; make pool-run starts the runner, which sweeps every poll, so a list no sweep saw put nothing in flight under its own name (it stood for seconds before being replaced) and its tasks are covered by the list that replaced it. Applying the rule to it would announce a set that was never worked as a set, which serves no part of the request."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3826,6 +3871,18 @@
   },
   "### T472 Approach (checklist part A)": {
    "sha256": "61863f1f828beab45387da93212f2fe3ee2457762d0538487c9fc778143ccc2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T468 (a run list set again before it landed never got its run-landed line)": {
+   "sha256": "706bd6059973b34eb920a7c8978dea79a58bcd3fa32088218a1ae6e2d83122f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T468 Approach (checklist part A)": {
+   "sha256": "fcdcab55cab5841adf8947287aed63897047d09ec3aadbdce711d47c328bd9cd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -13538,6 +13595,53 @@
      "summary": "Done when grep -c '^- \\[ \\] T402 ' over the feature's task files returns 0 in every file, with the archived tick unchanged. Red exit goes through make arbiter-ask.",
      "class": "within",
      "why": "This measures the outcome the task asks for and adds no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T468 (a run list set again before it landed never got its run-landed line)",
+    "### T468 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 keep each list's landing owed; carrying a refused task filed as T477",
+     "summary": "Of the task line's two fixes, build the first (every list a sweep sees stays owed its run-landed line until its tasks settle); the refused-task drop (477 T450 never briefed again) is filed as T477, ordered before T421.",
+     "class": "within",
+     "why": "The task line offers the two as alternatives ('or'); the GM's 2026-12-12 words ask to be told when a set of tasks in flight has all landed on develop or on main, which this fix delivers for a replaced list. The other defect is not left unfixed: it is filed as its own task and ordered ahead of the work that waits on it."
+    },
+    {
+     "id": "D2 lists recorded in the lane's log",
+     "summary": "Each list seen is written as a run-listed move to the lane log (re-written under the same utc when follow-ups join), not kept in the hold file.",
+     "class": "within",
+     "why": "Where the record is stored is implementation; it narrows nothing the GM or the task line asked."
+    },
+    {
+     "id": "D3 a cleared list stays owed its landing",
+     "summary": "A list cleared by CLEAR=1 / make pool-resume is still announced once its tasks settle.",
+     "class": "within",
+     "why": "Extends the notification to every set the session put in flight, as the GM asked ('notified when they have all landed on develop or ... main'); one wake per list and branch, not a routine wake."
+    },
+    {
+     "id": "D4 a replaced list's line wording",
+     "summary": "A replaced list's run-landed line says '(set again since)' and omits the standing list's make pool-run advice.",
+     "class": "within",
+     "why": "Wording of the notice; serves the request and removes advice that would be wrong for a list no longer standing."
+    },
+    {
+     "id": "D5 ticks read once per feature and branch a sweep",
+     "summary": "ticked_ids reads each feature's ticks with one git grep per branch per sweep; ticked_on reads the same way.",
+     "class": "within",
+     "why": "Implementation cost control; changes no outcome the request names."
+    },
+    {
+     "id": "D6 a list set and replaced inside one poll is never said",
+     "summary": "Search-smell item 7: a list never seen by a sweep is never recorded, so never announced.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The goal sentence says 'each run list the session sets'; this leaves out a list no sweep saw. The GM's purpose is to be told when a set of tasks IN FLIGHT has landed; make pool-run starts the runner, which sweeps every poll, so a list no sweep saw put nothing in flight under its own name (it stood for seconds before being replaced) and its tasks are covered by the list that replaced it. Applying the rule to it would announce a set that was never worked as a set, which serves no part of the request."
     }
    ]
   }

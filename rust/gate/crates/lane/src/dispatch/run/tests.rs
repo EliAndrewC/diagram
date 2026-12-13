@@ -389,6 +389,41 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
 }
 
 #[test]
+fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
+    let (t, common) = repo("t468-replaced");
+    let now = "2026-12-13T12:00:00Z";
+    let spec = t.path().join("specs/477-lane");
+    std::fs::create_dir_all(&spec).unwrap();
+    std::fs::write(spec.join("tasks.md"), "- [ ] T450 a\n- [x] T451 b\n").unwrap();
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-q", "-m", "tasks"]);
+    git(t.path(), &["branch", "develop"]);
+    // the list of 04:52:52Z, its T450 open, seen by a sweep and then set again with T451 alone
+    run_list(&common, &["477 T450", "477 T451"], "u1");
+    assert!(landed(&common, now).is_empty());
+    assert!(landed(&common, now).is_empty());
+    run_list(&common, &["477 T451"], "u2");
+    assert_eq!(landed(&common, now).len(), 2);
+    assert!(take_unread(&common)[0].contains("the run list set u2 is ticked whole on develop"));
+    // T450 settles: the replaced list's landing is said, once, on develop
+    std::fs::write(spec.join("tasks.md"), "- [x] T450 a\n- [x] T451 b\n").unwrap();
+    git(t.path(), &["commit", "-q", "-am", "tick"]);
+    git(t.path(), &["branch", "-f", "develop"]);
+    let made = landed(&common, now);
+    assert_eq!(made.len(), 2);
+    assert_eq!(made[1]["run"], "u1");
+    assert_eq!(
+        take_unread(&common),
+        ["lane: the run list set u1 (set again since) is ticked whole on develop (2 tasks)"]
+    );
+    assert!(landed(&common, now).is_empty());
+    // a list cleared before it was seen with a task is never said; one seen is recorded once while its names stand
+    let listed: Vec<Value> = moves_named(&common, super::LISTED);
+    assert_eq!(listed.len(), 2);
+    assert_eq!(listed[0]["tasks"], json!(["477 T450", "477 T451"]));
+}
+
+#[test]
 fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     let (t, common) = repo("t416-sweep");
     let env = |_: &str| None;
