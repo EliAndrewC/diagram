@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T464 [kind: mechanism/tooling] a task filed while a run list stands is held 'for the GM's go (filed under make pool-run)' unless it is a listed task's follow-up, so the session's own filings sat unworked overnight (15 on 2026-12-13: 477 T435, T440, T447, T453, T455-T457, T459, T461, T462, 483 T58, 485 T05, T06, among them T453, the runner's retry) against the GM's rule that filed fixes are worked at once - a tooling or bug filing by the session joins the run list (at its end, or by make prioritize), and a hold is said in the filing's own output
       research: rendering
+- [ ] T466 [kind: local/tooling] a task absorbed with no make builder-done ALSO= and named only mid-line in its carrier's section (477 T437 in T424: 'ticked check ... Built here: T437 - the left count' on a prose line, its hand-in 262bfe9789 naming it only in its subject) still finds no host after 477 T455 (rust/gate/crates/plan/src/plan/inside.rs reads a Built here: line only at a line's start, and the pool log's done line has no also list), so T437's tick stays refused for its unfilled stub: make decide flags a mid-line 'Built here: T<n> - ' in a section, naming the own-line form, and T437 is closed by the session (its carrier's line, or a withdrawal)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

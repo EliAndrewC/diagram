@@ -207,3 +207,51 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
         "- **Built here**: T17 - refs.json's derived lists out of `stale`'s comparison."
     );
 }
+
+/// RED FIRST (477 T455, check-2464 of 2026-12-13): a task `make builder-done ALSO=` named built by another task's hand-in - the pool
+/// log's `done` line holding it in its `also` list, as 477 T436's held T441 and T442 - is built inside that task, though the
+/// carrier's section names it only mid-line (`... Built here: T441 - the priority ...`), which no `Built here:` line reads; before,
+/// none was found and its tick was refused for its unfilled stub. Another feature's `also` entry, a feature's other task and a
+/// done line of another feature are none.
+#[test]
+fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
+    let root = scratch("built-inside-also");
+    let r = root.path();
+    let d = r.join("specs").join("477-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::create_dir_all(r.join(".git")).unwrap();
+    let host = "### T436 (the host)\n\n- **Approach**: one change. Built here: T441 - mid-line, unread.\n\n";
+    let plan = format!("{host}{}", stubs("T441")[1]);
+    std::fs::write(d.join("plan.md"), &plan).unwrap();
+    assert_eq!(built_inside(&d, "T441"), None);
+    let log = [
+        r#"{"event":"done","detail":"477 T436","commit":"a","also":["T441","T442","481:T09"]}"#,
+        r#"{"event":"done","detail":"481 T08","commit":"b","also":["T443"]}"#,
+        r#"{"event":"brief","detail":"477 T444","also":["T445"]}"#,
+    ];
+    std::fs::write(
+        r.join(".git").join("builder-pool.log"),
+        log.join("\n") + "\n",
+    )
+    .unwrap();
+    let got = built_inside(&d, "T441").unwrap();
+    assert_eq!(
+        (got.task.as_str(), got.clear, got.archived),
+        ("T436", false, false)
+    );
+    assert_eq!(got.what, super::ALSO);
+    std::fs::write(
+        d.join("plan-review.json"),
+        review_of(&plan, "T436").to_string(),
+    )
+    .unwrap();
+    assert!(built_inside(&d, "T441").unwrap().clear);
+    // the carrier archived at its tick: read in plan-done.md
+    std::fs::write(d.join("plan.md"), &stubs("T442")[1]).unwrap();
+    std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
+    let got = built_inside(&d, "T442").unwrap();
+    assert!(got.archived && got.task == "T436");
+    for none in ["T09", "T443", "T445", "T436"] {
+        assert_eq!(built_inside(&d, none), None, "{none}");
+    }
+}

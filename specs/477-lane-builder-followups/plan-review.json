@@ -3685,6 +3685,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T455 (check-2464, 2026-12-13: 477 T441 and T442, built in full by T436's hand-in under `make builder-done ALSO=`, refused at promotion for their unfilled stubs, owed again at every promotion)": {
+   "sha256": "00c9c06cb27e6bb21089411c4b5884739f1c596b4e047d2f3c3f250979a7cae8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T455 Approach (checklist part A)": {
+   "sha256": "0948d61b6e74d75a5d275fc3576ce45b2fb755091c1281f80fe5aae32dda2605",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12764,6 +12776,47 @@
      "summary": "md-size's refusal at the filing stays as the last resort; red exit is the task set down and an impossibility claim ruled via make arbiter-ask",
      "class": "within",
      "why": "Keeps the existing guard as backstop and the standard exits; no part of the asked fix is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T455 (check-2464, 2026-12-13: 477 T441 and T442, built in full by T436's hand-in under `make builder-done ALSO=`, refused at promotion for their unfilled stubs, owed again at every promotion)",
+    "### T455 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T455-D1",
+     "summary": "Take the task line's second way: built_inside, finding no line-start `Built here:`, reads the pool log's last `done` line whose `also` names the task and takes that line's first own task as carrier; not the first way (builder-done writing a pointer section).",
+     "class": "within",
+     "why": "The task line names both ways as alternatives ('... or the tick reads ALSO's carrier'); choosing one of the offered remedies narrows nothing. The GM's request does not settle the mechanism."
+    },
+    {
+     "id": "T455-D2",
+     "summary": "Matching rules: an also entry names the task bare (this feature) or as `<feature>:T<n>`; another feature's entry, another feature's done line and a `brief` line name none; `what` is ALSO's commit words.",
+     "class": "within",
+     "why": "Detail of how the chosen way identifies the carrier, so the tick finds T441/T442's host and no wrong one; the negative cases in Done are tests that enforce the fix, not new behavior."
+    },
+    {
+     "id": "T455-D3",
+     "summary": "The host's verdict is read off its section in plan.md or plan-done.md as for a line's host, and is not CLEAR where the host has no section; the tick's work, its refusals (host CLEAR, in the landing or ticked) and approach.rs's exemption are unchanged.",
+     "class": "within",
+     "why": "Keeps 451 T307 part 2 (a task built inside another is judged by its host's review) whole; nothing the task line asked for is relaxed and no refusal is weakened."
+    },
+    {
+     "id": "T455-D4",
+     "summary": "Exits, budget and Done: red-first test, plan crate first tier clean, one landing; a can't-do claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Verification of the requested outcome (T441/T442 tick with their carrier at promotion, stubs removed)."
+    },
+    {
+     "id": "T455-D5",
+     "summary": "477 T437 (built inside T424 with no ALSO=, named only mid-line in T424's section) is left out of T455: its tick stays refused until T466, filed to land before T345, which also carries the prevention (a make decide finding on a mid-line `Built here:`).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names T437 among the cases, so leaving it narrows the task as filed. It is legitimate on two grounds. First, both remedies the task line offers turn on ALSO= ('builder-done ALSO= writes ... a pointer' / 'the tick reads ALSO's carrier'), and T437 was built with no ALSO=, so the pool log has no record for either way to read: the stated mechanism cannot reach it. Second, the defect is not left. It is filed as its own task (T466) with an ordering (before T345), so the purpose, which is that no built-inside task's tick stays refused, is still carried. The GM's request says nothing about T455's scope that this would contradict."
     }
    ]
   }

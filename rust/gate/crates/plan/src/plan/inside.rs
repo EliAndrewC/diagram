@@ -37,6 +37,9 @@ pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
         .collect()
 }
 
+/// What a host found by its hand-in's `also` list built ([`built_inside`]), as `make builder-done ALSO=` writes it in the commit.
+pub const ALSO: &str = "built in full by this hand-in (make builder-done ALSO=)";
+
 /// The words the tick appends to a task's box built inside `host`: its line then ends ` built inside T<host>`.
 #[must_use]
 pub fn box_suffix(host: &str) -> String {
@@ -69,9 +72,32 @@ pub struct Host {
 
 /// The task whose section in `dir`'s plan.md - or plan-done.md, where its tick archived it before this task's - names `task` in a
 /// `Built here:` line; None where no section does. A task's own section naming itself is no host. The first found: plan.md's
-/// sections in id order, then plan-done.md's.
+/// sections in id order, then plan-done.md's. Where none does, the task a hand-in carried under `make builder-done ALSO=` naming it
+/// ([`carried_by`], 477 T455), its `what` [`ALSO`], its verdict its own section's (not CLEAR where it has none).
 #[must_use]
 pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
+    let by_line = |host: &str, section: &str| {
+        (host != task)
+            .then(|| named(section).into_iter().find(|(_, t, _)| t == task))
+            .flatten()
+            .map(|(_, _, what)| what)
+    };
+    if let Some(host) = hosted(dir, by_line) {
+        return Some(host);
+    }
+    // 477 T455: no `Built here:` line, the hand-in that built it under `make builder-done ALSO=` names its carrier
+    let carrier = carried_by(dir, task)?;
+    let by_also = |host: &str, _: &str| (host == carrier).then(|| ALSO.to_owned());
+    Some(hosted(dir, by_also).unwrap_or(Host {
+        task: carrier,
+        what: ALSO.to_owned(),
+        clear: false,
+        archived: false,
+    }))
+}
+
+/// The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.
+fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Host> {
     let read = |name: &str| super::once::text(&dir.join(name));
     let plan_path = dir.join("plan.md");
     let review: serde_json::Value =
@@ -83,12 +109,9 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
         (super::once::plan_done(dir), None, true),
     ] {
         for (host, section) in task_sections(&text) {
-            let Some((_, _, what)) = named(&section).into_iter().find(|(_, t, _)| t == task) else {
+            let Some(what) = pick(&host, &section) else {
                 continue;
             };
-            if host == task {
-                continue;
-            }
             // an archived host's verdict may stand in the review's parts (462 T545), read for that host alone
             let merged;
             let review = if archived {
@@ -111,6 +134,37 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
         }
     }
     None
+}
+
+/// THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
+/// (`l7r_shared::builder_queue::LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+/// `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
+/// section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
+/// for their unfilled stubs, owed again at every promotion.
+fn carried_by(dir: &Path, task: &str) -> Option<String> {
+    let name = dir.file_name()?.to_string_lossy();
+    let number = name.split('-').next()?;
+    let common = l7r_shared::layout::common_dir(dir)?;
+    let log = common.join(l7r_shared::builder_queue::LOG);
+    let lines = l7r_shared::lane_log::lines_with(&log, &["\"also\""]);
+    lines
+        .iter()
+        .rev()
+        .filter(|l| l["event"] == "done")
+        .find_map(|l| {
+            let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
+            let own = |t: &str| {
+                let (f, t) = l7r_shared::lane_log::own(feature, t);
+                (f == number).then(|| t.to_owned())
+            };
+            let also = l["also"]
+                .as_array()?
+                .iter()
+                .filter_map(serde_json::Value::as_str);
+            also.filter_map(own)
+                .any(|t| t == task)
+                .then(|| tasks.split(',').find_map(own))?
+        })
 }
 
 /// What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line
