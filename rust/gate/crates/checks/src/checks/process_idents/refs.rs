@@ -27,6 +27,7 @@ use super::{cite, place, DIR};
 use crate::checks::{git_z, Outcome};
 
 mod refresh;
+pub use refresh::Refreshed;
 pub(super) use refresh::{refresh, regenerate};
 
 /// The generated file's name in an ident's directory (plan D10's choice).
@@ -105,14 +106,7 @@ impl<'a> Scan<'a> {
         .unwrap_or_default();
         scan.files.sort();
         scan.files.dedup();
-        for file in &scan.files {
-            let mut at = file.as_str();
-            while let Some((dir, _)) = at.rsplit_once('/') {
-                scan.paths.insert(dir.to_owned());
-                at = dir;
-            }
-            scan.paths.insert(file.clone());
-        }
+        scan.paths = paths_of(&scan.files);
         scan.grep(root, names);
         scan
     }
@@ -181,6 +175,20 @@ impl<'a> Scan<'a> {
     pub(super) fn rules(&self, name: &str) -> &[Reference] {
         self.rules.get(name).map_or(&[], Vec::as_slice)
     }
+}
+
+/// Each of `files` and each directory holding one: the paths `names` tells a named word against.
+fn paths_of(files: &[String]) -> BTreeSet<String> {
+    let mut paths = BTreeSet::new();
+    for file in files {
+        let mut at = file.as_str();
+        while let Some((dir, _)) = at.rsplit_once('/') {
+            paths.insert(dir.to_owned());
+            at = dir;
+        }
+        paths.insert(file.clone());
+    }
+    paths
 }
 
 /// Whether `hay` holds `word` as a whole word: no letter, digit or `_` either side, git's `-w`.

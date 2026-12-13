@@ -10,15 +10,17 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::process_idents::refresh_refs;
+use l7r_gate_checks::checks::process_idents::{refresh_refs, regenerate_refs, Refreshed};
 use l7r_gate_core::Reply;
 
 use super::hand_in::must;
-use super::unfinished::lines;
+use super::take_main::common_dir;
+use super::unfinished::{git, lines};
 
 /// What changed between `base` and `tree`'s HEAD (`base...HEAD`, a rename as its two paths), each new-layout ident it touches given
-/// its `refs.json` again where it differs, and those committed on HEAD alone (`git commit -- <paths>`: nothing else staged or changed
-/// in the tree is taken), the commit's subject naming them and `why`. The line to say, none where nothing was written.
+/// its `refs.json` again where it differs - an ident `checks` held for the tree's uncommitted or untracked change written from a clean
+/// checkout of HEAD ([`from_head`], 483 T35) - and those committed on HEAD alone (`git commit -- <paths>`: nothing else staged or
+/// changed in the tree is taken), the commit's subject naming them and `why`. The line to say, none where nothing was written.
 pub(in crate::land) fn refreshed(
     tree: &Path,
     base: &str,
@@ -26,12 +28,20 @@ pub(in crate::land) fn refreshed(
 ) -> Result<Option<String>, String> {
     let range = format!("{base}...HEAD");
     let out = must(tree, &["diff", "--name-only", "--no-renames", &range])?;
-    let written = refresh_refs(tree, &lines(&out))?;
+    let Refreshed { mut written, held } = refresh_refs(tree, &lines(&out))?;
+    let clean = from_head(tree, &held)?;
+    written.extend(clean.iter().cloned());
     if written.is_empty() {
         return Ok(None);
     }
     let paths: Vec<&str> = written.iter().map(String::as_str).collect();
-    let subject = format!("{} regenerated {why} (483 T32)", paths.join(", "));
+    let mut subject = format!("{} regenerated {why} (483 T32)", paths.join(", "));
+    if !clean.is_empty() {
+        subject.push_str(&format!(
+            ", {} from a clean checkout of HEAD, the tree's uncommitted change left out (483 T35)",
+            clean.join(", ")
+        ));
+    }
     let mut add = vec!["add", "--"];
     add.extend(&paths);
     let mut commit = vec!["commit", "-q", "-m", &subject, "--"];
@@ -39,6 +49,29 @@ pub(in crate::land) fn refreshed(
     must(tree, &add)?;
     must(tree, &commit)?;
     Ok(Some(subject))
+}
+
+/// THE HELD IDENTS WRITTEN FROM WHAT HEAD HOLDS (483 T35): `held` regenerated in a scratch tree of `tree`'s common git directory, a
+/// clean detached checkout of its HEAD (as `file_staged.rs`'s `filed_aside` makes one), each `refs.json` that differs copied into
+/// `tree` and returned for [`refreshed`]'s commit; the scratch tree removed. No checkout where none is held. WHY: written from the
+/// working tree, another agent's draft in the coordinator's tree - in an ident's directory, or a path its files name - entered the
+/// committed `names`, and `staging`'s check refused that ident stale once filed; skipping it filed it stale where the commit moved it.
+fn from_head(tree: &Path, held: &[String]) -> Result<Vec<String>, String> {
+    if held.is_empty() {
+        return Ok(Vec::new());
+    }
+    let aside = common_dir(tree)?.join(format!("l7r-refs-{}", std::process::id()));
+    let place = aside.to_string_lossy().into_owned();
+    must(tree, &["worktree", "add", "-q", "--detach", &place, "HEAD"])?;
+    let names: Vec<&str> = held.iter().map(String::as_str).collect();
+    let done = regenerate_refs(&aside, &names).and_then(|written| {
+        for rel in &written {
+            std::fs::copy(aside.join(rel), tree.join(rel)).map_err(|e| format!("{rel}: {e}"))?;
+        }
+        Ok(written)
+    });
+    let _ = git(tree, &["worktree", "remove", "--force", &place]);
+    done
 }
 
 /// THE FILING'S HOOK (483 T32): [`refreshed`] against `staging` in the clone `tree`, then `steps` - 477 T355's by-ref filing of its

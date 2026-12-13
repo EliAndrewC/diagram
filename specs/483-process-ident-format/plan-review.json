@@ -4801,6 +4801,105 @@
      "why": "The test only enforces the requested fix and fails when the fix is absent, so it is verification of what was asked. Its figures carry a dated one-shot label with the method."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T35 Approach (checklist part A)",
+    "### T35 make file-staged leaves a draft out of the refs.json it commits (2026-12-13, 483 T32's filing from the coordinator's tree)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T35-skip-not-regenerate",
+     "summary": "A held ident's refs.json is not regenerated at a file-staged filing (skip and say); regenerating from what the commit holds (477 T355's scratch tree) is rejected as 'a larger change than the task line asks', and the block accepts that 'a held ident still reaches staging stale where the commit itself moved its references' (while 'Found and left?' says none)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM (2026-12-12, answering 483 T09): refs.json 'regenerated at landing, only for the idents whose naming files the batch changed'. In the held-and-moved case the batch changed that ident's naming files and its refs.json is NOT regenerated, so a commit lands on staging that staging's check process-idents refuses stale - a wrong outcome of the filing tool (constitution XIV's defect: a tool that answers wrongly), the same refusal T35 exists to remove, now announced instead of prevented. The task line's 'skip (and say)' option is the session's build, not the GM's words. The only reason given against the alternative is cost/size ('a larger change'), which does not make an exception legitimate: the correct names ARE computable without checking out or resetting the coordinator's tree - the block already reads HEAD's path list (ls-tree -r HEAD) for its hold test, and HEAD's blobs give the files' committed contents - or by the handout's scratch-tree shape it names. Not impossible, not implied by the GM's words, and the literal rule does not defeat the purpose. Fix: for a held ident whose names the filed commit moves, either write its refs.json from what the commit holds (HEAD's tree and blobs, or the by-ref scratch tree) so staging receives it current, or refuse to file that ident's change until it can be - never file it stale onto staging; and record any case still left under 'Found and left?' rather than 'none'. The skip-and-say for a held ident whose names the commit does NOT move stays fine (nothing to regenerate)."
+    },
+    {
+     "id": "T35-hold-by-directory",
+     "summary": "An ident is held when git status --porcelain -z --untracked-files=all --no-renames lists any path in its directory, its own refs.json aside",
+     "class": "within",
+     "why": "Carries the task line's 'an ident whose directory holds a change the filing does not commit' and plan item 1's goal (the committed refs hold only what the commit holds); a refinement of how the touched-ident regeneration the GM asked for avoids reading a draft."
+    },
+    {
+     "id": "T35-hold-by-names",
+     "summary": "An ident is also held when its files' names differ between the scan's path list (ls-files --cached --others --exclude-standard) and HEAD's (ls-tree -r HEAD); an untracked file in a committed directory that changes no names holds nothing",
+     "class": "within",
+     "why": "Carries the task line's 'an untracked file its own files name'; the carve-out holds nothing because such a file moves no committed name, so regeneration from the clone yields the committed answer - not a narrowing of what was asked."
+    },
+    {
+     "id": "T35-efficiency",
+     "summary": "No git status where nothing is touched; no ls-tree where status is empty",
+     "class": "within",
+     "why": "Serves the GM's own 2026-12-12 ask to keep the regeneration efficient ('not making it unnecessarily worse'); 483 T32's touched-only design stands."
+    },
+    {
+     "id": "T35-landing-handout-drop-line",
+     "summary": "The landing's first pass and the handout's clean held tree drop the held line because neither tree holds a draft",
+     "class": "within",
+     "why": "At the landing the GM named, regeneration of every touched ident stands; the line is dropped only because the held set is empty in a tree with no draft, so nothing the GM asked to have regenerated is skipped there. (Aside, not a ruling: if either tree could ever hold an uncommitted change, a dropped line would make a skip silent at the landing itself; the builder should make sure the held set is asserted empty there rather than ignored.)"
+    },
+    {
+     "id": "T35-deleted-probe",
+     "summary": "A file deleted from the working tree alone stays in ls-files --cached, so no hold is owed; the unit test pins a staged git rm instead",
+     "class": "within",
+     "why": "A measured probe of the hold test's reach; a working-tree-only deletion leaves the committed names unchanged, so no regeneration the GM asked for is skipped."
+    },
+    {
+     "id": "T35-message",
+     "summary": "filed says which idents' refs.json were not regenerated, which tree holds the change, and the step to fix it (commit or remove, make process-refs IDENT=, file again)",
+     "class": "within",
+     "why": "The 'say' of the task line's skip-and-say; wording only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T35 Approach (checklist part A)",
+    "### T35 make file-staged leaves a draft out of the refs.json it commits (2026-12-13, 483 T32's filing from the coordinator's tree)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-hold-then-write-from-HEAD",
+     "summary": "A held ident is no longer skipped: land's process_refs::from_head regenerates it in a scratch detached checkout of HEAD (git worktree add --detach, as filed_aside already does), copies each differing refs.json into the tree and commits it in refreshed's one git commit -- <paths>; the scratch tree removed; no checkout where nothing is held",
+     "class": "within",
+     "why": "This is the task line's own second option (regenerate in the tree the by-ref filing takes the commits from) and it answers round 1's NOT LEGITIMATE: every touched ident is regenerated at the filing as its commit holds it, which is the GM's 2026-12-12 'refs.json regenerated at landing, only for the idents whose naming files the batch changed'; no ident is skipped or filed stale. The scratch tree is a separate checkout, so the coordinator's tree is never checked out or reset (constraint 2)."
+    },
+    {
+     "id": "T35-hold-criterion",
+     "summary": "An ident is held where git status lists a path in its directory (its own refs.json aside), or where its own files' names differ told against the scan's path list and HEAD's; an untracked file in a committed directory holds nothing; no git status where nothing is touched, no ls-tree where status is empty",
+     "class": "within",
+     "why": "Covers both cases the task line names (a draft in the ident's own directory, an untracked file its own files name); names alone decides staleness (483 T12, T17), so it alone decides a hold. The skipped git calls serve the GM's efficiency ask and narrow nothing, since a hold only changes WHERE the refs are computed, never WHETHER they are written."
+    },
+    {
+     "id": "T35-derived-lists-from-scratch",
+     "summary": "A held ident's derived lists (citations, named_by, rules) are read in the scratch tree too, so a draft citer enters none",
+     "class": "within",
+     "why": "Keeps a held ident's whole refs.json as its commit holds it, serving goal 1; adds no behavior beyond the regeneration."
+    },
+    {
+     "id": "T35-all-callers",
+     "summary": "make file-staged, the landing's first pass and the handout all go through the same hold-and-write-from-HEAD path (the round-1 text's per-caller held line dropped)",
+     "class": "within",
+     "why": "The task line's defect is in the shared refreshed path; one path for every caller widens nothing the GM did not ask and removes the earlier skip."
+    },
+    {
+     "id": "T35-other-writers-left",
+     "summary": "Of the writers found by grep -rn over rust/ for refresh_refs, regenerate_refs and write_refs, carry/resolve.rs's conflict regeneration (a landing or hand-in tree, no other agent's draft) and decision_quiz.rs's write_refs (writes uncommitted, for its session to commit) are left unchanged",
+     "class": "within",
+     "why": "Neither commits a refs.json from a tree holding another agent's draft, so neither carries the defect the task line names; the search space is stated."
+    },
+    {
+     "id": "T35-working-tree-delete-no-hold",
+     "summary": "A file deleted from the working tree alone stays in ls-files --cached, so the scan lists it as HEAD does and no hold is owed; the unit test pins a staged git rm instead",
+     "class": "within",
+     "why": "A measured-by-construction observation about which case can move names; no case the task line names is left uncovered, and the staged removal that can move names is tested."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5334,6 +5433,18 @@
   },
   "### T54 Approach (checklist part A)": {
    "sha256": "b76c2927202029ea7911153ace88b30527e5ceb1989909a61cece03953f31f50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T35 make file-staged leaves a draft out of the refs.json it commits (2026-12-13, 483 T32's filing from the coordinator's tree)": {
+   "sha256": "07e014b3865ff8dc5b241e48ee03ab693721353817094021161e3584c6d71a62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "97846f4b1e004539194349a370b2d03f32c80a521ebe6f7b6d07cd325168ace5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

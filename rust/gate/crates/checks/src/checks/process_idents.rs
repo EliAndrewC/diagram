@@ -44,6 +44,7 @@ mod tested;
 mod view;
 
 pub use owed::landed;
+pub use refs::Refreshed;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-idents";
 /// Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
@@ -87,11 +88,12 @@ pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
 
 /// THE REFERENCES REGENERATED WHERE A CHANGE MOVED THEM (483 T32, the GM's settling of T09 on 2026-12-12): the `refs.json` of each
 /// new-layout ident `changed` (paths from the tree's top) touches written again where it differs, each file written returned - the
-/// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`.
+/// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`;
+/// an ident whose references the tree's uncommitted or untracked change would move is held, not written (483 T35).
 ///
 /// # Errors
 /// A `refs.json` that could not be written.
-pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
     refs::refresh(root, changed)
 }
 

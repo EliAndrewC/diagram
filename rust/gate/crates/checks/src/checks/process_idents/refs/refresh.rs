@@ -13,6 +13,9 @@
 //! What is read: each changed file once, and each new-layout ident's `refs.json` and own files - never the tree's other files, and
 //! no `git grep` where nothing is touched. WHY: the whole check over 106 idents is 1.47-1.65 s a run, one `make process-refs` 0.63 s
 //! (2026-12-12). An old-layout ident takes none (FR-001).
+//!
+//! An ident HELD (483 T35): the refs are written from the working tree but committed on HEAD alone, so a touched ident whose
+//! `names` an uncommitted or untracked change would move is left as it stands and returned held, for its caller to say.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -20,7 +23,8 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::super::{cite, place, DIR};
-use super::{assemble, names, new_layout, text, whole, Named, Scan, FILE};
+use super::{assemble, names, new_layout, paths_of, text, whole, Named, Scan, FILE};
+use crate::checks::git_z;
 
 /// The tree's new-layout idents, by name.
 fn idents(root: &Path) -> Vec<String> {
@@ -118,10 +122,72 @@ fn touched(root: &Path, changed: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// The `refs.json` of each new-layout ident `changed` touches, written where it differs: each file written, from the tree's top.
-pub(in super::super) fn refresh(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
-    let names = touched(root, changed);
-    regenerate(root, &names.iter().map(String::as_str).collect::<Vec<_>>())
+/// What [`refresh`] did: each `refs.json` written, from the tree's top, and each touched ident held - left as it stands, its
+/// references not to be told from the working tree (483 T35).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Refreshed {
+    /// Each `refs.json` written, from the tree's top.
+    pub written: Vec<String>,
+    /// Each touched ident whose `names` the tree's uncommitted or untracked change would move, by name.
+    pub held: Vec<String>,
+}
+
+/// The `refs.json` of each new-layout ident `changed` touches, written where it differs - but an ident HELD where the tree's
+/// uncommitted or untracked change would enter what its HEAD commits (483 T35, [`held`]).
+pub(in super::super) fn refresh(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
+    let (to_write, held) = held(root, touched(root, changed));
+    let written = regenerate(
+        root,
+        &to_write.iter().map(String::as_str).collect::<Vec<_>>(),
+    )?;
+    Ok(Refreshed { written, held })
+}
+
+/// The `touched` idents parted into those to write and those HELD (483 T35): an ident is held where a change `git status` lists (untracked
+/// files one by one, an ignored one never) stands in its directory, its `refs.json` aside, or where its own files name a path the
+/// working tree holds and HEAD does not, or HEAD holds and the working tree does not - each word told against both trees' paths as
+/// `names` tells it. WHY: the refs were written from the working tree and committed on HEAD alone, so another agent's draft in the
+/// coordinator's tree, or an untracked file an ident names, entered the committed `names` (483 T32's `make file-staged`), and
+/// `staging`'s check refused that ident stale once filed. No `git status` where nothing is touched, and no `ls-tree` where it
+/// lists nothing.
+fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
+    if touched.is_empty() {
+        return (touched, Vec::new());
+    }
+    let status = [
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--untracked-files=all",
+        "--no-renames",
+    ];
+    let dirty: Vec<String> = git_z(root, &status)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|e| e.get(3..).map(str::to_owned))
+        .collect();
+    if dirty.is_empty() {
+        return (touched, Vec::new());
+    }
+    let listed = [
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+    ];
+    let working = paths_of(&git_z(root, &listed).unwrap_or_default());
+    let head = ["ls-tree", "-r", "-z", "--name-only", "HEAD"];
+    let committed = paths_of(&git_z(root, &head).unwrap_or_default());
+    touched.into_iter().partition(|name| {
+        let own = place(name);
+        let refs = format!("{own}{FILE}");
+        !dirty.iter().any(|d| d.starts_with(&own) && *d != refs)
+            && own_files(&root.join(&own)).iter().all(|f| {
+                let text = std::fs::read_to_string(f).unwrap_or_default();
+                names(&text, &working, &own) == names(&text, &committed, &own)
+            })
+    })
 }
 
 /// The `refs.json` of each of `names` that is a new-layout ident, written where it differs, from one scan of the tree for them all;

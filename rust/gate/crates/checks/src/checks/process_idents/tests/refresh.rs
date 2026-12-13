@@ -36,17 +36,22 @@ fn a_file_that_begins_or_stops_naming_an_ident_writes_its_refs_and_no_other_s() 
     // a file that begins to name NEW_RULE, and one naming SECOND_RULE the change does not hold: only NEW_RULE is written
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
     put(&root, "docs/b.md", "and SECOND_RULE.\n");
-    let written = refresh_refs(&root, &changed(&["docs/a.md"])).unwrap();
+    let written = refresh_refs(&root, &changed(&["docs/a.md"]))
+        .unwrap()
+        .written;
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
     assert_eq!(refs(&root, "SECOND_RULE"), second);
     // the same change again writes nothing: the file is current
     assert!(refresh_refs(&root, &changed(&["docs/a.md"]))
         .unwrap()
+        .written
         .is_empty());
     // a file that stops naming it - deleted - is found from the stored list, the file read no more
     std::fs::remove_file(root.join("docs/a.md")).unwrap();
-    let written = refresh_refs(&root, &changed(&["docs/a.md"])).unwrap();
+    let written = refresh_refs(&root, &changed(&["docs/a.md"]))
+        .unwrap()
+        .written;
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(!refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
 }
@@ -67,7 +72,10 @@ fn its_own_files_and_a_path_they_name_touch_an_ident() {
     let before = refs(&root, "NEW_RULE");
     // the path added: NEW_RULE's `names` gains it, though no changed file names the ident
     put(&root, "rust/gate/tool.rs", "fn tool() {}\n");
-    let written = refresh_refs(&root, &changed(&["rust/gate/tool.rs"])).unwrap();
+    commit(&root);
+    let written = refresh_refs(&root, &changed(&["rust/gate/tool.rs"]))
+        .unwrap()
+        .written;
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(refs(&root, "NEW_RULE").contains("rust/gate/tool.rs"));
     assert_ne!(refs(&root, "NEW_RULE"), before);
@@ -77,7 +85,10 @@ fn its_own_files_and_a_path_they_name_touch_an_ident() {
         &format!("{DIR}/SECOND_RULE/why.md"),
         "Built in 461 T129.\n",
     );
-    let written = refresh_refs(&root, &changed(&[&format!("{DIR}/SECOND_RULE/why.md")])).unwrap();
+    commit(&root);
+    let written = refresh_refs(&root, &changed(&[&format!("{DIR}/SECOND_RULE/why.md")]))
+        .unwrap()
+        .written;
     assert_eq!(written, vec![path("SECOND_RULE")]);
     assert!(refs(&root, "SECOND_RULE").contains("461 T129"));
 }
@@ -90,7 +101,13 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     put(&root, "docs/c.md", "names OLD_RULE alone.\n");
     commit(&root);
     let mut written = None;
-    let asked = greps(|| written = Some(refresh_refs(&root, &changed(&["docs/c.md"])).unwrap()));
+    let asked = greps(|| {
+        written = Some(
+            refresh_refs(&root, &changed(&["docs/c.md"]))
+                .unwrap()
+                .written,
+        )
+    });
     assert_eq!(written, Some(Vec::new()));
     assert_eq!(asked, 0, "no ident touched, so the tree is not read");
     assert!(!root.join(format!("{DIR}/OLD_RULE/refs.json")).exists());
@@ -102,8 +119,13 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     put(&root, "docs/d.md", "NEW_RULE\n");
     new_ident(&root, "SECOND_RULE");
     put(&root, "docs/e.md", "SECOND_RULE\n");
+    commit(&root);
     let asked = greps(|| {
-        written = Some(refresh_refs(&root, &changed(&["docs/d.md", "docs/e.md"])).unwrap());
+        written = Some(
+            refresh_refs(&root, &changed(&["docs/d.md", "docs/e.md"]))
+                .unwrap()
+                .written,
+        );
     });
     assert_eq!(written, Some(vec![path("NEW_RULE"), path("SECOND_RULE")]));
     assert_eq!(asked, 1);
@@ -132,7 +154,59 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
         "{\"citations\": [{\"file\": \"rust/gone.rs\"}], \"rules\": [{}]}\n",
     );
     commit(&root);
-    let written = refresh_refs(&root, &changed(&["rust/gone.rs"])).unwrap();
+    let written = refresh_refs(&root, &changed(&["rust/gone.rs"]))
+        .unwrap()
+        .written;
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(!refs(&root, "NEW_RULE").contains("rust/gone.rs"));
+}
+
+/// 483 T35: the refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
+/// or untracked change would move is held, never written - and one whose references that change leaves alone is written.
+#[test]
+fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
+    let root = repo("pi-refresh-held");
+    for name in ["GONE_RULE", "DRAFT_RULE", "DIR_RULE", "OWN_RULE"] {
+        new_ident(&root, name);
+    }
+    put(
+        &root,
+        &format!("{DIR}/GONE_RULE/why.md"),
+        "Its tool is rust/a.rs.\n",
+    );
+    put(
+        &root,
+        &format!("{DIR}/DIR_RULE/why.md"),
+        "Its tools are in docs/tools.\n",
+    );
+    put(&root, "rust/a.rs", "fn a() {}\n");
+    put(&root, "docs/tools/one.md", "one\n");
+    put(
+        &root,
+        "docs/x.md",
+        "GONE_RULE DRAFT_RULE DIR_RULE OWN_RULE\n",
+    );
+    commit(&root);
+    let stood = (refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE"));
+    // a committed path removed from the index (`git rm`; a file gone from the tree alone stays listed, as the scan lists it), and a
+    // draft in DRAFT_RULE's own directory: both held
+    let rm = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&*root)
+        .args(["rm", "-q", "rust/a.rs"])
+        .status();
+    assert!(rm.unwrap().success());
+    put(
+        &root,
+        &format!("{DIR}/DRAFT_RULE/draft.md"),
+        "Built in 461 T77.\n",
+    );
+    // an untracked file in a directory that stands committed moves no `names`; nor does a changed refs.json of the ident's own
+    put(&root, "docs/tools/two.md", "two\n");
+    put(&root, &path("OWN_RULE"), "{}\n");
+    let done = refresh_refs(&root, &changed(&["docs/x.md"])).unwrap();
+    assert_eq!(done.held, vec!["DRAFT_RULE", "GONE_RULE"]);
+    assert_eq!(done.written, vec![path("DIR_RULE"), path("OWN_RULE")]);
+    // the held left as they stood
+    assert_eq!((refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE")), stood);
 }
