@@ -26,13 +26,13 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "0cf136a71ace49e6cacf9bab3af4d67930aa784b0bdda11dfc16a18b530da416",
+   "sha256": "1de978d17974dee5617be9f74b3b200124713f0b38da59adff8498007b244f1c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Review history": {
-   "sha256": "43ba35ecc4a0b1f10ded70cc6236060a5b9b482afce8272e1a70df76cf0a6e39",
+   "sha256": "ba195dacb33c26062f11960974f7d51cc13dd9894be366c3f450dc80dd21a453",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -63,6 +63,18 @@
   },
   "### T18 Approach (checklist part A)": {
    "sha256": "59e1630237fcf99280d879f256fe9eea319d8121572618da9157b26b65847b47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (<why: the finding or measurement that files it>)": {
+   "sha256": "28d40759c8adebf243f98809f9ee96500f4469c181e6411ed4aea3885b04b1d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "84f94f57428c5b22670af001721326d1ce2ab2a6258b6bb85985b3d48ba9bfea",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -361,6 +373,36 @@
      "summary": "Every .exec() under rust/ searched; measure's sampler changes no environment and no test calls it, so it is left as is.",
      "class": "within",
      "why": "The enumeration states its search space (every .exec() under rust/, each exec_live call); the excluded site is excluded for a stated factual reason (std swaps environ only for a changed env), not carved out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "### T09 (<why: the finding or measurement that files it>)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D11 (T09/T10 flow-case owners)",
+     "summary": "The only change to the Decisions block since its CLEAR verdict: T09 removes flow case 3's #[ignore] (case 3 being red on the landing's ledger row) and adds case 5's 'its ledger rows stand'; T10 adds its records' assertions (make-targets page, refs.json) to case 3 and keeps case 4. Order unchanged (T09 after T02 and T05; T10 after T06, T07, T09).",
+     "class": "within",
+     "why": "Reassigns which task turns which flow-case assertion green; nothing is dropped. After T10 case 3 covers the ledger rows and the other landing records, so SC-002/FR-008's 'landing writes no tracked file' is still asserted in full, and case 5 gains SC-004's 'its ledger rows stand' (FR-004, FR-009). Serves the GM's 'that seems like it should apply to **all** of the state' and the approved flow test whose cases include landing and eject."
+    },
+    {
+     "id": "T09 carried scope",
+     "summary": "T09 removes both landing ledger writers (land cheap.rs write_ledger; sync-with-main.sh push_cmd's ledger-owed --write-plan-reviews), deletes case 3's ignore line, adds case 5's ledger-rows assertion (SC-004).",
+     "class": "within",
+     "why": "Restates D7 (already CLEAR) and SC-004 verbatim in effect: ledger rows written by the hand-in, promotion and landing writing nothing of their own (GM's crucial fixes (2) and approved proposal 477#5 item 1). The added assertion is enforcement of a requested requirement, not unrequested scope."
+    },
+    {
+     "id": "T09 Approach / Review history",
+     "summary": "T09 Approach is the unfilled checklist template; Review history records round 1 FAITHFUL.",
+     "class": "within",
+     "why": "Neither block makes a decision; an unfilled template decides nothing the spec left open."
     }
    ]
   }
