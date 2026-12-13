@@ -73,8 +73,8 @@ onto `staging`, reaching main with the next batch. By that rule (read 2026-12-13
   does (`process_refs::filed`), for those idents alone. `refs.json` is tracked state, so it rides in the hand-in: his later words
   supersede his answer of 2026-12-12 to 483 T09 ("regenerate at landing", only the idents the batch changed) - "that seems like
   it should apply to **all** of the state" (his words, 2026-12-13) - and the proposal he approved (477#5) says "promotion and
-  landing write nothing of their own". The session's ruling of 2026-12-13, not a question for the GM: his "only the idents
-  changed" is kept, and T10 waits on nothing of his;
+  landing write nothing of their own". The session's ruling of 2026-12-13, not a question for the GM: his "only do it for
+  decisions naming files changed in the batch" (2026-12-12) is kept, and T10 waits on nothing of his;
 - what the gate regenerates under `pool/` (`long_runs.rs`'s `commit_regenerated`) - no check compares it before the next gate
   regenerates it: regenerated at landing, its commit filed onto `staging`.
 
