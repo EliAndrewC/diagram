@@ -39,3 +39,5 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T13 [kind: local/tooling] make procedure-close's FORMAT= passes only a 0-finding verdict on the ident's newest bundle or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run (process-format.md's new_ground_fixed), cannot be recorded: take the third run's verdict with its findings classed fixed (rust/gate/crates/plan/src/plan/procedure/close.rs format_refusal)
       research: rendering
+- [ ] T17 [kind: local/tooling] make task-add PROCEDURE=process-decision-conversion files a line the procedure's own opening check refuses when the title names the ident bare (483 T59, 2026-12-13: 'names 0 idents in backticks') - task-add runs the opening check at filing and says what it needs, or wraps an ident it finds in backticks
+      research: rendering
