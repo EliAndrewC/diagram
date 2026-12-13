@@ -81,6 +81,18 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     // the tick's own ask of T06 is its close-out alone; a plan-review.json with no block verdicts holds the rest of the plan
     let (_, why) = tick_gate(&dir, &root, None, "T06");
     assert!(!why.contains("runs procedure"), "{why}");
+    // a second close-out reads the record it wrote and keeps it; a record it cannot write is said
+    assert_eq!(close(&format, &quiz, &triage).code, 0);
+    let record = dir.join("plan-review.json");
+    std::fs::remove_file(&record).unwrap();
+    std::fs::create_dir(&record).unwrap();
+    let said = close(&format, &quiz, &triage);
+    assert!(
+        said.code == 2 && said.stdout.contains("not written"),
+        "{}",
+        said.stdout
+    );
+    std::fs::remove_dir(&record).unwrap();
     // an untagged task, and a usage error
     assert_eq!(
         run(

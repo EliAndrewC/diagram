@@ -19,7 +19,8 @@ use std::collections::HashSet;
 
 use super::marker;
 
-/// A part's line in a split plan's list: the tasks' parts or the decisions' parts (`- `plan/decisions-<nn>-...``).
+/// A part's line in a split plan's list: the tasks' parts or the decisions' parts (each a bullet naming a file under `plan/`,
+/// as `plan/decisions-<nn>-...`).
 fn part(line: &str) -> bool {
     line.starts_with("- `plan/")
 }
@@ -58,11 +59,11 @@ fn lines_of(text: &str) -> Vec<&str> {
 
 /// The three openings merged by the rule (the module's doc), or none where it stops.
 pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Option<String> {
-    let (was, our, their) = (words(base), words(ours), words(theirs));
+    let (was, ours_said, theirs_said) = (words(base), words(ours), words(theirs));
     // the frame: the side whose words the merge keeps, its other lines the rest of the opening
-    let (frame, other) = if their == was || their == our {
+    let (frame, other) = if theirs_said == was || theirs_said == ours_said {
         (ours, theirs)
-    } else if our == was {
+    } else if ours_said == was {
         (theirs, ours)
     } else {
         return None;

@@ -18,7 +18,8 @@ fn launched(w: &super::World, woke: bool) {
     let mut rows = format!("{brief}{call}\n{back}\n");
     if woke {
         let note = json!({"type": "user", "message": {"content": "<task-notification>\n<task-id>abc123</task-id>\n"}});
-        rows.push_str(&format!("{note}\n"));
+        rows.push_str(&note.to_string());
+        rows.push('\n');
     }
     put(&own, &rows);
 }

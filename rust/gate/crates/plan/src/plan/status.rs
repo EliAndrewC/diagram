@@ -707,7 +707,8 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
             let mut reason = super::procedure::owed_reason(number, task, name);
             if open.len() > 1 {
                 let rest: Vec<&str> = open[1..].iter().map(|(t, _)| t.as_str()).collect();
-                reason.push_str(&format!("; and so do {}", rest.join(", ")));
+                reason.push_str("; and so do ");
+                reason.push_str(&rest.join(", "));
             }
             let keys = open.iter().map(|(t, _)| (*t).clone()).collect();
             return Some(("procedure-close-owed", reason, keys));
