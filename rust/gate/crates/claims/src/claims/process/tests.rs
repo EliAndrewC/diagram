@@ -464,3 +464,62 @@ fn a_bundle_says_where_a_cited_ident_has_no_files_and_a_fresh_report_judges_none
 
 mod layouts;
 mod summary;
+
+#[test]
+fn a_triage_owing_nothing_writes_a_none_reply_and_the_claims_it_found_current() {
+    // 485 T20: make procedure-close's TRIAGE= needs a recorded reply even when no claim is owed a triage.
+    let root = world("process-triage-none");
+    in_step(&root);
+    let out = root.join("tr-none");
+    let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "no process claim is owed a triage");
+    has(&said, &format!("TRIAGE={}", out.join("reply.md").display()));
+    assert_eq!(
+        std::fs::read_to_string(out.join("reply.md")).unwrap(),
+        "NONE\n"
+    );
+    let data: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("triage.json")).unwrap()).unwrap();
+    assert_eq!(data["units"], serde_json::json!({}));
+    assert_eq!(data["checked"], serde_json::json!([WAIT, WAITS]));
+}
+
+#[test]
+fn a_triage_bundle_names_the_claims_owed_nothing_as_checked() {
+    // 485 T20: another ident's triage stands for an ident whose claims are owed nothing - they are named checked beside it.
+    let root = world("process-triage-checked");
+    put(
+        &root,
+        "rust/gate/src/other.rs",
+        &format!("// {P} OTHER_RULE\npub fn more() {{}}\n"),
+    );
+    put(
+        &root,
+        "docs/process/OTHER_RULE/decision.md",
+        "# Other\n\nOne block.\n",
+    );
+    put(
+        &root,
+        "docs/process/OTHER_RULE/ident.json",
+        "{\"label\": \"MEASURED\"}\n",
+    );
+    let more = "rust/gate/src/other.rs::more#OTHER_RULE";
+    let (code, said) = judge(&root, &format!("VERDICT {WAIT} IN-STEP - four\nVERDICT {WAITS} IN-STEP - reads it\nVERDICT {more} IN-STEP - one\n"));
+    assert_eq!(code, 0, "{said}");
+    put(
+        &root,
+        "docs/process/OTHER_RULE/decision.md",
+        "# Other\n\nTwo blocks.\n",
+    );
+    let out = root.join("tr-checked");
+    let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "1 claim(s); dispatch the `claims-triage` agent");
+    let data: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("triage.json")).unwrap()).unwrap();
+    assert!(data["units"].get(more).is_some(), "{data}");
+    let data: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("triage.json")).unwrap()).unwrap();
+    assert_eq!(data["checked"], serde_json::json!([WAIT, WAITS]));
+}

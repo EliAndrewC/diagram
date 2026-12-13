@@ -353,6 +353,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T20 (483 T59, 2026-12-13: make procedure-close refused a conversion whose process claims triage owed nothing - `claims-triage KIND=process: no process claim is owed a triage` wrote no bundle, reply or triage.json, so TRIAGE= had no recorded reply to give)": {
+   "sha256": "24ddcded3686452fe118933b7db4a91e930bd6a8aa707ea87b6f0024dc46f023",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "d842b7e39a881c9423ff700a037b72cdff25b9a2b1afbbaa9491ae028b8d7438",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2012,6 +2024,46 @@
      "summary": "built after T17, not folded into it, since T17 landed first",
      "class": "within",
      "why": "the task line's fold-in was conditional on build order; T17 had already landed"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T20 (483 T59, 2026-12-13: make procedure-close refused a conversion whose process claims triage owed nothing - `claims-triage KIND=process: no process claim is owed a triage` wrote no bundle, reply or triage.json, so TRIAGE= had no recorded reply to give)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-form",
+     "summary": "Of the task line's two forms, the triage writes its own record when it owes nothing; procedure-close running the triage itself is not built (plan crate is below claims).",
+     "class": "within",
+     "why": "Both forms deliver the same outcome D6 and FR-005 ask for - a conversion whose ident's claims are current closes out with a recorded triage reply naming the ident's claims - and neither asks less of the close-out than the other. The GM asked (request.md, 2026-12-12) that the conversion kind's close-out work and that blockers to the next trial come first; this fixes a close-out that could not be recorded at all. Choosing a mechanism is not a narrowing."
+    },
+    {
+     "id": "T20-record-shape",
+     "summary": "A triage owing nothing writes triage.json {units: {}, checked: [...]} and reply.md NONE into its OUT directory and prints TRIAGE=<reply>; units stays as 479 T15 left it, checked is a new key.",
+     "class": "within",
+     "why": "This is the recorded triage reply D6 requires TRIAGE= to name; checked lists every claim of the ident, so the record names the ident's process claims as D6 says. make claims-triaged's reading of units is untouched."
+    },
+    {
+     "id": "T20-checked-when-owing-some",
+     "summary": "A triage owing some claims also writes every claim owed nothing as checked beside its units.",
+     "class": "within",
+     "why": "Reaches past the task line's owes-nothing case, but only adds a record; it removes no check and serves D6's requirement that the triage name the ident's claims. More reach is not a narrowing."
+    },
+    {
+     "id": "T20-acceptance-rule",
+     "summary": "procedure-close (triage_refusal) accepts any reply, NONE or TOUCHES, beside a triage.json whose checked names a claim of the ident; old forms stand; a claim owed a check is never checked.",
+     "class": "within",
+     "why": "Walked on a mixed ident (A current, B owed): the triage writes units {B}, checked [A] and, owing some, writes no reply itself, so a reply beside that triage.json exists only once B's unit has been answered by the triage reviewer - the same evidence the old forms accepted. With no reply the ident is refused as before. In the all-current case the NONE reply and checked list are the triage's own record. D6's 'no escape' holds: no path lets an owed claim through unanswered, and no bypass is added."
+    },
+    {
+     "id": "T20-checklist",
+     "summary": "Checklist part A: goal, constraints (D6, 479 T15 form), exits (green by builder-checks, red ruled by arbiter-ask), budget one landing, done = 3 red cases green and claims/plan suites whole; nothing found and left.",
+     "class": "within",
+     "why": "Procedural items that settle no scope question; figures carry dates and methods (2026-12-13, make rust-test / make builder-checks)."
     }
    ]
   }

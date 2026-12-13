@@ -152,6 +152,24 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     std::fs::create_dir_all(root.join("tb")).unwrap();
     put("tb/triage.json", r#"{"units": {"a.rs::f#X_Y": {}}}"#);
     assert!(refused(&accept, &good_q, &put("tb/reply.md", "NONE\n")).is_empty());
+    // 485 T20: a triage that found the ident's claims owed nothing names them checked beside its reply, NONE or another ident's
+    std::fs::create_dir_all(root.join("tk")).unwrap();
+    put(
+        "tk/triage.json",
+        r#"{"units": {}, "checked": ["a.rs::f#X_Y"]}"#,
+    );
+    assert!(refused(&good_f, &good_q, &put("tk/reply.md", "NONE\n")).is_empty());
+    std::fs::create_dir_all(root.join("tt")).unwrap();
+    put(
+        "tt/triage.json",
+        r#"{"units": {"a.rs::f#X_YZ": {}}, "checked": ["a.rs::f#X_Y"]}"#,
+    );
+    assert!(refused(
+        &good_f,
+        &good_q,
+        &put("tt/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
+    )
+    .is_empty());
     for (f, q, t, why) in [
         (
             "none",

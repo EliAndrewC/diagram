@@ -157,20 +157,27 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
             Ok(0)
         }
         "triage" => {
-            let keys: Vec<String> = w
-                .owed()
-                .into_iter()
+            let due = w.owed();
+            let keys: Vec<String> = due
+                .iter()
                 .filter(|(_, why)| why == owed::TRIAGE)
-                .map(|(k, _)| k)
+                .map(|(k, _)| k.clone())
+                .collect();
+            let out = out_dir(p, "process-triage");
+            let _ = std::fs::remove_dir_all(&out);
+            let checked: Vec<&str> = w
+                .claims
+                .iter()
+                .map(|c| c.key.as_str())
+                .filter(|k| !due.iter().any(|(d, _)| d == k))
                 .collect();
             if keys.is_empty() {
-                o.say("claims-triage KIND=process: no process claim is owed a triage");
+                let reply = bundles::none(&out, &checked)?;
+                o.say(&format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply and the {} claim(s) owed nothing are recorded: TRIAGE={}", checked.len(), reply.display()));
                 return Ok(0);
             }
             let claims: Vec<&found::Claim> = keys.iter().filter_map(|k| w.claim(k)).collect();
-            let out = out_dir(p, "process-triage");
-            let _ = std::fs::remove_dir_all(&out);
-            let manifest = bundles::triage(root, &claims, &w.index, &w.store, &out)?;
+            let manifest = bundles::triage(root, &claims, &checked, &w.index, &w.store, &out)?;
             o.say(&manifest.to_string_lossy());
             o.say(&format!("claims-triage KIND=process: {} claim(s); dispatch the `claims-triage` agent on the MANIFEST, save its reply, then `make claims-triaged KIND=process BUNDLE=<dir> REPLY=<file>`", keys.len()));
             Ok(0)

@@ -7,7 +7,7 @@
 //! findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run), or a round arbiter's reply
 //! ruling `accept`; QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
 //! `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
-//! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one; and the task's hand-in diff held to the opening check's scope ([`scope`]).
+//! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself); and the task's hand-in diff held to the opening check's scope ([`scope`]).
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
 
 use std::path::Path;
@@ -94,23 +94,29 @@ fn names(word: &str, ident: &str) -> bool {
 /// Why the claims triage's reply `text`, read from `path`, does not stand for `ident`'s claims, none where it does: a `TOUCHES`
 /// line (`.claude/agents/claims-triage.md`'s "Your reply") whose key names the ident, or the one line `NONE` saved beside its
 /// bundle's `triage.json` (`make claims-triage KIND=process`'s, its `units` the claims shown), one of whose claims names the ident -
-/// so a `NONE` of another ident's triage is refused.
+/// so a `NONE` of another ident's triage is refused. Either form stands where that `triage.json` names a claim of the ident among
+/// those `checked`, owed nothing when the triage ran (485 T20: a triage owing nothing writes its own `NONE` and `triage.json`).
 fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
+    let bundle = path.with_file_name("triage.json");
+    let beside = std::fs::read_to_string(&bundle)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .unwrap_or_default();
+    let checked = beside["checked"]
+        .as_array()
+        .is_some_and(|c| c.iter().filter_map(Value::as_str).any(|k| names(k, ident)));
+    if checked {
+        return None;
+    }
     if text.trim() != "NONE" {
         let touched = text
             .lines()
             .any(|l| l.strip_prefix("TOUCHES ").is_some_and(|k| names(k, ident)));
         return (!touched).then(|| format!("names no claim of {ident} and is not NONE - triage the ident's process claims (make claims-triage KIND=process)"));
     }
-    let bundle = path.with_file_name("triage.json");
-    let shown = std::fs::read_to_string(&bundle)
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .is_some_and(|v| {
-            v["units"]
-                .as_object()
-                .is_some_and(|u| u.keys().any(|k| names(k, ident)))
-        });
+    let shown = beside["units"]
+        .as_object()
+        .is_some_and(|u| u.keys().any(|k| names(k, ident)));
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }
 

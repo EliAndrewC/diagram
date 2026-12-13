@@ -84,6 +84,8 @@ once its record below is written (plan D5, D6; 485 T04).
   quiz because both judge the directory against its sources, never whether each `PROCESS:` citation in the code still matches
   the rewritten text (spec US2 scenario 3).
   - Pitfall: a citation whose ident's rule was rewritten stays unjudged where only the directory is reviewed.
+  - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
+    `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file> QUIZ=<summary.md>|unsampled
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the

@@ -38,6 +38,24 @@ fn write(path: &Path, text: &str) -> Result<(), Fail> {
     std::fs::write(path, text).map_err(fail)
 }
 
+/// `data` (a `triage.json`) with `checked` written beside its units.
+fn checked_in(mut data: Value, checked: &[&str]) -> Value {
+    data["checked"] = json!(checked);
+    data
+}
+
+/// A triage owing nothing written into `out` (485 T20): its `triage.json` with no unit and the claims `checked`, and beside it the
+/// reply `NONE`, so `make procedure-close`'s TRIAGE= has a recorded reply to give. The reply's path.
+pub fn none(out: &Path, checked: &[&str]) -> Result<std::path::PathBuf, Fail> {
+    write(
+        &out.join("triage.json"),
+        &checked_in(json!({"units": {}}), checked).to_string(),
+    )?;
+    let reply = out.join("reply.md");
+    write(&reply, "NONE\n")?;
+    Ok(reply)
+}
+
 /// A claim's last verdict and note, as a bundle names it.
 fn last(index: &Index, key: &str) -> String {
     index.get(key).map_or_else(
@@ -46,10 +64,12 @@ fn last(index: &Index, key: &str) -> String {
     )
 }
 
-/// The triage bundle of `claims` (each owed a triage) into `out`: its MANIFEST's path.
+/// The triage bundle of `claims` (each owed a triage) into `out`: its MANIFEST's path. Its `triage.json` names beside the claims shown
+/// those `checked`, owed nothing when it was written (485 T20): `make procedure-close` reads an ident's claims there as triaged.
 pub fn triage(
     root: &Path,
     claims: &[&Claim],
+    checked: &[&str],
     index: &Index,
     store: &Map<String, Value>,
     out: &Path,
@@ -120,7 +140,7 @@ pub fn triage(
     write(&manifest, &m)?;
     write(
         &out.join("triage.json"),
-        &fingerprints(root, claims).to_string(),
+        &checked_in(fingerprints(root, claims), checked).to_string(),
     )?;
     Ok(manifest)
 }
