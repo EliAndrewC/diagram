@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T456 [kind: mechanism/tooling] measure whether make archive-split settles the archive conflict a make file-staged merge stops on (477 T451's route, rust/gate/crates/land/src/land/file_staged/archive_stop.rs and rust/guard/src/guards/coordinator_hooks/archive_merge.rs name git merge --abort then make archive-split F=<feature>): after the abort the clone's archive is its own, so a filing that stopped on its parts or index.json against staging's may stop again; unmeasured 2026-12-13, no reproduction of a real stop - a test with both sides adding parts, and a route that settles it if this one does not (477 T451's follow-up)
       research: rendering
+- [ ] T457 [kind: local/tooling] make builder-done commits the tree whole, so a builder's own output redirected under the tree (483 T54, 2fd9ab81de: an empty scratchpad/483-t54-done.log) lands in the repository - refuse or leave out new files under scratchpad/ and other untracked scratch paths at the hand-in, naming them; and remove scratchpad/483-t54-done.log from the tree (2026-12-13)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
