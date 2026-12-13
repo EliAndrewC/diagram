@@ -159,10 +159,13 @@ struct Feature {
     queue: Vec<(Vec<String>, Vec<String>)>,
 }
 
+/// A feature's open boxes and its queue's text, as [`Reader`]'s `load` gives them; `None` where no such feature is.
+type Load<'a> = &'a dyn Fn(&str) -> Option<(Vec<(String, String)>, String)>;
+
 /// The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes and queue text,
 /// none where no such feature is).
 struct Reader<'a> {
-    load: &'a dyn Fn(&str) -> Option<(Vec<(String, String)>, String)>,
+    load: Load<'a>,
     read: BTreeMap<String, Feature>,
     /// The id keys visited, `<feature> <id key>`.
     seen: BTreeSet<String>,
@@ -172,7 +175,7 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(load: &'a dyn Fn(&str) -> Option<(Vec<(String, String)>, String)>) -> Self {
+    fn new(load: Load<'a>) -> Self {
         Reader {
             load,
             read: BTreeMap::new(),

@@ -106,7 +106,7 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
             refresh_refs(&root, &changed(&["docs/c.md"]))
                 .unwrap()
                 .written,
-        )
+        );
     });
     assert_eq!(written, Some(Vec::new()));
     assert_eq!(asked, 0, "no ident touched, so the tree is not read");

@@ -148,8 +148,13 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert_eq!(mark(&clone, "461 T09"), Mark::Ticked);
     assert_eq!(mark(&clone, "461 T999"), Mark::Absent);
     assert_eq!(mark(&clone, "r1"), Mark::Open);
+    // 477 T436: `make prioritize` reads a feature's open boxes where mark reads a box
+    let (open, _queue) = run_mod::feature(&clone, "461").unwrap();
+    assert!(open.iter().any(|(id, _)| id == "T81"), "{open:?}");
+    assert!(!open.iter().any(|(id, _)| id == "T09"));
     // no staging: a feature the tree lacks is no feature
     assert_eq!(mark(&clone, "9002 T01"), Mark::Absent);
+    assert!(run_mod::feature(&clone, "9002").is_none());
     assert!(!run_mod::open(&clone, "9002 T01"));
     // 9002 filed onto staging, its directory gone from the tree
     put(
