@@ -16,6 +16,7 @@
 //! The tag is read here by [`tag`], the smallest reader; 485 T02's `l7r_shared::procedure` (built beside this task) is the
 //! shared one, and this reader switches to it once both land.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::builder_queue;
@@ -174,10 +175,11 @@ pub(super) fn of(
     }
     let path = format!("{DIR}/{name}.md");
     let Some(text) = text_at(o.clone, o.staged, &path) else {
-        notes.push_str(&format!(
-            "builder-brief: {} {}'s [procedure: {name}] has no {path}: it runs the default\n",
+        let _ = writeln!(
+            notes,
+            "builder-brief: {} {}'s [procedure: {name}] has no {path}: it runs the default",
             o.key, o.task
-        ));
+        );
         return Ok(None);
     };
     let mut p = parts(name, &path, &text)?;
@@ -287,7 +289,8 @@ pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]
             None => runs.push((name.to_owned(), vec![t.clone()])),
         }
     }
-    runs.iter()
-        .map(|(name, ts)| format!("PROCEDURE {name}: {}.\n", ts.join(",")))
-        .collect()
+    runs.iter().fold(String::new(), |mut out, (name, ts)| {
+        let _ = writeln!(out, "PROCEDURE {name}: {}.", ts.join(","));
+        out
+    })
 }

@@ -41,13 +41,13 @@ fn ticked(tag: &str, files: &[(&str, &str)]) -> (World, String) {
 #[test]
 fn an_unticked_task_s_archived_plan_section_goes_back_to_the_open_plan() {
     let index = "{\n  \"bound\": 20000,\n  \"parts\": {\"plan-done.md\": [\"plan-done/001-T2-T2.md\"]},\n  \"tasks\": {\"plan-done.md\": {\"T2\": [\"plan-done/001-T2-T2.md\"]}}\n}\n";
-    let part = format!("# 451-x - plan-done.md, part 1 (T2 to T2)\n\n<!-- plan-archive: archived 2026-12-10 -->\n{}", T2.replace("y", "y, edited"));
+    let part = format!("# 451-x - plan-done.md, part 1 (T2 to T2)\n\n<!-- plan-archive: archived 2026-12-10 -->\n{}", T2.replace('y', "y, edited"));
     let (w, change) = ticked("eject-untick-plan", &[(PART, &part), (INDEX, index)]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
     let revert = w.staging();
     let plan = w.at(&revert, PLAN).unwrap();
     assert!(
-        plan.contains(&T2.replace("y", "y, edited")),
+        plan.contains(&T2.replace('y', "y, edited")),
         "the section back in the open plan, as the archive held it: {plan}"
     );
     assert!(plan.starts_with(&format!("{HEAD}{T1}")), "{plan}");

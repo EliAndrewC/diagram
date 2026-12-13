@@ -653,6 +653,15 @@ fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
     let (_, reason) = super::owed_for(&dir, &["T05", "T07", "T08"]).unwrap();
     let changed = reason.starts_with("1 block(s) of plan.md changed since their review");
     let stubs = "; and T07's and T08's sections are the unfilled `make task-add` stubs (### T07";
-    let (bath, both) = (reason.contains("## T05 the bath"), reason.contains(stubs));
-    assert!(changed && bath && both, "{reason}");
+    let (bath, stubbed) = (reason.contains("## T05 the bath"), reason.contains(stubs));
+    assert!(changed && bath && stubbed, "{reason}");
+}
+
+/// 477 T388: a [`super::Base::Missing`] owes no key - its answer is the base's own hold, which [`super::finish`] gives back.
+#[test]
+fn a_missing_base_owes_no_key() {
+    let held = ("plan-missing", "no plan.md".to_owned(), Vec::new());
+    let base = super::Base::Missing(held);
+    let none: (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    assert_eq!(super::owed_in(&base, None, None, &BTreeSet::new()), none);
 }

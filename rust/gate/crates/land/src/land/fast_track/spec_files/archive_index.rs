@@ -63,10 +63,8 @@ fn feature(
         Some(c) => {
             let mut texts = Vec::new();
             for b in &c.blobs {
-                texts.push(blob(
-                    tree,
-                    b.as_deref().ok_or_else(|| said("a side lacks it"))?,
-                )?);
+                let b = b.as_deref().ok_or_else(|| said("a side lacks it"))?;
+                texts.push(blob(tree, b)?);
             }
             texts
         }
@@ -97,6 +95,9 @@ fn feature(
     )
 }
 
+/// [`parts`]' reply: the files to write (`(mode, path, text)`) and the paths to take out.
+type Parts = (Vec<(String, String, String)>, Vec<String>);
+
 /// The parts' files to write (`(mode, path, text)`) and to take out of the tree `of` for feature directory `d`: each folded part
 /// (465 T05), each renamed one, and each conflicted part of one name (465 T06) - the module's doc. `index` is the merged index,
 /// `theirs` the commit taken in's: a name `theirs` holds is one both sides added, where the merged index names `staging`'s own
@@ -109,7 +110,7 @@ fn parts(
     [index, theirs]: [&Value; 2],
     renamed: &BTreeMap<String, String>,
     folded: &[merge::Folded],
-) -> Result<(Vec<(String, String, String)>, Vec<String>), String> {
+) -> Result<Parts, String> {
     let inside = format!("{d}/{DIR}/");
     let conflicted = |path: &str| paths.iter().find(|c| c.path == path);
     let mut files = Vec::new();
@@ -152,10 +153,8 @@ fn parts(
     }
     // each conflicted part the merged index names is one both sides hold: the commit taken in's copy kept (465 T06)
     let (at, note) = (format!("{d}/{INDEX}"), format!("{d}/{NOTE}"));
-    for c in paths.iter().filter(|c| c.path != at && c.path != note) {
-        let Some(part) = c.path.strip_prefix(&inside) else {
-            continue;
-        };
+    let others = paths.iter().filter(|c| c.path != at && c.path != note);
+    for (c, part) in others.filter_map(|c| Some((c, c.path.strip_prefix(&inside)?))) {
         if !merge::listed(index, part) {
             return Err(format!(
                 "{} (a part the merged index does not name)",

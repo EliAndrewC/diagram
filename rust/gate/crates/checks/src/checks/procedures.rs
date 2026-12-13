@@ -3,6 +3,7 @@
 //! (`l7r_shared::procedure::check`, the one reader `make task-add`, `make queue-add` and `make builder-brief` share). `make quick`
 //! runs it, so a broken file is refused before a task's brief can carry it. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::Outcome;
@@ -27,11 +28,10 @@ pub(super) fn cli(args: &[String]) -> Outcome {
             }
         )),
         Err(refused) => Outcome::refuse(
-            refused
-                .iter()
-                .map(|why| format!("check-procedures: {why}\n"))
-                .collect::<String>()
-                + &format!("check-procedures: {} file(s) refused - each line above says the fix (485 T02, plan D2)\n", refused.len()),
+            refused.iter().fold(String::new(), |mut out, why| {
+                let _ = writeln!(out, "check-procedures: {why}");
+                out
+            }) + &format!("check-procedures: {} file(s) refused - each line above says the fix (485 T02, plan D2)\n", refused.len()),
         ),
     }
 }

@@ -304,5 +304,16 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     let none =
         super::super::procedure::fixup_line(&root, false, "9001", &words(&["9002:T07", "T01"]));
     assert_eq!(none, "");
+    // two tasks running one procedure share its one line, in the batch's order
+    let both = super::super::procedure::fixup_line(
+        &root,
+        false,
+        "9001",
+        &words(&["T26", "9001:T20", "T25"]),
+    );
+    assert_eq!(
+        both,
+        "PROCEDURE process-decision-conversion: T26,9001:T20.\n"
+    );
     drop(dir);
 }

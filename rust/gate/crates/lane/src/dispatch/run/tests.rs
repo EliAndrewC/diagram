@@ -391,6 +391,8 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
 fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     let (t, common) = repo("t416-sweep");
     let env = |_: &str| None;
+    // no program named: the sweep starts no builder, so what it says is its end read alone
+    assert_eq!(env(PROGRAM), None::<String>);
     let proc = t.path().join("proc");
     let mv = json!({"move": DISPATCHED, "task": "477 T1", "run": "u", "pid": 4242, "agent_log": "/a/1.log", "marker": "run-x"});
     log::append(&common, "2026-12-12T20:00:00Z", moves::MOVE, &mv).unwrap();

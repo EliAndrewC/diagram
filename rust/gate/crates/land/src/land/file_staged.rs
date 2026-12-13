@@ -409,8 +409,7 @@ fn filed_aside(
     must(tree, &["worktree", "add", "-q", "--detach", &place, head])?;
     let done = match md_size::md_sized(&aside, head) {
         Ok(None) => filed(&aside, head, between),
-        Ok(Some(why)) => Err(why),
-        Err(why) => Err(why),
+        Ok(Some(why)) | Err(why) => Err(why),
     };
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
@@ -549,6 +548,43 @@ fn refiled(tree: &Path, head: &str, tip: &str, copy: &str) -> Result<String, Str
     )
 }
 
+/// [`filed`]'s coverage judgment of the commit `kept` that `staging` takes, after the hold-back (477 T415), `[tip, merged, head]`
+/// the tip it files onto, the merged commit and the clone's: a note pointing into a held directory adds that directory to
+/// `held_back` and `kept` is made again without it; any other refusal, or one left once judged again, is returned, the tree put
+/// back onto `head` first.
+fn covered(
+    tree: &Path,
+    [tip, merged, head]: [&str; 3],
+    held_back: &mut Vec<held::Held>,
+    kept: &mut Option<String>,
+    subject: &str,
+) -> Result<Option<Vec<String>>, String> {
+    let refused = match kept.as_ref() {
+        Some(k) => coverage::refusals(tree, tip, k)?,
+        None => Vec::new(),
+    };
+    if refused.is_empty() {
+        return Ok(None);
+    }
+    if held_back.is_empty() || !coverage::refusals(tree, tip, merged)?.is_empty() {
+        onto(tree, merged, head)?;
+        return Ok(Some(refused));
+    }
+    let pointing = coverage::pointing(tree, tip, merged, held_back, &refused)?;
+    held_back.extend(pointing);
+    *kept = held::without(tree, tip, merged, held_back, subject)?;
+    // that commit judged again: the tip's own notes there may point at a file the filing removes
+    let again = match kept.as_ref() {
+        Some(k) => coverage::judged(tree, tip, k)?,
+        None => Vec::new(),
+    };
+    if again.is_empty() {
+        return Ok(None);
+    }
+    onto(tree, merged, head)?;
+    Ok(Some(again))
+}
+
 /// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
 /// the commit and the swap. The tip `staging` now holds and how it got there, or the files that stop.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
@@ -583,44 +619,30 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03), judged on the commit
         // `staging` takes, after the hold-back (477 T415): a note pointing into a held directory waits with it, any other refusal
         // stops the filing before the swap
-        if let Some(k) = &kept {
-            let refused = coverage::refusals(tree, &tip, k)?;
-            if !refused.is_empty() {
-                if held_back.is_empty() || !coverage::refusals(tree, &tip, &merged)?.is_empty() {
-                    onto(tree, &merged, head)?;
-                    return Ok(Err(Stop::Coverage(refused)));
-                }
-                let pointing = coverage::pointing(tree, &tip, &merged, &held_back, &refused)?;
-                held_back.extend(pointing);
-                kept = held::without(tree, &tip, &merged, &held_back, &subject)?;
-                // that commit judged again: the tip's own notes there may point at a file the filing removes
-                let again = match &kept {
-                    Some(k) => coverage::judged(tree, &tip, k)?,
-                    None => Vec::new(),
-                };
-                if !again.is_empty() {
-                    onto(tree, &merged, head)?;
-                    return Ok(Err(Stop::Coverage(again)));
-                }
-            }
+        if let Some(refused) = covered(
+            tree,
+            [&tip, &merged, head],
+            &mut held_back,
+            &mut kept,
+            &subject,
+        )? {
+            return Ok(Err(Stop::Coverage(refused)));
         }
         let to = if held_back.is_empty() {
             merged.clone()
+        } else if let Some(f) = kept {
+            f
         } else {
-            if let Some(f) = kept {
-                f
-            } else {
-                onto(tree, &merged, head)?;
-                return Ok(Ok(Done {
-                    from: first,
-                    to: tip,
-                    how: "nothing new: every change it holds is held back".to_owned(),
-                    held: held_back,
-                    track: super::fast_track::Track::Silent,
-                    clone_at: None,
-                    fixes: String::new(),
-                }));
-            }
+            onto(tree, &merged, head)?;
+            return Ok(Ok(Done {
+                from: first,
+                to: tip,
+                how: "nothing new: every change it holds is held back".to_owned(),
+                held: held_back,
+                track: super::fast_track::Track::Silent,
+                clone_at: None,
+                fixes: String::new(),
+            }));
         };
         if let Some(seam) = between {
             seam();

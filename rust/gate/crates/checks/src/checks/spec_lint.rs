@@ -438,7 +438,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
     let Ok(index) = serde_json::from_str::<Value>(&text) else {
         return Vec::new();
     };
-    let names = |v: &Value| -> Vec<String> {
+    let strings_of = |v: &Value| -> Vec<String> {
         v.as_array()
             .into_iter()
             .flatten()
@@ -453,7 +453,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
         .map(|(_, ps)| ps)
         .chain(tasks.flat_map(|(_, ts)| ts.as_object().into_iter().flatten().map(|(_, ps)| ps)))
     {
-        for p in names(list) {
+        for p in strings_of(list) {
             if !named.contains(&p) {
                 named.push(p);
             }
