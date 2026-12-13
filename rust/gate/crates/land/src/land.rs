@@ -435,8 +435,13 @@ impl Land {
         // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
         // commit too, so its change lands with the rest
         // ...and under a lane batch every task, its boxes ticked at their promotion onto `develop` (477 T198, f398)
-        let lane = !strip(&self.root.var("L7R_LANE_BATCH")).is_empty();
-        let (kept, dropped) = ticked::drop_ticked(groups, lane);
+        let var = self.root.var("L7R_LANE_BATCH");
+        let batch = strip(&var);
+        let lane = !batch.is_empty();
+        // ...a box its promotion ticked read in the batch's snapshot too, the candidate maybe built on another base (477 T480)
+        let snap = ticked::snapshot_of(&self.root, &batch);
+        let at = snap.as_deref().map(|s| (&*self.root, s));
+        let (kept, dropped) = ticked::drop_ticked(groups, lane, at);
         for line in &dropped {
             self.say(line);
         }

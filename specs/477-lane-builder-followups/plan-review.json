@@ -2290,6 +2290,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T480": {
+   "section_sha256": "d0a53fe2b5e84364ccfcb9bc5b2f0772db2dc01f86a3a7def4519572225f4963",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T480-approach",
+     "summary": "Under a lane batch, land's ticked::drop_ticked also reads the tasks of the batch's snapshot (the open batch line's snapshot rev, via TextsAt), so a box ticked at its promotion onto develop is dropped from the landing's tick rather than asked a tick.",
+     "class": "within",
+     "why": "Exactly the task line's ask (the lane's tick reads a task ticked at promotion as ticked, never as owed), and it carries out the GM's 2026-12-08 decision that a task ticks when it reaches develop: a tick made at promotion must count whatever base the candidate was built on."
+    },
+    {
+     "id": "T480-scope-lane-batch",
+     "summary": "The extra snapshot read applies under a lane batch only.",
+     "class": "within",
+     "why": "The defect and the task line are the lane's first-pass tick on a candidate not built on the snapshot (a fix-up ref); a landing off develop already reads the promotion's tick in its own tasks. Nothing the request asks for is left out."
+    },
+    {
+     "id": "T480-t187-fixture",
+     "summary": "T187's 'snapshot holds it ticked' fixture (tests/snapshot_box.rs) changes from a refusal ('no open task T7') to dropped-as-ticked and landed.",
+     "class": "within",
+     "why": "The changed expectation is the requested behavior itself: the promotion's tick read as a tick. A check changed because it refused correct work is fixed as intended, not a regression."
+    },
+    {
+     "id": "T480-red-first-test",
+     "summary": "New red-first test a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped, rebuilding lane-446's shape.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: it fails only when the promotion's tick is not read as a tick."
+    },
+    {
+     "id": "T480-order-exits-budget",
+     "summary": "Lands after 477 T450 and before the lane's next batch carrying a promoted task on a fix-up ref; green and red exits, a claim that it cannot be done ruled through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Sequencing and exits only; nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T480-fix-hold-left-T483",
+     "summary": "The lane's fix hold (lane runner/run/snapshot/pending.rs) still reads the candidate's tasks alone, so it can hold a change the first pass now drops as ticked. Not fixed here; filed as T483, ordered to land before T364.",
+     "class": "within",
+     "why": "The task line names the first-pass tick only, and the hold's matching fix is filed as its own ordered task (T483), not excluded, so the request's rule (tick at develop, read as ticked) is still carried through. The outcome in between is no worse than today: a change the old pass refused and ejected may now be held instead. This is splitting the work into tasks, not an exception to what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3999,6 +4043,18 @@
   },
   "### T459 repair r494 (lane-446's eject of 58dc60cd88: the tick refused a task check-2518 had already ticked onto develop)": {
    "sha256": "a174251a1b9609f50d79f6496e8de5edb5571ebcb0b28f80c43341bdbabf0622",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T480 (lane-446's third attempt, 2026-12-13: 485 T17, 477 T453 and T455, ticked at their promotion, refused their ticks and ejected)": {
+   "sha256": "3448ee5c7d6c964233d0451be10518c684b4cf50cd80c8c3a3bc3a8785908566",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T480 Approach (checklist part A)": {
+   "sha256": "8895d5c15595fb371e4f338317ba2b982bd50755d42c9a4bf093c2be0270d26b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14123,6 +14179,52 @@
      "summary": "T461 Approach (checklist part A)#2 is the unanswered checklist template.",
      "class": "within",
      "why": "No answer is given to any item, so no decision is made; there is nothing to rule on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T480 (lane-446's third attempt, 2026-12-13: 485 T17, 477 T453 and T455, ticked at their promotion, refused their ticks and ejected)",
+    "### T480 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T480-approach",
+     "summary": "Under a lane batch, land's ticked::drop_ticked also reads the tasks of the batch's snapshot (the open batch line's snapshot rev, via TextsAt), so a box ticked at its promotion onto develop is dropped from the landing's tick rather than asked a tick.",
+     "class": "within",
+     "why": "Exactly the task line's ask (the lane's tick reads a task ticked at promotion as ticked, never as owed), and it carries out the GM's 2026-12-08 decision that a task ticks when it reaches develop: a tick made at promotion must count whatever base the candidate was built on."
+    },
+    {
+     "id": "T480-scope-lane-batch",
+     "summary": "The extra snapshot read applies under a lane batch only.",
+     "class": "within",
+     "why": "The defect and the task line are the lane's first-pass tick on a candidate not built on the snapshot (a fix-up ref); a landing off develop already reads the promotion's tick in its own tasks. Nothing the request asks for is left out."
+    },
+    {
+     "id": "T480-t187-fixture",
+     "summary": "T187's 'snapshot holds it ticked' fixture (tests/snapshot_box.rs) changes from a refusal ('no open task T7') to dropped-as-ticked and landed.",
+     "class": "within",
+     "why": "The changed expectation is the requested behavior itself: the promotion's tick read as a tick. A check changed because it refused correct work is fixed as intended, not a regression."
+    },
+    {
+     "id": "T480-red-first-test",
+     "summary": "New red-first test a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped, rebuilding lane-446's shape.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: it fails only when the promotion's tick is not read as a tick."
+    },
+    {
+     "id": "T480-order-exits-budget",
+     "summary": "Lands after 477 T450 and before the lane's next batch carrying a promoted task on a fix-up ref; green and red exits, a claim that it cannot be done ruled through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Sequencing and exits only; nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T480-fix-hold-left-T483",
+     "summary": "The lane's fix hold (lane runner/run/snapshot/pending.rs) still reads the candidate's tasks alone, so it can hold a change the first pass now drops as ticked. Not fixed here; filed as T483, ordered to land before T364.",
+     "class": "within",
+     "why": "The task line names the first-pass tick only, and the hold's matching fix is filed as its own ordered task (T483), not excluded, so the request's rule (tick at develop, read as ticked) is still carried through. The outcome in between is no worse than today: a change the old pass refused and ejected may now be held instead. This is splitting the work into tasks, not an exception to what was asked."
     }
    ]
   }

@@ -65,7 +65,7 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
 fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() {
     let fx = lane_43("ticked-group");
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T3"])]);
-    let (kept, notes) = drop_ticked(&both, false);
+    let (kept, notes) = drop_ticked(&both, false, None);
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0].tasks, tasks(&["T1"]));
     assert_eq!(notes.len(), 1, "{notes:?}");
@@ -76,7 +76,7 @@ fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() 
 fn a_landing_whose_every_task_is_ticked_is_refused_as_before() {
     let fx = lane_43("ticked-all");
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, false);
+    let (kept, notes) = drop_ticked(&one, false, None);
     assert_eq!(kept, one);
     assert!(notes.is_empty());
     assert_eq!(fx.land.land_groups(&one, NOTE), Ok(2));
@@ -92,7 +92,7 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, true);
+    let (kept, notes) = drop_ticked(&one, true, None);
     assert_eq!(kept.len(), 1);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
     assert_eq!(notes.len(), 2, "{notes:?}");
@@ -140,7 +140,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     assert!(!fx.root.join("specs/450-y/tasks-done.md").exists());
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, true);
+    let (kept, notes) = drop_ticked(&one, true, None);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
     assert_eq!(notes.len(), 2, "{notes:?}");
     assert_eq!(fx.land.land_groups(&one, NOTE), Ok(0), "{:?}", fx.said());
@@ -196,9 +196,63 @@ fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
         "# 450-y tasks-done.md, part 1\n\n- [x] T4 four\n      verify: DONE. the auto-tick\n",
     );
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T1", "T4"])]);
-    let (kept, notes) = drop_ticked(&both, false);
+    let (kept, notes) = drop_ticked(&both, false, None);
     assert_eq!(kept.len(), 2, "{kept:?}");
     assert_eq!(kept[1].tasks, tasks(&["T1"]));
     assert_eq!(notes.len(), 1, "{notes:?}");
     has(&notes[0], "450:T4 is already ticked - dropped");
+}
+
+/// RED FIRST (477 T480, lane-446's third attempt, 2026-12-13): a lane batch's candidate rebuilt on its fix-up ref, whose base is not
+/// the batch's snapshot, holds 485 T17's box open beside its unfilled plan stub; the snapshot (develop's) holds it ticked at its
+/// promotion, its box archived. Before the fix the tick read the candidate's tasks alone, asked T17 its tick and refused it (`no current
+/// CLEAR review`, the section the stub), and the lane ejected work the correctness tier had passed. Now the snapshot's tick drops it.
+#[test]
+fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() {
+    let mut fx = super::fx("ticked-at-promotion");
+    // the snapshot: T1's box archived ticked, as a promotion onto develop leaves it
+    git(&fx.root, &["checkout", "-q", "-b", "snap"]);
+    put(
+        &fx.root,
+        "specs/449-x/tasks.md",
+        "# Tasks\n\n- [ ] T2 two\n",
+    );
+    put(
+        &fx.root,
+        "specs/449-x/archive/index.json",
+        "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T1-T1.md\"]}}\n",
+    );
+    put(
+        &fx.root,
+        "specs/449-x/archive/tasks-done/001-T1-T1.md",
+        "- [x] T1 one\n      verify: DONE. at its promotion\n",
+    );
+    git(&fx.root, &["add", "-A"]);
+    git(
+        &fx.root,
+        &["commit", "-qm", "449 T1 ticked (promoted onto develop)"],
+    );
+    let snap = git(&fx.root, &["rev-parse", "HEAD"]);
+    git(&fx.root, &["checkout", "-q", "main"]);
+    // the candidate: T1 open, its section the unfilled stub, so the plan's review is no longer current
+    put(
+        &fx.root,
+        "specs/449-x/plan.md",
+        &format!("{PLAN}\n### T1 (<why: the finding or measurement that files it>)\n"),
+    );
+    git(&fx.root, &["commit", "-qam", "449 T1's stub"]);
+    let line = serde_json::json!({"event": "batch", "batch": "449-1", "mode": "snapshot", "changes": [], "snapshot": snap});
+    put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
+    fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE);
+    assert_eq!(rc, Ok(0), "{:?}", fx.said());
+    let (out, err) = fx.said();
+    assert!(!err.contains("refused"), "{err}");
+    has(
+        &out,
+        "land: T1 is already ticked - dropped from this landing's tick",
+    );
+    assert!(!fx.subjects().contains("ticked (make land)"));
 }

@@ -68,8 +68,8 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     assert!(!alone.subjects().contains("ticked (make land)"));
 }
 
-/// The refusal stands where the snapshot does not hold the box open: no `snapshot` on the batch line, no lane batch, a snapshot
-/// that never filed it, or one that holds it ticked.
+/// The refusal stands where the snapshot does not hold the box open: no `snapshot` on the batch line, no lane batch,
+/// or a snapshot that never filed it. One that holds it ticked (its promotion's tick) drops it from the tick instead (477 T480).
 #[test]
 fn the_refusal_stands_where_the_snapshot_holds_no_open_box() {
     let refused = |tag: &str, line: Option<&str>, batch: bool, named: bool| {
@@ -92,11 +92,17 @@ fn the_refusal_stands_where_the_snapshot_holds_no_open_box() {
         true,
         true,
     );
-    refused(
-        "land-snapshot-box-ticked",
-        Some("- [x] T7 seven\n"),
-        true,
-        true,
+    // 477 T480: a box the snapshot holds ticked was ticked at its promotion - dropped from the tick, never refused, T1 landing
+    let mut fx = fx("land-snapshot-box-ticked");
+    let snap = snapshot(&fx, "- [x] T7 seven\n");
+    under_batch(&mut fx, Some(&snap));
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    assert_eq!(rc, Ok(0), "{:?}", fx.said());
+    has(
+        &fx.said().0,
+        "land: T7 is already ticked - dropped from this landing's tick",
     );
 }
 
