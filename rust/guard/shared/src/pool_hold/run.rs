@@ -3,7 +3,7 @@
 //! deny-lists (the pause, the hold), in the hold's own file as `"run": {"tasks": [...], "reason", "utc", ...}`. While it stands the
 //! scheduling policy offers only the tasks it names, in the order given (`builder_queue::policy::run`): a listed task's own lane
 //! repairs stay offered, every other piece of work is passed over said as off the list, and a task filed meanwhile is held as it is
-//! filed, as under the pause ([`super::hold_filed`]). When every listed task is ticked or handed in the run is DONE: nothing else is
+//! filed, as under the pause ([`super::hold_filed`]) - but the session's own tooling or bug filing, which joins its end ([`session`], 477 T464). When every listed task is ticked or handed in the run is DONE: nothing else is
 //! offered, and `make builder-next` and the pool-idle Stop say so, until a new list (`make pool-run TASKS=`), `make pool-run
 //! CLEAR=1` or `make pool-resume` ends it. WHY: before it only deny-lists existed, so working a chosen set meant pausing the pool
 //! and briefing each task by hand.
@@ -504,6 +504,30 @@ pub(super) fn joined(r: &mut Run, name: &str, parents: &[String], kind: Option<&
         depth: left - 1,
         beside,
     }
+}
+
+// GUARD_EDIT_OK: feature 477 T464 - adding an operation, the session's own tooling or bug filing joins the run list
+/// THE SESSION'S OWN FILING (477 T464; the GM's rule that filed fixes are worked at once): a task `name` of the kind `kind` and the
+/// domain `domain` (its tag's words), filed by the session - from no held pool tree, no parents named - joins the END of the run
+/// `r` where it is a tooling filing or a bug (the kind `local`, a local fix, whose words take `bugfix`), as a listed task: its
+/// kind and that kind's follow depth recorded, never counted as a follow-up; `make prioritize` puts it first. Its tag's written
+/// form, none where it does not join (held as any filing is). WHY: on 2026-12-13 15 of the session's own filings sat held overnight.
+pub(super) fn session(
+    r: &mut Run,
+    name: &str,
+    (kind, domain): (Option<&str>, Option<&str>),
+) -> Option<String> {
+    let k = kind.and_then(|w| crate::change_kind::KINDS.iter().find(|k| k.word == w))?;
+    let domain = domain?;
+    if k.word != "local" && domain != "tooling" {
+        return None;
+    }
+    if r.place(name).is_none() {
+        r.tasks.push(name.to_owned());
+        r.depth.insert(name.to_owned(), k.follow_depth);
+        r.kind.insert(name.to_owned(), k.word.to_owned());
+    }
+    Some(format!("{}/{domain}", k.word))
 }
 
 #[cfg(test)]

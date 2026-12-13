@@ -3769,6 +3769,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T464 (2026-12-13: 15 of the session's own filings sat held overnight under a run list, among them 477 T453, the runner's retry)": {
+   "sha256": "4e1ef4e539dc5386fcc0a34b6483234608eeb715e7cb56514c816e3acdb34790",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T464 Approach (checklist part A)": {
+   "sha256": "0477e34081b9cdba423d257f98f7789cee82a21ad3c11d32c29990d53a120098",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13210,6 +13222,52 @@
      "summary": "Exits and done: green is the test passing and the shared crate's first tier clean; red records what failed and sets the task down, a cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
      "class": "within",
      "why": "Procedure for doing and measuring the asked fix; decides nothing about what is asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T464 (2026-12-13: 15 of the session's own filings sat held overnight under a run list, among them 477 T453, the runner's retry)",
+    "### T464 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T464 mechanism",
+     "summary": "Under a run list, a session filing (no parents) of kind <kind>/tooling or local/<domain> joins the run list's end as a listed task (its kind and follow depth recorded, not counted against a follow-up cap, listed once); any other filing is held as before, its output saying why and naming make prioritize.",
+     "class": "within",
+     "why": "The task line asks exactly this: a tooling or bug filing by the session joins the run list (at its end, or by make prioritize), and a hold is said in the filing's own output. Joining as a listed task is what joining the run list means under 477 T344, so its follow-ups get the listed-task treatment T344 already gives."
+    },
+    {
+     "id": "T464 D1",
+     "summary": "'By the session' is read as a filing with no parents (no held pool tree, no L7R_TASK_ADD_PARENTS); a lane's own filings from its tree count as the session's.",
+     "class": "within",
+     "why": "An operational reading of the task line's 'by the session' from the one fact the filing carries; a parented filing is a builder's or a carried finding's and is already governed by the follow-up rule the task line leaves standing ('unless it is a listed task's follow-up'). It does not narrow which session filings join."
+    },
+    {
+     "id": "T464 D2",
+     "summary": "A bug is the local kind (the kind whose filer words take bugfix); mechanism/map and untagged filings stay held.",
+     "class": "within",
+     "why": "The task line names tooling or bug filings only; mapping 'bug' onto the project's bug kind and 'tooling' onto the /tooling kinds applies its two categories, and holding the rest is the task line's own default. Not a carve-out from what it asks."
+    },
+    {
+     "id": "T464 D3",
+     "summary": "The filing joins at the end of the run list, never the head; make prioritize moves it.",
+     "class": "within",
+     "why": "The task line says verbatim 'at its end, or by make prioritize'."
+    },
+    {
+     "id": "T464 D4",
+     "summary": "The pause and make pool-hold FILINGS=on still hold every filing, including the session's tooling and bug filings.",
+     "class": "within",
+     "why": "The task line and its cause concern the run list's hold alone; the pause and FILINGS=on are explicit holds (468 T140/T146) the task does not ask to change, so leaving them preserves scope rather than narrowing it."
+    },
+    {
+     "id": "T464 Approach",
+     "summary": "Checklist: goal, constraints (477 T344, T436, 468 T140/T146), red-first test, exits via builder-checks on the two crates, one landing.",
+     "class": "within",
+     "why": "Restates the task line's goal and verification of it; the tests only fail when the requested behavior is absent, so they enforce the request."
     }
    ]
   }

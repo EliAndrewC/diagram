@@ -447,6 +447,22 @@ pub fn hold_filed_by(
     utc: &str,
     (parents, kind): (&[String], Option<&str>),
 ) -> Result<Option<String>, String> {
+    hold_filed_as(common, name, utc, (parents, kind, None))
+}
+
+// GUARD_EDIT_OK: feature 477 T464 - adding an operation, the session's own tooling or bug filing joins the run list in place of its hold
+/// [`hold_filed_by`] with the filed task's domain too (`make task-add KIND=`'s `tooling` or `map`, none for no tag): under a run
+/// list a filing by the session - no parents - that is a tooling filing or a bug joins the list's end ([`run::session`], 477
+/// T464) in place of its hold, its line saying so; a filing the run holds is said held with why and how it joins.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn hold_filed_as(
+    common: &Path,
+    name: &str,
+    utc: &str,
+    (parents, kind, domain): (&[String], Option<&str>, Option<&str>),
+) -> Result<Option<String>, String> {
     if paused(common).is_none() {
         if let Some(mut r) = run::read(common) {
             let follow = run::joined(&mut r, name, parents, kind);
@@ -505,11 +521,23 @@ pub fn hold_filed_by(
             ),
         )
     // GUARD_EDIT_OK: feature 477 T344 - a filing held as it is filed while the run list stands, as under the pause
-    } else if let Some(r) = run::read(common) {
+    } else if let Some(mut r) = run::read(common) {
+        // GUARD_EDIT_OK: feature 477 T464 - the session's own tooling or bug filing joins the run's end, a hold said with its why
+        let joined = if parents.is_empty() {
+            run::session(&mut r, name, (kind, domain))
+        } else {
+            None
+        };
+        if let Some(tag) = joined {
+            write_run(common, Some(&r))?;
+            return Ok(Some(format!(
+                "pool-run: {name} joins the end of the run list, the session's own {tag} filing, worked at once (477 T464) - make prioritize T=<n> F=<feature> puts it first, make pool-run lists it\n"
+            )));
+        }
         (
             format!("{} - {}", run::FILED, r.reason),
             format!(
-                "make pool-run's list stands ({}); its end keeps it held",
+                "make pool-run's list stands ({}); its end keeps it held - no tooling or bug filing of the session (make task-add KIND=<kind>/tooling, or KIND=local/<domain> for a bug) nor a listed task's follow-up; make prioritize T=<n> F=<feature> works it",
                 r.reason
             ),
         )
