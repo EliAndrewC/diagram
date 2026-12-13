@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T464 [kind: mechanism/tooling] a task filed while a run list stands is held 'for the GM's go (filed under make pool-run)' unless it is a listed task's follow-up, so the session's own filings sat unworked overnight (15 on 2026-12-13: 477 T435, T440, T447, T453, T455-T457, T459, T461, T462, 483 T58, 485 T05, T06, among them T453, the runner's retry) against the GM's rule that filed fixes are worked at once - a tooling or bug filing by the session joins the run list (at its end, or by make prioritize), and a hold is said in the filing's own output
       research: rendering
+- [ ] T467 [kind: local/tooling] the lane's runner stops on an eject of a change the correctness tier already reverted ('error: 7237f27e26 changes nothing outside the record - nothing to revert', 2026-12-13 ~11:25Z; 483 T59 ejected from staging by db397c48e7 as r488, then met again in lane-444) and stays stopped until a hand make lane-start - an eject of an already-reverted change is settled, not an error: skip it and go on
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

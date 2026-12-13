@@ -1000,10 +1000,12 @@
         "plan-done/216-T436-T436.md"
       ],
       "T452": [
-        "plan-done/217-T452-T452.md"
+        "plan-done/217-T452-T452.md",
+        "plan-done/227-T451-T452.md"
       ],
       "T451": [
-        "plan-done/218-T451-T451.md"
+        "plan-done/218-T451-T451.md",
+        "plan-done/227-T451-T452.md"
       ],
       "T446": [
         "plan-done/219-T446-T446.md"
@@ -2448,7 +2450,8 @@
       "plan-done/223-T413-T423.md",
       "plan-done/224-T426-T444.md",
       "plan-done/225-T443-T443.md",
-      "plan-done/226-T463-T463.md"
+      "plan-done/226-T463-T463.md",
+      "plan-done/227-T451-T452.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
