@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T473 [kind: local/tooling] a reversal tripwire on a builder's file (reversal:/diagram/.worktrees/b1/rust/gate/crates/task/src/task_add.rs, 2026-12-13 ~12:00Z) is named 'ARBITER OWED' on every session prompt, but make arbiter-bundle refuses it - 'the record lacks what the arbiter rules on: no check rounds and no history of the file (neither the hook's kept reply nor the agent's transcript has it)' - so it can neither be ruled nor cleared: a trigger whose record cannot be bundled is said once with what it lacks and leaves the owed list, or the tripwire keeps the record the bundle needs
       research: rendering
+- [ ] T472 [kind: local/tooling] 477 T402's stale open box in specs/477-lane-builder-followups/tasks/03-t370-to-t406.md (put back by merge e95bfb4d15 2026-12-12, carried by rollover ed7172feaf) stands beside its archived tick in archive/tasks-done/187-T402-T402.md on origin/main, develop and staging: remove the open line (found by 477 T450, whose change makes it owed no tick)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
