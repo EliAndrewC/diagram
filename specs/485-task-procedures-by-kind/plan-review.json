@@ -293,6 +293,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T07 (the brief read the procedure tag and file by its own reader, written while T02's shared one was built beside it)": {
+   "sha256": "777325010ded2d9e4429659abdae43b987761d8c3e11a2a723746f6398db1432",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "8c8dfc02bba33ae2999681afe6389037bcf33e93d7d9f85c8dc0273ceb7084e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1733,6 +1745,58 @@
      "summary": "FEATURE_RECORDS gains the tails, FEATURE_RECORD_DIRS names plan/, tasks/, archive/, is_conversion_record asked by both the brief and Scope::by_path",
      "class": "within",
      "why": "Mechanism carrying the D4 rulings above in one place, as 485 T14 asks; decides no scope of its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T07 (the brief read the procedure tag and file by its own reader, written while T02's shared one was built beside it)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-one-reader",
+     "summary": "The brief drops its own tag() and three-part parts() scan and reads the tag by l7r_shared::procedure::of, the file by procedure::parse, the directory and part names by procedure::DIR and PARTS; the brief's DIR, PARTS and REPLACES constants removed.",
+     "class": "within",
+     "why": "D1 settles one reader in the shared crate (l7r_shared::procedure) and D2 the file's form read by it; the task line asks exactly this switch. The caller census (of and fixup_line) is backed by the crate's build after removing tag(), a compiler-complete search, so nothing that read the old reader is left."
+    },
+    {
+     "id": "T07-read-at-base",
+     "summary": "The file is parsed from the text at the tree's base (staging's at staged), not procedure::find over the clone's own file.",
+     "class": "within",
+     "why": "D4 runs the opening check against the tree's base before the pool tree is taken; reading the procedure file from the same base is where D3/D4 place the brief's read. An implementation choice inside the spec, not a narrowing."
+    },
+    {
+     "id": "T07-no-file-rule",
+     "summary": "A name with no file at the base: a procedure::LISTED kind runs the default with its note; any other name is refused before the tree is taken.",
+     "class": "within",
+     "why": "D1 states this rule verbatim (a listed name with no file runs the default per FR-002; a name with neither is refused), and D4 places refusals before the take. FR-002's 'a kind with no procedure runs today's procedure' is kept for the listed kinds."
+    },
+    {
+     "id": "T07-refuse-what-shared-refuses",
+     "summary": "A malformed tag, an unlisted name with no file, and a file make quick's check procedures refuses (no replaces: line, a replaces: plan review close-out naming no make procedure-close, a heading out of place) are now refused at the brief, where the old reader briefed the first two as the default and kept the plan review for the third.",
+     "class": "within",
+     "why": "D1 has task-add refuse a name with neither file nor listing, and D2 has the reader refuse a file missing a part or the replaces: line and a replaces: plan review file whose close-out names no recorder (US1 scenario 4: no replacement named, no skip). The brief refusing what the shared reader refuses is that same rule applied at one more consumer, the stated goal of 'one reader'. It narrows nothing FR-002 protects: a task line with no tag still runs the default; a line that names a kind badly is not a task 'of no named kind' silently, and briefing it under the default would run a task tagged for a procedure under the wrong steps, against the request's purpose of each kind having its own procedure."
+    },
+    {
+     "id": "T07-fixup-line",
+     "summary": "fixup_line reads the tag by the same reader; a malformed tag adds no line there, as no tag does.",
+     "class": "within",
+     "why": "Same one-reader decision (D1); fixup_line only adds an informational line, and the refusal of a malformed tag is owned by the brief's opening (above), so no behavior the spec settles is dropped."
+    },
+    {
+     "id": "T07-fixtures",
+     "summary": "Test fixtures converted to the shared form: the conversion fixture's close-out names make procedure-close, the research fixture replaces: nothing, the missing-part refusal in the shared wording; a new test the_brief_reads_the_tag_and_the_file_by_the_shared_reader.",
+     "class": "within",
+     "why": "Enforcement of D1/D2 as specified (the D2 form, D6's recorder); tests that only fail when the requested one-reader behavior is absent serve the request."
+    },
+    {
+     "id": "T07-counts-and-block",
+     "summary": "The block's counts remain the '- ' lines of each part parse returns, as before; the brief still names parts and counts, not their text.",
+     "class": "within",
+     "why": "D3 settles that the brief names the parts and their counts and does not print their text; unchanged by this task."
     }
    ]
   }

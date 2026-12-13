@@ -10,10 +10,10 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, pool_of, real_length, run, words, world, HAND_IN};
 
-/// The procedure file as 485 T01 wrote it, its three parts and its `replaces:` line, cut to a step each.
-const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record.\n";
+/// The procedure file as 485 T01 wrote it, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
+const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record, by make procedure-close.\n";
 
-const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n- [ ] T27 [procedure: process-decision-conversion] convert `NO_POLLING`, editing its spec\n- [ ] T28 [procedure: process-decision-conversion] convert `NO_POLLING`, its whole feature directory\n";
+const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n- [ ] T27 [procedure: process-decision-conversion] convert `NO_POLLING`, editing its spec\n- [ ] T28 [procedure: process-decision-conversion] convert `NO_POLLING`, its whole feature directory\n- [ ] T29 [procedure: Bad Name] a tag naming no procedure\n- [ ] T30 [procedure: no-such-kind] a tag naming neither a file nor a listed kind\n";
 
 const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan/01-t20.md,specs/9001-x/tasks/,specs/9001-x/plan-done.md,specs/9001-x/tasks-done.md,specs/9001-x/archive/plan/01-t1.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
 
@@ -168,7 +168,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     let half = run(&words(&["T20", "9001", "build-half"]), &root, &e, "");
     assert_eq!(half.code, 2, "{}", half.stdout);
     assert!(half.stderr.starts_with("builder-brief: refused - 9001 T20 runs procedure process-decision-conversion, which replaces the plan review: brief it KIND=fix\n  make builder-brief T=T20 F=9001 KIND=fix\n"), "{}", half.stderr);
-    // a procedure file missing one of its three parts is refused, naming it
+    // a procedure file missing one of its three parts is refused by the shared reader, naming its headings (485 T07)
     put(
         &root,
         "docs/process/procedures/process-decision-conversion.md",
@@ -176,12 +176,12 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     );
     let broken = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(broken.code, 2, "{}", broken.stdout);
-    assert!(broken.stderr.starts_with("builder-brief: refused - docs/process/procedures/process-decision-conversion.md lacks its `## Working checklist` part (the three parts in order: Opening check, Working checklist, Close-out)\n"), "{}", broken.stderr);
+    assert!(broken.stderr.starts_with("builder-brief: refused - docs/process/procedures/process-decision-conversion.md: its `## ` headings are Opening check, Close-out, not the three parts in order: Opening check, Working checklist, Close-out\n"), "{}", broken.stderr);
     // only T25, briefed on the default, holds a tree
     let held: Vec<Vec<String>> = pool_of(&root).into_iter().map(|t| t.tasks).collect();
     assert_eq!(held, vec![vec!["T25".to_owned()]]);
     // a procedure naming no replacing close-out keeps the plan review (US1 scenario 4): its line beside the default's
-    put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
+    put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\nreplaces: nothing\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
     let kept = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only, never grep, sed or Read plan.md or plan-done.md.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
@@ -333,5 +333,41 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
         both,
         "PROCEDURE process-decision-conversion: T26,9001:T20.\n"
     );
+    drop(dir);
+}
+
+/// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_shared::procedure`, the one reader `make task-add` and `make
+/// quick` read them by, so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file
+/// `make quick` refuses (here, no `replaces:` line) are refused at the brief, before any tree is taken; the old reader ran the first
+/// two as the default and kept the plan review for the third.
+#[test]
+fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
+    let (dir, root) = world("brief-procedure-shared");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let bad = ask("T29");
+    assert_eq!((bad.code, bad.stdout.as_str()), (2, ""), "{}", bad.stderr);
+    assert!(bad.stderr.starts_with("builder-brief: refused - 9001 T29's procedure tag: `Bad Name` is no procedure name (lowercase letters, digits and hyphens): re-file it naming a procedure, or without the tag to run the default\n"), "{}", bad.stderr);
+    let unknown = ask("T30");
+    assert_eq!(
+        (unknown.code, unknown.stdout.as_str()),
+        (2, ""),
+        "{}",
+        unknown.stderr
+    );
+    assert!(unknown.stderr.starts_with("builder-brief: refused - 9001 T30's procedure tag: `no-such-kind` has no procedure file (docs/process/procedures/no-such-kind.md) and is none of the kinds that run the default until theirs is written (research, implementation, tooling, documentation): re-file it naming a procedure, or without the tag to run the default\n"), "{}", unknown.stderr);
+    put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\n- the question\n\n## Working checklist\n\n- a pass\n\n## Close-out\n\n- the checks\n");
+    let unsaid = ask("T25");
+    assert_eq!(
+        (unsaid.code, unsaid.stdout.as_str()),
+        (2, ""),
+        "{}",
+        unsaid.stderr
+    );
+    assert!(unsaid.stderr.starts_with("builder-brief: refused - docs/process/procedures/research.md: no `replaces:` line under `## Opening check`: write `replaces: plan review` or `replaces: nothing`\n"), "{}", unsaid.stderr);
+    assert!(pool_of(&root).is_empty());
     drop(dir);
 }

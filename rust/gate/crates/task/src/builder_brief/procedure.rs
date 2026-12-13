@@ -14,8 +14,10 @@
 //! The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 //! `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
 //!
-//! The tag is read here by [`tag`], the smallest reader; 485 T02's `l7r_shared::procedure` (built beside this task) is the
-//! shared one, and this reader switches to it once both land.
+//! THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_shared::procedure`, as `make task-add` and `make
+//! quick` read them, so a tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file
+//! `make quick` refuses are refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by
+//! [`procedure::parse`] over that text rather than [`procedure::find`], which reads the clone's own.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -24,14 +26,8 @@ use l7r_shared::{builder_queue, procedure};
 
 use super::STAGING;
 
-/// Where the procedures are, under the tree's base.
-const DIR: &str = "docs/process/procedures";
 /// The conversion kind's name (485 T01's file).
 const CONVERSION: &str = "process-decision-conversion";
-/// The three parts, in order, each a `## ` heading of the file.
-const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"];
-/// The opening check's line saying the procedure replaces the plan review (US1 scenario 4).
-const REPLACES: &str = "replaces: plan review";
 
 /// A task's procedure as its brief carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,7 +35,7 @@ pub(super) struct Procedure {
     pub(super) name: String,
     /// Its opening check names the close-out that replaces the plan review.
     pub(super) replaces: bool,
-    /// The top-level items of each part, in [`PARTS`]'s order.
+    /// The top-level items of each part, in [`procedure::PARTS`]' order.
     counts: [usize; 3],
     /// What its opening check found, said in the block (the ident checked and the file to read).
     found: String,
@@ -48,7 +44,7 @@ pub(super) struct Procedure {
 impl Procedure {
     /// The file's path under the tree's base.
     fn path(&self) -> String {
-        format!("{DIR}/{}.md", self.name)
+        format!("{}/{}.md", procedure::DIR, self.name)
     }
 
     /// The block's line carrying the procedure (D3).
@@ -65,13 +61,6 @@ impl Procedure {
     pub(super) fn stop(&self) -> String {
         format!("STOP POINT (fix, procedure {}): its Working checklist, then hand in; the close-out is the session's - no plan section, `make decide`, plan review or claims step.", self.name)
     }
-}
-
-/// The name a task line's `[procedure: <name>]` tag gives; none where it has none.
-pub(super) fn tag(line: &str) -> Option<&str> {
-    let rest = line.split_once("[procedure:")?.1;
-    let name = rest.split_once(']')?.0.trim();
-    (!name.is_empty()).then_some(name)
 }
 
 /// The text of `rel` at the tree's base: `staging`'s where `staged`, else the clone's own file.
@@ -94,35 +83,17 @@ fn dir_at(clone: &Path, staged: bool, rel: &str) -> bool {
         .is_ok_and(|o| o.status.success() && o.stdout.starts_with(b"tree"))
 }
 
-/// The procedure file `text` (at `path`) read into its parts; the refusal where a part is missing or out of order.
+/// Procedure `name`, its file `text` (at `path`) read by [`procedure::parse`], the reader `make quick` checks every file by
+/// (485 T07); the refusal where that reader refuses it.
 fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
-    let mut at = 0;
-    let mut counts = [0; 3];
-    let mut replaces = false;
-    let mut part: Option<usize> = None;
-    for line in text.lines() {
-        if let Some(head) = line.strip_prefix("## ") {
-            if at < PARTS.len() && head.trim() == PARTS[at] {
-                part = Some(at);
-                at += 1;
-            } else {
-                part = None;
-            }
-            continue;
-        }
-        let Some(p) = part else { continue };
-        if line.starts_with("- ") {
-            counts[p] += 1;
-        }
-        replaces |= p == 0 && line.trim() == REPLACES;
-    }
-    if let Some(missing) = PARTS.get(at) {
-        return Err(format!("builder-brief: refused - {path} lacks its `## {missing}` part (the three parts in order: {})\n", PARTS.join(", ")));
-    }
+    let read = procedure::parse(name, text)
+        .map_err(|why| format!("builder-brief: refused - {path}: {why}\n"))?;
     Ok(Procedure {
         name: name.to_owned(),
-        replaces,
-        counts,
+        replaces: read.replaces == procedure::Replaces::PlanReview,
+        counts: read
+            .parts
+            .map(|part| part.lines().filter(|l| l.starts_with("- ")).count()),
         found: String::new(),
     })
 }
@@ -164,18 +135,29 @@ pub(super) fn of(
     lines: &[(&String, String)],
     notes: &mut String,
 ) -> Result<Option<Procedure>, String> {
-    let tags: Vec<(&str, Option<&str>)> = lines.iter().map(|(t, l)| (t.as_str(), tag(l))).collect();
-    let Some(name) = tags.first().and_then(|(_, n)| *n) else {
+    let mut tags: Vec<(&str, Option<String>)> = Vec::new();
+    for (t, l) in lines {
+        let name = procedure::of(l)
+            .transpose()
+            .map_err(|why| refiled(o, t, &why))?;
+        tags.push((t.as_str(), name));
+    }
+    let Some(name) = tags.first().and_then(|(_, n)| n.as_deref()) else {
         if tags.iter().any(|(_, n)| n.is_some()) {
             return Err(mixed(o, &tags));
         }
         return Ok(None);
     };
-    if tags.iter().any(|(_, n)| *n != Some(name)) {
+    if tags.iter().any(|(_, n)| n.as_deref() != Some(name)) {
         return Err(mixed(o, &tags));
     }
-    let path = format!("{DIR}/{name}.md");
+    let path = format!("{}/{name}.md", procedure::DIR);
     let Some(text) = text_at(o.clone, o.staged, &path) else {
+        // `procedure::find`'s rule, read at the tree's base: a listed kind with no file runs the default, any other name is refused
+        if !procedure::LISTED.contains(&name) {
+            let why = format!("`{name}` has no procedure file ({path}) and is none of the kinds that run the default until theirs is written ({})", procedure::LISTED.join(", "));
+            return Err(refiled(o, tags[0].0, &why));
+        }
         let _ = writeln!(
             notes,
             "builder-brief: {} {}'s [procedure: {name}] has no {path}: it runs the default",
@@ -197,10 +179,10 @@ pub(super) fn of(
 }
 
 /// The refusal of a bundle whose tasks run different procedures.
-fn mixed(o: &Of, tags: &[(&str, Option<&str>)]) -> String {
+fn mixed(o: &Of, tags: &[(&str, Option<String>)]) -> String {
     let each: Vec<String> = tags
         .iter()
-        .map(|(t, n)| format!("{t} {}", n.unwrap_or("the default")))
+        .map(|(t, n)| format!("{t} {}", n.as_deref().unwrap_or("the default")))
         .collect();
     format!(
         "builder-brief: refused - {} {} mixes procedures ({}): a bundle runs one; brief each alone\n",
@@ -208,6 +190,11 @@ fn mixed(o: &Of, tags: &[(&str, Option<&str>)]) -> String {
         o.task,
         each.join(", ")
     )
+}
+
+/// The refusal of task `task`'s tag, `why` the shared reader's (485 T07): the task is re-filed, its tag naming a procedure or gone.
+fn refiled(o: &Of, task: &str, why: &str) -> String {
+    format!("builder-brief: refused - {} {task}'s procedure tag: {why}: re-file it naming a procedure, or without the tag to run the default\n", o.key)
 }
 
 /// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses.
@@ -281,13 +268,15 @@ pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]
             continue;
         };
         let line = super::task_line(&text, id).unwrap_or_default();
-        let Some(name) = tag(&line) else { continue };
-        if text_at(clone, staged, &format!("{DIR}/{name}.md")).is_none() {
+        let Some(Ok(name)) = procedure::of(&line) else {
+            continue;
+        };
+        if text_at(clone, staged, &format!("{}/{name}.md", procedure::DIR)).is_none() {
             continue;
         }
-        match runs.iter_mut().find(|(n, _)| n == name) {
+        match runs.iter_mut().find(|(n, _)| *n == name) {
             Some((_, ts)) => ts.push(t.clone()),
-            None => runs.push((name.to_owned(), vec![t.clone()])),
+            None => runs.push((name, vec![t.clone()])),
         }
     }
     runs.iter().fold(String::new(), |mut out, (name, ts)| {
