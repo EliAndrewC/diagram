@@ -306,3 +306,37 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
         said.stderr
     );
 }
+
+/// A section the stopped side archived at its tick and main edited (477 T501): archived, main's words carried into its part.
+#[test]
+fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words() {
+    let (_dir, root) = repo("merge-plan-archived-edited");
+    let plan = "specs/477-x/plan.md";
+    let part = "specs/477-x/archive/plan-done/001-T2-T2.md";
+    let head = "# plan\n\n### T1 (a)\n\none\n\n";
+    put(&root, plan, &format!("{head}### T2 (b)\n\ntwo\n"));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the plan"]);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    put(&root, plan, head);
+    put(&root, part, "# part\n\n### T2 (b)\n\ntwo\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T2 archived"]);
+    git(&root, &["checkout", "-q", "main"]);
+    put(&root, plan, &format!("{head}### T2 (b)\n\ntwo, main's\n"));
+    git(&root, &["commit", "-qam", "T2 edited"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let said = cli(&root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    assert_eq!(read(plan), head);
+    assert_eq!(read(part), "# part\n\n### T2 (b)\n\ntwo, main's\n");
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}

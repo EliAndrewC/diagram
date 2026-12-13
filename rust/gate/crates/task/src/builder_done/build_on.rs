@@ -42,6 +42,22 @@ pub(super) fn waits(
     ))
 }
 
+/// A REPAIR'S OWN EJECTED CHANGES ARE ITS WORK (477 T469): the changes the open lane repair `repair` (the tree's brief's
+/// `REPAIR=`) ejected, which its hand-in supersedes as it does a `builds-on` commit - none for no repair, an entry no longer open,
+/// or an integrate entry (a `revert` builds against its change, and `hand_in/integrate.rs` asks no carry of it). WHY: r488 (483
+/// T59, 2026-12-13), briefed on the tree its task already held - taken at `staging`'s tip while it held the ejected 7237f27e26, so
+/// no `builds-on` was logged - was refused twice for that commit's ref "not yet carried"; carried, its work would have gone in twice.
+pub(super) fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
+    let Some(id) = repair else {
+        return Vec::new();
+    };
+    l7r_shared::builder_queue::repairs::open(&p.common)
+        .into_iter()
+        .find(|r| r.id == id && r.kind != l7r_shared::builder_queue::repairs::INTEGRATE)
+        .map(|r| r.changes)
+        .unwrap_or_default()
+}
+
 /// The bases the registry records for the trees `tasks` of `feature` hold (`builder_pool::started`).
 fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
     l7r_shared::builder_pool::read_all(&p.common)

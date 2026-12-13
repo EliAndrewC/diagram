@@ -123,13 +123,21 @@ pub(super) fn judge_lane_in(
     };
     // GUARD_EDIT_OK: feature 470 T33 - a lane-wait the transcript says still runs counts: `/proc` read after it exited, its notice on its way
     let waiting = || waits(proc, clone) || launched::launched(transcript, clone, proc);
+    // GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the Held hold as a lane-wait does, and the Stalled one where no runner lives
+    // A RUNNING WATCHDOG (477 T494): it takes the lane's owed lines past the read mark as the wait does, so it passes the Held hold;
+    // a stall it finds itself only where no lane runner lives (`watchdog/find.rs`), so only there does it pass the Stalled one -
+    // with a runner alive the wait alone writes the heartbeat each ceiling
+    let watched = || lane_wake::lock_held(read.common(), lane_wake::WATCHDOG_LOCK);
+    let stall_watched = || watched() && !lane_wake::runner_lives(read.common());
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,
             Some(o) if !excuses(&why) => Lane::Owed(o.line),
             // while the stall stands, a claim that the runners will wake the session is refused: no line of theirs has for an hour -
-            // unless a lane-wait of the clone runs, which wakes it each ceiling (464 T170, lane-45's f80)
-            None if !excuses(&why) && !waiting() => stall().map_or(Lane::Escaped(why), stalled),
+            // unless a lane-wait of the clone runs, which wakes it each ceiling (464 T170, lane-45's f80), or a watchdog that sees it
+            None if !excuses(&why) && !waiting() && !stall_watched() => {
+                stall().map_or(Lane::Escaped(why), stalled)
+            }
             _ => Lane::Escaped(why),
         };
     }
@@ -142,7 +150,10 @@ pub(super) fn judge_lane_in(
         // GUARD_EDIT_OK: feature 477 T385 - a quiet lane with open owed items and no wake source holds the Stop
         (None, None) => unwoken(read, clone, transcript, &waiting),
         _ if waiting() => Lane::Quiet,
+        // GUARD_EDIT_OK: feature 477 T494 - a running watchdog a wake source for the stall it finds (no runner) and the lane's lines
+        (Some(_), _) if stall_watched() => Lane::Quiet,
         (Some(s), _) => stalled(s),
+        (None, Some(_)) if watched() => Lane::Quiet,
         (None, Some(why)) => Lane::Held {
             why,
             clone: clone.to_path_buf(),

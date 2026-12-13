@@ -55,6 +55,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         sleep: &sleep,
         find: &find,
         active: &active,
+        take: &Vec::new,
     };
     let said = watch(&w).unwrap();
     assert_eq!(checks.get(), 4);
@@ -97,6 +98,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         // the stop said in the first wait ends the watch before it asks either
         find: &Vec::new,
         active: &Option::default,
+        take: &Vec::new,
     };
     assert_eq!(
         watch(&w).unwrap(),
@@ -277,4 +279,67 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let none = super::judge::report(empty.path(), &events, 600.0, base);
     let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
     assert!(zero, "{none:?}");
+}
+
+/// RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
+/// moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
+/// at a later check for the other condition.
+#[test]
+fn the_lane_s_owed_lines_wake_it_as_taken_and_none_where_another_reader_took_them() {
+    let t = TempDir::new("lane-watchdog-lane");
+    let common = t.path();
+    lane(common);
+    let clock = Cell::new(1_000.0);
+    let checks = Cell::new(0);
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        checks.set(checks.get() + 1);
+    };
+    let lane_owed = || finding(super::find::LANE);
+    let find = || match checks.get() {
+        1 => vec![lane_owed()],
+        _ => vec![lane_owed(), finding("pick")],
+    };
+    let takes = Cell::new(0);
+    let take = || {
+        takes.set(takes.get() + 1);
+        match takes.get() {
+            1 => Vec::new(),
+            _ => vec![
+                "lane: meanwhile, owing nothing: x".to_owned(),
+                "lane: r5 filed".to_owned(),
+            ],
+        }
+    };
+    let w = Watch {
+        common,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &sleep,
+        find: &find,
+        active: &Option::default,
+        take: &take,
+    };
+    let said = watch(&w).unwrap();
+    assert_eq!(checks.get(), 2);
+    let want = [
+        "lane: meanwhile, owing nothing: x\nlane: r5 filed",
+        "watchdog: pick holds",
+        RESTART,
+    ];
+    assert_eq!(said, want);
+    // a lane finding alone that another reader took is dropped too, and the take's line said where it holds
+    checks.set(0);
+    takes.set(0);
+    let first_only = || match checks.get() {
+        1 => vec![lane_owed()],
+        _ => vec![finding("pick")],
+    };
+    let w = Watch {
+        find: &first_only,
+        ..w
+    };
+    assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
+    assert_eq!(takes.get(), 1);
 }

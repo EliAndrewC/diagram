@@ -1,0 +1,59 @@
+//! The fast track's merge-tree (the promotion's merge under `staging`, a filing's lay onto `develop`) on a plan section one side
+//! archived and the other edited (477 T501): archived, the edit carried into its part in the tree written - a reopened task's
+//! second copy beside the older one both sides hold read as archived too.
+
+use super::super::super::branches::DEVELOP;
+use super::{git, on, tiers};
+
+const PLAN: &str = "specs/451-x/plan.md";
+const OLD: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
+const T2: &str = "specs/451-x/archive/plan-done/002-T2-T2.md";
+const T3: &str = "specs/451-x/archive/plan-done/003-T3-T3.md";
+const HEAD: &str = "# Plan\n\n### T1 (a)\n\none\n\n";
+
+fn part(section: &str) -> String {
+    format!("# part\n\n<!-- plan-archive: archived 2026-12-13 -->\n{section}")
+}
+
+#[test]
+fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tree_its_edit_in_the_part(
+) {
+    let (_d, root) = tiers("fast-track-archived-section");
+    let d = git(&root, &["rev-parse", DEVELOP]);
+    let two = "### T2 (b)\n\ntwo\n\n";
+    let three = "### T3 (c)\n\nthree\n";
+    // T2 reopened: an older copy archived before, on both sides
+    let base = on(
+        &root,
+        &d,
+        &[
+            (PLAN, &format!("{HEAD}{two}{three}")),
+            (OLD, &part("### T2 (b)\n\nolder\n")),
+        ],
+    );
+    // staging: T2 edited, T3 archived; the commit taken in: T2 archived again, T3 edited
+    let ours = on(
+        &root,
+        &base,
+        &[
+            (PLAN, &format!("{HEAD}### T2 (b)\n\ntwo, edited\n\n")),
+            (T3, &part(three)),
+        ],
+    );
+    let theirs = on(
+        &root,
+        &base,
+        &[
+            (PLAN, &format!("{HEAD}### T3 (c)\n\nthree, edited\n")),
+            (T2, &part(two)),
+        ],
+    );
+    let tree = super::super::spec_files::merged(&root, None, &ours, &theirs)
+        .unwrap()
+        .unwrap();
+    let at = |path: &str| git(&root, &["show", &format!("{tree}:{path}")]);
+    assert_eq!(at(PLAN), "# Plan\n\n### T1 (a)\n\none");
+    assert_eq!(at(T2), part("### T2 (b)\n\ntwo, edited\n").trim_end());
+    assert_eq!(at(T3), part("### T3 (c)\n\nthree, edited\n").trim_end());
+    assert_eq!(at(OLD), part("### T2 (b)\n\nolder\n").trim_end());
+}

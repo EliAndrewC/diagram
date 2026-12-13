@@ -5,6 +5,9 @@
 //! section in the applied tree is that ejected commit's, unchanged; a changed section's verdict is void by its text (the review
 //! record's own rule), so no verdict given to the reverted code passes the repair's.
 //!
+//! A task whose procedure replaces the plan review (485 T19) is asked of its close-out instead ([`close_out_again`]): its section is a
+//! stub, never rewritten, and the procedure's close-out stands for its review.
+//!
 //! Asked only at the builder's review tier (`review-tier` = `builder`, 461 T171): past it no builder writes a plan section, the
 //! repair's review is the tier's batched one over its own `Decisions:` list, and an unchanged stub would refuse every repair - a
 //! decision where D21 is silent, the easier route that keeps the rule's purpose. Asked at `hand-in-base` `staged` too, beside the
@@ -27,6 +30,18 @@ pub(super) fn unchanged(now: &str, then: &str, task: &str) -> bool {
         (Some(a), Some(b)) => a.trim() == b.trim(),
         _ => false,
     }
+}
+
+/// Rule (iv) of a task whose procedure replaces the plan review (485 T19; 483 T59's repair r488, 2026-12-13): its section is a stub
+/// the repair never rewrites, and its review is the procedure's close-out, which follows the hand-in - so a close-out row standing at
+/// the repair's hand-in (`task` of the feature's directory `d`, named `name`) was given to the ejected change's code: the reason it
+/// is owed again; none recorded, none, the tick holding the task until its close-out is.
+fn close_out_again(d: &Path, name: &str, task: &str) -> Option<String> {
+    if l7r_gate_plan::plan::procedure_owed(d, task).is_some() {
+        return None;
+    }
+    let record = format!("specs/{name}/plan-review.json");
+    Some(format!("{task} runs a procedure that replaces the plan review: its close-out row in {record} was given to the ejected change's code, so the repair owes the procedure's close-out again - drop the row (jq 'del(.tasks.{task})' {record} > {record}.new && mv {record}.new {record}), run make builder-done again, and the session runs the close-out after the hand-in"))
 }
 
 /// Rule (iv)'s reason for `asked`, the feature's spec directory `d` in the applied tree, or none; `at_builder` the review tier's
@@ -57,6 +72,9 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
         // each side's whole plan, its rolled-over parts too (477 T329), the ejected commit's read at it
         let now = plan_parts::full(&d);
         let (h, repair) = lane_log::ejected_task(&all, &lane, feature, task)?;
+        if l7r_gate_plan::plan::replaces_plan_review(&d, task) {
+            return close_out_again(&d, &name, task);
+        }
         let at = |rel: &str| {
             let spec = format!("{}:specs/{name}/{rel}", h.commit);
             let (rc, text) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;

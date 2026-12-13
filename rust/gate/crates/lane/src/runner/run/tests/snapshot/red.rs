@@ -780,5 +780,6 @@ mod own;
 mod rebuilt;
 mod recheck;
 mod rides;
+mod settled;
 mod spec_cut;
 mod superseded;

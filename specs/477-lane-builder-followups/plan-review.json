@@ -4250,7 +4250,7 @@
    "declared": "spec-fidelity"
   },
   "### T487 Approach (checklist part A)": {
-   "sha256": "712231177c6b6e459bb079d25383b1c81ce664b7585074675aabc38c922c9c9e",
+   "sha256": "fe8a545be6c61ef330ba4b2255d2b329c7691daa22196a78ea10004203e43356",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -4323,6 +4323,102 @@
   },
   "### T476 Approach (checklist part A)": {
    "sha256": "eff93d2476c0b79f74d88e520a86d242dc1c52a92336c230cf095c68953e57bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)": {
+   "sha256": "5243c6f51f519e1d784840f401f5e439361cff3de337d23211d6a4bbd4018a6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T502 Approach (checklist part A)": {
+   "sha256": "77d5b89ce1d02b98e8d0525b3a442944976bc2dfd7e7d4e89a19359a2f2a49db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T501 (2026-12-13: every handout's base stopped on 477 T457's and 483 T58's sections, archived on develop and edited on origin/main)": {
+   "sha256": "37b94d877b82be444a89e14f9b2cb8f0d00570d8512aa39230a0528e89e358fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T501 Approach (checklist part A)": {
+   "sha256": "6aff888397d09b278971e70c06b08be71aa56aa950e465dd87ae2c148e19c8c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T494 (477 T488's third part: the watchdog the coordinator's one standing wake source, the lane-wait folded in)": {
+   "sha256": "3cf15ad981ebabc1f5e8b5a07a99821ccc3f47f41390d63e468b5fae6fc9913b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T494 Approach (checklist part A)": {
+   "sha256": "df4c068042ebe0d85e403add391156db069aa4049f7a04d0caa2e7c998bb7345",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T496 (lane-447's repairs r500-r503 said the runner's by `make builder-next` while the runner briefed none, 2026-12-13 16:21Z-16:51Z)": {
+   "sha256": "415ec0fd9d98d12d163292ae2c7692e8f9dfa4156aa60d298cc66af7ecf67631",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T496 Approach (checklist part A)": {
+   "sha256": "a4d6008179e373b920e2d653f4a47920cfb6b270b2b126578693f0df9c36d821",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T472 (477 T450's find: T402's open box stands beside its archived tick)": {
+   "sha256": "39bd552c29a26ad57490e90975989331f3f3add921c64d045e0518e8cd459d92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T472 Approach (checklist part A)": {
+   "sha256": "61863f1f828beab45387da93212f2fe3ee2457762d0538487c9fc778143ccc2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T450 repair r505 (the correctness tier could not take origin/main 3694ad2527 into staging 010d4a527c: three paths in conflict)": {
+   "sha256": "4b69478ab8dbd2de14078306ee2d5eaa59a29eeeaaeae34a93baa74b90a22cba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T450 repair r505 Approach (checklist part A)": {
+   "sha256": "ae56a71d675ec3459d0db4c3e9ea60137d61ade0c0d8a8bb4f45e60dd8f61455",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T469 (a red-ejected task's repair could not hand in: its own ejected change's done ref read as not yet carried)": {
+   "sha256": "db522c0b1c7ee372276429bfdada84658d446d9eee1dc0343be1da9e152c13e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T469 Approach (checklist part A)": {
+   "sha256": "ff4095cb4007615b1cd469fa50324b1fd74d78c091daf48b6bbf3bf4465b8af7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T467 (lane-444's runner stopped three times on \"7237f27e26 changes nothing outside the record - nothing to revert\", 2026-12-13 11:20Z-11:27Z)": {
+   "sha256": "6821da1dcff95cfb9df1648c294a3d97ac3b39992b6c8d5756e652a8968dcad8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T467 Approach (checklist part A)": {
+   "sha256": "8846aa2afa480a863de12a6564fb265b63f2167e1cf9e0eb89fbbd3ba96ede85",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -15989,6 +16085,578 @@
      "summary": "The cause of the correctness tier leaving develop behind 1a64a0691d for 75+ minutes is not fixed here; it is filed as T495.",
      "class": "within",
      "why": "The tooling_fix asks for the decline's re-file and wake, not for the tier's root cause. The unknown cause is filed as its own task, not left unrecorded, and no step's port is being carried past it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T487 Approach (checklist part A)",
+    "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)",
+    "### T502 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session once, naming the held tree, rather than the runner re-dispatching; re-dispatch of the runner's own repairs stays T482's.",
+     "class": "within",
+     "why": "The task line allows either ('re-dispatches it ... or wakes the session once, naming it'); choosing the wake is one of the two named outcomes."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "The orphan finding covers every held builder tree with no live builder, not repair trees alone.",
+     "class": "within",
+     "why": "The failure named (a tree held with nothing at work, freezing progress) is the same for any task's builder; covering it is the task's goal, not a narrowing, and adds no new behavior beyond the one wake."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy is left counting a held tree; the orphan finding names the tree itself.",
+     "class": "within",
+     "why": "Nothing asked is dropped: the held tree is still reported once past the ceiling."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's since, as no record says when a builder ended.",
+     "class": "within",
+     "why": "The task line asks for 'past a ceiling' without fixing its origin; a hold older than the ceiling with nothing alive is reported either way."
+    },
+    {
+     "id": "T487 found-and-left",
+     "summary": "The block's only change since its CLEAR verdict: the 'Found and left?' entry (plan/58 stubs, fixed there) now reads none.",
+     "class": "within",
+     "why": "A record of a side fix, not a decision on what was asked; D1-D4 are unchanged word for word."
+    },
+    {
+     "id": "T502 cut rule",
+     "summary": "escalation-check CUTs any item whose only choice is whether to carry out a required fix (an arbiter's process-fault or continue ruling, a red the lane needs fixed - frozen landing, gate or tier red); the session carries it out as the ruling says.",
+     "class": "within",
+     "why": "The GM, 2026-12-13 answering 477#3: 'If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!' - the rule states exactly that, at the filter every GM question passes through."
+    },
+    {
+     "id": "T502 cost and earlier instruction shape how, never whether",
+     "summary": "A required fix's cost (turns, tokens, usage) and an earlier general instruction of the GM's shape how it is carried out, never whether; the 'cost only they can price' line excepts a required fix's cost.",
+     "class": "within",
+     "why": "These are the two grounds 477#3 was KEPT on; the GM's 'ever' answered that very KEEP, so removing them as grounds for approval is the request itself."
+    },
+    {
+     "id": "T502 two-ways residue",
+     "summary": "Only a choice between two ways of fixing that the record cannot settle and that changes what ships is still run through the numbered tests as a decision.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about approving a fix that must be made ('why should I ever need to approve it'); a choice between two fixes that changes what ships is not approval of a required fix but which product ships, and it is not auto-kept - it still faces tests 1-5. It does not revive the motivating case: 477#3 was whether to carry out the arbiter's one remedy against cost and an earlier instruction, both of which the rule now cuts, and the residue is bounded by 'the record cannot settle' and 'changes what ships'."
+    },
+    {
+     "id": "T502 CUT output wording",
+     "summary": "The CUT output names 'a required fix' beside tests 1 to 5, correcting its stale 'tests 1 to 3 of five'.",
+     "class": "within",
+     "why": "The output names the ground of the new cut; the 1-to-5 correction is a wording fix of the same line, changing no outcome."
+    },
+    {
+     "id": "T502 ident and history",
+     "summary": "GM_ESCALATIONS_FILTERED's decision.md states the rule with the GM's words; history.md gets a dated entry.",
+     "class": "within",
+     "why": "The task line asks that docs/process (the ESCALATION ident) state it with the GM's words."
+    },
+    {
+     "id": "T502 no red-first",
+     "summary": "No test: the change is an agent rubric with no code path a test reaches; check process-idents green is the exit.",
+     "class": "within",
+     "why": "The GM asked for the rule, not for a test of it; nothing asked is dropped, and the rule itself lands in the rubric and the ident."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T502 (escalation-check KEPT 477#3, a required fix put to the GM, and landing froze about 2 hours waiting on him)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T502 placement",
+     "summary": "The rule goes into .claude/agents/escalation-check.md as a paragraph, A REQUIRED FIX IS NEVER PUT TO THE GM, above 'What genuinely IS the GM's'.",
+     "class": "within",
+     "why": "The GM asked why a required fix should ever need his approval (2026-12-13, answering 477#3); the filter that kept 477#3 is where that answer has to take effect."
+    },
+    {
+     "id": "T502 cut scope",
+     "summary": "CUT an item whose only choice is whether to carry out an arbiter's process-fault or continue ruling, or to fix a red the lane needs fixed, naming which.",
+     "class": "within",
+     "why": "This is 'a required fix that must be made before moving forward' put into words. It covers both the 477#3 case (an arbiter's process-fault remedy) and a red that blocks the lane. Dropping the earlier examples (frozen landing, gate or tier red) leaves 'a red the lane needs fixed' covering them, so nothing is lost."
+    },
+    {
+     "id": "T502 cost and earlier instruction",
+     "summary": "A required fix's cost and any earlier instruction of the GM's shape how it is done, never whether.",
+     "class": "within",
+     "why": "The GM said he should never need to approve a required fix. 477#3 was kept because the arbiter's ruling was weighed against his earlier instruction and the spend was called his to price. Widening 'an earlier general instruction' to 'any earlier instruction' moves the rule closer to his 'ever', not away from it."
+    },
+    {
+     "id": "T502 two-ways residue",
+     "summary": "A choice between two ways of fixing is not an item whose only choice is whether, so it still goes through the numbered tests and is not cut automatically.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about approving whether a required fix happens. Choosing between two ways of doing it is not approving it: the fix happens either way. The residue does not send such an item to the GM. It only declines to auto-cut it and leaves it to the filter's existing tests, which still cut whatever is not his. This text is broader than round 1's (which also required that the record cannot settle the choice and that it changes what ships), but the numbered tests still apply to every such item, so the residue cannot be used to send a whether-question to the GM. Deferral or not fixing at all is not 'a way of fixing it' and stays cut."
+    },
+    {
+     "id": "T502 cost-to-price exception",
+     "summary": "The 'cost only they can price' line excepts a required fix's cost.",
+     "class": "within",
+     "why": "That line is the one 477#3 was kept on ('the spend is his to price'). Excepting required fixes from it is how the GM's 'never' takes effect."
+    },
+    {
+     "id": "T502 CUT output wording",
+     "summary": "The CUT output names 'a required fix' beside tests 1 to 5 (it said 1 to 3 of five).",
+     "class": "within",
+     "why": "The new cut reason must be nameable in the output. Correcting the stale count of tests is part of the same line and adds no new behavior."
+    },
+    {
+     "id": "T502 md-size bar held by tightening",
+     "summary": "The file stays under its 21,192-byte md-size bar (21,190 after, measured 2026-12-13 by wc -c). The paragraph is kept short and three lines are tightened: the Tier line; the 'Why you exist' line, which keeps naming the earlier rule's two sources while their quote moves to decision.md; and a dead frontend-review mention.",
+     "class": "within",
+     "why": "This is how the change fits an existing project limit. Nothing the GM asked for is dropped: the full rule and his words go into decision.md, and the moved quote stays in the record. Keeping to the bar instead of raising it is an implementation choice, not a narrowing."
+    },
+    {
+     "id": "T502 dead reference removed",
+     "summary": "A mention of frontend-review is removed from escalation-check.md as there is no such agent file.",
+     "class": "within",
+     "why": "Removing a stale pointer is an incidental doc correction made to meet the size bar. It changes no behavior of the filter."
+    },
+    {
+     "id": "T502 process docs",
+     "summary": "docs/process/GM_ESCALATIONS_FILTERED/decision.md states the rule in full with the GM's words and where they stand; history.md gets a dated entry.",
+     "class": "within",
+     "why": "The GM asked (2026-12-12) that such rules be built into the process-decision documentation under their ident. The task line names the ESCALATION ident."
+    },
+    {
+     "id": "T502 session carries out the fix",
+     "summary": "The rubric cuts the item and names which required fix. The task line's 'the session carries the fix out as the ruling says' is stated by the rule in decision.md and is not repeated in the agent's paragraph.",
+     "class": "within",
+     "why": "The agent file instructs the filter, whose act is the cut. Carrying out a binding arbiter ruling is the session's existing duty, and decision.md states the rule in full. Nothing that was asked is withdrawn."
+    },
+    {
+     "id": "T502 no red-first",
+     "summary": "No failing test first. The change is an agent rubric with no code path a test reaches; check process-idents is green over it (109 idents, 0 refusals, measured 2026-12-13).",
+     "class": "within",
+     "why": "The GM asked for no test here, and a prose rubric has no mechanical path to test. This leaves out nothing the request asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T487 Approach (checklist part A)",
+    "### T501 (2026-12-13: every handout's base stopped on 477 T457's and 483 T58's sections, archived on develop and edited on origin/main)",
+    "### T501 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session once, naming the tree; the runner's re-dispatch of its own repairs is left to T482.",
+     "class": "within",
+     "why": "The task line allows either ('re-dispatches it (the runner's own, per T482) or wakes the session once, naming it'). Text unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "Every held builder tree with no live builder, not repair trees alone.",
+     "class": "within",
+     "why": "Covers the repair trees the task line names. A gone run-list or session builder's tree is the same freeze, and the effect is one wake, not a refusal. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy left counting a held tree; the orphan finding names that tree itself.",
+     "class": "within",
+     "why": "The task line does not ask for the busy rule to change. The orphan wake still happens, and the GM's idle-wake rule (2026-12-12, 477 T398) still gates it."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's since.",
+     "class": "within",
+     "why": "The task line says 'past a ceiling' and sets no origin; no record holds when a builder ended. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 found-and-left none",
+     "summary": "The block's only change: Found and left now reads none (the stub fix it named before is gone from it).",
+     "class": "within",
+     "why": "Decides nothing about what was asked; the decisions are as they were when judged CLEAR."
+    },
+    {
+     "id": "T501 route: only the carry's ruled changed; fast_track/spec_files.rs (promotion's and filing's merge-trees) and pull_archive.rs's by_section left stopping on the same shape, filed as T503 (lands before no open task)",
+     "summary": "merged stays the old rule for every other caller. The archived-wins merge reaches the hand-in, make file-staged's merge onto staging and --merge-main only. The block's own Found and left says the promotion's and the filing's merge-trees and pull_archive still stop on this shape.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line (the session's build; request.md does not hold the GM's words for T501, so judged against the task line and the request's standing complaint about stalls that wait on a person) calls for 'the plan merger' to treat an archived section as winning, and says 'the merge never stops for a person'. The block's own goal says 'no handout, filing or landing waits on a person'. It then leaves THE FILING's and THE PROMOTION's merge-trees stopping on that very shape. The promotion is where develop ticks and archives (the double tick the task line describes), so a builder edit to a section develop archived meets this shape there, and landing freezes again: this guts the purpose. Ruled route by route: (1) the promotion merge-tree: same shape, same freeze, so the purpose fails; (2) the filing merge-tree: the block's own goal and the task line's 'make file-staged' name the filing; (3) pull_archive's by_section: the same plan merger and the same shape, and nothing in the request carves it out. The reasons given ('no work tree to write a part into', 'archive parts settled after the plan', 'a different merge route') are a different amount of work, not an impossibility: a merge-tree can write a blob into the tree it builds. Deferring them to T503 with no priority leaves a known defect, a tool refusing valid input on the case the task names. Fix: extend T501 to the other two routes, or show by measurement that they cannot meet the shape."
+    },
+    {
+     "id": "T501 (a) method",
+     "summary": "'Archived' is read off each side's commit's archive: one side's archive holds the heading as a line and the other's does not.",
+     "class": "within",
+     "why": "How the case is detected. Where it decides, it applies the task line's rule as asked."
+    },
+    {
+     "id": "T501 (a) residual stop",
+     "summary": "A heading both sides' archives hold (a reopened task's older copy) keeps the old stop for a person.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a case where the merge still stops for a person, against the task line's 'the merge never stops for a person'. The reason given, 'no base commit is at hand in a pick's resolve', is an implementation limit of one caller. The carry merges this block changes have a base: its own red-first replay names base 1a64a0691d. Even without a base, the case is not impossible to decide: the two archives' counts of the heading differ, or the archived copy can be compared with the open copy. Fix: decide which side archived by a signal that tells the reopened case apart, and do not keep the stop."
+    },
+    {
+     "id": "T501 (b)",
+     "summary": "When both sides changed the words and the word merge overlaps, or the base held no copy, the open side's words go into the archive part.",
+     "class": "within",
+     "why": "This carries out the task line's 'the other side's edit carried into its archive part' and 'never stops'. The archived section still wins in the plan."
+    },
+    {
+     "id": "T501 (c)",
+     "summary": "A builder side's own archive markers in an archived section are not kept.",
+     "class": "within",
+     "why": "461 T74's existing rule, unchanged; nothing in the task line asks to change it."
+    },
+    {
+     "id": "T501 into_part placement",
+     "summary": "The open text goes into the work-tree part that holds the heading: no change where the part already says the same, and the open words where the part holds the base's copy.",
+     "class": "within",
+     "why": "This is the 'carried into its archive part' the task line asks for."
+    },
+    {
+     "id": "T501 double tick left to T450/T480",
+     "summary": "The double tick that sets up the case is left as it is.",
+     "class": "within",
+     "why": "The task line itself assigns it: 'the double tick that sets it up ... is 477 T450/T480's'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T487 Approach (checklist part A)",
+    "### T501 (2026-12-13: every handout's base stopped on 477 T457's and 483 T58's sections, archived on develop and edited on origin/main)",
+    "### T501 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session once, naming the tree; the runner's re-dispatch of its own repairs is left to T482.",
+     "class": "within",
+     "why": "The task line allows either: 're-dispatches it (the runner's own, per T482) or wakes the session once, naming it'. Choosing the wake is one of the two named options, and T482 owns the re-dispatch."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "Every held builder tree with no live builder past the ceiling is reported, not only repair trees.",
+     "class": "within",
+     "why": "This widens the task line's 'held repair tree' and does not narrow it. It serves the stated purpose: a frozen task with nothing working it gets one wake."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy still counts a held tree; the orphan finding names that tree on its own.",
+     "class": "within",
+     "why": "This is an implementation choice. The wake still happens (step 12: the session sees the line once where it saw nothing, and watchdog::find carries the orphan finding), so nothing asked for is lost."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's 'since' in the pool registry.",
+     "class": "within",
+     "why": "The task line says 'past a ceiling' and does not say what it counts from. No record holds a builder's end time, and a hold past the ceiling with nothing alive in it is the case asked for."
+    },
+    {
+     "id": "T501 route",
+     "summary": "Every merge of the plan by section asks the archived-section rule: the carry's ruled (hand-in, file-staged, --merge-main), pull_archive's by_section and fast_track/spec_files.rs's merge-tree (promotion, filing). T503 is built here, and Found and left is none.",
+     "class": "within",
+     "why": "This closes round 6's NOT LEGITIMATE route item. All three routes that the earlier block's own grep named now reach merged_with, which matches the task line's 'the merge never stops for a person'. Aside: item 7's grep (sections::merged|sections::archived) would miss a caller that imports the function by a brace use, e.g. sections::{self, merged}. The live check in item 9 is the backstop, so this does not block."
+    },
+    {
+     "id": "T501 (a)",
+     "summary": "Which side archived is read by counting the heading's lines in each side's archive. The larger count archived, so a reopened task archived a second time is told from its older copy.",
+     "class": "within",
+     "why": "This closes round 6's NOT LEGITIMATE residual-stop item. Both sides hold the older copy, and the side that archived again holds 2 against 1, so it archives. fast_track/tests/archived_section.rs pins this case."
+    },
+    {
+     "id": "T501 (a) equal counts",
+     "summary": "Equal counts archive nothing, and the old rule's stop stands for a section one side removed without archiving it.",
+     "class": "within",
+     "why": "The task line's shape is one side archiving at its tick while the other edits, and that always leaves unequal counts. Equal counts mean either both archived, which is no conflict, or a removal with no archive, which is not the asked shape. The stop that remains is outside what was asked."
+    },
+    {
+     "id": "T501 (b)",
+     "summary": "Where both sides changed the words and the merge by words overlaps, or the base held no copy, the open side's words go into the archive part.",
+     "class": "within",
+     "why": "The task line requires the other side's edit to be carried into the archive part and the merge never to stop. A word merge is tried first, and the open side's words win only where it cannot settle the text. Unchanged since round 6, which did not rule it narrowing."
+    },
+    {
+     "id": "T501 (c)",
+     "summary": "A builder side's own archive markers in an archived section are not kept (461 T74, unchanged).",
+     "class": "within",
+     "why": "The existing rule for markers is left as it is. The task line asks nothing about markers. Unchanged since round 6."
+    },
+    {
+     "id": "T501 double tick",
+     "summary": "The double tick that sets the case up is left to 477 T450/T480.",
+     "class": "within",
+     "why": "The task line itself assigns it: 'the double tick that sets it up ... is 477 T450/T480's'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T494 (477 T488's third part: the watchdog the coordinator's one standing wake source, the lane-wait folded in)",
+    "### T494 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T494 approach: lane-owed finding by the wait's own filter",
+     "summary": "The watchdog gains a lane-owed finding over the owed lines past l7r-lane/read-mark, read by lane-wait's owed-only filter (and the quiet filter under a run list), so info/shown/runner-moved lines never wake it.",
+     "class": "within",
+     "why": "Carries the GM's 2026-12-12 asks: a mechanical check that wakes the coordinator only when the proper conditions hold, and no wakes for routine lane notices. The task line asks for exactly this."
+    },
+    {
+     "id": "T494 approach: the watchdog takes the lines at a wake, mark untouched while at work",
+     "summary": "At a wake on lane-owed the watch moves the read mark (take_unread_split under its lock, info lines summed ahead), so the next watchdog does not wake on lines already said; if the prompt hook took them first the finding is dropped.",
+     "class": "within",
+     "why": "How the one standing wake source avoids waking twice for one thing, which is the GM's point about wasted turns. A third taker under the existing lock is a mechanism choice and decides nothing the request left open."
+    },
+    {
+     "id": "T494 approach: Held hold accepts a running watchdog",
+     "summary": "The pool-idle Stop's Held hold passes when the watchdog's lock is held, as it passes for a running lane-wait.",
+     "class": "within",
+     "why": "The task line's own ask (the Stop blocks accept a running watchdog, so the coordinator does not restart a lane-wait after each notice). The watchdog now wakes for the owed lines that Held is about, so it wakes for the same thing."
+    },
+    {
+     "id": "Decision: the stall with a runner alive still asks the wait",
+     "summary": "The Stalled hold (and LANE_WAIT_OK over a stall) accepts a running watchdog only where no lane runner lives. With a runner alive it still asks for make lane-wait. The rest of the wait's own lines (dead runner, unserved hand-ins, stalled batch, heartbeat, frozen tier) are filed as T504.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line, which has the Stalled block accept a running watchdog with no condition. The GM's request does not name the Stalled block. Its purpose, in his words of 2026-12-12 on what catches a stopped coordinator ('I could have left and then been waiting for another 16 hours'), is that a stalled coordinator gets woken. The watchdog's stall finding holds only where no runner lives, and while a runner lives only the wait writes the heartbeat. So taking the literal reading and accepting the watchdog there would let a stalled lane with a live runner sit unwoken: the rule would defeat the request's own purpose, concretely. The rest is filed as T504, ordered after this task, so nothing is dropped."
+    },
+    {
+     "id": "Decision: the settle window at its constant",
+     "summary": "owing holds appended reds for SETTLE_S (30 s), not the wait's LANE_APPEND_SETTLE_S knob.",
+     "class": "within",
+     "why": "An implementation detail of the filter that the GM's words do not reach. It drops no case the request covers, because the reds are still woken for after the window. The premise that the knob 'would change nothing it sees' holds only while the knob stays under the 60 s idle bound. The block says this is unmeasured, and that is a design note, not a fidelity finding."
+    },
+    {
+     "id": "Decision: the Held and Stalled blocks' wording unchanged",
+     "summary": "The two block messages still name make lane-wait alone. A running watchdog now passes them, so they reach only a session with neither running.",
+     "class": "within",
+     "why": "The request and the task line ask for these blocks to accept a running watchdog, not for them to be reworded. A lane-wait is still a working wake source in the case the block now reaches, so leaving the wording is not a defect left in place. No message changes, so no message check is owed."
+    },
+    {
+     "id": "Approach part A: order, exits, done-measure",
+     "summary": "Lands after T398, T486 and T488 and before T504. Exits by builder-checks, or by a red recorded and ruled through arbiter-ask. Done when watchdog-report shows lane-owed wakes and the coordinator's transcript starts no lane-wait beside a running watchdog over an open batch.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested behavior. The done-measure enforces what was asked, which is the GM's own wish (2026-12-12) to measure whether the wakes were correct."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T496 (lane-447's repairs r500-r503 said the runner's by `make builder-next` while the runner briefed none, 2026-12-13 16:21Z-16:51Z)",
+    "### T496 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T496-D1 one rule in walk_as",
+     "summary": "The runner's walk (runner_walk_in) drops the held_at early exit at a full builder count and asks the handout pick by pick, as builder-next's walk does: a listed task is still refused for the count, an owed repair is served and briefed.",
+     "class": "within",
+     "why": "This is the task line's own ask: the session's offers and the runner's walk disagreed on who owns a lane repair, and the task says to make them read one rule. The rule chosen is the handout's own count, which builder-next already asks, so the runner now serves what builder-next names as the runner's. 470 T66 (an owed repair may take a tree past the count) is kept, and the count still refuses listed tasks."
+    },
+    {
+     "id": "T496-D2 the session's pool-idle Stop walk keeps its exit",
+     "summary": "The session's walk (the pool-idle Stop) keeps its held_at early exit unchanged.",
+     "class": "within",
+     "why": "The defect is that builder-next passed repairs to the runner and the runner then never reached them. The Stop walk was not part of that disagreement. With the runner now serving the repair, nothing is left owed that the Stop walk would have to raise. Leaving code that is not wrong as it is narrows nothing the GM or the task asked for, and no defect is shown to be left behind."
+    },
+    {
+     "id": "T496-D3 goal and done measure",
+     "summary": "Goal: a repair that builder-next names as the runner's is briefed by the runner within a sweep whenever the handout would give it a tree, whatever the count. Done: a red-first test (count 1, the repair passed over, and the runner's walk must name it), the crate green, and live a run-dispatch move within a poll of a tree freeing.",
+     "class": "within",
+     "why": "This restates the task's test ('a repair builder-next passes over is briefed by the runner within a sweep'). The 'whenever the handout would give it a tree' condition is the same condition under which builder-next passes the repair over, so it does not narrow the task. The test is enforcement of the request, not added scope."
+    },
+    {
+     "id": "T496-D4 order and constraints",
+     "summary": "Runs after 477 T482/T493 and leaves them as they are. Honors 477 T419/T482, 470 T66, 470 T160/T164 and 477 T416/T453.",
+     "class": "within",
+     "why": "This keeps the existing offer behavior that the task treats as correct (builder-next's naming) and fixes only the side that did not match it."
+    },
+    {
+     "id": "T496-D5 search smell: held_at exit is the one place",
+     "summary": "The block claims held_at's early exit in walk_as is the only place where the runner's walk goes quiet with a free tree before the handout is asked. free_walk's other exits (no free tree, the pool paused) are shared with the session's offers.",
+     "class": "within",
+     "why": "The census names its method (reading walk_as, free_walk, dispatch::run::{pick,listed,dispatch_all}, observed 2026-12-13). The other exits it names apply to both walks alike, so they cannot cause the disagreement the task names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 repair r505 (the correctness tier could not take origin/main 3694ad2527 into staging 010d4a527c: three paths in conflict)",
+    "### T450 repair r505 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r505-1 blind.rs",
+     "summary": "decision_quiz/tests/blind.rs resolved by keeping staging's cases and adding main's new case (a Grep naming docs/process/SOME_RULE itself) as a fourth refused case; the conflict block's two cases, copies of staging's, dropped",
+     "class": "within",
+     "why": "A merge resolution that keeps every distinct test case from both sides and drops only duplicates; it loses no check and adds no behavior, which is the block's stated goal (no test case lost). Nothing in the request is narrowed."
+    },
+    {
+     "id": "r505-2 plan part",
+     "summary": "The T450 plan part takes staging's text with r501's paragraph, main's being the same but for that paragraph",
+     "class": "within",
+     "why": "Keeps the superset of both sides; no requirement or task is dropped."
+    },
+    {
+     "id": "r505-3 renamed plan part",
+     "summary": "plan/54-t460-to-t461.md (paired by git's rename detection with main's plan/50-t450-to-t451.md) takes staging's text: main only removed T450's stub there, and staging had archived T451 under FR-044",
+     "class": "within",
+     "why": "Follows FR-044 (finished sections leave the plan); main's only change to the part is subsumed by staging's archiving. Nothing of the request is narrowed."
+    },
+    {
+     "id": "r505-4 duplicate T472 box",
+     "summary": "The second T472 box git merged into tasks.md from main is dropped, its box already open on staging in tasks/05-t468-to-t476.md",
+     "class": "within",
+     "why": "Removes a duplicate, not a task: T472 stays open once. Consistent with FR-003's 'no box dropped' and the block's goal that no task is doubled."
+    },
+    {
+     "id": "r505-5 kept from main",
+     "summary": "Main's T472 plan section (with its removal of the T402 open box from tasks/03), the review-ledger rows 2026-12-24.md and 2026-12-25.md, and plan-review.json's records are taken from main",
+     "class": "within",
+     "why": "Takes main's landed work into staging, the purpose of the merge (468 T192); nothing narrowed."
+    },
+    {
+     "id": "r505-6 T450 code",
+     "summary": "T450's code is neither reverted nor added by the merge: main's land and eject of T450 net to nothing over the merge base, so staging's r501-repaired T450 stands; the merge's diff touches no code file but blind.rs",
+     "class": "within",
+     "why": "Leaves T450 (the task line's owed-tick fix) as staging holds it; drops none of T450's scope and reopens nothing."
+    },
+    {
+     "id": "r505-7 red-first",
+     "summary": "No red-first test is run: no behavior moves, the red is the merge that stopped in three paths; done is make builder-checks on the checks crate clean",
+     "class": "within",
+     "why": "A merge repair with no behavior change has no behavior to show red; the exit check (checks crate green) enforces the stated goal. Not a narrowing of anything requested."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 Approach (checklist part A)",
+    "### T469 (a red-ejected task's repair could not hand in: its own ejected change's done ref read as not yet carried)",
+    "### T469 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T450-r501-a",
+     "summary": "Repair r501 goes forward: the 9 code files the eject's reverts took off staging are put back, the same as develop's, and the section stays as reviewed",
+     "class": "within",
+     "why": "Restores the reviewed T450 change on staging so staging's next promotion does not carry the revert onto develop. No code is changed and nothing the task line asks for is dropped. The byte-identical check is an integrity check, not an exactness standard on a port."
+    },
+    {
+     "id": "T450-r501-b",
+     "summary": "The applied eject's two spec edits are dropped (the T472 box is on staging already, and the T472 stub is on neither staging nor develop)",
+     "class": "within",
+     "why": "Housekeeping of the record. T472 stays filed (its box is on staging), so the earlier block's 'Filed as T472' still holds."
+    },
+    {
+     "id": "T450-r501-c",
+     "summary": "Main's two unfilled T450 stubs are left until this section reaches main through develop's promotion; no fresh red-first is run because no code changes",
+     "class": "within",
+     "why": "The stubs are on main only because the promotion has not run yet. The ordinary promotion route removes them, and the lane that read main's tree for a develop-route tick is the separate promotion-tick clash (477 T480). This leaves no wrong outcome in T450's code, and the original red-first (item 4) still covers the unchanged code."
+    },
+    {
+     "id": "T469-1",
+     "summary": "The exemption goes in the task crate's Found::unready, which every non-integrate hand-in asks (land's hand_in.rs too), not in hand_in/integrate.rs, which the task line names",
+     "class": "within",
+     "why": "The task line asks that a repair of the ejected commit settle that done ref so the repair can hand in. The plan shows that a red repair is briefed as a fix and never reaches integrate.rs, so the place the task line names cannot carry the requested outcome. Placing the fix where the refusal actually happens implements the request; it does not narrow it."
+    },
+    {
+     "id": "T469-2",
+     "summary": "Any open non-integrate repair's ejected changes count, not only those with why red",
+     "class": "within",
+     "why": "The task line's rule is general: 'a repair of the ejected commit itself settles that done ref'. For pick handouts the plan shows this changes nothing, because they already log builds-on for each ejected change. It adds no behavior beyond the rule asked for."
+    },
+    {
+     "id": "T469-3",
+     "summary": "An integrate repair entry (why main or revert) is left out of the new excuse",
+     "class": "within",
+     "why": "The task line itself records that integrate.rs already skips the done-ref carry for main and revert repairs. Those repairs never reach unready's carry wait, so no case the task asks about is left unfixed."
+    },
+    {
+     "id": "T469-4",
+     "summary": "A repair entry no longer open excuses nothing",
+     "class": "within",
+     "why": "The requested case is the repair's own hand-in, which happens while its entry is open. A done line answering the entry means the hand-in has already happened, and leaving later hand-ins waiting keeps 461 T136 (an ejected done commit still waits for every other hand-in), which the control test checks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T467 (lane-444's runner stopped three times on \"7237f27e26 changes nothing outside the record - nothing to revert\", 2026-12-13 11:20Z-11:27Z)",
+    "### T467 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T467-settled",
+     "summary": "An eject of a change that touches a path outside the record, whose staged revert holds nothing outside the record, returns a new outcome Ejected::Settled { revert } (nothing reverted, filed or logged, branch unmoved) instead of the error; both callers handle it.",
+     "class": "within",
+     "why": "This is the task itself: the task line's 'an eject of an already-reverted change is settled, not an error: skip it and go on'. It serves the feature's charter of tooling findings filed into 477 (FR-006) and the GM's 2026-12-12 complaint about the coordinator and lane sitting stopped. The arbiter's ask:lane-444-double-eject names T467 as the standing fix. Nothing is logged or filed again because the earlier ejection's eject line and repair already stand (D21 steps 3-4), so the record is not doubled."
+    },
+    {
+     "id": "T467-record-only-keeps-error",
+     "summary": "A change touching only the record keeps the existing 'changes nothing outside the record' error (refusals_move_nothing unchanged).",
+     "class": "within",
+     "why": "This is the plan's one 'except', and its class falls outside what the task line asks about. A record-only change cannot be 'already reverted' by an eject: D21 step 3 has an eject revert the CODE, not the record, so a change with no code has nothing an earlier ejection could have taken out. Its empty revert means something different, namely that there is nothing to eject, not that it was ejected before. D21's 'where the red is the record's own' clause reverts a record FILE as part of a change's eject. Nothing in the bundle shows that path reaching this error for a change that is record-only. Keeping existing behavior for a case the request does not name is not a narrowing of the request."
+    },
+    {
+     "id": "T467-revert-field",
+     "summary": "Settled carries `revert`: the newest first-parent commit after the change whose message names it (an eject's 'eject: revert ... (<short>)' or git's 'This reverts commit <sha>.'; reverted_by), or none.",
+     "class": "within",
+     "why": "This is a mechanism for saying which commit already settled the change, so the runner can carry that revert onto the candidate. It adds no behavior the task line does not imply."
+    },
+    {
+     "id": "T467-runner-gone",
+     "summary": "The lane runner's snapshot batch drops the settled change (`gone`), and its repair is the earlier ejection's, so no second repair is filed.",
+     "class": "within",
+     "why": "This is 'skip it and go on' at the runner, where lane-444 stopped three times. It is also the arbiter's ruling: record the change as already reverted and file no second repair."
+    },
+    {
+     "id": "T467-candidate-branches",
+     "summary": "On the candidate: where its ref already holds none of the change's code, one info `owed` line; else the revert is picked onto the candidate by onto_candidate (else the change is reverted alone there) with a `revert` line, as an ejection's; where neither applies, the change is held out (468 T176).",
+     "class": "within",
+     "why": "The cited constraints are 464 T02/T28 (the ejection made twice, on staging and then on the candidate) and 468 T176 (a revert the candidate cannot take holds the change out). The block itself states both. 468 T176 is not in spec-cited.md, and I ruled on the block's own text without fetching it from the repository. Taking the change out of the candidate is what 'skip it' means for a batch whose candidate still holds its code. It is not a second repair, and none of the three branches stops the runner, which is the task's goal. Holding the change out is the existing outcome for a revert that cannot be applied, not a new carve-out from 'go on'."
+    },
+    {
+     "id": "T467-take-out-empty",
+     "summary": "candidate.rs's take_out no longer counts an empty commit list as picked, so a settled change that no message names is reverted alone.",
+     "class": "within",
+     "why": "This corrects the mechanism the previous decision depends on for the case where `revert` is none. It is within the task."
+    },
+    {
+     "id": "T467-tier",
+     "summary": "The correctness tier (snapshot/red.rs's `one`) writes one info `owed` line and leaves staging unmoved.",
+     "class": "within",
+     "why": "This is the same settle-not-error rule at the second caller of `eject`. 'Said once' is the goal of the Approach's item 1."
+    },
+    {
+     "id": "T467-T506-root-cause",
+     "summary": "The reason lane-444 formed with a change the lane log already read as ejected (of_snapshot's less_ejected) is not fixed here; it is filed as T506, independent of T467.",
+     "class": "within",
+     "why": "The task line asks that an already-reverted change be settled rather than stop the runner. It does not ask why the batch admitted that change. The wrong outcome the GM would see (a runner stopped until the arbiter and a hand lane-end) is the one T467 removes. The cause is a separate defect, and it is filed as its own task (T506), not dropped or left unrecorded. That is consistent with the GM's 2026-12-13 'wouldn't that kind of pause just leave a bunch of known bugs in place?', because the defect is carried as a task. Nothing in request.md asks that a fix cover its root cause in the same task."
+    },
+    {
+     "id": "T467-order-exits-budget",
+     "summary": "Order: none, since every other outcome of eject is left as it was. Exits: the red-first tests and both crates green; on red, the failure recorded and a claim that it cannot be done ruled via make arbiter-ask. Budget: one landing.",
+     "class": "within",
+     "why": "These are process framing and settle nothing the request left open."
     }
    ]
   }
