@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T457 [kind: local/tooling] make builder-done commits the tree whole, so a builder's own output redirected under the tree (483 T54, 2fd9ab81de: an empty scratchpad/483-t54-done.log) lands in the repository - refuse or leave out new files under scratchpad/ and other untracked scratch paths at the hand-in, naming them; and remove scratchpad/483-t54-done.log from the tree (2026-12-13)
       research: rendering
+- [ ] T461 [kind: local/tooling] the Stop hook's 'A MAKE RUN THIS SESSION STARTED IS STILL RUNNING' names the lane runner's own make builder-brief (run-dispatch=runner) as the session's, blocking the coordinator's Stop each time the runner briefs (2026-12-13, pids 3825500, 3441702) - count only make runs whose process ancestry is the session's shell, not the runner's
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
