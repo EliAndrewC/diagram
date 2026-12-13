@@ -147,3 +147,4 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 ## Review history
 - 2026-12-13, round 1: FAITHFUL.
 - 2026-12-13, round 2: CHANGES REQUIRED, 1 items (D7 quotes the GM verbatim), applied.
+- 2026-12-13, round 3: FAITHFUL.

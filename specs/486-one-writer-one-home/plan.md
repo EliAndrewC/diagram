@@ -63,9 +63,10 @@ out by its own clock (`LANE_IDLE_S`, `runner.rs`, `runner/check.rs`), so one may
 work waiting, and none would restart it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS
 knobs in `l7r_shared::tiers::KNOBS`; past the cap the supervisor writes one `gave-up` line naming the runner and its restarts
 and exits; the lane's wait (`wake.rs`, beside its dead-runner line) reads that line as owed once, waking the session once. The
-coordinator watchdog restarts nothing: it may report a `restart` line it reads. **An exception, for `spec-fidelity` to rule
-on**: a supervisor that is itself killed (the host's OOM killer, a reboot) leaves its runner unsupervised, restarted only by the next
-hand-in or `make lane-start` until then.
+coordinator watchdog restarts nothing: it may report a `restart` line it reads. **An exception, ruled within FR-010 and US4
+scenario 2 by `spec-fidelity` (2026-12-13, round 3)**: a supervisor that is itself killed (the host's OOM killer, a reboot) leaves
+its runner unsupervised, restarted only by the next hand-in or `make lane-start` until then, the lane's wait writing its
+dead-runner line as today.
 
 **D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (26 files name
 it, 2026-12-13, `git grep -l`; a rename touches each for no reader's gain): its decision says a box ticks inside the hand-in that
