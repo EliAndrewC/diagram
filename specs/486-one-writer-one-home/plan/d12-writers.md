@@ -33,12 +33,13 @@ Writers onto `staging`, `develop` or main that are the landing's own, each given
 | file | what it writes onto main today | outcome (D7) | task, test |
 |---|---|---|---|
 | `land/src/land/cheap.rs` (`write_ledger`) | the landed tasks' plan-review rows and traced passes | written by each task's hand-in; the landing checks them | T09, case 3 |
-| `land/src/land/cheap.rs` (`records_on_the_way`) | the make-targets page; each moved ident's `refs.json`; the claims' moved rows | the page at hand-in; `refs.json` filed onto `staging`; the claims files classed by D7's rule | T10, case 3 |
-| `land/src/land/long_runs.rs` (`commit_regenerated`) | what the gate regenerated under `pool/` | classed by D7's rule | T10 |
+| `land/src/land/cheap.rs` (`records_on_the_way`) | the make-targets page; each moved ident's `refs.json`; the claims' moved rows | each at the hand-in or filing that moves its input (compared by the `make-docs` check, `check process-idents`' `names`, the claims gate's keys) | T10, case 3 |
+| `land/src/land/long_runs.rs` (`commit_regenerated`) | what the gate regenerated under `pool/` | regenerated at landing, its commit filed onto `staging` (no check compares it) | T10 |
 | `land/src/land/writers.rs` | the landing's commit helper (`record_commit`) | goes with its callers | T10 |
 | `land/src/land/ticks.rs` | the ticks | gone (above) | T07 |
 | `land/src/land/closing_report.rs` | the feature report at a closing tick | gone: written at the hand-in (D2) | T05 |
 | `scripts/land-tooling.sh` | a tooling commit and its ledger rows, pushed onto main | kept: work by another route (US2 scenario 4), its rows in its commit | T09 |
+| `scripts/sync-with-main.sh` (`push_cmd`; found by the ledger writers' grep, not the spec's) | the plan reviews' ledger rows, committed at every push | written by the hand-in or `make file-staged` instead; the push writes none (D7) | T09 |
 | `lane/src/snapshot/direct.rs` | the tick commit on main | gone (above) | T06 |
 
 Kept - the moves themselves: `land/src/land/branches.rs` (`staging` and `develop` moved by compare-and-swap); `eject_revert.rs`
@@ -77,11 +78,11 @@ No git write - a JSON field named `commit`, an operation's name, doc text, or a 
 
 | file | role | outcome (D8) | task, test |
 |---|---|---|---|
-| `arbiter/src/arbiter/fixes.rs` (`pend_fix`, `pend_at_hand_in`, `settle_fix`, `open_fixes`) | writes the done row; keeps the pending entry in the git directory; reads open fixes | the pending row and the done row tracked; the git-directory entry retired; `open_fixes` reads the rows of the tree it is given | T11, SC-009's test |
+| `arbiter/src/arbiter/fixes.rs` (`pend_fix`, `pend_at_hand_in`, `settle_fix`, `open_fixes`) | writes the done row; keeps the pending entry in the git directory; reads open fixes | the pending row and the done row tracked; the git-directory entry retired (T11); `open_fixes` reads the rows of the tree it is given (T16) | T11, T16, SC-009's test |
 | `arbiter/src/arbiter.rs`, `arbiter/commands.rs` | `make arbiter-fix-done`, `LANDING=` | `LANDING=` writes the pending row, filed onto `staging` | T11 |
-| `reviews/src/reviews/closing/landing.rs`, `reviews/closing.rs` | settles a pending fix in the landing's tick; the fix hold at landing | settles nothing at landing; the hold read at the hand-in | T11 |
+| `reviews/src/reviews/closing/landing.rs`, `reviews/closing.rs` | settles a pending fix in the landing's tick; the fix hold at landing | settles nothing at landing; the hold read at the hand-in | T16 |
 | `land/src/land/hand_in.rs`, `task/src/builder_done/whole.rs` | pends a fix at hand-in (`ARBITER_FIX=`) | writes the row into the hand-in's commit | T11 |
-| `task/src/tick.rs`, `task/src/tick/refusal.rs` | the tick's fix check and its settling | run at the hand-in (D2) over the tracked rows | T05, T11 |
-| `land/src/land/eject_revert.rs`, `lane/src/runner/run/eject.rs` | the untick's done-row removal | the ejected hand-in's own row taken out (D4) | T08, T11 |
-| `lane/src/attribute.rs`, `lane/src/snapshot/red.rs` | read a fix's hold at the first pass | read the rows at `develop`'s snapshot; the first pass's tick hold gone (D3) | T07, T11 |
-| `author/src/claim.rs`, `cohort/src/cohort/known.rs`, `measure/src/measure/pre_review.rs`, `reviews/src/reviews/gm_review/listing.rs`, `task/src/builder_brief.rs`, `builder_brief/arbiter.rs`, `builder_brief/checks_line.rs`, `builder_brief/procedure.rs`, `task/src/task_add/procedure.rs` | read open fixes or a JSON `"fix"` key | kept: each reads the tracked rows, which hold done and pending after T11 | T11 re-runs their tests |
+| `task/src/tick.rs`, `task/src/tick/refusal.rs` | the tick's fix check and its settling | run at the hand-in (D2) over the tracked rows | T05, T11, T16 |
+| `land/src/land/eject_revert.rs`, `lane/src/runner/run/eject.rs` | the untick's done-row removal | the ejected hand-in's own row taken out (D4) | T08, T16 |
+| `lane/src/attribute.rs`, `lane/src/snapshot/red.rs` | read a fix's hold at the first pass | read the rows at `develop`'s snapshot; the first pass's tick hold gone (D3) | T07, T16 |
+| `author/src/claim.rs`, `cohort/src/cohort/known.rs`, `measure/src/measure/pre_review.rs`, `reviews/src/reviews/gm_review/listing.rs`, `task/src/builder_brief.rs`, `builder_brief/arbiter.rs`, `builder_brief/checks_line.rs`, `builder_brief/procedure.rs`, `task/src/task_add/procedure.rs` | read open fixes or a JSON `"fix"` key | kept: each reads the tracked rows, which hold done and pending after T11 | T16 re-runs their tests |
