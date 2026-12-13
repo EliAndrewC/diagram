@@ -137,6 +137,12 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - **SC-009** (FR-011, FR-004): in a test, a fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no
   landing; a hand-in waiting on that fix is not held at `develop` by it; the fix's row is open still on a branch that does
   not hold the fix's hand-in; and ejecting the fix's hand-in leaves its row open again in the revert commit.
+- **SC-010** (FR-005, FR-009): in the flow test, `make tick` run outside a hand-in leaves `staging` one commit ahead, that commit
+  holding the ticked box and its archive move, and moves neither main nor `develop` (US1 scenario 5).
+- **SC-011** (FR-007): after this phase lands, `docs/process/TASK_TICK_BRANCH` (or what the plan makes of the ident) states this
+  phase's mechanism - the box ticked inside the hand-in that carries the work, promotion and landing ticking nothing, `waits=`
+  met on `develop` - its history and `ident.json` record the replaced mechanism and why, no file of the decision states the
+  replaced mechanism as the current one, and `check process-idents` passes (US1 scenario 7).
 
 ## Review history
 - 2026-12-13, round 1: FAITHFUL.

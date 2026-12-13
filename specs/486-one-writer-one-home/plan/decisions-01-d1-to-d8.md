@@ -45,7 +45,7 @@ unticks a task whose tick is a commit AFTER the ejected change; it is widened to
 reopening (`reopen`, `archive::take_out`, the plan section back), so box, archive move and the hand-in's own `arbiter.jsonl` row
 (D8) are reverted in the one revert commit. `kept` still keeps every other record path as the tip has it.
 
-**D5 - `make tick` files onto `staging` (US1 scenario 5, FR-005).** In the clone, `make tick` commits its tick and archive move
+**D5 - `make tick` files onto `staging` (US1 scenario 5, FR-005, SC-010; T03's flow case).** In the clone, `make tick` commits its tick and archive move
 and files that commit by the filing's own code (`file_staged`'s by-ref filing), never pushing main or moving `develop`; in a pool
 tree it is refused, naming the hand-in (the plan's choice: a builder's tick is its hand-in's, D2).
 
@@ -70,9 +70,11 @@ onto `staging`, reaching main with the next batch. By that rule (read 2026-12-13
   so a moved unit's rows (`claims rekey`) are re-keyed by the hand-in that moves the unit;
 - each touched ident's `refs.json` - its `names` list compared by `check process-idents` (`process_idents/refs.rs`; `named_by`,
   `citations` and `rules` unchecked, 483 T12): at the hand-in or filing whose change touches the ident, as the filing already
-  does (`process_refs::filed`), for those idents alone. This moves the regeneration the GM placed at landing on 2026-12-12 (his
-  answer to 483 T09: "regenerate at landing", only the idents the batch changed) to the hand-in, keeping his "only the idents
-  changed"; it is an exception to his answer, named for `spec-fidelity` and the session to put to him, and T10 waits on that;
+  does (`process_refs::filed`), for those idents alone. `refs.json` is tracked state, so it rides in the hand-in: his later words
+  supersede his answer of 2026-12-12 to 483 T09 ("regenerate at landing", only the idents the batch changed) - "that seems like
+  it should apply to **all** of the state" (his words, 2026-12-13) - and the proposal he approved (477#5) says "promotion and
+  landing write nothing of their own". The session's ruling of 2026-12-13, not a question for the GM: his "only the idents
+  changed" is kept, and T10 waits on nothing of his;
 - what the gate regenerates under `pool/` (`long_runs.rs`'s `commit_regenerated`) - no check compares it before the next gate
   regenerates it: regenerated at landing, its commit filed onto `staging`.
 

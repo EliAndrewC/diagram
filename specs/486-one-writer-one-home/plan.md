@@ -1,6 +1,6 @@
 # Implementation Plan: one writer, one home, one flow test - first phase, the crucial fixes
 
-**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-13 | **Spec**: `spec.md` (FAITHFUL, 2026-12-13 round 1, 5a0de14383)
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-13 | **Spec**: `spec.md` (FAITHFUL, 2026-12-13 round 1, 5a0de14383; SC-010 and SC-011 added since, under review)
 
 **Input**: `spec.md`; `request.md` at 9c6411955e, whose section "The GM's words, 2026-12-13" the spec cites. This plan quotes none of his words;
 it names the spec's ids. The first phase alone: the four crucial fixes (spec Scope). The later phases - conversion with per-rule
@@ -14,13 +14,13 @@ fixes, each with its case: `waits=` reads `develop` before anything else moves (
 move, plan-review ledger rows and feature report into its one commit, after the tick's checks (D2); promotion, the lane's three
 routes onto main and `make land` tick nothing (D3); the ejection reverts the tick inside the ejected commit (D4); `make tick`
 files onto `staging` (D5); the landing's own records go onto `staging` or into the hand-in, never onto main (D7); a round-arbiter
-fix's state lives in tracked rows (D8); the coordinator watchdog restarts a dead runner (D9). Every writer the spec's searches
+fix's state lives in tracked rows (D8); each runner's own supervisor restarts it when it dies (D9). Every writer the spec's searches
 found is in `plan/d12-writers.md` with its outcome and test (D12, SC-008).
 
 ## Technical Context
 
 Rust: the gate's `land` crate (`hand_in`, `eject_revert`, `ticks`, `cheap`, `file_staged`), `lane` crate (`snapshot/promoted.rs`,
-`snapshot/direct.rs`, `runner/run/other_route.rs`, `owed_tick.rs`, `watchdog`), `task` crate (`tick`, `builder_done`), `arbiter`
+`snapshot/direct.rs`, `runner/run/other_route.rs`, `owed_tick.rs`, `runner`, `runner/check`, `wake`), `task` crate (`tick`, `builder_done`), `arbiter`
 crate (`fixes.rs`), `reviews` crate (`closing/landing.rs`, `ledger_passes`), and `rust/guard/shared` (`builder_queue/facts.rs`,
 `policy/on_main.rs`). Docs: `docs/process/TASK_TICK_BRANCH/`, `scripts/container/builder/common.md`. Tested by `make rust-test
 CRATE=<crate>`, `make builder-checks`, `make done`. HELD files, each opened by `make guard-edit FILE=<file> WHY="<reason>"`
@@ -33,7 +33,8 @@ single-artifact target and bookends: N/A - no generator or engine change.
 - **IV. One canonical home**: PASS - a task's state has one writer, the commit carrying its work (D2), or the filing (D5); the
   landing's records one route each (D7); a fix's state one tracked row (D8).
 - **V. Protecting the GM's writing**: PASS - no task edits request.md.
-- **VI. Verify before reporting done**: PASS - each fix turns its flow case green (D1), SC-005 to SC-009 each a named test.
+- **VI. Verify before reporting done**: PASS - each fix turns its flow case green (D1), SC-005 to SC-010 each a named test,
+  SC-011 a read of the decision and `check process-idents` (T14).
 - **X. Code discipline**: PASS - red-first, `make static`, functions under 100 lines, files under 1,000 lines.
 - **XIII. No known regressions**: PASS - the order keeps every intermediate state working (D11).
 - **XIV. Fix defects where you find them**: PASS - each section's "Found and left?".
@@ -45,18 +46,24 @@ single-artifact target and bookends: N/A - no generator or engine change.
 - `plan/decisions-01-d1-to-d8.md`
 <!-- the decisions' parts end here: a decision below it was added since the last split -->
 
-**D9 - a dead runner restarts itself (US4, FR-010).** The coordinator watchdog (`make watchdog`, 477 T398, checking every
-`EVERY_S` = 60 s) is what watches, the plan's choice: it already reads whether a lane runner lives (`lane_wake::runner_lives`) and
-the tier's lock (`lane_wake::CHECK_LOCK`). At every check, whatever the session's idleness (`IDLE_S` gates its wakes alone), it
-judges each runner by US4 scenario 1 (lock unheld, work waiting, last log line no stop and no `idle` exit), starts a dead one as the
-hand-in does (`runner::on_hand_in`'s start), logs one `restart` line to the runner's log, and goes on watching - a restart is no
-wake and does not end it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS knobs in
-`l7r_shared::tiers::KNOBS`; past the cap the watchdog exits with the runner and its restarts named, its exit's notice waking the
-session once. A runner restarted mid-batch resumes by its Recovery (edge case 4). The watchdog is started by the session (`make
-watchdog`, `run_in_background`), so a restart waits on a watchdog the session started: that dependence is today's rule for the
-watchdog, kept here, and named for `spec-fidelity` to rule on against US4 scenario 2's "by something other than the session".
+**D9 - a dead runner restarts itself, by its own supervisor (US4, FR-010).** Each runner is started (`runner::start`,
+`runner::check::start`, through `setsid` as today, from `make lane-start` or a hand-in's `runner::on_hand_in`) under a supervisor:
+one parent process per runner, `l7r-gate lane --supervise <lane|check>`, that spawns the runner's `--work` as its child in a process
+group of the child's own (so a kill of the runner's group leaves the supervisor), holds no lock (the runner's `flock` stays the
+truth of whether it lives) and waits on it. When the child exits, the supervisor waits `LANE_DEAD_GRACE_S` (`wake.rs`, so a
+stopper's `stop` line, written after its kill, is read) and judges it by US4 scenario 1: a stop by design (a `stop` line - `make
+lane-stop`, `NOW=1`, the idle exit, the hold's) ends the supervisor with it; a death with work waiting starts the runner again as
+its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log; a death with no work
+waiting ends it, the next hand-in starting both as today. The plan's choice over the runners restarting each other: each idles
+out by its own clock (`LANE_IDLE_S`, `runner.rs`, `runner/check.rs`), so one may have stopped by design when the other dies with
+work waiting, and none would restart it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS
+knobs in `l7r_shared::tiers::KNOBS`; past the cap the supervisor writes one `gave-up` line naming the runner and its restarts
+and exits; the lane's wait (`wake.rs`, beside its dead-runner line) reads that line as owed once, waking the session once. The
+coordinator watchdog restarts nothing: it may report a `restart` line it reads. **An exception, for `spec-fidelity` to rule
+on**: a supervisor killed itself (the host's OOM killer, a reboot) leaves its runner unsupervised, restarted only by the next
+hand-in or `make lane-start` until then.
 
-**D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007; T14).** The ident is kept, the plan's choice (26 files name
+**D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (26 files name
 it, 2026-12-13, `git grep -l`; a rename touches each for no reader's gain): its decision says a box ticks inside the hand-in that
 carries the work, so it reaches `develop` with that hand-in, the landing and promotion tick nothing, and `waits=` is met on
 `develop`; its history records the 477 T198 mechanism replaced by 486 and why; `ident.json` notes the change.
@@ -68,9 +75,10 @@ would leave the box ticked over reverted work. T05 (D2) after T02, T04 and T08. 
 and the landing's ticks meet boxes already ticked: the tick drops a ticked box as "already ticked", as the landing dropped 485 T20
 (spec Input) - T05's tests pin that, and make it so if it is not. T15 (the feature report at the hand-in) after T05. T06 and T07
 after T05 and T03 (`make tick` files before the owed ticks go). T09 (D7's rows) after T02 and T05; T10 (D7's other records, flow
-cases 3 and 4) after T06, T07 and T09, and after the session has put D7's `refs.json` exception to the GM; T11 (D8's writers)
+cases 3 and 4) after T06, T07 and T09, waiting on nothing of the GM's (D7); T11 (D8's writers)
 after T05; T16 (D8's readers and SC-009) after T08 and T11; T13 (the owed ticks of earlier hand-ins) after T06 and T07; T14 (the
-decision) after T05, T06 and T07; T17 (the closing audit) last.
+decision) after T05, T06 and T07; T17 (the closing audit) last. Each task line carries this order as its `(waits: ...)` clause, so
+the run list dispatches in it (tasks.md, "The order").
 
 **D12 - every writer the spec's searches found.** The three searches (US1 scenario 3, US2 scenarios 3 and 5) and each file's
 outcome and test are in `plan/d12-writers.md`.
