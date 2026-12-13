@@ -315,14 +315,55 @@ fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
         "{}",
         unmade.stderr
     );
-    // a unit with no words read here (a plan review's) is refused, its subject named
-    let plan = "round:spec-fidelity|plan:483-p#T01@4";
-    let planned = json!({"trigger": plan, "ruling": "accept", "kind": "round", "unit": "spec-fidelity|plan:483-p#T01", "what": "OLD into NEW"});
-    std::fs::write(d.join("arbiter.jsonl"), format!("{ruling}\n{planned}\n")).unwrap();
-    let unread = run(&root, &["nit", plan, "OLD", "NEW"]);
+}
+
+/// 483 T56: a plan review's accept (`spec-fidelity|plan:<NNN-slug>#<T>`) has its nit made in that task's plan section, wherever it
+/// stands - plan.md or a rolled-over `plan/<nn>-<t>.md` part - so OLD in another task's section is no matter; OLD still in its own,
+/// it is refused, naming the section.
+#[test]
+fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
+    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    let root = clone_at("nit-plan");
+    python_tools(&root);
+    let d = root.join("specs/483-p");
+    std::fs::create_dir_all(d.join("plan")).unwrap();
+    std::fs::write(d.join("spec.md"), "# p\n").unwrap();
+    let plan_md = |t02: &str| {
+        format!("# plan\n\n{MARK}\n- `plan/01-t01.md`\n{END}\n\n### T02 (why)\n\n{t02}\n")
+    };
+    std::fs::write(d.join("plan.md"), plan_md("the NEW words")).unwrap();
+    std::fs::write(
+        d.join("plan/01-t01.md"),
+        "<!-- Part 1 -->\n\n### T01 (why)\n\nOLD stays in T01\n",
+    )
+    .unwrap();
+    let rows = ["T01", "T02"].map(|t| {
+        json!({"trigger": format!("round:spec-fidelity|plan:483-p#{t}@4"), "ruling": "accept", "kind": "round", "unit": format!("spec-fidelity|plan:483-p#{t}"), "what": "OLD into NEW"})
+    });
+    std::fs::write(
+        d.join("arbiter.jsonl"),
+        format!("{}\n{}\n", rows[0], rows[1]),
+    )
+    .unwrap();
+    let made = run(
+        &root,
+        &["nit", "round:spec-fidelity|plan:483-p#T02@4", "OLD", "NEW"],
+    );
     assert!(
-        unread.stderr.contains("plan:483-p#T01 must hold NEW"),
+        made.code == 0 && made.stdout.contains("0 unit(s) answered"),
         "{}",
-        unread.stderr
+        made.stderr
+    );
+    let unmade = run(
+        &root,
+        &["nit", "round:spec-fidelity|plan:483-p#T01@4", "OLD", "NEW"],
+    );
+    assert!(
+        unmade.code == 1
+            && unmade
+                .stderr
+                .contains("specs/483-p's plan section T01 must hold NEW"),
+        "{}",
+        unmade.stderr
     );
 }

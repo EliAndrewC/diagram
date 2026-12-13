@@ -5325,6 +5325,40 @@
      "why": "Sequencing and completion test for T57-a/b; FR-028 places the pilot's run before the GM decides, which this ordering keeps."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T56 (make arbiter-nit refused a plan round's accepted nit after its edit: found by 483 T34, 2026-12-12)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-read-plan-section",
+     "summary": "nit_body reads, for a plan review's unit (spec-fidelity|plan:<slug>#<Tnn>), that task's section of the whole plan (plan.md plus its rolled-over plan/<nn>-<t>.md parts via plan_parts::full, cut by plan_text::task_sections)",
+     "class": "within",
+     "why": "Fixes a defect the feature's own work hit (483 T34): make arbiter-nit refused every plan round's accepted nit 'must hold NEW' however the edit stood, a tool refusing valid input. Reading the section where it stands, rolled-over parts included, is what the fix needs; it narrows nothing the GM asked for."
+    },
+    {
+     "id": "T56-refusal-names-section",
+     "summary": "the refusal names the read text as specs/<slug>'s plan section <Tnn>",
+     "class": "within",
+     "why": "Wording of the tool's message for the fixed case; no behavior beyond the fix."
+    },
+    {
+     "id": "T56-tests",
+     "summary": "the old test tail that pinned the refusal for a plan unit is replaced by a_plan_rounds_nit_is_made_in_its_tasks_plan_section (OLD only in another task's section is taken; OLD still in the task's own section in a plan/ part is refused); a unit with no words read (c|q:0105) stays pinned in tests.rs",
+     "class": "within",
+     "why": "The replaced assertion pinned the defect itself; the new test only fails when the fix is absent, so it enforces the fix, and the no-words case keeps its existing pin. Nothing dropped from what was asked."
+    },
+    {
+     "id": "T56-exits-scope",
+     "summary": "Green exit: the new test passes and make builder-checks for the arbiter crate is clean; red exit recorded and any cannot-be-done claim ruled through make arbiter-ask; one landing; tooling only, no map change",
+     "class": "within",
+     "why": "Ordinary closure of a tooling fix; no exception, carve-out or deferred defect (Found and left: none)."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5894,6 +5928,18 @@
   },
   "### T57 Approach (checklist part A)": {
    "sha256": "a9b74fcf06c8caf6b708442a04ae5f53919cccf901ab623941dc4a8036dbc0f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (make arbiter-nit refused a plan round's accepted nit after its edit: found by 483 T34, 2026-12-12)": {
+   "sha256": "8d552b9d8b6208d6fe0be1bf2d390512fe77d44bd879b85e3c1e5cb8790db25b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "e7dab7146ad780491a6130c2fc07d3dbfec4bdf8ae4401fea286729305783767",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

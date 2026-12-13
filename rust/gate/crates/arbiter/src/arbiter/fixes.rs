@@ -462,7 +462,9 @@ pub(super) fn nit_answers(
 /// What a nit's unit names and the words it holds now: a pop-up's (`modal:<kind>/<name>`) its page; a spec review's
 /// (`spec-fidelity|<NNN-slug>#<pass>`) every `spec*.md` of that feature's directory, the spec and its dated amendments, read as one
 /// (483 T34: the accept on `round:spec-fidelity|483-process-ident-format#spec@5` asked a nit in `spec-2026-12-12.md`, and with no
-/// body read it was refused after the edit was made); any other unit, its subject named and nothing read.
+/// body read it was refused after the edit was made); a plan review's (`spec-fidelity|plan:<NNN-slug>#<Tnn>`) that task's section
+/// of the plan read whole, plan.md and its rolled-over `plan/` parts (483 T56: a plan round's nit was refused after its edit); any
+/// other unit, its subject named and nothing read.
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
     if let Some(name) = subject.strip_prefix("modal:") {
         let p = root.join(format!("l7r/diagram/interactive/assets/modals/{name}.md"));
@@ -471,7 +473,18 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
             std::fs::read_to_string(&p).unwrap_or_default(),
         );
     }
-    let feature = subject.split_once('#').map_or(subject, |(f, _)| f);
+    let (feature, pass) = subject.split_once('#').unwrap_or((subject, ""));
+    if let Some(slug) = feature
+        .strip_prefix("plan:")
+        .filter(|_| check == "spec-fidelity")
+    {
+        let whole = l7r_shared::speckit::archive::plan_parts::full(&root.join("specs").join(slug));
+        let section = l7r_shared::plan_text::task_sections(&whole).remove(pass);
+        return (
+            format!("specs/{slug}'s plan section {pass}"),
+            section.unwrap_or_default(),
+        );
+    }
     if check != "spec-fidelity" || feature.is_empty() || feature.contains(':') {
         return (subject.to_owned(), String::new());
     }
