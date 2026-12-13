@@ -54,6 +54,9 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
     let Some((knob, to)) = pair.split_once('=') else {
         return refused(format!("SET={pair} names no value - make tiers SET=<knob>=<value> REASON=\"<why>\" (make tiers lists the knobs)"));
     };
+    if let Some(why) = unreviewed_at_switch(common, knob, to) {
+        return refused(why);
+    }
     let user = user(cwd);
     let by = By {
         why,
@@ -69,6 +72,40 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(said, e, 1),
     }
+}
+
+/// THE SWITCH TO `staged-to-develop` WITH A BACKLOG (483 T55, its plan review): the correctness tier reviews only what it promotes
+/// from the switch on, and the develop-to-main batch asks no review at that tier, so a change already on `develop` and not on
+/// `origin/main` would reach main read by no review - the set of `review-tier=<to>` is refused while `develop` holds such a commit:
+/// one of its first-parent line past main, no merge (a merge that took main holds main's own), whose message carries a `Decisions:`
+/// list (`crate::review::decisions`: a hand-in past the builder's tier, whose review the develop-to-main batch owed it; a filing, a
+/// tick or a tier's revert carries none, and a builder-tier hand-in was reviewed by its builder). Why: the refusal, naming them; none
+/// where the set is another, the tier is already that, or git cannot answer (the set's own reading).
+fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
+    let staged = tiers::ReviewTier::StagedToDevelop;
+    if knob != tiers::REVIEW_TIER || to != staged.word() || tiers::review_tier(common) == Ok(staged)
+    {
+        return None;
+    }
+    let range = "refs/remotes/origin/main..refs/heads/develop";
+    let out = git(
+        common,
+        &["log", "--first-parent", "--no-merges", "--format=%h", range],
+    )?;
+    let held: Vec<&str> = out
+        .split_whitespace()
+        .filter(|c| {
+            let message = git(common, &["log", "-1", "--format=%B", c]).unwrap_or_default();
+            crate::review::decisions(&message).is_some()
+        })
+        .collect();
+    (!held.is_empty()).then(|| {
+        format!(
+            "review-tier staged-to-develop: develop holds {} commit(s) not on origin/main ({}) that no review would read - the correctness tier reviews only what it promotes from the switch on, and the develop-to-main batch asks none at that tier (483 T55); switch once the lane has landed them on main",
+            held.len(),
+            held.join(", ")
+        )
+    })
 }
 
 /// The clone of `common` - the layout resolver's switch home (463 T053): today the clone, in the develop branch layout the

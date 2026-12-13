@@ -173,3 +173,59 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing
     assert_eq!(rows[0].1, "tier-review-red");
     assert!(rows[0].2.contains("(review f2 scope)"), "{}", rows[0].2);
 }
+
+/// 483 T55: at `staged-to-develop` a snapshot batch's push owes the review of the correctness tier's snapshot that moved `develop` to
+/// its tip - a row while that review is owed or red, none once green, and none for a tip no reviewed move names.
+#[test]
+fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop() {
+    use l7r_gate_reviews::reviews::tier_review::{self, Change};
+    use l7r_shared::tiers::ReviewTier;
+    let root = repo_at("staged-to-develop");
+    let common = root.join(".git");
+    let r = serde_json::json!({"review-tier": {"state": "staged-to-develop"}, "hand-in-base": {"state": "staged"}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), r.to_string()).unwrap();
+    let line = |event: &str, fields: serde_json::Value| {
+        l7r_shared::lane_log::write::append(&common, "u", event, &fields).unwrap();
+    };
+    line(
+        "batch",
+        serde_json::json!({"batch": "lane-1", "mode": "snapshot", "snapshot": "d1", "changes": ["abc1234567"]}),
+    );
+    line(
+        "batch",
+        serde_json::json!({"batch": "lane-2", "mode": "snapshot", "snapshot": "d2", "changes": ["def1234567"]}),
+    );
+    line(
+        "moved",
+        serde_json::json!({"tier": "check", "id": "check-1", "snapshot": "s1", "to": "d1", "review": "check-1"}),
+    );
+    line(
+        "moved",
+        serde_json::json!({"tier": "check", "id": "check-2", "snapshot": "d2"}),
+    );
+    let owed = |batch: &str| {
+        super::super::tier_review_owed_for(&root, ReviewTier::StagedToDevelop, Some(batch))
+    };
+    let rows = owed("lane-1");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].1, "tier-review-owed");
+    assert!(rows[0].2.contains("BATCH=check-1"), "{}", rows[0].2);
+    // a move that asked no review owes nothing
+    assert!(owed("lane-2").is_empty());
+    let changes = [Change {
+        commit: "abc1234567".to_owned(),
+        feature: "483".to_owned(),
+        tasks: vec!["T55".to_owned()],
+    }];
+    let reply = "FINDING abc1234 | redo | dependent: no | occurred: yes | x\nVERDICT: FINDINGS\n";
+    tier_review::record(&common, "u", "check-1", &changes, reply).unwrap();
+    let rows = owed("lane-1");
+    assert_eq!(rows[0].1, "tier-review-red");
+    assert!(rows[0].2.contains("review f1 redo"), "{}", rows[0].2);
+    // the tier ejected the change the finding named: answered, the push owes nothing
+    line(
+        "eject",
+        serde_json::json!({"batch": "check-1", "change": "abc1234567"}),
+    );
+    assert!(owed("lane-1").is_empty(), "{:?}", owed("lane-1"));
+}

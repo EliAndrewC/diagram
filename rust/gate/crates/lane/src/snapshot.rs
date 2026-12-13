@@ -43,6 +43,10 @@
 //! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //!
+//! 6. AT `review-tier` `staged-to-develop` (483 T55, `review.rs`): each snapshot's tier review is owed at its `snapshot` line, its
+//!    checks the gate beside it; green checks are held (`review-held`) until the review is green, a red review ejects the changes its
+//!    findings name, and no green bisection prefix moves `develop`.
+//!
 //! Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
 
 use std::io::Write as _;
@@ -60,6 +64,7 @@ pub mod direct;
 mod first;
 pub mod promoted;
 mod red;
+mod review;
 pub mod waits;
 
 pub(crate) use red::DEVELOP_RED;
@@ -134,10 +139,12 @@ pub fn lines(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0.
+/// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, or a hold its tier review ended spent
+/// (483 T55, `review.rs`).
 fn ran_red(own: &[Value], sha: &str) -> bool {
     own.iter()
         .any(|l| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0)
+        || review::spent_on(own, sha)
 }
 
 /// The first-parent chain `from`..`to`, oldest first.
@@ -181,6 +188,15 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
             format!("{name} names no commit - make tiers-init makes the tiers' branches")
         })
     };
+    // 483 T55: a snapshot held for its tier review is read before any other - it waits, or ends (moved, ejected, its repair filed)
+    match review::poll(t)? {
+        review::Poll::None => {}
+        review::Poll::Wait => return Ok(false),
+        review::Poll::Ended => {
+            *seen = None;
+            return Ok(true);
+        }
+    }
     let (s, d) = (tip(STAGING)?, tip(DEVELOP)?);
     if s == d {
         *seen = None;
@@ -218,9 +234,13 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         if !run(t, &own, &at, &d, first.as_deref())? && first.is_none() {
             return Ok(true);
         }
+        own = lines(t.common);
+        // a snapshot held for its review (483 T55): nothing more is run until its reply is read
+        if review::standing(&own).is_some() {
+            return Ok(true);
+        }
         let tree = (t.tree)("")?;
         (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
-        own = lines(t.common);
         if s == d || ran_red(&own, &s) {
             break;
         }
@@ -270,6 +290,8 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         said["first"] = Value::from(f);
     }
     line(t.common, "snapshot", &said)?;
+    // 483 T55: at staged-to-develop its tier review owed now, the checks below the gate beside it
+    let asked = review::owe(t, &id, s, &tree, &changes)?;
     let attempt = t
         .common
         .join(log::DIR)
@@ -344,19 +366,45 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         };
         return red::red(t, &snap);
     }
+    // 483 T55: the knob read again before develop moves - a snapshot frozen before a switch to staged-to-develop owes its review now
+    let asked = asked || review::owe(t, &id, s, &tree, &changes)?;
+    // green checks wait for a review not yet green, develop left where it stands
+    if asked && !review::green(t.common, &id) {
+        return review::hold(t.common, &id, s).map(|()| false);
+    }
+    moved_to(t, &tree, (&id, s, d), (minutes, &reported), asked)
+}
+
+/// A GREEN SNAPSHOT'S MOVE (step 4) of snapshot `id` (`s`, over `develop` `d`) in `tree` - its run's `minutes` and `reported` checks
+/// named on the `moved` line - after its checks, or after the tier review it was held for (483 T55, `review.rs`; `reviewed`, the
+/// line's `review` naming it): false, nothing to run again.
+///
+/// # Errors
+///
+/// `develop` moved by another writer, a line that could not be written, the direct route's or the ticks' own.
+fn moved_to(
+    t: &Tier,
+    tree: &Path,
+    (id, s, d): (&str, &str, &str),
+    (minutes, reported): (f64, &[String]),
+    reviewed: bool,
+) -> Result<bool, String> {
     // develop where it stands now: a spec-only filing may have put its lines there while the snapshot ran (468 T192)
-    let now = branches::tip(&tree, DEVELOP)?.unwrap_or_else(|| d.to_owned());
-    match l7r_gate_land::land::fast_track::promote(&tree, s, d, &now)? {
+    let now = review::develop_now(tree, d)?;
+    match l7r_gate_land::land::fast_track::promote(tree, s, d, &now)? {
         Ok(to) => {
             let mut said = json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported});
             if to != s {
                 said["to"] = Value::from(to.as_str());
             }
+            if reviewed {
+                said[review::WHY] = Value::from(id);
+            }
             line(t.common, "moved", &said)?;
             (t.refresh)(t.common);
-            direct::after(t, &tree, &id, d, &to)?;
+            direct::after(t, tree, id, d, &to)?;
             // the moved hand-ins' boxes ticked on develop (477 T198, `promoted.rs`)
-            promoted::ticks(t, &tree, &id, (d, &to)).map(|()| false)
+            promoted::ticks(t, tree, id, (d, &to)).map(|()| false)
         }
         Err(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",

@@ -136,7 +136,7 @@ fn reverts(lane: &[Value]) -> Vec<String> {
 }
 
 /// Whether a change of the chain can be placed or ejected: no merge, not ejected, no revert of the tier's.
-fn ejectable(tree: &Path, sha: &str, lane: &[Value]) -> bool {
+pub(super) fn ejectable(tree: &Path, sha: &str, lane: &[Value]) -> bool {
     !is_merge(tree, sha) && !ejected(sha, lane) && !reverts(lane).iter().any(|r| log::names(sha, r))
 }
 
@@ -423,7 +423,9 @@ fn bisect(
         let (green, tree, repaired) = prefix(t, snap, &with, k, false)?;
         repaired_at.insert(k, repaired);
         let p = &snap.chain[k - 1];
+        // 483 T55: at staged-to-develop a prefix has no review, so it moves no develop - the bisection only finds the red change
         if green
+            && !super::review::asked_here(t.common)
             && inside(&spans, k - 1).is_empty()
             && lacking(&cures, k).is_empty()
             && wanting(repairs, k - 1).is_empty()
@@ -699,7 +701,7 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
 
 /// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. A red of `develop`'s own never
 /// reaches here (step 4, 468 T156).
-fn one(
+pub(super) fn one(
     t: &Tier,
     snap: &Snap,
     hand_ins: &[log::HandIn],

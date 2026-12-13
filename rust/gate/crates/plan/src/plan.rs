@@ -839,7 +839,8 @@ pub fn tier_review_owed(
 /// log reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), ONE row while its review is owed
 /// (`tier-review-owed`) or has findings open (`tier-review-red`, its units named) - "`main` moves only on a green batch, the review
 /// included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
-/// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it.
+/// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it. At
+/// `staged-to-develop` the review is the correctness tier's snapshot's that moved `develop` to the batch's tip ([`staged_review_owed`], 483 T55).
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
@@ -847,7 +848,7 @@ pub fn tier_review_owed_for(
     batch: Option<&str>,
 ) -> Vec<(String, &'static str, String)> {
     use l7r_gate_reviews::reviews::tier_review::{self, State};
-    if tier != l7r_shared::tiers::ReviewTier::DevelopToMain {
+    if tier == l7r_shared::tiers::ReviewTier::Builder {
         return Vec::new();
     }
     let (Some(batch), Some(common)) = (batch, l7r_shared::tiers::common_of(root)) else {
@@ -860,17 +861,53 @@ pub fn tier_review_owed_for(
         return Vec::new();
     }
     let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
-    let snapshot = l7r_shared::lane_log::batches(&lane)
+    let batches = l7r_shared::lane_log::batches(&lane);
+    let Some(first) = batches
         .iter()
-        .any(|b| b.id == batch && b.lines.first().is_some_and(|x| x["mode"] == "snapshot"));
-    if !snapshot {
+        .find(|b| b.id == batch)
+        .and_then(|b| b.lines.first())
+        .filter(|x| x["mode"] == "snapshot")
+    else {
         return Vec::new();
-    }
+    };
     let row = format!("lane batch {batch}");
+    if tier == l7r_shared::tiers::ReviewTier::StagedToDevelop {
+        return staged_review_owed(&common, &lane, &first["snapshot"], row);
+    }
     match tier_review::standing(&common, batch) {
         State::Green => Vec::new(),
         State::Owed => vec![(row, "tier-review-owed", format!("the develop-to-main tier's review of batch {batch} is owed - make tier-review DO=bundle BATCH={batch}, dispatch the one spec-fidelity agent it names, then make tier-review DO=record BATCH={batch} REPLY=<its reply>"))],
         red @ State::Red(_) => vec![(row, "tier-review-red", format!("batch {batch} has tier review findings open ({}) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)", red.units().join("; ")))],
+    }
+}
+
+/// [`tier_review_owed_for`] at `staged-to-develop` (483 T55): the snapshot batch's `develop` tip `snapshot` was moved there by a
+/// correctness tier `moved` line of the lane's log `lane` that carried a review (its `review`, the snapshot's id, the lane's
+/// `snapshot/review.rs`) - ONE row `row` while that review is not green, a move made round the tier's own ask. A tip no reviewed move
+/// names (a move before the switch, a filing) owes nothing.
+fn staged_review_owed(
+    common: &Path,
+    lane: &[serde_json::Value],
+    snapshot: &serde_json::Value,
+    row: String,
+) -> Vec<(String, &'static str, String)> {
+    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    let moved = lane.iter().rev().find(|l| {
+        l["event"] == "moved"
+            && l["tier"] == "check"
+            && (if l["to"].is_string() {
+                &l["to"]
+            } else {
+                &l["snapshot"]
+            }) == snapshot
+    });
+    let Some(id) = moved.and_then(|l| l["review"].as_str()) else {
+        return Vec::new();
+    };
+    match tier_review::standing(common, id) {
+        State::Green => Vec::new(),
+        State::Owed => vec![(row, "tier-review-owed", format!("develop was moved to this batch's tip by the correctness tier's snapshot {id}, whose tier review is owed (review-tier staged-to-develop, 483 T55) - dispatch the one tier-cycle agent its owed line names, which records it with make tier-review DO=record BATCH={id} REPLY=<its reply>"))],
+        red @ State::Red(_) => vec![(row, "tier-review-red", format!("develop was moved to this batch's tip by the correctness tier's snapshot {id}, whose tier review has findings open ({}) - the correctness tier ejects the changes they name at its next step (483 T55)", red.units().join("; ")))],
     }
 }
 

@@ -342,23 +342,15 @@ fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_secon
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
 }
 
-/// 483 T51, RED FIRST: no tier asks a review at `staged-to-develop` - the snapshot batch asks it at develop-to-main alone
-/// (`runner::run::snapshot::review::asked_here`), the check batch at none, and a builder past `builder` writes no plan section - so
-/// the value is refused when set, and a record holding it reads `builder`, the stricter reading; its wiring is 483 T55.
+/// 483 T55 (after 483 T51's refusal): the correctness tier asks the review at `staged-to-develop` (the lane's `snapshot/review.rs`), so
+/// the knob takes the value again and a record holding it reads it - no longer `builder`, as T51 read it while no tier asked one.
 #[test]
-fn staged_to_develop_is_refused_until_a_tier_asks_its_review() {
+fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
     let (t, common) = recorded("tiers-staged-review", &json!({}));
-    let err = set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap_err();
-    let said = "review-tier takes builder, develop-to-main, not \"staged-to-develop\"";
-    assert!(err.starts_with(said), "{err}");
-    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap();
+    assert_eq!(review_tier(&common), Ok(ReviewTier::StagedToDevelop));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::StagedToDevelop);
     assert!(knob(REVIEW_TIER).unwrap().sets.contains("483 T55"));
-    write(
-        t.path(),
-        &json!({REVIEW_TIER: {"state": "staged-to-develop"}}).to_string(),
-    );
-    assert!(review_tier(&common).is_err());
-    assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
 }
 
 #[test]
@@ -369,6 +361,7 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     assert_eq!(review_tier_at(t.path()), ReviewTier::DevelopToMain);
     for (word, tier) in [
         ("builder", ReviewTier::Builder),
+        ("staged-to-develop", ReviewTier::StagedToDevelop),
         ("develop-to-main", ReviewTier::DevelopToMain),
     ] {
         write(t.path(), &json!({REVIEW_TIER: {"state": word}}).to_string());
@@ -383,7 +376,7 @@ fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_w
     );
     assert!(review_tier(&common)
         .unwrap_err()
-        .contains("review-tier takes builder, develop-to-main"));
+        .contains("review-tier takes builder, staged-to-develop, develop-to-main"));
     assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
     // no git directory above: the default, as a missing record
     assert_eq!(review_tier_at(Path::new("/")), ReviewTier::DevelopToMain);

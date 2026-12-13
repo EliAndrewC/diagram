@@ -29,7 +29,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 46] = [
+pub const EVENTS: [&str; 48] = [
     "start",
     "stop",
     "batch",
@@ -142,6 +142,13 @@ pub const EVENTS: [&str; 46] = [
     // those rows' checks passed on `develop`'s tip (477 T151): `batch`, `frozen`, `develop`, `rows`, `attempt` - the batch ends and
     // the next step forms it on `develop`'s tip, once
     "reformed",
+    // GUARD_EDIT_OK: feature 483 T55 - two new operations, a correctness tier snapshot held for its tier review and its hold's end
+    // a correctness tier snapshot run green and held for its tier review at review-tier staged-to-develop (483 T55, the lane's
+    // `snapshot/review.rs`): `id`, `snapshot`, `why` (`review`) - `develop` moves once the review is green
+    "review-held",
+    // that hold ended on a red review (483 T55): `id`, `snapshot`, and `ejected` (the changes its findings named, ejected) or `spent`
+    // and `repair` (a finding no ejection takes out, filed as one repair)
+    "review-released",
 ];
 
 /// The repairs' file, in the lane's directory.

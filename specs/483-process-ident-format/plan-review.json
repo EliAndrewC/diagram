@@ -839,6 +839,99 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T55": {
+   "section_sha256": "203e55d62af4d1a007d0a2af8e266d78110379506f144381c64aab4e577f4048",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T55-place",
+     "summary": "The staged-to-develop review is asked in the correctness tier's snapshot step (new snapshot/review.rs), mirroring runner/run/snapshot/review.rs's pieces at develop-to-main",
+     "class": "within",
+     "why": "The GM: the tier 'should be tunable'; FR-012 as amended lists staged-to-develop as a value and has the review run 'at the tier review-tier names'. Wiring it where that tier moves develop is exactly what the value means."
+    },
+    {
+     "id": "T55-owed-line",
+     "summary": "One owed line and bundle at each snapshot before its checks; make tier-review DO=record falls back to the owed line's changes",
+     "class": "within",
+     "why": "The mechanism by which the named tier asks and records its review; nothing the request or FR-012 constrains otherwise."
+    },
+    {
+     "id": "T55-reviewed-set-merges",
+     "summary": "The reviewed changes exclude merges that took main into the chain",
+     "class": "within",
+     "why": "A merge of main carries content already on main, which passed main's own gate and review; FR-012's review is 'over the Decisions: lists and the code of the changes the tier lands', and such a merge is no task's change."
+    },
+    {
+     "id": "T55-reviewed-set-reverts",
+     "summary": "The reviewed changes exclude the tier's own reverts (ejections)",
+     "class": "within",
+     "why": "A tier revert is FR-012's red handling at staging-to-develop ('ejected, never rewriting a branch'), removing a change rather than landing a builder's decisions; it carries no Decisions: list or new code to review."
+    },
+    {
+     "id": "T55-gate-beside",
+     "summary": "The snapshot's checks run while the reviewer reads; nothing gated twice",
+     "class": "within",
+     "why": "FR-012 batches the review beside the tier's checks ('beside the landing gates and linting'); running them concurrently is implementation."
+    },
+    {
+     "id": "T55-held-wait",
+     "summary": "Green checks with the review not yet green: a held line, develop unmoved, and the tier freezes no new snapshot until the review resolves",
+     "class": "within",
+     "why": "FR-012: 'main moves only on a green batch, the review included' and 'the failing change never reaches develop'; the staged-to-develop analogue is develop moving only on a green review, and holding the tier mirrors 'pulls nothing more in until it is green'."
+    },
+    {
+     "id": "T55-red-check-abandons-review",
+     "summary": "A red check run is handled as now and its review is left; the re-run snapshot gets its own review, earlier verdicts shown by patch-id",
+     "class": "within",
+     "why": "Every change that later reaches develop is still read by the re-run's review; no change is exempted."
+    },
+    {
+     "id": "T55-red-review-ejects",
+     "summary": "A review finding on an ejectable change ejects it (red.rs's one) and re-runs the snapshot; the fix-up check maps to the ejected change's repair being read by the next snapshot's review",
+     "class": "within",
+     "why": "FR-012: at staging to develop 'any other placed red's change ejected ... returned as a repair' and 'the failing change never reaches develop'; the one-fix-up-builder handling FR-012 names is the develop-to-main tier's. The task line's 'fix-up check' is the session's wording (task-lines.md), not the GM's; the repair is still reviewed before reaching develop."
+    },
+    {
+     "id": "T55-spent",
+     "summary": "A finding on a commit no ejection takes out files one integrate repair, releases the snapshot with develop unmoved, and the tier waits for staging to move",
+     "class": "within",
+     "why": "Develop stays unmoved, so nothing reaches develop unread; the next snapshot reviews the chain again. No case is exempted from the review."
+    },
+    {
+     "id": "T55-bisection",
+     "summary": "At staged-to-develop a green prefix in bisection does not move develop; bisection only locates the red change",
+     "class": "within",
+     "why": "A green prefix has no review; moving develop on it would put unreviewed changes on develop. Withholding the move serves FR-012 and the setting's meaning."
+    },
+    {
+     "id": "T55-refusal-filing",
+     "summary": "The push's refusal owes no row for a develop move made by a filing (spec-only lines)",
+     "class": "within",
+     "why": "FR-012's task review is 'over the Decisions: lists and the code of the changes the tier lands'; a filing's spec-only lines carry neither, and the GM's words concern code changes a review demands. Taken as stated: the block says filings are spec-only (not checked in the repository, the bundle forbids it)."
+    },
+    {
+     "id": "T55-refusal-pre-switch",
+     "summary": "The push's refusal at StagedToDevelop owes no row for a develop that no reviewed move names because it was moved before the switch to staged-to-develop",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Changes moved to develop while review-tier was develop-to-main were owed their review at the develop-to-main batch; once the knob reads staged-to-develop that tier no longer asks it, and this carve-out stops the push's refusal from catching it, so the develop backlog at the moment of the switch reaches main read by no review at either tier - the outcome the block's own item 12 names as the reason for the task ('changes would reach develop, then main, unread by any review') and contrary to FR-012's 'main moves only on a green batch, the review included'. Not physically impossible (the pre-switch commits are known: develop ahead of main with no reviewed move), not implied by the GM's words ('tunable' means the review runs at whichever tier, not that a switch drops it), and the literal rule does not defeat the purpose (it only holds the push until the backlog is reviewed). Fix: either refuse `make tiers SET=review-tier=staged-to-develop` while develop holds commits ahead of main that no reviewed move covers, or have the develop-to-main batch (or the refusal's row) still owe the review for commits on develop no staged-to-develop review read, so no change crosses the switch unreviewed."
+    },
+    {
+     "id": "T55-knob",
+     "summary": "l7r_shared::tiers takes staged-to-develop again; variant, reading and briefed arm restored; red-first test flipped; docs say wired",
+     "class": "within",
+     "why": "The GM: 'a setting that should be tunable'; FR-012 lists the value. Restoring it is the task's point."
+    },
+    {
+     "id": "T55-finding-record",
+     "summary": "Findings carry their class (ejection units 'review <id> <class>', DO=record as at develop-to-main)",
+     "class": "within",
+     "why": "The block keeps the existing classified record (FR-012's classes, dependent and occurred test) and adds no bare count; the GM's 'number of code changes is the wrong metric unless we are classifying' is honored by reusing the develop-to-main record."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "block_reviews": [
@@ -4900,6 +4993,292 @@
      "why": "A measured-by-construction observation about which case can move names; no case the task line names is left uncovered, and the staged removal that can move names is tested."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T55 (483 T51: review-tier staged-to-develop refused, no tier asking its review - wire it at the correctness tier)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T55-place",
+     "summary": "The staged-to-develop review is asked in the correctness tier's snapshot step (new snapshot/review.rs), mirroring runner/run/snapshot/review.rs's pieces at develop-to-main",
+     "class": "within",
+     "why": "The GM: the tier 'should be tunable'; FR-012 as amended lists staged-to-develop as a value and has the review run 'at the tier review-tier names'. Wiring it where that tier moves develop is exactly what the value means."
+    },
+    {
+     "id": "T55-owed-line",
+     "summary": "One owed line and bundle at each snapshot before its checks; make tier-review DO=record falls back to the owed line's changes",
+     "class": "within",
+     "why": "The mechanism by which the named tier asks and records its review; nothing the request or FR-012 constrains otherwise."
+    },
+    {
+     "id": "T55-reviewed-set-merges",
+     "summary": "The reviewed changes exclude merges that took main into the chain",
+     "class": "within",
+     "why": "A merge of main carries content already on main, which passed main's own gate and review; FR-012's review is 'over the Decisions: lists and the code of the changes the tier lands', and such a merge is no task's change."
+    },
+    {
+     "id": "T55-reviewed-set-reverts",
+     "summary": "The reviewed changes exclude the tier's own reverts (ejections)",
+     "class": "within",
+     "why": "A tier revert is FR-012's red handling at staging-to-develop ('ejected, never rewriting a branch'), removing a change rather than landing a builder's decisions; it carries no Decisions: list or new code to review."
+    },
+    {
+     "id": "T55-gate-beside",
+     "summary": "The snapshot's checks run while the reviewer reads; nothing gated twice",
+     "class": "within",
+     "why": "FR-012 batches the review beside the tier's checks ('beside the landing gates and linting'); running them concurrently is implementation."
+    },
+    {
+     "id": "T55-held-wait",
+     "summary": "Green checks with the review not yet green: a held line, develop unmoved, and the tier freezes no new snapshot until the review resolves",
+     "class": "within",
+     "why": "FR-012: 'main moves only on a green batch, the review included' and 'the failing change never reaches develop'; the staged-to-develop analogue is develop moving only on a green review, and holding the tier mirrors 'pulls nothing more in until it is green'."
+    },
+    {
+     "id": "T55-red-check-abandons-review",
+     "summary": "A red check run is handled as now and its review is left; the re-run snapshot gets its own review, earlier verdicts shown by patch-id",
+     "class": "within",
+     "why": "Every change that later reaches develop is still read by the re-run's review; no change is exempted."
+    },
+    {
+     "id": "T55-red-review-ejects",
+     "summary": "A review finding on an ejectable change ejects it (red.rs's one) and re-runs the snapshot; the fix-up check maps to the ejected change's repair being read by the next snapshot's review",
+     "class": "within",
+     "why": "FR-012: at staging to develop 'any other placed red's change ejected ... returned as a repair' and 'the failing change never reaches develop'; the one-fix-up-builder handling FR-012 names is the develop-to-main tier's. The task line's 'fix-up check' is the session's wording (task-lines.md), not the GM's; the repair is still reviewed before reaching develop."
+    },
+    {
+     "id": "T55-spent",
+     "summary": "A finding on a commit no ejection takes out files one integrate repair, releases the snapshot with develop unmoved, and the tier waits for staging to move",
+     "class": "within",
+     "why": "Develop stays unmoved, so nothing reaches develop unread; the next snapshot reviews the chain again. No case is exempted from the review."
+    },
+    {
+     "id": "T55-bisection",
+     "summary": "At staged-to-develop a green prefix in bisection does not move develop; bisection only locates the red change",
+     "class": "within",
+     "why": "A green prefix has no review; moving develop on it would put unreviewed changes on develop. Withholding the move serves FR-012 and the setting's meaning."
+    },
+    {
+     "id": "T55-refusal-filing",
+     "summary": "The push's refusal owes no row for a develop move made by a filing (spec-only lines)",
+     "class": "within",
+     "why": "FR-012's task review is 'over the Decisions: lists and the code of the changes the tier lands'; a filing's spec-only lines carry neither, and the GM's words concern code changes a review demands. Taken as stated: the block says filings are spec-only (not checked in the repository, the bundle forbids it)."
+    },
+    {
+     "id": "T55-refusal-pre-switch",
+     "summary": "The push's refusal at StagedToDevelop owes no row for a develop that no reviewed move names because it was moved before the switch to staged-to-develop",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Changes moved to develop while review-tier was develop-to-main were owed their review at the develop-to-main batch; once the knob reads staged-to-develop that tier no longer asks it, and this carve-out stops the push's refusal from catching it, so the develop backlog at the moment of the switch reaches main read by no review at either tier - the outcome the block's own item 12 names as the reason for the task ('changes would reach develop, then main, unread by any review') and contrary to FR-012's 'main moves only on a green batch, the review included'. Not physically impossible (the pre-switch commits are known: develop ahead of main with no reviewed move), not implied by the GM's words ('tunable' means the review runs at whichever tier, not that a switch drops it), and the literal rule does not defeat the purpose (it only holds the push until the backlog is reviewed). Fix: either refuse `make tiers SET=review-tier=staged-to-develop` while develop holds commits ahead of main that no reviewed move covers, or have the develop-to-main batch (or the refusal's row) still owe the review for commits on develop no staged-to-develop review read, so no change crosses the switch unreviewed."
+    },
+    {
+     "id": "T55-knob",
+     "summary": "l7r_shared::tiers takes staged-to-develop again; variant, reading and briefed arm restored; red-first test flipped; docs say wired",
+     "class": "within",
+     "why": "The GM: 'a setting that should be tunable'; FR-012 lists the value. Restoring it is the task's point."
+    },
+    {
+     "id": "T55-finding-record",
+     "summary": "Findings carry their class (ejection units 'review <id> <class>', DO=record as at develop-to-main)",
+     "class": "within",
+     "why": "The block keeps the existing classified record (FR-012's classes, dependent and occurred test) and adds no bare count; the GM's 'number of code changes is the wrong metric unless we are classifying' is honored by reusing the develop-to-main record."
+    }
+   ],
+   "tasks": [
+    "T55"
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T55 (483 T51: review-tier staged-to-develop refused, no tier asking its review - wire it at the correctness tier)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T55-location",
+     "summary": "The review is asked in the correctness tier's step snapshot.rs (which runner/check.rs's loop calls), in a new snapshot/review.rs, not in check.rs itself",
+     "class": "within",
+     "why": "The task line names check.rs's batch; the step it calls is where that batch is frozen. Placement inside the named mechanism, nothing of the request changed."
+    },
+    {
+     "id": "T55-owed-line",
+     "summary": "At the snapshot line, before checks, one owed line and bundle over the snapshot's changes less merges that took main and the tier's own reverts; no owed line when nothing is left to review",
+     "class": "within",
+     "why": "Mirrors review.rs's owed line at develop-to-main; the excluded commits carry no builder Decisions list or code of their own (main's merge was reviewed on its way to main, a revert undoes an ejected change)."
+    },
+    {
+     "id": "T55-commits-fallback",
+     "summary": "review.rs commits (make tier-review DO=record BATCH=check-<n>) falls back to the owed line's changes when no batch of the id exists",
+     "class": "within",
+     "why": "Lets the existing record path, and so FR-012's classed finding record, serve the new tier; no new behavior beyond the knob's value."
+    },
+    {
+     "id": "T55-gate-beside",
+     "summary": "The snapshot's checks run after the owed line while the reviewer reads; nothing gated twice",
+     "class": "within",
+     "why": "Same shape as 464 T66 at develop-to-main; a scheduling choice inside the request."
+    },
+    {
+     "id": "T55-held",
+     "summary": "Green checks with review not green: held line, develop not moved; later steps wait (no new snapshot) while owed, move develop on green, take the red path on red; green tail factored into one function",
+     "class": "within",
+     "why": "FR-012's 'main moves only on a green batch, the review included' carried to the tier the knob names; 'whenever the tier is free' covers the wait."
+    },
+    {
+     "id": "T55-red-check",
+     "summary": "A red check run is placed, bisected and ejected as now and its review left; the re-run is a new snapshot with its own review, earlier verdicts shown by patch-id",
+     "class": "within",
+     "why": "FR-012/FR-004's existing red handling at staging to develop; nothing narrowed."
+    },
+    {
+     "id": "T55-red-review",
+     "summary": "An open finding on an ejectable change ejects it as a placed red is (red.rs one, units review <id> <class>), released, snapshot re-run; the repair is a fresh builder's hand-in onto staging reviewed by the next snapshot, so no separate fix-up check",
+     "class": "within",
+     "why": "FR-012's fix-up-builder sentence is written for develop to main; at staging to develop FR-012 says 'the failing change never reaches develop' and a placed red's change is 'ejected ... and returned as a repair'. The task line's 'fix-up check' is the session's build of review.rs's shape; the repair's review by the next snapshot does that check's job."
+    },
+    {
+     "id": "T55-spent",
+     "summary": "A finding on a commit no ejection takes out files one integrate repair why review with its owed line, released, develop unmoved; the tier waits for staging to move",
+     "class": "within",
+     "why": "The finding still blocks develop; mirrors red.rs owe_develop. Inside the request."
+    },
+    {
+     "id": "T55-bisection",
+     "summary": "At staged-to-develop a green bisection prefix does not move develop; bisection only finds the red change",
+     "class": "within",
+     "why": "Enforces the review: a prefix move would put unreviewed changes on develop."
+    },
+    {
+     "id": "T55-refusal-pre-switch",
+     "summary": "The push's refusal at StagedToDevelop owes a row only where the develop tip's moved line carried a review; a move with no review field, or a tip no reviewed move names, owes no row - relied on with the new switch gate to mean every change on develop after the switch was reviewed",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Round 1's hole is narrowed, not closed. (a) In-flight snapshot: the owed line is decided 'at a snapshot's snapshot line ... where the review is asked here', and the switch gate inspects only develop's commits. A snapshot frozen under develop-to-main just before the switch writes no owed line, goes green after it, and moves develop by run as now with no review field; at staged-to-develop the develop-to-main tier asks no review and this refusal owes no row for a move that 'carried' no review, so that change reaches main read by no review - contrary to the block's own claim 'every change on develop after the switch was promoted by a reviewed snapshot' and to checklist item 1. (b) The switch gate's exemption is by path (no commit touching a path outside specs/ counted) while the reason given is a coordinator filing's 'spec-only lines, which carry no Decisions list or code'; a builder hand-in promoted before the switch that touches only specs/ (and carries a Decisions list) is exempted and then reaches main unreviewed. The owed line itself exempts only merges that took main and the tier's reverts, so the two sets differ and nothing measured joins them. Fix: the switch is also refused while the correctness tier holds a snapshot frozen at another review-tier (or a step re-reads the knob before moving develop and holds an unreviewed green snapshot), and the gate exempts only the classes the owed line exempts plus commits carrying no Decisions list (not a path test); or, instead, the refusal owes a row for any non-merge, Decisions-bearing commit between origin/main and the tip that no reviewed move covers."
+    },
+    {
+     "id": "T55-switch-gate",
+     "summary": "make tiers SET=review-tier=staged-to-develop refused while develop holds commits not on origin/main that no review would read, naming them; the switch taken once they have landed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It refuses a value of a knob the GM called 'tunable', but only until the backlog lands, and switching at once would defeat the purpose of the knob's value (FR-012: main moves only on a green batch, the review included) by sending develop's unreviewed changes to main. The value stays settable. Its completeness is ruled under T55-refusal-pre-switch."
+    },
+    {
+     "id": "T55-knob",
+     "summary": "l7r_shared::tiers takes staged-to-develop again; ReviewTier::StagedToDevelop, its reading and tick/briefed.rs's arm restored; T51's red-first test turned to acceptance; common.md and review-tier.md say it is wired",
+     "class": "within",
+     "why": "FR-012's three values ('a setting that should be tunable'); T51's refusal held LEGITIMATE only with T55 restoring it."
+    },
+    {
+     "id": "T55-order-exits",
+     "summary": "Checklist: after T51, before any switch to staged-to-develop; exits green on red-first case and suites, red set down and ruled through make arbiter-ask; done measured by the knob accepted and snapshot cases green",
+     "class": "within",
+     "why": "Procedure; decides nothing of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T55 (483 T51: review-tier staged-to-develop refused, no tier asking its review - wire it at the correctness tier)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-module",
+     "summary": "The staged-to-develop review is asked in the correctness tier's step (snapshot.rs), in a new snapshot/review.rs mirroring runner/run/snapshot/review.rs",
+     "class": "within",
+     "why": "Where the GM's tunable value must act: FR-012 names staged-to-develop as a value of review-tier, and the correctness tier is the tier that moves staging to develop."
+    },
+    {
+     "id": "T55-owed-line",
+     "summary": "At a snapshot's snapshot line, one owed line and a bundle of the chain less merges that took main and the tier's own reverts, moved to the runner's tier-cycle dispatch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves out of the bundle only a merge, which carries main's already-reviewed content, and the tier's own reverts, which only remove a change the tier ejected; every hand-in that reaches develop is in the bundle, so the GM's purpose (the review at this tier reads what lands) holds. Same as the develop-to-main batch does."
+    },
+    {
+     "id": "T55-record-fallback",
+     "summary": "review.rs's commits (make tier-review DO=record BATCH=check-<n>) falls back to the owed line's changes where the lane holds no batch of that id",
+     "class": "within",
+     "why": "Plumbing so the reply to the new review can be recorded; no scope change."
+    },
+    {
+     "id": "T55-gate-beside",
+     "summary": "The snapshot's own checks run after the owed line while the reviewer reads; nothing gated twice",
+     "class": "within",
+     "why": "FR-012 batches the review beside the tier's checks; the plan does the same at this tier."
+    },
+    {
+     "id": "T55-held",
+     "summary": "Green checks with the review not green: run line as now, one held line, develop unmoved; later steps wait while the review is owed, move develop on green (moved line carrying review), handle red as below",
+     "class": "within",
+     "why": "FR-012: develop/main moves only on a green batch, the review included; applied at the tier the knob names."
+    },
+    {
+     "id": "T55-red-checks",
+     "summary": "A red check run is placed, bisected and ejected as now and its review is left; the re-run is a new snapshot with its own review, showing earlier verdicts by patch-id",
+     "class": "within",
+     "why": "Keeps FR-012's red handling at staging-to-develop; every change that later reaches develop is read by the re-run's review."
+    },
+    {
+     "id": "T55-red-review-eject",
+     "summary": "A red review ejects each open finding's change as a placed red is ejected and runs the snapshot again; the fix-up check's place is taken by the repair's hand-in, read by the next snapshot's review, so no separate fix-up check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists a fix-up check, but FR-012 says at staging to develop the failing change never reaches develop and a red there is ejected, not fixed on top; a fix-up on top of the batch cannot exist at this tier. The repair is still reviewed, by the next snapshot, so no change reaches develop unread."
+    },
+    {
+     "id": "T55-spent",
+     "summary": "An open finding on a commit no ejection takes out ends the held snapshot: one integrate repair why review filed, a released line, develop unmoved, the tier waits for staging to move",
+     "class": "within",
+     "why": "develop is not moved past an unresolved finding; the finding is routed to a repair. Mirrors the develop-to-main spent path."
+    },
+    {
+     "id": "T55-bisection",
+     "summary": "At staged-to-develop a green prefix does not move develop; bisection only finds the red change, and the snapshot after its ejection is run and reviewed whole",
+     "class": "within",
+     "why": "Closes the second writer of develop to unreviewed moves; stricter than the develop-to-main behavior, not a narrowing. Read plainly, 'at staged-to-develop' is the knob's value when the prefix would move develop, so a bisection of a snapshot frozen before the switch and run after it moves no prefix either; the builder should read the knob at the prefix move, not at the snapshot line."
+    },
+    {
+     "id": "T55-refusal-pre-switch",
+     "summary": "The push's refusal at StagedToDevelop owes a row only where the develop tip's moved line carried a review; a tip no reviewed move names owes no row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 2 blocked this because it rested on a switch gate and a pre-switch window that left unreviewed changes on develop after the switch. The bullet is unchanged, but the two routes are now closed: the backlog on develop at the switch is refused by the rewritten switch gate, a snapshot frozen before the switch and green after it is held for its review by the new frozen-snapshot bullet, and a bisection's green prefix does not move develop at staged-to-develop. What is left as an unreviewed tip is a filing's spec-only lines, which carry no Decisions list or code and are owed no review at either tier. The no-row case therefore no longer lets a reviewable change through."
+    },
+    {
+     "id": "T55-switch-gate",
+     "summary": "make tiers SET=review-tier=staged-to-develop refused while develop's first-parent line past origin/main holds a non-merge commit whose message carries a Decisions: list, naming them; the switch taken once they have landed on main",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the selector round 2 asked to be fitted to its reason. The develop-to-main review is owed for hand-ins past the builder's tier, and FR-012 makes the Decisions: list part of every such hand-in. So the list-carrying commits are exactly the ones the switch would let reach main unread. The left-out classes each have a reason: a filing or tick carries no decisions or code to review, the tier's revert removes an ejected change, a builder-tier hand-in was reviewed by its builder, and a merge carries main's own. 'First-parent' is redundant in practice, because develop is moved by fast-forward promotes and its merges take main, whose second-parent commits are already on origin/main. The premise that every later-tier hand-in carries the list is FR-012's rule, not an assumption of this plan."
+    },
+    {
+     "id": "T55-frozen-snapshot",
+     "summary": "A snapshot frozen before the switch re-reads the knob in its green tail; where the review is now asked and was not at its snapshot line, it is owed there and the snapshot held",
+     "class": "within",
+     "why": "Enforces the GM's setting for the window round 2 found, so that no move made after the switch is unreviewed; it narrows nothing."
+    },
+    {
+     "id": "T55-knob",
+     "summary": "l7r_shared::tiers takes staged-to-develop again; ReviewTier::StagedToDevelop, its reading and tick/briefed.rs's arm restored; T51's red-first test turned to the value accepted; common.md and review-tier.md say it is wired",
+     "class": "within",
+     "why": "The GM: 'a setting that should be tunable'; FR-012 lists staged-to-develop as a value."
+    },
+    {
+     "id": "T55-checklist",
+     "summary": "Checklist part A: order after T51 and before any switch, exits green/red with arbiter-ask, done measured by make tiers accepting the value and the snapshot cases and builder-checks green, one landing",
+     "class": "within",
+     "why": "Process bookkeeping that settles no scope beyond the task."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5445,6 +5824,18 @@
   },
   "### T35 Approach (checklist part A)": {
    "sha256": "97846f4b1e004539194349a370b2d03f32c80a521ebe6f7b6d07cd325168ace5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (483 T51: review-tier staged-to-develop refused, no tier asking its review - wire it at the correctness tier)": {
+   "sha256": "413db6ae39e9f4e109b5ac5a50ae84bce44739062c86ca45bbb228ea9ba1b4c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "4447295cf2bbbdecafe42ceb8eb40a2e229e2042049bb84667eeda60b1593a72",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

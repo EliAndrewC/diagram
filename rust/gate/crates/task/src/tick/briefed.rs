@@ -48,6 +48,7 @@ pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
         .next_back()
         .map_or(now, |l| match l["tier"].as_str() {
             Some("builder") => ReviewTier::Builder,
+            Some("staged-to-develop") => ReviewTier::StagedToDevelop,
             None if l["utc"].as_str().is_some_and(|t| t >= SWITCHED) => ReviewTier::Builder,
             _ => ReviewTier::DevelopToMain,
         })

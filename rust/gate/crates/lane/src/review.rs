@@ -139,12 +139,26 @@ pub fn decisions(message: &str) -> Option<String> {
     Some(out.join("\n"))
 }
 
-/// The batch's changes: `named`, else the `changes` of the lane log's `batch` line for `batch`.
+/// The batch's changes: `named`, else the `changes` of the lane log's `batch` line for `batch` - or, for a correctness tier's
+/// snapshot (483 T55, `snapshot/review.rs`), of the `owed` line that asked its review.
 fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, String> {
     if !named.is_empty() {
         return Ok(named.to_vec());
     }
-    log::batches(&log::read(common))
+    let lane = log::read(common);
+    let asked = lane.iter().rev().find(|l| {
+        l["event"] == "owed"
+            && l["tier"] == crate::snapshot::TIER
+            && l["batch"] == batch
+            && l[l7r_shared::lane_log::REVIEW_FIELD].is_string()
+    });
+    if let Some(l) = asked {
+        let listed = l["changes"].as_array().into_iter().flatten();
+        return Ok(listed
+            .filter_map(|c| c.as_str().map(str::to_owned))
+            .collect());
+    }
+    log::batches(&lane)
         .into_iter()
         .find(|b| b.id == batch)
         .map(|b| {

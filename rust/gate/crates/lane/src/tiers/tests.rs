@@ -319,3 +319,66 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     let called: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }
+
+/// 483 T55 (its plan review, rounds 1 and 2): `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past
+/// `origin/main` holds a commit, no merge, whose message carries a `Decisions:` list - a hand-in past the builder's tier, owed its
+/// review at the develop-to-main batch - whatever paths it touches; a filing (no list) holds nothing, and once main holds develop's
+/// commits the switch is taken.
+#[test]
+fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_commits() {
+    let dir = repo("lane-tiers-staged");
+    let common = dir.path().join(".git");
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
+    git(dir.path(), &["config", "user.name", "Tester"]);
+    let head = git(dir.path(), &["rev-parse", "HEAD"]);
+    git(
+        dir.path(),
+        &["update-ref", "refs/remotes/origin/main", head.trim()],
+    );
+    let side = dir.path().join(".worktrees/side");
+    git(
+        dir.path(),
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    let commit = |file: &str, message: &str| {
+        let path = side.join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "x\n").unwrap();
+        git(&side, &["add", "-A"]);
+        git(&side, &["commit", "-qm", message]);
+        let sha = git(&side, &["rev-parse", "HEAD"]).trim().to_owned();
+        git(dir.path(), &["update-ref", "refs/heads/develop", &sha]);
+        sha
+    };
+    // a filing and a builder-tier hand-in: no Decisions list, nothing owed
+    commit("specs/1-x/tasks.md", "file-staged: T9 filed");
+    commit("src/a.rs", "1 T01: built");
+    let set = |pair: &str| super::set(&common, &coordinator, pair, "the trial", NOW);
+    let said = set("review-tier=staged-to-develop");
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(set("review-tier=develop-to-main").code, 0);
+    // a hand-in past the builder's tier touching specs/ alone still holds the switch
+    let listed = commit("specs/1-x/plan.md", "1 T02: a plan line\n\nDecisions: none");
+    let said = set("review-tier=staged-to-develop");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(
+        said.stderr
+            .contains("develop holds 1 commit(s) not on origin/main"),
+        "{}",
+        said.stderr
+    );
+    assert!(said.stderr.contains(&listed[..7]), "{}", said.stderr);
+    // main holds develop's commits: taken
+    git(
+        dir.path(),
+        &["update-ref", "refs/remotes/origin/main", &listed],
+    );
+    let said = set("review-tier=staged-to-develop");
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    // already at the tier: no backlog is asked again
+    commit("src/b.rs", "1 T03: more\n\nDecisions: none");
+    assert_eq!(
+        super::unreviewed_at_switch(&common, "review-tier", "staged-to-develop"),
+        None
+    );
+}
