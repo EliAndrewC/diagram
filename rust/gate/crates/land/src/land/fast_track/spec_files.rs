@@ -113,12 +113,7 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    // the merge's own commits, for an archive whose index git merged clean (477 T462)
-    let commits = (base, ours, theirs);
-    Ok(
-        settled(tree, &written, &paths, commits)
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)),
-    )
+    Ok(settled(tree, &written, &paths).and_then(|of| laid_once(tree, [ours, theirs], &of)))
 }
 
 /// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
@@ -207,14 +202,8 @@ struct Conflicted {
 }
 
 /// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
-/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362), its sides read
-/// from `commits` (the merge base where given, `staging`'s tip, the commit taken in) where git merged the index clean (477 T462).
-fn settled(
-    tree: &Path,
-    of: &str,
-    paths: &[Conflicted],
-    commits: archive_index::Commits,
-) -> Result<String, String> {
+/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
+fn settled(tree: &Path, of: &str, paths: &[Conflicted]) -> Result<String, String> {
     let mut files = Vec::new();
     let mut features: Vec<&str> = Vec::new();
     for Conflicted { path, mode, blobs } in paths {
@@ -229,7 +218,7 @@ fn settled(
         files.push((mode.clone(), path.clone(), text));
     }
     let of = written(tree, of, &files, &[])?;
-    archive_index::settled(tree, &of, &features, paths, commits)
+    archive_index::settled(tree, &of, &features, paths)
 }
 
 mod archive_index;
