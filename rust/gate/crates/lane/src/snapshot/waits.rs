@@ -61,7 +61,7 @@ pub(super) fn revert_of(lane: &[Value], x: &str) -> Option<String> {
 }
 
 /// The repair the last `eject` line naming `x` filed it under (empty where none names one).
-fn repair_of(lane: &[Value], x: &str) -> String {
+pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
     lane.iter()
         .rev()
         .find(|l| l["event"] == "eject" && l["change"].as_str().is_some_and(|c| names(x, c)))

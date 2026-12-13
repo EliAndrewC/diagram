@@ -183,6 +183,18 @@ fn blanks(root: &Path) -> Vec<String> {
         .collect()
 }
 
+/// A cause line with the kept line's age read back as the 600 s it was kept at, once that age is at least 600 s and under 660 s: the
+/// age is the wall clock's since `keep`, so a loaded run reads 605 s (477 T500's builder-checks, 2026-12-13; filed as T510).
+fn aged(line: &str) -> String {
+    let Some(rest) = line.strip_prefix("the line kept is ") else {
+        return line.to_owned();
+    };
+    let (n, tail) = rest.split_once(" s old").unwrap();
+    let n: u64 = n.parse().unwrap();
+    assert!((600..660).contains(&n), "{line}");
+    format!("the line kept is 600 s old{tail}")
+}
+
 #[test]
 fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
     // 470 T169: a blank segment reached `usage_cap.py`'s failures log as `exit 0, empty` and its cause was written nowhere
@@ -219,7 +231,7 @@ fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
         );
         assert!(blanks(root).last().unwrap().contains(said), "{said}");
     }
-    let got = blanks(root);
+    let got: Vec<String> = blanks(root).iter().map(|l| aged(l)).collect();
     assert_eq!(got.len(), 7);
     assert!(
         got[0].starts_with("no line kept; its refresh did not start: "),

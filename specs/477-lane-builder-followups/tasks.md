@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T509 [kind: local/tooling] the stall watchdog marks a headless builder's stall on the GM's own tab: session 59455a97 (claude -p BUILDER-BRIEF 485 T17, cwd b1, pid 3362157) finished its report at 13:07Z 2026-12-13 but never exited, held 4h46m by the user-level memwatch 'wait' asyncRewake Stop hook (a 5 s loop up to 86400 s), and from 22:32Z every pass logged 'stalled b1-db ... marked %0 (own)' - %0 is the GM's terminal pane, so his title read `STALLED 4h38m - b1-db`: a session with no pane of its own is never marked on another's pane (its stall logged, and a runner-started builder whose report is written and whose process outlives it is ended and said in the lane's line)
       research: rendering
+- [ ] T510 [kind: local/tooling] segment::tests::kept's a_blank_redraw_logs_its_cause_beside_the_kept_line asserts the kept line's age as exactly 600 s by the wall clock, so a loaded run reads 605 s and fails (rust/gate/crates/lane/src/segment/tests/kept.rs:237; red in 477 T500's builder-checks 2026-12-13, 1130 passed 1 failed, green alone): pin the clock or assert the age at least 600 s
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
