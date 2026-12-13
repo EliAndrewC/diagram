@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T437 [kind: local/tooling] the run list's left count (rust/guard/shared/src/builder_queue/policy/run.rs, confine) counts only names with an open box the ranking reads, so a name make pool-run keeps with its line in a builder's tree alone, or in a feature the coordinator's tree lacks, is not left and the run can read done while it waits (477 T424, 2026-12-12)
       research: rendering
+- [ ] T443 [kind: mechanism/tooling] make file-staged stops on docs/process/reviewer-notes/part-<n>.md where one side moved an item out (staging's roll-over took RN-190 from part-15) and the other appended an item after it (the clone's RN-191): carry/words.rs says 'both sides changed the same words: ``' - the session's hand merge ebad2a52ac on 2026-12-12, replayed by 477 T427 through take_main::merge_as, still stops; merge a notes part by item (<!-- item: RN-<n> --> blocks) as a set
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

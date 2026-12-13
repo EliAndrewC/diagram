@@ -771,6 +771,7 @@ mod ended;
 mod files;
 mod held;
 mod no_commit;
+mod opening;
 mod overlap;
 mod predecessor;
 mod record;

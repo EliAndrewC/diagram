@@ -3442,6 +3442,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T427 (make file-staged stopped four times on 2026-12-12 on 477's plan.md, \"both sides changed the text before the first task's section\", each merged by hand by the session, about 10 minutes each as the task line gives it, observed 2026-12-12, method: the session's log)": {
+   "sha256": "7b6730843fa2f0a31bf4b2b1b5236cff0e0602cc515ab041854c55a6d53be0b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T427 Approach (checklist part A)": {
+   "sha256": "f97faff438a8d5a8f8267d8ac1af10bca4cf42fe43d276f5af1846fa401d197f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11333,6 +11345,52 @@
      "summary": "A make builder-brief of a listed task that the session types itself (not offered) is not refused while the runner lives; nothing filed.",
      "class": "within",
      "why": "The task line's remedy is to pass the pick over in the session's offers ('pass such a pick over as the runner's'). It does not ask for hand briefs to be refused. Leaving brief-refusal alone leaves the request whole, and refusing would also block the runner's own ordinary brief."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T427 (make file-staged stopped four times on 2026-12-12 on 477's plan.md, \"both sides changed the text before the first task's section\", each merged by hand by the session, about 10 minutes each as the task line gives it, observed 2026-12-12, method: the session's log)",
+    "### T427 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T427-scope",
+     "summary": "The fix goes in plan.md's OPENING (the parts list and archive markers), not in task sections or tasks.md, because the replay of the five hand merges measured the opening as where the stops were. The tasks.md stubs already merge by carry.rs keep_both (4 of 4 resolved).",
+     "class": "within",
+     "why": "The task line's purpose is that a filing whose only overlap is mechanical roll-over or stub appends lands without a hand merge. The plan goes to the measured cause of the observed stops and confirms by replay that the parts the task line named (stubs, task lines) already merge. 'Stop only on a changed hunk' stands, because the opening's other words are judged whole as before."
+    },
+    {
+     "id": "D1",
+     "summary": "The opening's rolled lines (parts list, archive markers) are merged as sets: a line either side added is kept, one either side removed is dropped. Git's line merge is not used.",
+     "class": "within",
+     "why": "This is the mechanism that carries the task line's 'keep both sides' lines' for the lines that actually conflicted. It is limited to the rolled lines, and the opening's other text still stops when both sides changed it."
+    },
+    {
+     "id": "D2",
+     "summary": "Where a new list line or marker goes; the rule stops where the frame holds no line of the new line's list.",
+     "class": "within",
+     "why": "A placement detail that keeps the list in order ('in task order'), and it stops rather than guessing where it cannot place a line. That stays inside 'stop only on a changed hunk'."
+    },
+    {
+     "id": "D3",
+     "summary": "Archive part numbering is left to 464 T133's existing rule (the clone's parts kept, staging's renumbered), which differs from the hand merge's choice of names.",
+     "class": "within",
+     "why": "The merge already succeeds under the existing rule, and differing from the hand merge's names is a difference, not a defect: no tool reads the name and the merge works (no exactness standard, GM 2026-11-18)."
+    },
+    {
+     "id": "D4",
+     "summary": "The trailing blank line both sides carried is kept, where the hand merges trimmed it.",
+     "class": "within",
+     "why": "Both sides' text is kept, and it differs from the hand merge in whitespace only. That is not a defect and needs no ruling."
+    },
+    {
+     "id": "found-and-left: reviewer-notes part-15.md",
+     "summary": "The conflict in docs/process/reviewer-notes/part-15.md (ebad2a52ac) still stops. It is not fixed here and is filed as T443, landing before T406.",
+     "class": "within",
+     "why": "The task line names plan.md/tasks.md stub conflicts, and the reviewer-notes file is neither. The remaining stop is not dropped: it is filed as its own task with a stated order. This leaves alone something outside the task, which is not a narrowing of what was asked."
     }
    ]
   }

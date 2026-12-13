@@ -20,7 +20,8 @@
 //! Approach, its performance checklist, then each `part <n>`'s the same way, then its `part B` ones - each kind in the order the
 //! merge left it. It STOPS, saying which, where both sides changed one section differently, where each side added the same heading
 //! differently, where both replaced one section with different headings (a stub filled on both sides), where one side removed a
-//! section the other changed, where both changed the opening, or where a side holds one heading twice.
+//! section the other changed, where both changed the opening's words (a split plan's parts list and markers, which both sides
+//! change as they roll over and tick, merged as sets: [`opening`], 477 T427), or where a side holds one heading twice.
 //!
 //! ARCHIVE MARKERS ARE THE CLONE'S (461 T74): a landing's archive step moves finished sections to plan-done.md and writes a
 //! `<!-- plan-archive: ... -->` line where they stood, on the TAIL of the section before them - often a hand-in's stub. Each
@@ -254,7 +255,10 @@ pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<St
     let of = |sections: &[Section], head: &str| {
         sections.iter().find(|s| s.0 == head).map(|s| s.1.clone())
     };
-    let Some(mut opening) = chosen(&base_opening, &our_opening, &their_opening, "the opening")?
+    // both sides changed it: a split plan's parts list and markers merged as sets, its other words one side's (477 T427)
+    let one = chosen(&base_opening, &our_opening, &their_opening, "the opening")?;
+    let Some(mut opening) =
+        one.or_else(|| opening::merged(&base_opening, &our_opening, &their_opening))
     else {
         return Err("both sides changed the text before the first task's section".to_owned());
     };
@@ -337,6 +341,8 @@ pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<St
     }
     Ok(merged)
 }
+
+mod opening;
 
 #[cfg(test)]
 mod tests;
