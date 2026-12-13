@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T02 (the flow test, part 2: plan D1; spec US3 scenarios 3, 4 and 5, FR-009, SC-002, SC-003, SC-004)": {
+   "sha256": "7f38e74be2874e7f4526f7725aa2fe34f7d560bf84f42bca7cb39a75b1e120b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "d168ef6eef0d6afec1d6d0e2406e318f1b1f31ee7096f8fdb8d67026e2003b64",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -538,6 +550,186 @@
      "summary": "A flow-test case for the coordinator's tick (staging one ahead, main and develop unmoved) and for the pool-tree refusal; the flow world gains a FAITHFUL spec.md for feature 900 so that a filing is not held back; cases 1 and 2 stay ignored as T05's and T06's defects",
      "class": "within",
      "why": "D1 and FR-009 ask that a change to the tick extend the flow test, and SC-010 is that case. The feature-900 spec.md is fixture setup the real filing route needs. The ignored cases follow D1's red-first rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T02 (the flow test, part 2: plan D1; spec US3 scenarios 3, 4 and 5, FR-009, SC-002, SC-003, SC-004)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T02-door",
+     "summary": "The landing is reached through a new public door land::land_with(args, cwd, note, vars, scripts) in land/doors.rs (hand_in_with moved there too at the 1,000-line bar); env read from vars, no TERM handler, no hold.",
+     "class": "within",
+     "why": "D1 reaches each step through the land crate's public doors; a door taking its environment as an argument so parallel tests can run is test plumbing, and the landing body it runs is the real one."
+    },
+    {
+     "id": "T02-gate-stubs",
+     "summary": "l7r-gate.sh and the entry, claims, review and plan gates are stand-ins exiting 0; claims, ledger and holding box asked in process for real.",
+     "class": "within",
+     "why": "D1: the gate's long runs are the only stubs, each by a seam; the gate scripts are those runs."
+    },
+    {
+     "id": "T02-push-stub",
+     "summary": "sync-with-main.sh done (the landing's push) is replaced by a bare git push origin HEAD:main, grouped under 'the gate's own runs'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The push is not one of D1's long runs (make done, the cohort, the claims round), and D7 names sync-with-main.sh's push_cmd (ledger-owed --write-plan-reviews, 385 T72) as a landing writer that commits plan-review rows onto main today and that T09 must remove. With it stubbed, case 3 (SC-002: no commit of the landing's own changes a tracked file; FR-009: the real landing) goes green after T09 whether or not push_cmd still writes - the stub removes from the test one of the two landing writers the test exists to catch. No impossibility is shown. Remedy: run the push's real write step (ledger-owed --write-plan-reviews, or push_cmd with only its gate runs stubbed by their seams) in the stand-in, or show measured why it cannot run in the world and name the test that covers push_cmd's rows instead."
+    },
+    {
+     "id": "T02-merge-back",
+     "summary": "The merge back is T01's promote: take_main into staging, promote staging onto develop.",
+     "class": "within",
+     "why": "FR-009's merge back run through the lane crate's own real step."
+    },
+    {
+     "id": "T02-eject-both",
+     "summary": "The ejection is eject_revert::eject run in the lane's tree on develop and on staging.",
+     "class": "within",
+     "why": "FR-009/SC-004's ejection through D1's named door, on both branches that hold the hand-in."
+    },
+    {
+     "id": "T02-filing-standin",
+     "summary": "A filing onto staging is a stand-in for make file-staged: a commit on staging's tip in a scratch tree, tasks.md rolled over by tasks_parts::write.",
+     "class": "within",
+     "why": "Filing is not among FR-009's five real steps; it is setup that produces case 4's state, using the filing's own rollover writer."
+    },
+    {
+     "id": "T02-review-setup",
+     "summary": "T01's plan review is a pass in check-passes.jsonl and a CLEAR in plan-review.json so the ledger owes its row.",
+     "class": "within",
+     "why": "Setup that makes the landing's ledger write occur so case 3 can catch it."
+    },
+    {
+     "id": "T02-work-path",
+     "summary": "T01's work file moved from rust/flow.rs to notes/flow.txt so the landing does not ask make work-budget-review.",
+     "class": "within",
+     "why": "Avoids a long run no stand-in covers; no case tests the work's path, and no state write under test depends on it."
+    },
+    {
+     "id": "T02-case4-shapes",
+     "summary": "Case 4 tests two shapes made by the flow's own steps (amend T02's line; add T03-T40 so rollover moves T01's open block into tasks/05 beside its archive - the T472 shape), not the exact history behind 8d1f7e9c28; green and pinned on today's code.",
+     "class": "within",
+     "why": "Neither request.md nor SC-003 asks the commit-for-commit history; FR-009 asks the real merge back, and the case builds the duplicate's own shape (open line in a part beside its archive) with flow steps and asserts no id on two lines and taken_ids::introduced empty. Only the task line (the session's build, not the GM's words) says 'rebuilt'; it should be amended to match."
+    },
+    {
+     "id": "T02-case3-owner",
+     "summary": "Case 3 lands #[ignore = \"red until 486 T09\"] (the ledger row is T09's, D7), not D11's T10; T10 adds its own records' assertions to case 3 when it lands.",
+     "class": "within",
+     "why": "Attribution follows the measured red run (cheap.rs write_ledger) and D7's split; T09 already waits on T02 under D11; no requested coverage is dropped by it (apart from the push stub ruled separately)."
+    },
+    {
+     "id": "T02-case5-ledger",
+     "summary": "Case 5 asserts each branch moved by one commit holding the work, T01's box open, no archive naming it, T02's line and plan-review.json standing - but not SC-004's 'its ledger rows stand', and names no task that adds that assertion.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-004 ends 'its ledger rows stand'. Today no ledger row exists before landing, so there is nothing to assert at T02 - a legitimate deferral, but only if stated with an owner, as the block does for T10 on case 3. Unowned, the clause is silently dropped exactly where it matters: once T09 puts the rows inside the hand-in commit, an eject that reverts that commit reverts them unless D4's kept keeps them, and no flow case would see it. Remedy: say case 5 asserts the ledger rows stand once rows ride in the hand-in, and name the task (T09, or T08 per D4) whose hand-in adds that assertion."
+    },
+    {
+     "id": "T02-approach",
+     "summary": "Checklist part A: goal, constraints, order after T01 and before T08/T09, exits, budget one landing, done measured by make builder-checks.",
+     "class": "within",
+     "why": "Restates the main block; adds no decision of its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T02 (the flow test, part 2: plan D1; spec US3 scenarios 3, 4 and 5, FR-009, SC-002, SC-003, SC-004)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-door",
+     "summary": "The landing is reached through a new public door land::land_with(args, cwd, note, vars, scripts) in land/doors.rs beside hand_in_with, both moved out of land.rs at the 1,000-line bar; env read from vars, no TERM handler, no hold.",
+     "class": "within",
+     "why": "D1 reaches each step through the land crate's public doors and lets the test add what it needs; the vars seam is what lets parallel tests run the real main_held. No behavior of the landing is changed."
+    },
+    {
+     "id": "T02-gate-stubs",
+     "summary": "The gate scripts (l7r-gate.sh, entry, claims, review and plan gates) are stand-ins exiting 0; claims, ledger and holding box asked in process for real.",
+     "class": "within",
+     "why": "D1: the gate's long runs are the only stubs. These runs pass or refuse and write nothing the cases assert on; the state readers and writers stay real."
+    },
+    {
+     "id": "T02-push-stub",
+     "summary": "sync-with-main.sh is a logging stand-in; where the landing ran 'sync-with-main.sh done' the world replays push_cmd's write: ledger-owed --write-plan-reviews asked in process (inproc::Real), its failure failing the test, committed, HEAD pushed to main. Only the push's gate runs (push table, holding check) are left out.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE item answered. FR-009 asks for the real landing, and D7 names one write of the push's own, the plan-review rows. That write now runs on the real ledger code and is committed and pushed as the script does, so case 3 sees both landing writers D7 names. What is still left out is gate runs that only pass or refuse, which D1 allows to be stubbed. The case's red/green follows the real ledger: once T09 makes the hand-in carry the rows, ledger-owed owes nothing at landing and the replay writes nothing. It does not turn green because the copy was edited. Residual, recorded rather than blocking: the script's call sequence is a copy in the test, so a NEW write added to push_cmd later would not be seen. The rule line D1 adds (a change to the landing extends the test) covers that."
+    },
+    {
+     "id": "T02-file-staged-stub",
+     "summary": "A filing onto staging is a stand-in for make file-staged's by-ref filing: a commit on staging's tip in a scratch tree, tasks.md rolled over by tasks_parts::write as the filing does.",
+     "class": "within",
+     "why": "FR-009's real steps are hand-in, promotion, landing, merge back and ejection; the filing is set-up for case 4's shape, and it uses the filing's own rollover writer."
+    },
+    {
+     "id": "T02-review-seed",
+     "summary": "T01's plan review is seeded as a pass in check-passes.jsonl and a CLEAR in plan-review.json the same day, so the ledger owes its row.",
+     "class": "within",
+     "why": "Fixture state that makes the landing's ledger writer reachable; without it case 3 could not see the defect it exists for."
+    },
+    {
+     "id": "T02-work-path",
+     "summary": "T01's work file moved from rust/flow.rs to notes/flow.txt so the landing does not ask make work-budget-review.",
+     "class": "within",
+     "why": "work-budget-review is a long run with no stand-in (D1 stubs long runs); no case tests the work's path, and the move changes no step under test."
+    },
+    {
+     "id": "T02-case3",
+     "summary": "Case 3: after hand-in, promotion and landing, origin/main holds develop's snapshot and git diff --name-only <snapshot> origin/main is empty; red today, lands #[ignore = \"red until 486 T09: ...\"] with its red run recorded.",
+     "class": "within",
+     "why": "SC-002 and US3 scenario 3 directly. D1's ignore form, with the red run recorded and dated (rerun after round 1, failing at landing.rs:24 on the ledger page)."
+    },
+    {
+     "id": "T02-case3-names-T09",
+     "summary": "Case 3's ignore names T09 (D7's rows, the observed defect) though D11 lists cases 3 and 4 under T10; T10 adds its own records' assertions to case 3 when it lands.",
+     "class": "within",
+     "why": "D1's form names the task that fixes the defect the case shows; the observed red is the ledger row, which is T09's per D7. D11 orders T09 before T10 and after T02, so nothing is reordered. The empty-diff assertion already covers every tracked file T10's records would touch."
+    },
+    {
+     "id": "T02-case4",
+     "summary": "Case 4: two shapes of filing onto staging after the landing (an amended line; a rollover moving T01's open block into a part, the T472 shape), then the tier's next step; asserts one line per task id over tasks.md, parts and archive, T01 ticked, and taken_ids::introduced (check-2565's check) empty.",
+     "class": "within",
+     "why": "SC-003 and US3 scenario 4 directly. The assertion uses check-2565's own check."
+    },
+    {
+     "id": "T02-case4-history",
+     "summary": "The exact history behind 8d1f7e9c28 (merge e95bfb4d15's put-back, rollover ed7172feaf) is not rebuilt; the two shapes the flow's own steps make are.",
+     "class": "within",
+     "why": "SC-003 and FR-009 ask for main merged back with one line per task id and check-2565 passing, not a replay of a particular history. The task line's 'rebuilt' is the session's paraphrase, and the T472 shape (open line in a part beside its archive) is rebuilt."
+    },
+    {
+     "id": "T02-green-pinned",
+     "summary": "Case 4's tests and case 5 pass on today's code and land green and pinned, said so.",
+     "class": "within",
+     "why": "D1 provides for exactly this: the case that cannot be red today lands green and pinned, said so. The red run shows they pass."
+    },
+    {
+     "id": "T02-case5",
+     "summary": "Case 5: T01 handed in, reviewed, promoted, ejected on develop and on staging; each branch moves by one commit holding the work's file, T01's box open, no archive naming it, T02's line and plan-review.json standing.",
+     "class": "within",
+     "why": "SC-004 and US3 scenario 5: box open, no archive part, same revert commit as the work, the rest of the record kept."
+    },
+    {
+     "id": "T02-case5-ledger",
+     "summary": "SC-004's 'its ledger rows stand' is not asserted today: a plan review's row is written at landing, never in the hand-in, so the ejected commit holds none. T09, whose hand-in puts the rows inside the hand-in commit, adds that assertion to case 5 (D4's kept).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE item answered. The premise is measured, not assumed: the red run shows the row written by cheap.rs's write_ledger in the landing's own commit, and D7 says the same. An ejection on develop/staging happens before any landing, so on today's code the task has no ledger row for the eject to keep. Asserting one is impossible, not merely awkward. The assertion is named and owned by T09, the task that creates the rows SC-004 is about, so SC-004 is carried whole. Caveat for the session, not a ruling: the commitment lives in T02's plan block, so T09's own task line or plan section should carry it, or T17's audit should check it."
+    },
+    {
+     "id": "T02-checklist",
+     "summary": "Checklist part A: goal, constraints (FR-009, SC-002..004, D1, D4, D11), order after T01 and before T08/T09, exits, done measured by make builder-checks over land and lane with the red run.",
+     "class": "within",
+     "why": "It restates the block's decisions against the cited requirements and adds no scope or exception."
     }
    ]
   }

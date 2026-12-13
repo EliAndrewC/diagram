@@ -19,3 +19,14 @@ fn the_hand_in_door_reads_its_variables_from_its_caller() {
     let asked = asked.into_inner();
     assert!(asked.iter().any(|n| n == "MSG"), "{asked:?}");
 }
+
+/// 486 T02: the landing's door runs the landing's own argument checks - no feature directory here, so nothing lands, given the lane's
+/// variables or none (the flow test's case 3 runs it whole).
+#[test]
+fn the_landing_door_runs_the_landing_s_own_checks() {
+    let dir = TempDir::new("land-door");
+    let args = ["9001".to_owned(), String::new()];
+    let land = |vars: &[(&str, &str)]| super::super::land_with(&args, &dir, "n", vars, &dir).code;
+    assert_eq!(land(&[]), 2);
+    assert_eq!(land(&[("L7R_LANE_BATCH", "lane-1")]), 2);
+}
