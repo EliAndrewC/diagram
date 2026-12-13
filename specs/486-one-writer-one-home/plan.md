@@ -2,7 +2,7 @@
 
 **Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-13 | **Spec**: `spec.md` (FAITHFUL, 2026-12-13 round 1, 5a0de14383; SC-010 and SC-011 added since, under review)
 
-**Input**: `spec.md`; `request.md` at 9c6411955e, whose section "The GM's words, 2026-12-13" the spec cites. This plan quotes none of his words;
+**Input**: `spec.md`; `request.md` at 9c6411955e, whose section "The GM's words, 2026-12-13" the spec cites. This plan quotes his words in D7 alone;
 it names the spec's ids. The first phase alone: the four crucial fixes (spec Scope). The later phases - conversion with per-rule
 citations, cluster by cluster; the shared-fact library; retiring the `rust/*/guide/` file tables - are the next plans, not this one.
 
@@ -48,19 +48,23 @@ single-artifact target and bookends: N/A - no generator or engine change.
 
 **D9 - a dead runner restarts itself, by its own supervisor (US4, FR-010).** Each runner is started (`runner::start`,
 `runner::check::start`, through `setsid` as today, from `make lane-start` or a hand-in's `runner::on_hand_in`) under a supervisor:
-one parent process per runner, `l7r-gate lane --supervise <lane|check>`, that spawns the runner's `--work` as its child in a process
-group of the child's own (so a kill of the runner's group leaves the supervisor), holds no lock (the runner's `flock` stays the
-truth of whether it lives) and waits on it. When the child exits, the supervisor waits `LANE_DEAD_GRACE_S` (`wake.rs`, so a
+one parent process per runner, `l7r-gate lane --supervise <lane|check>`, that spawns the runner's command (`lane --work`, or
+`--work --tier check`, `runner/check.rs`'s `argv`) as its child in a process group of the child's own (so a kill of the runner's
+group leaves the supervisor) and waits on it. It never takes the runner's lock (whose `flock` stays the truth of whether the runner
+lives); it holds its own, `l7r-lane/supervise-<lane|check>.lock`, which the lane's wait reads: while it is held the wait writes
+no dead-runner line, so a restart and a death line never both wake the session. When the child exits, the supervisor waits `LANE_DEAD_GRACE_S` (`wake.rs`, so a
 stopper's `stop` line, written after its kill, is read) and judges it by US4 scenario 1: a stop by design (a `stop` line - `make
-lane-stop`, `NOW=1`, the idle exit, the hold's) ends the supervisor with it; a death with work waiting starts the runner again as
-its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log; a death with no work
+lane-stop`, `NOW=1`, the idle exit, the hold's) ends the supervisor with it, as does a child that left with no `stop` line because a hold stands (`work_cli`'s leave
+under a hold; `hold::release` starts the runner again) or another runner holds the lock; a death with work waiting starts the runner again as
+its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log - `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S`
+(5 s) after the death, under `RESTART_S`, the bound SC-007's test asserts; a death with no work
 waiting ends it, the next hand-in starting both as today. The plan's choice over the runners restarting each other: each idles
 out by its own clock (`LANE_IDLE_S`, `runner.rs`, `runner/check.rs`), so one may have stopped by design when the other dies with
 work waiting, and none would restart it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS
 knobs in `l7r_shared::tiers::KNOBS`; past the cap the supervisor writes one `gave-up` line naming the runner and its restarts
 and exits; the lane's wait (`wake.rs`, beside its dead-runner line) reads that line as owed once, waking the session once. The
 coordinator watchdog restarts nothing: it may report a `restart` line it reads. **An exception, for `spec-fidelity` to rule
-on**: a supervisor killed itself (the host's OOM killer, a reboot) leaves its runner unsupervised, restarted only by the next
+on**: a supervisor that is itself killed (the host's OOM killer, a reboot) leaves its runner unsupervised, restarted only by the next
 hand-in or `make lane-start` until then.
 
 **D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (26 files name
