@@ -350,8 +350,9 @@ fn a_stopped_filing_names_make_file_pages() {
         said.stderr
     );
     assert!(
-        said.stderr
-            .contains("then make file-pages (a fast-forward)"),
+        said.stderr.contains(
+            "then make file-pages (staging takes that merge with its own tip first, 477 T433)"
+        ),
         "{}",
         said.stderr
     );

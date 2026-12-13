@@ -3394,6 +3394,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T433 (the correctness tier's runner stopped four times on 2026-12-12 - check-2432 21:58:02Z, check-2434 23:16:36Z, check-2435 23:49:32Z, check-2436 00:15:04Z - each `stop` `error: develop was moved by another writer (to <develop's own tip>) while snapshot ... was bisected`, and only a hand-in, a filing or the session's `make lane-start` started it again)": {
+   "sha256": "2d83646b43d29da96675b478a849cad8f266b00b50aa1f40c4e722b479e5b57b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T433 Approach (checklist part A)": {
+   "sha256": "a110027cbf7917008da2b94288d912d865930394abe38b7563882ef84cc60fa1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10914,6 +10926,52 @@
      "summary": "make scratch-sweep with NO build running still walks the cache up to three more times (9.2 s for one DRY=1 run after the fix); left to T434, a box of its own",
      "class": "within",
      "why": "Nothing the GM asked is dropped: the residual cost stays an open task (T434) in this same feature, which FR-010 keeps open until it is done. The GM's request and the accepted spec do not tie this cost to T370's box, and splitting work into another filed box narrows nothing the GM asked. The plan's case that it is not a defect also holds under constitution XIV, because the printed plan is right and only its time differs."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T433 (the correctness tier's runner stopped four times on 2026-12-12 - check-2432 21:58:02Z, check-2434 23:16:36Z, check-2435 23:49:32Z, check-2436 00:15:04Z - each `stop` `error: develop was moved by another writer (to <develop's own tip>) while snapshot ... was bisected`, and only a hand-in, a filing or the session's `make lane-start` started it again)",
+    "### T433 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T433-1",
+     "summary": "Root cause fixed in land's file_staged.rs `brought`: a clone HEAD holding staging's tip only off its first-parent line is filed by a merge of its own with staging's tip as FIRST parent, never fast-forwarded; a HEAD whose first-parent line holds the tip still fast-forwards; the stop's words name the merge.",
+     "class": "within",
+     "why": "The task asks to find why the runner exited; the block traces it to filings putting the clone's line on staging's first-parent line, and removing that cause is fixing the known defect found (FIX AS WE GO). It keeps the GM's by-ref filing design (477 T355, the clone never moved) and only changes which parent order a filing produces."
+    },
+    {
+     "id": "T433-2",
+     "summary": "lane's runner/check/revive.rs restarts a tier runner whose last line is a `stop` `error:` as it restarts a killed one, past ERROR_WAIT_S (120 s, labeled GUESS), its restart line keyed `errored` and naming the error.",
+     "class": "within",
+     "why": "This is the task's own ask: have the lane's runner restart a dead correctness-tier runner as it does its own. A short wait before restart still restarts without the session; the 120 s is labeled a GUESS."
+    },
+    {
+     "id": "T433-3",
+     "summary": "A restarted runner never re-runs the same red snapshot (step's ran_red); it waits for staging to move.",
+     "class": "within",
+     "why": "Re-running an identical red snapshot would reproduce the same result; waiting for new work is the existing loop's behavior and does not reduce what restarting achieves."
+    },
+    {
+     "id": "T433-4",
+     "summary": "snapshot/red.rs: a promote refusal where develop stands where the bisection left it says the prefix lacks develop's code / staging's first-parent line does not run through develop, not 'moved by another writer'.",
+     "class": "within",
+     "why": "The stop line named a writer that did not exist - a tool answering wrongly; correcting its words is fixing a found defect."
+    },
+    {
+     "id": "T433-5",
+     "summary": "Found and left: a chain whose first-parent line lacks develop still cannot be bisected; the step's error now says so and the restarted runner waits for staging to move.",
+     "class": "within",
+     "why": "Not a defect left: promote's refusal of a prefix lacking develop's code is correct (promoting it would drop develop's commits); what was wrong - the false message and the runner staying dead - is fixed, and T433-1 stops filings making the shape. Not a narrowing of the task, which asked why it exited and that it be restarted."
+    },
+    {
+     "id": "T433-6",
+     "summary": "Order after 477 T355 and 470 T39; exits green on the new red-first tests and both crates' builder-checks, red recorded and any cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Sequencing and done criteria that enforce the asked fix; nothing narrowed."
     }
    ]
   }

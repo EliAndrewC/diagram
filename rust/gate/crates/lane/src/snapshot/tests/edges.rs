@@ -295,3 +295,31 @@ fn a_develop_deleted_during_a_run_or_a_bisection_is_the_step_s_error() {
     let e = hooked(&w, &m, &nothing, &prefix_drops).unwrap_err();
     assert!(e.contains("update-ref refs/heads/develop"), "{e}");
 }
+
+/// 477 T433: `staging`'s first-parent line run off `develop` - a clone's commit, then its merge of `staging` (the second parent),
+/// fast-forwarded onto `staging` as 2026-12-12's filings did - so a green prefix lacks `develop`'s own code and `develop`, unmoved,
+/// cannot be moved to it. The error says so, not "moved by another writer" (check-2432 to check-2436 named `develop`'s own tip).
+#[test]
+fn a_chain_whose_first_parent_line_lacks_develop_is_said_so_not_as_another_writer() {
+    let w = World::new("check-edge-off-line");
+    let m = ByFile::new(&["bad.txt"]);
+    let dev = w.hand_in("dev.txt");
+    git(&w.root, &["update-ref", DEVELOP, &dev]);
+    let side = w.root.with_file_name("hand");
+    git(&side, &["checkout", "-q", "--detach", &format!("{dev}^")]);
+    commit(&side, "clone.txt", "c\n");
+    git(&side, &["merge", "-q", "--no-edit", &dev]);
+    let merged = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &merged]);
+    w.hand_in("bad.txt");
+    let e = hooked(&w, &m, &nothing, &no_make).unwrap_err();
+    assert!(!e.contains("another writer"), "{e}");
+    assert!(
+        e.contains(&format!("develop {} stands unmoved", &dev[..10])),
+        "{e}"
+    );
+    assert!(
+        e.contains("staging's first-parent line does not run through develop"),
+        "{e}"
+    );
+}
