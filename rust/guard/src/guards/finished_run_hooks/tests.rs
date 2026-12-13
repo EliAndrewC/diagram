@@ -957,5 +957,3 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
     log.set_modified(now).unwrap();
     assert!(super::launch_of(&logs, "k1", Some(now)).is_some());
 }
-
-mod runner;

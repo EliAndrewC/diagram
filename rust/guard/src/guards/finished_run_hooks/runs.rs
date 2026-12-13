@@ -296,9 +296,6 @@ impl Procs {
             if anc.iter().any(|a| live.contains_key(a)) {
                 continue; // a phase child: its root speaks for it
             }
-            if self.runners(&anc) {
-                continue; // the lane runner's own run (477 T461)
-            }
             let status = self.status(pid, &anc, &loops, starter);
             if self.gone(pid) {
                 continue;
@@ -310,22 +307,6 @@ impl Procs {
             });
         }
         out
-    }
-
-    /// THE LANE RUNNER'S RUN IS NOT THE SESSION'S (477 T461): whether a make's ancestry `anc`, read up to its nearest harness, holds
-    /// a lane runner (`l7r-gate lane --work`, the lane's or the correctness tier's). The runner, detached to init, runs `make
-    /// builder-brief` in the coordinator's tree for each run-list task (477 T416); with no harness above it that make read as the
-    /// session's unwatched run and refused the coordinator's Stop at each brief (2026-12-13, pids 3825500, 3441702). A harness
-    /// nearer than the runner - a headless builder the runner started - holds its own runs, judged as before.
-    fn runners(&self, anc: &[u32]) -> bool {
-        anc.iter()
-            .copied()
-            .take_while(|a| !self.harness(*a))
-            .any(|a| {
-                let line = self.read(a, "cmdline");
-                let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
-                crate::guards::builder_pool_hooks::runner::is_runner(&argv)
-            })
     }
 
     fn status(
