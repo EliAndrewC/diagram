@@ -27,7 +27,9 @@
     "specs/483-process-ident-format/tasks.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan.md",
-    "specs/485-task-procedures-by-kind/tasks.md"
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/486-one-writer-one-home/request.md",
+    "specs/486-one-writer-one-home/spec.md"
   ],
   "names": [
     {

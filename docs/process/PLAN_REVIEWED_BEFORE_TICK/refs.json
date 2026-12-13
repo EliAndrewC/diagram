@@ -76,7 +76,9 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
-    "specs/485-task-procedures-by-kind/spec.md"
+    "specs/485-task-procedures-by-kind/spec.md",
+    "specs/486-one-writer-one-home/request.md",
+    "specs/486-one-writer-one-home/spec/01-user-scenarios.md"
   ],
   "names": [
     {

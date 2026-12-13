@@ -103,6 +103,7 @@
     "specs/483-process-ident-format/spec.md",
     "specs/483-process-ident-format/tasks.md",
     "specs/484-docs-dev-cleanup/moved.md",
+    "specs/486-one-writer-one-home/spec.md",
     "tests/hooks/test-coordinator-hooks.sh"
   ],
   "names": [
