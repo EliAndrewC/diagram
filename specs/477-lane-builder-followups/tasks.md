@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T508 [kind: local/tooling] spec-cycle stops for a session ruling on items its own reviewers could rule: on 2026-12-13 486's spec and plan cycles stopped six times (open items, a disputed fact, a figure's re-count, a hook notice) each needing a fresh dispatch of ~2-20 min, the session's every ruling a restatement of the record or 'carry on'; a drafter's open item that spec-fidelity or the plan review can rule goes to that reviewer the same round, and only an item no reviewer can rule (the GM's words silent, a genuine fork) stops the cycle
       research: rendering
+- [ ] T509 [kind: local/tooling] the stall watchdog marks a headless builder's stall on the GM's own tab: session 59455a97 (claude -p BUILDER-BRIEF 485 T17, cwd b1, pid 3362157) finished its report at 13:07Z 2026-12-13 but never exited, held 4h46m by the user-level memwatch 'wait' asyncRewake Stop hook (a 5 s loop up to 86400 s), and from 22:32Z every pass logged 'stalled b1-db ... marked %0 (own)' - %0 is the GM's terminal pane, so his title read 'STALLED 4h38m - b1-db': a session with no pane of its own is never marked on another's pane (its stall logged, and a runner-started builder whose report is written and whose process outlives it is ended and said in the lane's line)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
