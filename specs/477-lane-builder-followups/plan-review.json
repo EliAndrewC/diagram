@@ -4088,7 +4088,7 @@
    "declared": "spec-fidelity"
   },
   "### T450 Approach (checklist part A)": {
-   "sha256": "5d8b31fdb692a4afd65ed531d519ba69b9cfd0a8b98e13042f6c680aee7ad237",
+   "sha256": "b071f1fa051adefc66f064087ea512afc8b86c5cfb2d4c184d459245001a9f23",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -4395,6 +4395,18 @@
   },
   "### T450 repair r505 Approach (checklist part A)": {
    "sha256": "ae56a71d675ec3459d0db4c3e9ea60137d61ade0c0d8a8bb4f45e60dd8f61455",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T469 (a red-ejected task's repair could not hand in: its own ejected change's done ref read as not yet carried)": {
+   "sha256": "db522c0b1c7ee372276429bfdada84658d446d9eee1dc0343be1da9e152c13e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T469 Approach (checklist part A)": {
+   "sha256": "ff4095cb4007615b1cd469fa50324b1fd74d78c091daf48b6bbf3bf4465b8af7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -16516,6 +16528,59 @@
      "summary": "No red-first test is run: no behavior moves, the red is the merge that stopped in three paths; done is make builder-checks on the checks crate clean",
      "class": "within",
      "why": "A merge repair with no behavior change has no behavior to show red; the exit check (checks crate green) enforces the stated goal. Not a narrowing of anything requested."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 Approach (checklist part A)",
+    "### T469 (a red-ejected task's repair could not hand in: its own ejected change's done ref read as not yet carried)",
+    "### T469 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T450-r501-a",
+     "summary": "Repair r501 goes forward: the 9 code files the eject's reverts took off staging are put back, the same as develop's, and the section stays as reviewed",
+     "class": "within",
+     "why": "Restores the reviewed T450 change on staging so staging's next promotion does not carry the revert onto develop. No code is changed and nothing the task line asks for is dropped. The byte-identical check is an integrity check, not an exactness standard on a port."
+    },
+    {
+     "id": "T450-r501-b",
+     "summary": "The applied eject's two spec edits are dropped (the T472 box is on staging already, and the T472 stub is on neither staging nor develop)",
+     "class": "within",
+     "why": "Housekeeping of the record. T472 stays filed (its box is on staging), so the earlier block's 'Filed as T472' still holds."
+    },
+    {
+     "id": "T450-r501-c",
+     "summary": "Main's two unfilled T450 stubs are left until this section reaches main through develop's promotion; no fresh red-first is run because no code changes",
+     "class": "within",
+     "why": "The stubs are on main only because the promotion has not run yet. The ordinary promotion route removes them, and the lane that read main's tree for a develop-route tick is the separate promotion-tick clash (477 T480). This leaves no wrong outcome in T450's code, and the original red-first (item 4) still covers the unchanged code."
+    },
+    {
+     "id": "T469-1",
+     "summary": "The exemption goes in the task crate's Found::unready, which every non-integrate hand-in asks (land's hand_in.rs too), not in hand_in/integrate.rs, which the task line names",
+     "class": "within",
+     "why": "The task line asks that a repair of the ejected commit settle that done ref so the repair can hand in. The plan shows that a red repair is briefed as a fix and never reaches integrate.rs, so the place the task line names cannot carry the requested outcome. Placing the fix where the refusal actually happens implements the request; it does not narrow it."
+    },
+    {
+     "id": "T469-2",
+     "summary": "Any open non-integrate repair's ejected changes count, not only those with why red",
+     "class": "within",
+     "why": "The task line's rule is general: 'a repair of the ejected commit itself settles that done ref'. For pick handouts the plan shows this changes nothing, because they already log builds-on for each ejected change. It adds no behavior beyond the rule asked for."
+    },
+    {
+     "id": "T469-3",
+     "summary": "An integrate repair entry (why main or revert) is left out of the new excuse",
+     "class": "within",
+     "why": "The task line itself records that integrate.rs already skips the done-ref carry for main and revert repairs. Those repairs never reach unready's carry wait, so no case the task asks about is left unfixed."
+    },
+    {
+     "id": "T469-4",
+     "summary": "A repair entry no longer open excuses nothing",
+     "class": "within",
+     "why": "The requested case is the repair's own hand-in, which happens while its entry is open. A done line answering the entry means the hand-in has already happened, and leaving later hand-ins waiting keeps 461 T136 (an ejected done commit still waits for every other hand-in), which the control test checks."
     }
    ]
   }
