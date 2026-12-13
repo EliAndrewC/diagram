@@ -114,3 +114,42 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let gone = vec!["9009:T03".to_owned()];
     assert_eq!(refusal(&asked(&root, &gone), &d, true), None);
 }
+
+/// 485 T19 (483 T59's repair r488, 2026-12-13): a task whose procedure replaces the plan review has a stub for a section, so its
+/// repair is never asked to rewrite it; it owes the procedure's close-out again - a close-out row standing at its hand-in was given
+/// to the ejected change's code (the close-out follows the hand-in), and is refused until dropped.
+#[test]
+fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
+    let dir = TempDir::new("review-again-procedure");
+    let root = dir.join("r");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
+    put(&root, "specs/9001-x/plan.md", PLAN);
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T03 [procedure: conv] convert `AN_IDENT`\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9001 T03: the change"]);
+    let change = git(&root, &["rev-parse", "HEAD"]);
+    let common = root.join(".git");
+    let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{change}\", \"handed_in\": true}}\n");
+    std::fs::write(common.join(l7r_shared::builder_queue::LOG), done).unwrap();
+    let eject =
+        serde_json::json!({"batch": "check-1", "change": change, "repair": "r5", "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    let d = root.join("specs/9001-x");
+    let tasks = vec!["T03".to_owned()];
+    // its section unchanged and no close-out recorded: the repair hands in, the tick holding it for its close-out
+    assert_eq!(refusal(&asked(&root, &tasks), &d, true), None);
+    // the ejected change's close-out row standing: refused, its close-out owed again
+    let row = serde_json::json!({"tasks": {"T03": {"as": "procedure", "verdict": "CLEAR"}}});
+    put(&root, "specs/9001-x/plan-review.json", &row.to_string());
+    let why = refusal(&asked(&root, &tasks), &d, true).expect("the close-out row stands");
+    assert!(why.starts_with("T03 runs a procedure that replaces the plan review: its close-out row in specs/9001-x/plan-review.json"), "{why}");
+    assert!(why.contains("jq 'del(.tasks.T03)'"), "{why}");
+}

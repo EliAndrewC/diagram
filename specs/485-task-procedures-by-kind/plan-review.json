@@ -377,6 +377,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T19 (483 T59's repair r488 refused at its hand-in for its stub section, unchanged from the ejected change's, 2026-12-13)": {
+   "sha256": "d1095cc3edbb3ca66a87a091133a779b3d19860a76c189892fc8351ec47de733",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "a04ad39d5fd84c34b615d0a33cdb4ac0319643ca8ad5ca8e4e954bf1d439ad11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2180,6 +2192,46 @@
      "summary": "Checklist part A: order after T04 and T20, one landing, red-first test then builder-checks green as done, red exit recorded and ruled through arbiter-ask",
      "class": "within",
      "why": "Execution and verification of the requested fix only; the red-first test enforces the behavior the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T19 (483 T59's repair r488 refused at its hand-in for its stub section, unchanged from the ejected change's, 2026-12-13)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-D1",
+     "summary": "Rule (iv) asks a repaired procedure task (replaces: plan review) of its close-out row instead of its stub plan section; it is not left unasked.",
+     "class": "within",
+     "why": "The task line asks exactly this: a procedure task's repair owes the procedure's close-out again, not a plan-section rewrite. D5/D6 make the close-out the procedure task's review, so rule (iv)'s purpose (no verdict given to reverted code passes the repair's) is carried over to the record that stands for that review rather than dropped. Refusing a repair forever for a stub that is never rewritten is a wrong outcome (a tool refusing valid input), so the fix is owed."
+    },
+    {
+     "id": "T19-D2",
+     "summary": "No close-out row recorded at the repair's hand-in: no refusal; the tick's procedure_owed hold carries it until make procedure-close.",
+     "class": "within",
+     "why": "D5 settles that the hand-in asks neither the plan review nor the close-out for such a task, the hold sitting at the tick, the push and the landing's first pass; the plan follows it."
+    },
+    {
+     "id": "T19-D3",
+     "summary": "A close-out row standing at the repair's hand-in is treated as given to the ejected change's code (keyed by task, kept by the revert) and the hand-in is refused, naming the jq that drops it.",
+     "class": "within",
+     "why": "This is rule (iv) applied to the procedure task's review record; it does not wait on a close-out that cannot run yet (D5's reason for no hold at the hand-in), since the remedy is dropping a stale row. The premise that a row present at hand-in belongs to the ejected code rests on D5's order (close-out follows the hand-in), not a measurement; it is a design premise, not a narrowing of what was asked."
+    },
+    {
+     "id": "T19-D4",
+     "summary": "The refusal names a jq over plan-review.json because no make target voids one task's row.",
+     "class": "within",
+     "why": "An implementation means for the remedy; it opens no escape around the close-out (the close-out must still be run again and pass D6's checks)."
+    },
+    {
+     "id": "T19-D5",
+     "summary": "The message says 'a procedure' without its name, to avoid a new reader in the plan crate's public surface.",
+     "class": "within",
+     "why": "Wording of a message; nothing asked of it is narrowed."
     }
    ]
   }
