@@ -4754,6 +4754,53 @@
      "why": "The search makes sure the finding has no other copy. The done test measures exactly the GM's 'not quoted anywhere except the specs' as it applies to this file."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T54 (483 T49's builder, reading `wording.rs`'s `changed_in_what_runs` on 2026-12-12: the tick's wording-only check reads every non-merge commit on HEAD since the task's `make task-start` (`git rev-list --since`), so in a lane batch a started wording-only task is refused for any other task's hand-in committed after its start)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-own-hand-ins",
+     "summary": "The tick's ask (no tree paths) reads the files changed by the task's own hand-in done commits from builder-pool.log (first hand-in and repair alike, matched by feature key and task via HandIn::owned) in place of the rev-list --since window; changed_beyond_wording split out of the old loop and still checks against FREE.",
+     "class": "within",
+     "why": "This is the task line's fix stated directly ('read the task's own hand-in commit (its done line on the pool log) in place of the window'). It fixes a check that refuses correct work (another task's commit refusing a wording-only task), which is a defect. Counting the repair's done commit as the task's own keeps the check reaching all of the task's own work, and the same FREE test still applies, so nothing the task changes goes unchecked."
+    },
+    {
+     "id": "T54-choice-1-no-done-line-falls-back",
+     "summary": "A task with no done line (built and committed in the session's own tree, no hand-in) is still read by the old window.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to read the hand-in commit 'in place of the window', and for this case that cannot be done because no hand-in commit exists. Taken literally the replacement would read nothing and let the task tick unchecked. That defeats the purpose of the wording-only check (385 D137: a task declared wording-only changes only wording). The defect the task line names is confined to lane batches, where every task has a done line, so keeping the window does not leave that defect in place. One case, one class: tasks with no hand-in."
+    },
+    {
+     "id": "T54-choice-2-start-still-asked",
+     "summary": "The tick still requires the task's make task-start first, as before.",
+     "class": "within",
+     "why": "This keeps the existing behavior that the task line does not ask to change, and it narrows nothing the request or task line asked for. 483 T49's hand-in ask depends on it."
+    },
+    {
+     "id": "T54-hand-in-ask-unchanged",
+     "summary": "The hand-in's own ask (changed paths given) is left as it is.",
+     "class": "within",
+     "why": "The defect is only in the tick's window reading (the task line names changed_in_what_runs). Leaving the separate, working hand-in path unchanged is scope discipline, not a narrowing."
+    },
+    {
+     "id": "T54-fixups-excluded",
+     "summary": "lane_log::hand_ins yields hand-in done lines only, so fix-up lines are left out.",
+     "class": "within",
+     "why": "The task line names 'its done line on the pool log', meaning the task's hand-in. A lane fix-up is not the task's hand-in, while the task's own repair is included. This is the task line's own scope."
+    },
+    {
+     "id": "T54-red-first-test",
+     "summary": "Red-first test a_handed_in_task_is_read_by_its_own_done_commits_not_the_window (failed on old code 6/1, passes 7/7 on new) plus make builder-checks over the task crate as the exits.",
+     "class": "within",
+     "why": "The test only enforces the requested fix and fails when the fix is absent, so it is verification of what was asked. Its figures carry a dated one-shot label with the method."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5275,6 +5322,18 @@
   },
   "### T50 Approach (checklist part A)": {
    "sha256": "2055f02ffe64399133f91bad1b78987a660999a6190c7da9f1092ea9d48811ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T54 (483 T49's builder, reading `wording.rs`'s `changed_in_what_runs` on 2026-12-12: the tick's wording-only check reads every non-merge commit on HEAD since the task's `make task-start` (`git rev-list --since`), so in a lane batch a started wording-only task is refused for any other task's hand-in committed after its start)": {
+   "sha256": "0387327ca045e3fd6a2f849b25c465364cb9e7b10586717ca1e910c290b5fa68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "b76c2927202029ea7911153ace88b30527e5ceb1989909a61cece03953f31f50",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

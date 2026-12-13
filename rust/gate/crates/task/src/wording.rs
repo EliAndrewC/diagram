@@ -4,7 +4,8 @@
 //! WHY (the GM 2026-10-19, amendment 10: "I would also like to implement all 3 of your suggestions" - the third, "skip the plan review for
 //! wording-only tasks that decide nothing new"). A task's Decisions block holding `**Wording only.** <what is reworded>` and no
 //! `**D<n> - ` line declares it (the plan gate's `wording_only`); `make tick` refuses it when a commit since its `make task-start` changed
-//! anything but the feature's records or a glossary entry.
+//! anything but the feature's records or a glossary entry - its own hand-ins' commits (the pool log's `done` lines naming it) read in
+//! place of that window where it has any (483 T54).
 //!
 //! A `.py` file changed only outside what runs (its comments, docstrings and claims) passed too, its `semantic_bytes` asked of `codeid.py`
 //! (feature 449 T062), until feature 449 T247 deleted that script with the last `.py` file outside `specs/` (`ask:449-T158-codeid`): every
@@ -74,8 +75,30 @@ fn changed_in_what_runs(root: &Path, since: &str) -> Vec<String> {
         ],
     );
     let revs = text_of(&revs);
+    changed_beyond_wording(root, &l7r_shared::py_text::split(&revs))
+}
+
+/// THE TASK'S OWN HAND-INS (483 T54): the commit of each hand-in `done` line of the pool's log (`builder-pool.log` of `common`)
+/// naming `task` of the feature keyed `key` - its own or its repair's, a several-task line's, another feature's line naming it
+/// `<key>:<task>` - in the log's order; none where no line names it. WHY: the window since its start read every commit on HEAD,
+/// so in a lane batch a started wording-only task was refused for any other task's hand-in committed after its start.
+fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
+    let pool = l7r_shared::lane_log::lines_with(
+        &common.join(l7r_shared::builder_queue::LOG),
+        &["\"done\""],
+    );
+    let me = (key.to_owned(), task.to_owned());
+    l7r_shared::lane_log::hand_ins(&pool)
+        .into_iter()
+        .filter(|h| h.owned().contains(&me))
+        .map(|h| h.commit)
+        .collect()
+}
+
+/// Every file the commits `revs` changed beyond wording (D138), each once, in the order first changed.
+fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S]) -> Vec<String> {
     let mut changes: Vec<(String, Vec<String>)> = Vec::new();
-    for c in l7r_shared::py_text::split(&revs) {
+    for c in revs.iter().map(AsRef::as_ref) {
         let (_, names) = git(
             root,
             &[
@@ -171,10 +194,16 @@ fn asked(
     if changed.is_some() {
         return Ok(String::new());
     }
-    let since = l7r_shared::pyjson::py_str(&since);
-    Ok(changed_in_what_runs(root, &since)
-        .first()
-        .map_or(String::new(), off))
+    // its own hand-ins' commits where the pool's log names any (483 T54), else the commits since its start: a task the session
+    // built in its own tree has no done line
+    let key: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
+    let files = if own.is_empty() {
+        changed_in_what_runs(root, &l7r_shared::pyjson::py_str(&since))
+    } else {
+        changed_beyond_wording(root, &own)
+    };
+    Ok(files.first().map_or(String::new(), off))
 }
 
 #[cfg(test)]

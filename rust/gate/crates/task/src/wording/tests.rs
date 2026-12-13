@@ -157,3 +157,43 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     start(&root, &json!("2029-12-31T00:00:00Z"));
     assert_eq!(ask(Some(SECTION), &words), "");
 }
+
+/// The pool's log at `root` holding a hand-in `done` line naming `detail` with `commit`, beside a brief line and a fix-up's line.
+fn handed(root: &Path, lines: &[(&str, &str)]) {
+    let mut text = String::from(
+        "{\"event\": \"brief\", \"tree\": \"/b\", \"detail\": \"9001 T01\"}\nnot json\n",
+    );
+    for (detail, commit) in lines {
+        let row = json!({"event": "done", "tree": "/b", "detail": detail, "commit": commit, "handed_in": true});
+        text.push_str(&format!("{row}\n"));
+    }
+    let fix_up = json!({"event": "done", "tree": "/b", "detail": "main r1", "commit": "0", "repair_of": "r1"});
+    text.push_str(&format!("{fix_up}\n"));
+    std::fs::write(root.join(".git/builder-pool.log"), text).unwrap();
+}
+
+/// 483 T54: a handed-in task's own done commits are read, never the window since its start - another task's hand-in committed after
+/// it changes nothing of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
+#[test]
+fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
+    let (_dir, root) = started_before("wording-own");
+    let d = root.join("specs/9001-x");
+    let ask = || refusal(&root, &d, "T01", Some(SECTION)).unwrap();
+    commit_at(&root, "specs/9001-x/plan.md", "words\n");
+    let own = git(&root, &["rev-parse", "HEAD"]);
+    commit_at(&root, "scripts/b.rs", "fn other() {}\n");
+    let other = git(&root, &["rev-parse", "HEAD"]);
+    handed(&root, &[("9001 T01", &own), ("9001 T02", &other)]);
+    assert_eq!(ask(), "");
+    // a hand-in of several tasks, and another feature's task named as its own, read as T01's
+    handed(&root, &[("9001 T05,T01", &own), ("9002 T01", &other)]);
+    assert_eq!(ask(), "");
+    handed(&root, &[("9002 T03,9001:T01", &own)]);
+    assert_eq!(ask(), "");
+    // its own hand-in, or its repair's, beyond wording refuses
+    handed(&root, &[("9001 T01", &own), ("9001 T01", &other)]);
+    assert!(ask().contains("but scripts/b.rs changed in what runs"));
+    // no done line names it: the commits since its start, as before
+    handed(&root, &[("9001 T02", &own)]);
+    assert!(ask().contains("but scripts/b.rs changed in what runs"));
+}
