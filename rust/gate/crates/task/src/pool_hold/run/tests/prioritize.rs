@@ -1,0 +1,193 @@
+//! 477 T436, red first: `make prioritize T= F=` (the GM 2026-12-12: "when I ask for something to be prioritized that's not something
+//! our tooling supports, i.e. you need to remember to do something about it?"; T416's prerequisites T419/T420 sat at places 27/28
+//! for about two hours, the list re-set by hand six times). The task goes first with what it waits on pulled ahead of it - its line's
+//! `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002 T01`), its queue entry's `waits=`, a line
+//! that `lands before` it, each one's own waits ahead of that one - and its open follow-ups beside it, a wait with no open box said;
+//! a later re-set keeps it at the head and says one it drops; with no run standing it is the policy's priority, `CLEAR=1` ends it.
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_shared::pool_hold;
+
+use super::super::prioritize::run as put_first;
+use super::super::{run, Words};
+use crate::builder_tree::tests::{common_of, layout_world};
+
+const TASKS: &str = "# Tasks\n\n\
+- [ ] T01 the first\n\
+- [ ] T02 the second\n\
+- [ ] T03 (waits: T01-T02 land) the third\n\
+- [ ] T04 (waits: T07 lands) the goal, after T06, after 9002 T01, once T05 lands\n\
+- [ ] T05 a wait named by once, after T09\n\
+- [ ] T06 a wait that itself comes after T08\n\
+- [ ] T07 a wait by its clause\n\
+- [ ] T08 the wait of a wait\n\
+- [x] T09 done\n\
+- [ ] T10 a task that lands before T04\n\
+- [ ] T11 a fix (9001 T04's follow-up)\n\
+- [ ] T12 a wait by the queue\n\
+- [ ] T13 a follow-up of another feature's task (9002 T04's follow-up), after T01\n";
+
+const QUEUE: &str = "# the queue\nT04 fix crates=- files=- waits=T12,GM\n";
+
+fn words(tasks: &str) -> Words {
+    Words {
+        tasks: tasks.to_owned(),
+        ..Words::default()
+    }
+}
+
+fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply {
+    put_first(root, (t, f, false), "u")
+}
+
+fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+    let (dir, root) = layout_world(tag);
+    put(&root, "specs/9001-x/tasks.md", TASKS);
+    put(&root, "specs/9001-x/queue.txt", QUEUE);
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "# Tasks\n\n- [ ] T01 another feature's wait\n- [ ] T02 a fix elsewhere (9001 T04's follow-up)\n- [ ] T03 lands before 9001 T04, elsewhere\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the waits"]);
+    (dir, root)
+}
+
+#[test]
+fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_beside() {
+    let (_dir, root) = world("prioritize");
+    let common = common_of(&root);
+    assert_eq!(
+        run(
+            &root,
+            &words("9001 T01 9001 T02 9001 T04 9001 T03 9002 T01"),
+            "u"
+        )
+        .code,
+        0
+    );
+    let got = prioritize(&root, "T04", "9001");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let r = pool_hold::run::read(&common).unwrap();
+    let want = [
+        "9001 T07", "9001 T08", "9001 T06", "9002 T01", "9001 T05", "9001 T12", "9001 T10",
+        "9002 T03", "9001 T04", "9001 T11", "9002 T02", "9001 T01", "9001 T02", "9001 T03",
+    ];
+    assert_eq!(r.tasks, want);
+    assert_eq!(r.priority, want[..11]);
+    for line in [
+        "prioritize: 9001 T04 put first on the run list, 10 pulled with it - 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T12, 9001 T10, 9002 T03, 9001 T04, 9001 T11, 9002 T02",
+        "prioritize: 9001 T07 ahead - 9001 T04 waits on it ((waits: T07 lands))",
+        "prioritize: 9001 T08 ahead - 9001 T06 waits on it (after T08)",
+        "prioritize: 9002 T01 ahead - 9001 T04 waits on it (after 9002 T01)",
+        "prioritize: 9001 T05 ahead - 9001 T04 waits on it (once T05 lands)",
+        "prioritize: 9001 T09 named as a wait of 9001 T05 (after T09) - no open box (ticked, or no such task), not pulled",
+        "prioritize: 9001 T12 ahead - 9001 T04 waits on it (its queue entry's waits=T12)",
+        "prioritize: 9001 T10 ahead - 9001 T04 waits on it (its line: lands before T04)",
+        "prioritize: 9002 T03 ahead - 9001 T04 waits on it (9002 T03's line: lands before 9001 T04)",
+        "prioritize: 9001 T11 beside it - a follow-up of 9001 T04",
+        "prioritize: 9002 T02 beside it - a follow-up of 9001 T04",
+    ] {
+        assert!(got.stdout.contains(line), "{line}\n{}", got.stdout);
+    }
+    // a re-set by hand keeps the prioritized names it lists at its head, and says those it drops
+    let set = run(&root, &words("9001 T01 9001 T03 9001 T04 9001 T11"), "v");
+    assert_eq!(set.code, 0, "{}{}", set.stdout, set.stderr);
+    assert_eq!(
+        pool_hold::run::read(&common).unwrap().tasks,
+        ["9001 T04", "9001 T11", "9001 T01", "9001 T03"]
+    );
+    for line in [
+        "pool-run: 9001 T04, 9001 T11 kept at the head - prioritized (make prioritize)",
+        "pool-run: 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T12, 9001 T10, 9002 T03, 9002 T02 prioritized and left off the new list",
+    ] {
+        assert!(set.stdout.contains(line), "{line}\n{}", set.stdout);
+    }
+    // a re-set naming no prioritized name keeps its own order
+    let set = run(&root, &words("9001 T01"), "w");
+    assert!(!set.stdout.contains("kept at the head"), "{}", set.stdout);
+}
+
+#[test]
+fn with_no_run_standing_the_priority_is_the_policy_s_and_a_run_set_later_keeps_it() {
+    let (_dir, root) = world("prioritize-alone");
+    let common = common_of(&root);
+    let clear = put_first(&root, ("", "", true), "u");
+    assert!(
+        clear.stdout.contains("no priority stands with no run list"),
+        "{}",
+        clear.stdout
+    );
+    let got = prioritize(&root, "T06", "9001");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert!(
+        got.stdout.contains("prioritize: 9001 T06 put first in the scheduling policy's order, 1 pulled with it - 9001 T08, 9001 T06; no run list stands, so nothing is passed over"),
+        "{}",
+        got.stdout
+    );
+    // a second goes ahead of the first
+    prioritize(&root, "T02", "9001");
+    assert_eq!(
+        pool_hold::run::standing_priority(&common),
+        ["9001 T02", "9001 T08", "9001 T06"]
+    );
+    // a run list set later takes the names it lists as its prioritized head
+    let set = run(&root, &words("9001 T01 9001 T06 9001 T02"), "v");
+    assert!(
+        set.stdout
+            .contains("pool-run: 9001 T02, 9001 T06 kept at the head - prioritized"),
+        "{}",
+        set.stdout
+    );
+    let r = pool_hold::run::read(&common).unwrap();
+    assert_eq!(r.tasks, ["9001 T02", "9001 T06", "9001 T01"]);
+    assert_eq!(r.priority, ["9001 T02", "9001 T06"]);
+    // CLEAR=1 ends the priority with no run, said
+    let clear = put_first(&root, ("", "", true), "u");
+    assert!(
+        clear
+            .stdout
+            .contains("prioritize: the priority ended (9001 T02, 9001 T08, 9001 T06)"),
+        "{}",
+        clear.stdout
+    );
+    assert!(pool_hold::run::standing_priority(&common).is_empty());
+}
+
+#[test]
+fn a_ticked_unknown_or_unnamed_task_is_refused() {
+    let (_dir, root) = world("prioritize-refused");
+    assert_eq!(run(&root, &words("9001 T01"), "u").code, 0);
+    for (t, f, said) in [
+        ("T09", "9001", "9001 T09 is ticked"),
+        ("T999", "9001", "9001 T999 - no open box"),
+        ("T01", "9999", "9999 T01 - no open box"),
+        ("", "9001", "usage: make prioritize T=<task> F=<feature>"),
+    ] {
+        let got = prioritize(&root, t, f);
+        assert_ne!(got.code, 0, "{t}");
+        assert!(got.stderr.contains(said), "{t}: {}", got.stderr);
+    }
+    // a task already first, waiting on nothing: put first again, nothing pulled
+    let got = prioritize(&root, "T01", "9001");
+    assert!(
+        got.stdout
+            .contains("prioritize: 9001 T01 put first on the run list, 0 pulled with it"),
+        "{}",
+        got.stdout
+    );
+    // a ranged wait pulls every open box in its range, one already ahead said once
+    let got = prioritize(&root, "T03", "9001");
+    assert!(
+        got.stdout
+            .contains("prioritize: 9001 T02 ahead - 9001 T03 waits on it ((waits: T01-T02 land))"),
+        "{}",
+        got.stdout
+    );
+    let common = common_of(&root);
+    assert_eq!(
+        pool_hold::run::read(&common).unwrap().tasks,
+        ["9001 T01", "9001 T02", "9001 T03"]
+    );
+}

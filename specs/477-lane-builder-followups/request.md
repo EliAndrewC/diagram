@@ -38,3 +38,9 @@ Load this file when: you need feature 477's request - the GM's words verbatim, t
   - The GM on what catches a stopped coordinator (2026-12-12)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-12: a priority the tools carry (477 T436)
+
+The GM, asked directly:
+
+> when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?

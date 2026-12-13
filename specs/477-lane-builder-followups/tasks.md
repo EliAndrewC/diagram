@@ -64,6 +64,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T452 [kind: mechanism/tooling] the clone-sync hook's automatic merge of GitHub main into the coordinator's tree (7e997e81f6, 2026-12-13) gave the tree an archive staging did not hold, so every later make file-staged stopped on 477's archive (a merge base whose index.json is not JSON) and the runner's handouts were refused for the clone's unfiled commits; the session moved the tree back onto staging's tip by hand and re-filed two tasks (T448 to T450, T449 to T451) - under the staged tiers the coordinator's tree takes staging (or develop), never main directly; promotion's integrate brings main
       research: rendering
+- [ ] T441 [kind: mechanism/tooling] make prioritize with no run list standing is refused (477 T436, rust/gate/crates/task/src/pool_hold/run/prioritize.rs): the scheduling policy (rust/guard/shared/src/builder_queue/policy.rs) has no order of its own to put a task and its waits first in, so a priority named while the pool hands out by policy still needs the session to set a run list by hand; give the ranking a priority it reads (the task and its waits first, the rest by policy) or have make prioritize set a run list over the policy's own order
+      research: rendering
+- [ ] T442 [kind: local/tooling] make prioritize pulls ahead only waits named in the task's own feature (477 T436, rust/gate/crates/task/src/pool_hold/run/prioritize.rs ahead/follow_ups): a line's 'after 485 T03', a queue's waits=<feature>:T<n> or a follow-up of another feature's task is not read; read the feature-qualified forms and put those tasks ahead too
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

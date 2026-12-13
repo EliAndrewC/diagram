@@ -299,3 +299,34 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     assert!(crate::tool::flock(&held, "-u"));
     drop(held);
 }
+
+// GUARD_EDIT_OK: feature 477 T436 - merge with T419's tests, both kept
+/// 477 T436: with no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's
+/// order behind it, nothing passed over; cleared, the policy's order again.
+#[test]
+fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
+    let (_dir, clone) = world("run-priority", "");
+    let common = clone.join(".git");
+    let before = names(&ranked(&clone, "").work);
+    pool_run::write_priority(&common, &["462 T533".to_owned()], "u").unwrap();
+    let r = ranked(&clone, "");
+    let after = names(&r.work);
+    let at = after.iter().position(|n| n == "462 T533").unwrap();
+    assert!(
+        matches!(r.work[0].work.source, Source::Repair(_)),
+        "{after:?}"
+    );
+    assert_eq!(at, 1, "{after:?}");
+    assert_eq!(
+        r.work[at].why,
+        "place 1 of the priority, make prioritize - first after an owed repair"
+    );
+    // the rest keep the policy's order, nothing passed over
+    let rest: Vec<&String> = after.iter().filter(|n| *n != "462 T533").collect();
+    let was: Vec<&String> = before.iter().filter(|n| *n != "462 T533").collect();
+    assert_eq!(rest, was);
+    assert_eq!(pool_run::standing_priority(&common), ["462 T533"]);
+    pool_run::write_priority(&common, &[], "u").unwrap();
+    assert_eq!(names(&ranked(&clone, "").work), before);
+    assert!(pool_run::standing_priority(&common).is_empty());
+}

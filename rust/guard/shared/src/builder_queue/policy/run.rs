@@ -163,6 +163,17 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     }
 }
 
+// GUARD_EDIT_OK: feature 477 T436 - adding an operation, a feature's open boxes read where mark reads a box, for make prioritize
+/// The feature keyed `key` under `clone` as [`mark`] finds it (a feature only `staging` holds too): its open boxes (id and the rest
+/// of the line) and its `queue.txt`'s text (empty where it has none), read where the ranking reads them; none where no such feature
+/// is.
+#[must_use]
+pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String)> {
+    let d = dir_of(clone, key).or_else(|| staged_dir(clone, key))?;
+    let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
+    Some((super::boxes_by(&read).0, read("queue.txt")))
+}
+
 /// The directory under `clone/specs` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
 /// `staging` holds none.
 fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
@@ -245,6 +256,52 @@ pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked
         .iter()
         .map(|n| format!("passed over: {n} - {RUNNER_TAKES}"));
     (kept, said.collect())
+}
+
+// GUARD_EDIT_OK: feature 477 T436 - adding an operation, the priority with no run standing ranked first after an owed repair
+/// The priority set with no run standing over the clone `clone` (`make prioritize`, [`crate::pool_hold::run::standing_priority`]).
+#[must_use]
+pub fn priority_of(clone: &Path) -> Vec<String> {
+    crate::pool_hold::run::standing_priority(&super::super::common_of(clone))
+}
+
+/// THE PRIORITY WITH NO RUN STANDING (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized that's not something
+/// our tooling supports, i.e. you need to remember to do something about it?"): each of `ranked` holding a name of `first` ranked
+/// after the owed repairs and before all other work, in `first`'s order; every other piece keeps the policy's order behind them.
+/// Nothing is passed over: the pool still hands out by policy once the priority is worked.
+pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
+    if first.is_empty() {
+        return;
+    }
+    for r in ranked.iter_mut() {
+        if matches!(r.work.source, Source::Repair(_)) {
+            continue;
+        }
+        let at = r
+            .work
+            .tasks
+            .iter()
+            .filter_map(|t| {
+                first
+                    .iter()
+                    .position(|f| *f == format!("{} {t}", r.work.key))
+            })
+            .min();
+        let Some(n) = at else {
+            r.key.0 += 1;
+            continue;
+        };
+        r.key.0 = 1;
+        r.key.1 = std::cmp::Reverse(None);
+        r.key.2 = n;
+        r.why = format!(
+            "place {} of the priority, make prioritize - first after an owed repair",
+            n + 1
+        );
+        r.short.clone_from(&r.why);
+    }
+    ranked.sort_by(|a, b| a.key.cmp(&b.key));
+    // GUARD_EDIT_OK: feature 477 T436 - merge with T419's runners, both operations kept
 }
 
 /// THE GM'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the list's

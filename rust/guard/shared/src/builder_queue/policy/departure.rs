@@ -80,6 +80,12 @@ pub fn departs_from<'a>(
     if pick.work.key == key && pick.work.tasks.iter().any(|t| tasks.contains(t)) {
         return None;
     }
+    // GUARD_EDIT_OK: feature 477 T436 - with no run standing, a member ranks under the priority as the pick did
+    let first = if r.run.is_none() {
+        run::priority_of(clone)
+    } else {
+        Vec::new()
+    };
     let member = |t: &String| {
         let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
         let mut one = rank(&r.read.policy, vec![w], &r.held, "");
@@ -87,6 +93,7 @@ pub fn departs_from<'a>(
         if let Some(s) = &r.run {
             run::order(&mut one, &s.run);
         }
+        run::prioritized(&mut one, &first);
         one.pop()
     };
     tasks

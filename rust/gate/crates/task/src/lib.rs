@@ -64,6 +64,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "pool-resume" => pool_hold::resume(cwd),
         // 477 T344: the run list, an allow-list the scheduling policy offers alone, in its order
         "pool-run" => pool_hold::run::cli(cwd),
+        // 477 T436: a task put first on the run list, what it waits on pulled ahead of it
+        "prioritize" => pool_hold::run::prioritize::cli(cwd),
         _ => phase_sources::cli(args, cwd),
     }
 }

@@ -85,6 +85,9 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(n) => n,
         Err(no) => return refused(no),
     };
+    // 477 T436: the names the standing run holds prioritized stay at its head, never re-typed
+    let first = pool_hold::run::standing_priority(&p.common);
+    let names = prioritize::kept_first(names, was.as_ref(), &first, &mut out);
     let knob = |name: &str| tiers::whole(&p.common, name);
     let (depth, cap) = match (knob(tiers::RUN_FOLLOW_DEPTH), knob(tiers::RUN_FOLLOW_CAP)) {
         (Ok(d), Ok(c)) => (d, c),
@@ -298,11 +301,16 @@ fn listed(r: &Run) -> String {
         } else {
             ""
         };
+        let first = if r.priority.contains(t) {
+            ", prioritized"
+        } else {
+            ""
+        };
         let (kind, cap) = r.cap_of(t);
         let kind = kind.unwrap_or("no kind");
         let _ = writeln!(
             out,
-            "pool-run: {}. {t} ({kind}, depth {depth}, cap {cap}{joined})",
+            "pool-run: {}. {t} ({kind}, depth {depth}, cap {cap}{joined}{first})",
             r.tasks.iter().position(|x| x == t).unwrap_or_default() + 1
         );
     }
@@ -328,6 +336,8 @@ pub(crate) fn ended(verb: &str, common: &Path, r: &Run) -> String {
     }
     out
 }
+
+pub mod prioritize;
 
 #[cfg(test)]
 mod tests;

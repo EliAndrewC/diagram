@@ -3502,6 +3502,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T436 (the GM 2026-12-12: \"when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?\")": {
+   "sha256": "0b51895eb6f51e6e1ecf05772dc1b1d29f31c40a5bffd759acf0d87da9cf06c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T436 Approach (checklist part A)": {
+   "sha256": "fd5d5f51b071e7579ab29852196a469c84451ec2c022cdcbbcf7e3fdd14f331b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11598,6 +11610,282 @@
      "summary": "exits and done: the red-first unit test and make builder-checks on the shared crate; in the field no unheld line naming a covered taking",
      "class": "within",
      "why": "Verification that only fails when the requested behavior is absent - enforcement of the task, not new scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T436 (the GM 2026-12-12: \"when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?\")",
+    "### T436 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T436-verb",
+     "summary": "A new verb, make prioritize T= F= (l7r-gate prioritize), puts the task at the head of the standing run list, the rest kept in order with every record of the run (depths, joined follow-ups, counts, kinds); each name pulled is said with why.",
+     "class": "within",
+     "why": "This is the tooling support the GM's question says is missing: a priority he names is carried by a command, not by the session remembering."
+    },
+    {
+     "id": "T436-ahead",
+     "summary": "ahead pulls ahead of the task what it waits on, read from open boxes of its own feature: its (waits: ...) clause, after T<n>, once T<n> lands, its queue entry's waits= tasks, and an open line saying it lands before it, recursively (visit, each name once).",
+     "class": "within",
+     "why": "Serves the purpose for same-feature waits. Note: the task line also names 'its Blocks:', which no reading here carries by that name; the task line is the session's build, not the GM's words, and the bundle shows no Blocks: form, so this is not ruled a narrowing. The cross-feature limit on these readings is ruled separately (T436-T442)."
+    },
+    {
+     "id": "T436-follow-ups",
+     "summary": "follow_ups: an open line naming itself '<task>'s follow-up' (its feature or none named) is placed right behind the task (T419/T420 at places 2 and 3), not ahead of it.",
+     "class": "within",
+     "why": "The task line calls T419/T420 prerequisites 'owed before switching on', not before building, so places 1 to 3 at the head of the list is a difference that works. They are briefed with the parent, not at 27/28, which was the measured failure. Their form, '(477 T416's follow-up)', is measured in the Approach, item 4."
+    },
+    {
+     "id": "T436-carried",
+     "summary": "Prioritized names are recorded on the run (Run::priority, serde-defaulted). A follow-up filed under FOLLOW=1 by a prioritized task joins beside it and is prioritized in turn, while an unprioritized parent still joins its follow-ups at the end (477 T344). make pool-run bare marks prioritized names.",
+     "class": "within",
+     "why": "The task line says follow-ups join 'beside the parent, not at the end', and the GM's purpose is that the priority persists without the session's memory. Keeping T344's end-join for unprioritized parents leaves alone behavior the GM set and did not ask to change."
+    },
+    {
+     "id": "T436-reset",
+     "summary": "A re-set (make pool-run TASKS=) keeps the prioritized names it lists at its head in their order (kept_first); run::set keeps priority for the names listed again.",
+     "class": "within",
+     "why": "A re-set that lists a prioritized name cannot sink it, which is what the task line asks of re-sets. A re-set is an explicit replacement of the list, so dropping a name it omits follows a newer instruction rather than losing a priority unattended. Aside, not a ruling: if a prioritized name is dropped because a re-set omits it, the plan does not say that this is reported on a line. Saying so would close the last place a priority could vanish silently."
+    },
+    {
+     "id": "T436-T441",
+     "summary": "With no run standing, make prioritize is refused and names make pool-run TASKS=\"<task>\". A priority over the policy-ordered scheduler is left as T441 ('the ranking's own order is the scheduling policy's, a mechanism of its own').",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked whether a priority he names is something the tooling does not support, so the session has to remember it. He did not limit the question to times when a run stands. With no run, this plan leaves exactly that defect: the priority is not carried, and the session must remember it. The reason given is that the policy needs 'a mechanism of its own', which is a cost argument. It is not impossible: the plan already adds a priority record (Run::priority), and the scheduler could consult a run-less one ahead of its policy order. Nothing in the GM's words implies the carve-out. The refusal's named remedy also changes what the GM asked for. Under 477 T344, make pool-run TASKS=\"<task>\" schedules only that task and its follow-ups, which turns 'prioritize X' into 'only X'. Filing the case as T441 does not stop it being a known defect left. Fix: build the no-run case in T436 (the scheduler briefs prioritized names ahead of its policy order), or have the session put this narrowing to the GM in the request's words rather than leave it to a plan."
+    },
+    {
+     "id": "T436-T442",
+     "summary": "Waits named across features (after 485 T03, a queue entry's waits=<feature>:T<n>) are not pulled ahead and are left as T442 ('no measured case yet, and the readers name only same-feature ids'). Only the names pulled are said.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan itself gives the outcome: such a wait 'stays at its place behind the priority'. A prioritized task whose wait or queue waits= sits deep in the list is the measured failure, prerequisites at places 27/28 while the GM's priority stalls, repeated for one form of wait. The forms are real: the plan reads queue waits= and names the cross-feature form, and this feature's own lines carry cross-feature 'after' (SC-001's after 470 T59). Nothing reports an unpulled wait, so the session is back to noticing and remembering it, which is the defect the GM asked about. 'No measured case yet' and 'the existing readers name only same-feature ids' are reasons about cost and present code; neither shows the rule cannot apply here or defeats its purpose. Fix: pull cross-feature waits ahead (the feature id is in the wait's own text). The minimum that keeps the defect from being silent is for make prioritize to name every wait it did not pull, so it is not left to memory."
+    },
+    {
+     "id": "T436-refusals",
+     "summary": "A ticked task, or a name with no box that the run does not list, is refused. No new setting or knob, so no PROCESS: citation.",
+     "class": "within",
+     "why": "These refuse input that is actually invalid, and adding no knob is no narrowing."
+    },
+    {
+     "id": "T436-order-exits",
+     "summary": "Built after 477 T424 on staging; green on the red-first tests and make builder-checks for the two crates; done when one make prioritize sets a priority in the field with no hand re-set.",
+     "class": "within",
+     "why": "Sequencing and exits, with no effect on what is delivered. The figures carry one-shot labels: 6 compile errors and 2 tests observed 2026-12-12 by make rust-test ONLY=; places 27/28, about 2 h and six re-sets from the task line, 2026-12-12."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T436 (the GM 2026-12-12: \"when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?\")",
+    "### T436 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T436-T441",
+     "summary": "With no run standing, make prioritize writes the block to pool-priority.json and the scheduling policy (ranked.rs, departure.rs) ranks it first; was refused and deferred as T441.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item is now built, not deferred: (b) sets the priority with no run list and the policy reads it. No narrowing left on this point except the follow-up gap ruled separately (T436-b-follow-ups)."
+    },
+    {
+     "id": "T436-T442",
+     "summary": "Waits named across features (after 470 T59, once <feature> T<n> lands, (waits: ...)) pulled ahead; was deferred as T442.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item is built for the waits the task's own line names. The remaining cross-feature form, an incoming 'lands before', is ruled separately (T436-lands-before)."
+    },
+    {
+     "id": "T436-owed-repair",
+     "summary": "In both modes the prioritized block ranks after the owed repairs (461 T82), before all else.",
+     "class": "narrowing",
+     "why": "Literal 'first' would defeat the request's purpose: request.md records that an owed main repair blocks every develop-based handout ('every develop-based handout is blocked by main repair r430 in any case'), so a priority ranked ahead of the repair could not be handed out any sooner. The repair is first because nothing moves without it; the priority still leads all other work.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T436-queue-waits",
+     "summary": "A queue entry's waits= is read as same-feature ids only.",
+     "class": "within",
+     "why": "Rests on the plan's statement that builder_queue::parse refuses any word but a same-feature id, so the queue cannot hold a cross-feature wait and none is left unread. The bundle forbids reading the repository; the builder's red-first tests are where a contrary grammar would show. If the grammar does accept <feature>:T<n>, this becomes the T442 narrowing again."
+    },
+    {
+     "id": "T436-blocks-line",
+     "summary": "The task line's 'its Blocks:' is not read: it is the brief's printed list of what the task blocks, not what it waits on, stored nowhere a tool reads.",
+     "class": "within",
+     "why": "Corrects the session's own task line, not the GM's words. A list of what the task BLOCKS pulled ahead would put dependants before it, the reverse of the request. What it waits on is read from its line and its queue entry, so no wait is left to memory by this."
+    },
+    {
+     "id": "T436-lands-before",
+     "summary": "Only an open line of the task's OWN feature saying it 'lands before' the task is pulled ahead; a line in another feature saying it lands before <feature> T<n> is not read.",
+     "class": "narrowing",
+     "why": "This is the part of T442 left behind, unlabeled. Round 1 ruled leaving cross-feature waits to memory NOT LEGITIMATE. The other wait forms now reach other features and the follow-up search already reads other features (those the run list, the priority or the block holds), but a cross-feature 'lands before' wait is never seen. The plan's own 'none is left to memory' does not hold for it. It is neither physically impossible nor implied by the GM's words. Fix: read 'lands before <feature> T<n>' lines in at least the features the follow-up search reads, and say each one pulled.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T436-b-follow-ups",
+     "summary": "With no run standing (b), a follow-up filed later by a prioritized task's builder is not added to the priority. Joining beside and being prioritized in turn is specified only under (a), WITH A RUN LIST STANDING.",
+     "class": "narrowing",
+     "why": "Unlabeled. The measured defect was exactly this: follow-ups owed before T416 is switched on (T419/T420) were left at places 27/28 until the session remembered to move them. Under (b) such a follow-up takes the policy's own rank, behind the priority, and the session must remember to make prioritize it again. That is the 'you need to remember to do something about it' the GM asked about. The plan's own goal (part A item 1, 'later filings ... keep it there') and the task line ('its own follow-ups as they are filed') say the same. Fix: in (b), a follow-up filed by a prioritized task's builder is written into the standing priority beside its parent, with a red-first test in the table.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T436-follow-up-reach",
+     "summary": "Follow-ups are found by '<task>'s follow-up' lines in the task's feature, or in a feature the run list, the priority or the block holds.",
+     "class": "within",
+     "why": "This is the search for follow-ups that already exist when make prioritize runs. A builder's later filing joins directly through FOLLOW=1 (run::joined), not through this scan. The scope covers every feature in play, including the measured case (477 T419/T420)."
+    },
+    {
+     "id": "T436-follow-ups-behind",
+     "summary": "Follow-ups are placed right behind the task, not ahead of it.",
+     "class": "within",
+     "why": "The task line says 'beside the parent'. They are owed before switch-on, not before build."
+    },
+    {
+     "id": "T436-reset-drops-said",
+     "summary": "A re-set (make pool-run TASKS=) keeps the prioritized names it lists at its head; each prioritized name it leaves off is dropped and said.",
+     "class": "within",
+     "why": "A TASKS= re-set is itself an explicit order naming what runs, and a priority-only exit exists (CLEAR=1). Joined follow-ups are kept by T424 in any case. Every drop is printed, so none happens silently or depends on memory, and nothing has to be re-typed to keep the order, which is what the measured six hand re-sets were for."
+    },
+    {
+     "id": "T436-newer-ahead",
+     "summary": "A new priority with no run standing goes ahead of an earlier one still open; a ticked one is dropped.",
+     "class": "within",
+     "why": "The latest priority the GM names leads, and finished work leaves the list."
+    },
+    {
+     "id": "T436-clear",
+     "summary": "make prioritize CLEAR=1 ends a standing priority.",
+     "class": "within",
+     "why": "Needed for the priority to be a carried property that can also be ended."
+    },
+    {
+     "id": "T436-refusals",
+     "summary": "A ticked task, or a name with no box that no run lists, is refused; a wait with no open box is said on its own line, not pulled.",
+     "class": "within",
+     "why": "Nothing to schedule for a finished or unknown task, and the said line keeps it from being forgotten."
+    },
+    {
+     "id": "T436-verb",
+     "summary": "A new verb, make prioritize T= F=; the run's Run::priority (serde-defaulted); make pool-run bare marks prioritized names; no new setting.",
+     "class": "within",
+     "why": "This is the tool support the GM asked whether existed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T436 (the GM 2026-12-12: \"when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?\")",
+    "### T436 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T436-verb",
+     "summary": "A new verb make prioritize T= F= puts the task first, its waits pulled ahead and its open follow-ups beside it, carried by the tools with or without a run list.",
+     "class": "within",
+     "why": "This is the GM's question answered directly: the priority is kept by the tooling, not in the session's memory."
+    },
+    {
+     "id": "T436-waits-read",
+     "summary": "What it waits on is read from its line's (waits: ...), 'after T<n>' and 'once T<n> lands', each in its own feature or another feature written '<feature> T<n>', plus its queue entry's waits=, pulled ahead transitively and each name visited once.",
+     "class": "within",
+     "why": "Pulling prerequisites ahead is what a carried priority needs. The forward waits are read across features, which absorbs round 1's T442 finding."
+    },
+    {
+     "id": "T436-queue-waits-form",
+     "summary": "A queue entry's waits= is read as same-feature ids only, because builder_queue::parse refuses any other word. Round 1's waits=<feature>:T<n> is called no form.",
+     "class": "within",
+     "why": "This drops no wait. The queue grammar holds no cross-feature form, and a cross-feature wait is written on the line ('after 470 T59'), which is read."
+    },
+    {
+     "id": "T436-lands-before",
+     "summary": "An open line saying it 'lands before' the task is pulled ahead if it is in the task's own feature, naming it bare or by number, or in any feature the run list, the priority or the block holds, naming it '<feature> T<n>'. Each one pulled is said.",
+     "class": "within",
+     "why": "Round 2 asked for this: lines in other features are now read. The scope of features read is the work in play, the same scope the follow-ups use, which round 2 did not block. Under (b) nothing is passed over, so a line outside that scope still runs in the policy's order, and no wrong outcome can be named from the text."
+    },
+    {
+     "id": "T436-unpulled-said",
+     "summary": "A named wait with no open box (ticked, or no such task) is said on its own line and not pulled.",
+     "class": "within",
+     "why": "The block says this is so that none is left to memory, which is the request's purpose."
+    },
+    {
+     "id": "T436-follow-ups-behind",
+     "summary": "Its open follow-ups (lines naming themselves '<task>'s follow-up', in its feature or a feature in play) are placed right behind it, at places 2 and 3 in the measured case. They are not put ahead of it, because they are owed before switch-on, not before build.",
+     "class": "within",
+     "why": "This fixes the measured defect: T419 and T420 move from places 27 and 28 to 2 and 3. Putting them behind rather than ahead follows from what they are owed before, and it delays nothing the GM asked for."
+    },
+    {
+     "id": "T436-blocks-line",
+     "summary": "The task line's 'its Blocks:' is read as the brief's Blocks: line, which lists what the task blocks. It is stored nowhere a tool reads, so what the task waits on is read from its line and its queue entry instead.",
+     "class": "within",
+     "why": "This corrects the session's misnaming in the task line. It narrows nothing the GM asked: all of the task's waits are still read."
+    },
+    {
+     "id": "T436-a-head",
+     "summary": "(a) With a run list standing, the block goes to its head. The rest keep their order and every run record (depths, joined follow-ups, counts, kinds) is kept. The names are recorded as Run::priority.",
+     "class": "within",
+     "why": "The priority is carried and nothing has to be re-typed."
+    },
+    {
+     "id": "T436-a-follow-up-beside",
+     "summary": "(a) A follow-up filed under FOLLOW=1 by a prioritized task's builder joins beside it and is prioritized in turn. A parent that is not prioritized still joins its follow-ups at the end (477 T344).",
+     "class": "within",
+     "why": "This is the task line's FOLLOW join beside the parent. FOLLOW=1 is the GM's own toggle from 477 T344, and leaving non-prioritized parents unchanged preserves what he set there."
+    },
+    {
+     "id": "T436-reset",
+     "summary": "A re-set (make pool-run TASKS=) keeps the prioritized names it lists at its head, in order, and says each one it leaves off as dropped. A bare make pool-run marks each prioritized name.",
+     "class": "within",
+     "why": "The order is kept without re-typing the list, and nothing is dropped without being said."
+    },
+    {
+     "id": "T436-b-no-run",
+     "summary": "(b) With no run standing, the block is written as the pool's priority file, ahead of any earlier open priority (a ticked one is dropped). The policy (ranked.rs, departure.rs) ranks prioritized work first, every other piece behind in the policy's order, nothing passed over.",
+     "class": "within",
+     "why": "This absorbs round 1's T441 finding: a priority can be set with no run list standing, and it does not turn into 'run only X'."
+    },
+    {
+     "id": "T436-owed-repair",
+     "summary": "In both modes, the prioritized block ranks after the owed repairs (461 T82) and before everything else.",
+     "class": "narrowing",
+     "why": "An owed main repair blocks all develop-based work, so ranking a priority above it would only stall. This is unchanged from round 2, which ruled it LEGITIMATE.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T436-b-follow-ups",
+     "summary": "(b) A follow-up filed by a prioritized task's builder joins the no-run priority beside it and is prioritized in turn, with no FOLLOW=1 needed, wherever neither a pause, a filing hold nor a run list holds the filing.",
+     "class": "within",
+     "why": "This fixes round 2's NOT LEGITIMATE finding. The excluded paths are the run list's own path (a) and holds the whole pool is under, and no follow-up left outside the priority unsaid can be named from the text."
+    },
+    {
+     "id": "T436-later-run",
+     "summary": "A run list set later takes the prioritized names it lists as its prioritized head. make prioritize CLEAR=1 ends the priority.",
+     "class": "within",
+     "why": "The priority is carried from (b) into (a), and it can be ended."
+    },
+    {
+     "id": "T436-refusals",
+     "summary": "A ticked task, or a name with no box that no run lists, is refused.",
+     "class": "within",
+     "why": "A prioritized task must be work that exists and is open."
+    },
+    {
+     "id": "T436-tests",
+     "summary": "The red-first tests are in the shared crate (first, beside, the policy's priority, (b)'s beside) and in the task crate's prioritize tests, which cover cross-feature lands-before.",
+     "class": "within",
+     "why": "These tests only enforce the requested behavior."
+    },
+    {
+     "id": "T436-approach",
+     "summary": "Checklist part A: goal, constraints (T344, T424, the set-down hook's readings, the owed repair), order after T424, budget of one landing. Found and left: all three defects are fixed here.",
+     "class": "within",
+     "why": "Nothing in it is left unfixed, and the constraints it names come from features the GM approved."
     }
    ]
   }

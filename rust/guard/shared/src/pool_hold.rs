@@ -454,9 +454,23 @@ pub fn hold_filed_by(
                 write_run(common, Some(&r))?;
             }
             match follow {
-                run::Follow::Joined { parent, depth } => {
+                run::Follow::Joined {
+                    parent,
+                    depth,
+                    beside: false,
+                } => {
                     return Ok(Some(format!(
                         "pool-run: {name} joins the end of the run list, a follow-up of {parent} (depth left {depth}) - make pool-run lists it\n"
+                    )));
+                }
+                // GUARD_EDIT_OK: feature 477 T436 - a prioritized parent's follow-up joins beside it, said so
+                run::Follow::Joined {
+                    parent,
+                    depth,
+                    beside: true,
+                } => {
+                    return Ok(Some(format!(
+                        "pool-run: {name} joins the run list beside {parent}, prioritized (make prioritize), a follow-up of it (depth left {depth}) - make pool-run lists it\n"
                     )));
                 }
                 run::Follow::Capped(line) => {
@@ -500,7 +514,10 @@ pub fn hold_filed_by(
             ),
         )
     } else {
-        return Ok(None);
+        // GUARD_EDIT_OK: feature 477 T436 - with no run standing, a prioritized task's follow-up joins the priority beside it
+        return Ok(run::beside(common, name, parents, utc)?.map(|parent| {
+            format!("prioritize: {name} joins the priority beside {parent}, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair\n")
+        }));
     };
     set(common, &[name.to_owned()], &why, utc)?;
     Ok(Some(format!(

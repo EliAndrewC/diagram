@@ -65,6 +65,10 @@ pub struct Run {
     /// Each follow-up joined, by name: the kind it is counted under - its parent's, empty for a parent with no kind (477 T360).
     #[serde(default)]
     pub counted: BTreeMap<String, String>,
+    /// The names prioritized (`make prioritize`, 477 T436), in the list's order: each put at the head with what it waits on, its
+    /// follow-ups joining beside it ([`joined`]), and a re-set keeping those it lists at its head (the gate's `make pool-run`).
+    #[serde(default)]
+    pub priority: Vec<String>,
 }
 
 impl Run {
@@ -129,13 +133,14 @@ pub(super) fn of(v: &Value) -> Option<Run> {
         lifted: super::pause_of(&r["lifted"]),
         kind: words_by(r, "kind"),
         counted: words_by(r, "counted"),
+        priority: words("priority"),
     })
 }
 
 /// The run as the hold's file stores it.
 pub(super) fn value(r: &Run) -> Value {
     json!({"tasks": r.tasks, "reason": r.reason, "utc": r.utc, "follow": r.follow, "depth": r.depth, "joined": r.joined,
-        "cap": r.cap, "kind": r.kind, "counted": r.counted,
+        "cap": r.cap, "kind": r.kind, "counted": r.counted, "priority": r.priority,
         "lifted": r.lifted.as_ref().map(super::pause_value)})
 }
 
@@ -222,8 +227,164 @@ pub fn set(
             .into_iter()
             .filter(|(n, _)| listed(&n))
             .collect(),
+        // GUARD_EDIT_OK: feature 477 T436 - a re-set keeps the prioritized names it lists prioritized, a first set the priority
+        // set with no run standing
+        priority: if read(common).is_some() {
+            was.priority
+        } else {
+            standing_priority(common)
+        }
+        .iter()
+        .filter(listed)
+        .cloned()
+        .collect(),
     };
     super::write_run(common, Some(&r))
+}
+
+// GUARD_EDIT_OK: feature 477 T436 - adding an operation, a block put at the run list's head and carried as its priority
+/// THE PRIORITY (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized that's not something our tooling
+/// supports, i.e. you need to remember to do something about it?"): `block` - a task with what it waits on ahead of it and its
+/// follow-ups behind, as the gate's `make prioritize` reads them, each with its depth - moved to the head of `r` in its order, the
+/// rest of the list kept in theirs; a name new to the list takes its depth and its kind from `kinds`, a listed one keeps its own;
+/// the block's names prioritized, ahead of any prioritized before.
+pub fn first(r: &mut Run, block: &[(String, u64)], kinds: &BTreeMap<String, String>) {
+    let ahead: Vec<String> = block.iter().map(|(n, _)| n.clone()).collect();
+    for (n, d) in block {
+        if r.place(n).is_none() {
+            r.depth.insert(n.clone(), *d);
+            if let Some(k) = kinds.get(n) {
+                r.kind.insert(n.clone(), k.clone());
+            }
+        }
+    }
+    let rest: Vec<String> = r
+        .tasks
+        .iter()
+        .filter(|t| !ahead.contains(t))
+        .cloned()
+        .collect();
+    r.tasks = ahead.iter().cloned().chain(rest).collect();
+    let was = std::mem::take(&mut r.priority);
+    r.priority = r
+        .tasks
+        .iter()
+        .filter(|t| ahead.contains(t) || was.contains(t))
+        .cloned()
+        .collect();
+}
+
+/// The file a priority set with no run list standing is kept in, in the git common directory beside the hold's (477 T436): the
+/// scheduling policy ranks its names first after an owed repair (`builder_queue::policy::run::prioritized`).
+pub const PRIORITY_FILE: &str = "pool-priority.json";
+
+/// The names prioritized with no run list standing (`make prioritize`), the first first; none where none is, or the file does not
+/// parse.
+#[must_use]
+pub fn standing_priority(common: &Path) -> Vec<String> {
+    priority_file(common).0
+}
+
+/// The priority file's names and the follow-ups that joined it ([`beside`]), each in order; none where it is absent or does not
+/// parse.
+fn priority_file(common: &Path) -> (Vec<String>, Vec<String>) {
+    let text = std::fs::read_to_string(common.join(PRIORITY_FILE)).unwrap_or_default();
+    let v = serde_json::from_str::<Value>(&text).unwrap_or(Value::Null);
+    let words = |k: &str| -> Vec<String> {
+        v[k].as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|t| t.as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    (words("tasks"), words("joined"))
+}
+
+/// The priority with no run standing written as `names`, at `utc`, the follow-ups that joined it kept where `names` holds them;
+/// none given removes it.
+///
+/// # Errors
+/// The file's path and the write's error, where it cannot be written or removed.
+pub fn write_priority(common: &Path, names: &[String], utc: &str) -> Result<(), String> {
+    let joined: Vec<String> = priority_file(common)
+        .1
+        .into_iter()
+        .filter(|j| names.contains(j))
+        .collect();
+    write_file(common, names, &joined, utc)
+}
+
+/// The priority file written whole, through a scratch file and a rename; removed where `names` is empty.
+fn write_file(common: &Path, names: &[String], joined: &[String], utc: &str) -> Result<(), String> {
+    let p = common.join(PRIORITY_FILE);
+    let done = if names.is_empty() {
+        match std::fs::remove_file(&p) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        }
+    } else {
+        let scratch = common.join(format!("{PRIORITY_FILE}.{}.tmp", std::process::id()));
+        std::fs::write(
+            &scratch,
+            json!({"tasks": names, "joined": joined, "utc": utc}).to_string() + "\n",
+        )
+        .and_then(|()| std::fs::rename(&scratch, &p))
+    };
+    done.map_err(|e| format!("{}: {e}", p.display()))
+}
+
+// GUARD_EDIT_OK: feature 477 T436 - adding an operation, a prioritized task's follow-up joins the priority beside it with no run
+/// A FOLLOW-UP OF A PRIORITIZED TASK WITH NO RUN STANDING (477 T436): `name`, filed by the builder of `parents` (the tasks its tree
+/// holds), joins the priority set with no run beside the first parent it holds - after that parent's follow-ups already beside it -
+/// so it is prioritized in turn and its own follow-ups join beside it; the parent, none where no parent is prioritized (nothing
+/// written). The run list's own case is [`joined`].
+///
+/// # Errors
+/// The file's path and the write's error, where it cannot be written.
+pub fn beside(
+    common: &Path,
+    name: &str,
+    parents: &[String],
+    utc: &str,
+) -> Result<Option<String>, String> {
+    let (mut names, mut joined) = priority_file(common);
+    let Some((mut at, parent)) = names
+        .iter()
+        .enumerate()
+        .find(|(_, n)| parents.contains(n))
+        .map(|(i, n)| (i + 1, n.clone()))
+    else {
+        return Ok(None);
+    };
+    if names.iter().any(|n| n == name) {
+        return Ok(Some(parent));
+    }
+    while names.get(at).is_some_and(|n| joined.contains(n)) {
+        at += 1;
+    }
+    names.insert(at, name.to_owned());
+    joined.push(name.to_owned());
+    write_file(common, &names, &joined, utc)?;
+    Ok(Some(parent))
+}
+
+/// [`first`] on the run standing under `common`, written back: the run as it now stands, none where no run stands (nothing written).
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn prioritize(
+    common: &Path,
+    block: &[(String, u64)],
+    kinds: &BTreeMap<String, String>,
+) -> Result<Option<Run>, String> {
+    let Some(mut r) = read(common) else {
+        return Ok(None);
+    };
+    first(&mut r, block, kinds);
+    super::write_run(common, Some(&r))?;
+    Ok(Some(r))
 }
 
 /// The pause `z` recorded as the one the standing run lifted, put back when `make pool-run CLEAR=1` ends it; nothing where no run
@@ -268,7 +429,12 @@ pub fn clear(common: &Path) -> Result<Option<Run>, String> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Follow {
     /// It joined the list, a follow-up of the parent named, its own depth left.
-    Joined { parent: String, depth: u64 },
+    Joined {
+        parent: String,
+        depth: u64,
+        /// Beside its prioritized parent, not at the list's end (477 T436).
+        beside: bool,
+    },
     /// It would have joined, but the cap is reached: held as any filing is, the run going on; its line.
     Capped(String),
     /// It is no follow-up the run takes: held as any filing is.
@@ -308,7 +474,25 @@ pub(super) fn joined(r: &mut Run, name: &str, parents: &[String], kind: Option<&
             "{name}, a follow-up of {parent}, is past {whose} - held as it is filed, the run goes on with its list"
         ));
     }
-    r.tasks.push(name.to_owned());
+    // GUARD_EDIT_OK: feature 477 T436 - a prioritized parent's follow-up joins beside it, after its follow-ups already there, prioritized
+    let beside = r.priority.contains(&parent);
+    if beside {
+        let mut at = r.place(&parent).map_or(r.tasks.len(), |p| p + 1);
+        while r
+            .tasks
+            .get(at)
+            .is_some_and(|t| r.joined.contains(t) && r.priority.contains(t))
+        {
+            at += 1;
+        }
+        r.tasks.insert(at, name.to_owned());
+        r.priority.push(name.to_owned());
+        let order = r.tasks.clone();
+        r.priority
+            .sort_by_key(|t| order.iter().position(|o| o == t));
+    } else {
+        r.tasks.push(name.to_owned());
+    }
     r.joined.push(name.to_owned());
     r.counted.insert(name.to_owned(), under.to_owned());
     if let Some(k) = kind.filter(|k| !k.is_empty()) {
@@ -318,6 +502,7 @@ pub(super) fn joined(r: &mut Run, name: &str, parents: &[String], kind: Option<&
     Follow::Joined {
         parent,
         depth: left - 1,
+        beside,
     }
 }
 

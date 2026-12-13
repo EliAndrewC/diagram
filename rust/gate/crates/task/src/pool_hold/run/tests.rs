@@ -356,4 +356,5 @@ fn a_pause_that_cannot_be_put_back_is_said_with_its_command() {
     assert!(pool_hold::run::read(&common).is_none());
 }
 
+mod prioritize;
 mod reset;

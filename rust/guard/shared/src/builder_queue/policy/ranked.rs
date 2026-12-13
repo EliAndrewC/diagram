@@ -102,6 +102,9 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
     let mut work = rank(&read.policy, work, &held, prefer);
     if let Some(s) = &run {
         run::order(&mut work, &s.run);
+    } else {
+        // GUARD_EDIT_OK: feature 477 T436 - with no run standing, a priority set by make prioritize ranks first after an owed repair
+        run::prioritized(&mut work, &run::priority_of(clone));
     }
     Ranking {
         run,
