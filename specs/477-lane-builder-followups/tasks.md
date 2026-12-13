@@ -77,6 +77,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T502 [kind: local/tooling] a fix required before work can move on is never put to the GM (the GM, 2026-12-13: 'If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!'): escalation-check KEPT 477#3, the round arbiter's process-fault remedy weighed against the GM's earlier instruction, and landing stayed frozen ~2 h waiting on him - escalation-check's rubric cuts any item whose only choice is whether to carry out a required fix (an arbiter's process-fault or continue ruling, a red the lane needs fixed), and the session carries the fix out as the ruling says; .claude/agents/escalation-check.md and docs/process (the ESCALATION ident) state it, with the GM's words
       research: rendering
+- [ ] T507 [kind: local/tooling] an answered GM question still holds every task it names: make gm-reviewed records the GM's words and a reviewed date on a question row but leaves its status kept, and set_down_hooks/builders.rs asks_the_gm holds a task named by any question row owed or kept - so 477 T500 (the last fix landing waits on), T456, T458, T470, T490, T492 and T498, named in 477's answered rows 5-6, are passed over by builder-next ('a ruling, a parked stage or a wait holds it') though the GM answered 2026-12-13: a question row the GM has reviewed (its reviewed field) holds nothing; red-first on 477's gm-review.jsonl rows of 2026-12-13
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
