@@ -1075,6 +1075,11 @@ decide:         ## [project] the spec-fidelity dispatch that rules on one task's
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make decide: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan decide "$(F)" "$(T)"
 
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+procedure-close: ## [project] record a procedure task's close-out as the plan review's verdict is (485 T04, plan D6): its process-format verdict, quiz summary and claims triage checked, its row written into plan-review.json; no escape   F=485 T=T12 FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>
+	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(QUIZ)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT=, QUIZ= and TRIAGE= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(if $(filter unsampled,$(QUIZ)),unsampled,$(abspath $(QUIZ)))" "$(abspath $(TRIAGE))"
+
 # THE SHARED DIFFERENTIAL RUNNER (feature 449 T161; the GM 2026-11-16 and 2026-11-11): every port's comparison runs here, not through a
 # hand-written driver loop. The default reruns only the sides whose key moved; VERIFY=1 reruns every new side and writes the report a
 # plan's case count cites (`make decide` refuses an uncited one); ALL=1 takes a REASON, which the runner itself refuses short and records
