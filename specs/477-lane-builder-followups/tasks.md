@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T462 [kind: mechanism/tooling] the archive resolver (rust/guard/shared/src/speckit/archive/merge.rs, resolve) and the fast track's tree merge (rust/gate/crates/land/src/land/fast_track/spec_files/archive_index.rs, feature) run merge::merged only where archive/index.json itself is conflicted: where git merges the index clean and only INDEX.md or a part conflicts, both take the merged index as all three sides, so a task archived on both sides (465 T05) is never folded and its box stands twice - read base, ours and theirs from the merge base, HEAD and MERGE_HEAD (the fast track: the merge's own three commits) there too, with a test whose index merges clean (found by 477 T428's plan review, 2026-12-13; not yet reproduced)
       research: rendering
+- [ ] T464 [kind: mechanism/tooling] a task filed while a run list stands is held 'for the GM's go (filed under make pool-run)' unless it is a listed task's follow-up, so the session's own filings sat unworked overnight (15 on 2026-12-13: 477 T435, T440, T447, T453, T455-T457, T459, T461, T462, 483 T58, 485 T05, T06, among them T453, the runner's retry) against the GM's rule that filed fixes are worked at once - a tooling or bug filing by the session joins the run list (at its end, or by make prioritize), and a hold is said in the filing's own output
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

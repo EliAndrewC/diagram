@@ -32,6 +32,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T58 [kind: mechanism/tooling] the decision quiz's writer blindness is held by its instructions alone (483 T41): the pilot's history writer (agent af5088cbd3df99932, 2026-12-12T05Z) ran 'cat docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md' in Bash, against its order, and the scenario writer (a8ae85fac1fd40288, 14:06Z) had that CLAUDE.md attached as nested_memory by a Bash read of refs.json; make decision-quiz takes a writer's questions in with no look at what it read - have the intake (rust/gate/crates/checks/src/checks/decision_quiz/intake.rs, a WRITER= agent id or the newest decision-quiz-writer transcript) refuse a set whose writer's transcript shows a tool input naming docs/process/<IDENT>/ or a nested_memory attachment of its CLAUDE.md (found by 483 T57)
       research: rendering
+- [ ] T59 [kind: docs/tooling] [procedure: process-decision-conversion] convert GATE_PREFLIGHT_FIRST (docs/process/GATE_PREFLIGHT_FIRST/, 3 citing files) to the new layout under the process-decision-conversion procedure - the GM's single-decision trial (2026-12-12; 483 T53 measures it against 483 T33's 50.5 min)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
