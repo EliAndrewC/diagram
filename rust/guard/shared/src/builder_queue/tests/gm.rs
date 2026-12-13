@@ -98,6 +98,13 @@ fn a_gm_wait_by_id_holds_while_that_row_is_an_open_question() {
         &format!("{ASKED}{}", rows.replace("kept", "answered")),
     );
     assert_eq!(board_of(&clone).states[0], State::Ready);
+    // 477 T507: reviewed by the GM (`make gm-reviewed`: a date, its status left kept): released
+    let reviewed = rows.replace("\"kept\",", "\"kept\", \"reviewed\": \"2026-12-13\",");
+    put(
+        &clone.join("specs/468-y/gm-review.jsonl"),
+        &format!("{ASKED}{reviewed}"),
+    );
+    assert_eq!(board_of(&clone).states[0], State::Ready);
 }
 
 #[test]

@@ -61,8 +61,17 @@ fn rows(clone: &Path, key: &str) -> Vec<Value> {
         .collect()
 }
 
-fn open(r: &Value) -> bool {
-    r["kind"] == "question" && matches!(r["status"].as_str(), Some("owed" | "kept"))
+/// AN OPEN GM QUESTION, the one reading both holds use (this module's GM waits and `set_down_hooks/builders.rs`' `asks_the_gm`): a
+/// `question` row `owed` or `kept` the GM has not reviewed. WHY (477 T507): `make gm-reviewed` records his words and a `reviewed`
+/// date but leaves the row's status `kept`, so on 2026-12-13 his answers in 477's rows 5-6 still held T500, T456, T458, T470,
+/// T490, T492 and T498 from `make builder-next`; `make gm-review` counts a row as waiting on him only while it has no `reviewed`
+/// (`gm_review.rs`), and so does this.
+// GUARD_EDIT_OK: feature 477 T507 - a reviewed question holds nothing
+#[must_use]
+pub fn open(r: &Value) -> bool {
+    r["kind"] == "question"
+        && matches!(r["status"].as_str(), Some("owed" | "kept"))
+        && r["reviewed"].as_str().is_none_or(str::is_empty)
 }
 
 /// Whether `text` names `id` as a whole word (`T3`, not `T30`).
