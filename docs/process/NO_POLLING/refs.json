@@ -24,6 +24,7 @@
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",
     "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
+    "rust/gate/crates/task/src/task_add/tests/procedure.rs",
     "rust/guard/shared/src/wait_for.rs",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
@@ -43,6 +44,7 @@
     "specs/483-process-ident-format/archive/tasks-done/020-T39-T39.md",
     "specs/483-process-ident-format/archive/tasks-done/022-T40-T40.md",
     "specs/483-process-ident-format/plan-review.json",
+    "specs/485-task-procedures-by-kind/archive/plan-done/009-T17-T17.md",
     "specs/485-task-procedures-by-kind/spec.md"
   ],
   "names": [

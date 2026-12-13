@@ -201,14 +201,14 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
     let plan =
         "# Plan\n\n### T05 Approach (checklist part A)\n\n1. x\n\n### T06 repair r1 (a red)\n\nx\n";
-    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &|_| false);
+    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty);
     assert_eq!(refusal, "");
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T05 the bath\n- [ ] T06 the wells\n",
     )
     .unwrap();
-    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &|_| false);
+    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty);
     let owed = refusal.contains("no `### Txx Approach (checklist part A)` block");
     assert!(owed, "{refusal}");
 }
