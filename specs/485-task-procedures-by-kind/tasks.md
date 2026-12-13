@@ -39,3 +39,9 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T09 [kind: local/tooling] rust/guard/src/guards/escalation_hooks/owed/wait_tests.rs:91 a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already failed once under 485 T02's builder-checks dependents run (left 1, right 0: the ref did not hold within the 1 s L7R_WAIT_FOR_CEILING_S) and passed alone (6 of 6) - a timing flake under load; raise the test's ceiling or drive the condition without wall-clock sleep (observed 2026-12-12, method: /diagram/.git/l7r-events/rust-failed/1797109990-rust-guard-3773829.txt and a rerun)
       research: rendering
+- [ ] T11 [kind: local/tooling] the knob conversion-quiz-every (plan D7) built in l7r_shared::tiers::KNOBS with its PROCESS: citation, make procedure-close reading it: QUIZ=unsampled allowed where the knob is past 1 and one of the last <knob - 1> conversions recorded under the kind was quizzed; 485 T04 refuses unsampled always (the knob's value 1, the trial's), rust/gate/crates/plan/src/plan/procedure/close.rs
+      research: rendering
+- [ ] T12 [kind: local/tooling] past review-tier builder the tier's batched review (make tier-review DO=bundle, rust/gate/crates/reviews tier_review) leaves out every task whose procedure replaces the plan review, and tier_review_owed_for (the push) holds an unrecorded one (plan D5); 485 T04 built it at review-tier builder alone, the setting since 477 T290 (docs/settings/switches.json)
+      research: rendering
+- [ ] T13 [kind: local/tooling] make procedure-close's FORMAT= passes only a 0-finding verdict on the ident's newest bundle or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run (process-format.md's new_ground_fixed), cannot be recorded: take the third run's verdict with its findings classed fixed (rust/gate/crates/plan/src/plan/procedure/close.rs format_refusal)
+      research: rendering

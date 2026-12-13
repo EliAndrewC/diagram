@@ -149,16 +149,17 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/03-t05.md`
 - `plan/04-t06-to-t10.md`
 - `plan/05-t07-to-t08.md`
+- `plan/06-t09-to-t12.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T09 (<why: the finding or measurement that files it>)
+### T13 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T09 Approach (checklist part A)
+### T13 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

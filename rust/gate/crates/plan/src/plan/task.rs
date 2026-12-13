@@ -93,6 +93,13 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     let Some(dir) = resolve(feature, root) else {
         return String::new();
     };
+    // a task whose procedure replaces the plan review is decided by its close-out record alone (485 T04, plan D5): no section, no
+    // verdict and no deferral of a section asked
+    if super::procedure::replaces_review(&dir, task) {
+        let name = dir.file_name().unwrap_or_default().to_string_lossy();
+        return super::procedure::held(&dir, task)
+            .map_or_else(String::new, |why| format!("{name} {task}: {why}"));
+    }
     let plan = dir.join("plan.md");
     let text = read(&plan);
     let Some(section) = task_sections(&text).remove(task) else {
@@ -464,13 +471,15 @@ pub(super) fn push_held(
         let text = String::from_utf8_lossy(plan.as_deref().unwrap_or_default());
         let number = feature.trim_start_matches("specs/");
         let number = number.split('-').next().unwrap_or_default();
-        let scope = push_scope(
+        let mut scope = push_scope(
             &tasks,
             &text,
             &done,
             then.as_ref().map(|(t, p)| (t.as_str(), p.as_str())),
             number,
         );
+        // a task whose procedure replaces the plan review is pushed on its close-out record (485 T04, plan D5)
+        scope.procedures = super::procedure::replacing(root, &tasks, number);
         if let Some((rule, reason, blocks)) = judge_held(
             plan.as_deref(),
             review.as_deref(),
