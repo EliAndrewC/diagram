@@ -24,8 +24,9 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
+use super::last_words::kept_read; // GUARD_EDIT_OK: 477 T370 - the session transcript read by the kept fold
 use super::{
-    builders, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits,
+    builders, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits, Lands,
 };
 use crate::state::field;
 
@@ -104,56 +105,107 @@ fn age(file: &Path, now: SystemTime) -> Option<Duration> {
 /// holds the tasks not yet started (T183), and T184's builder - started 2026-11-23T19:22:55Z under 451's hold, after a page
 /// session's set-down at 11:06:29 - is the one T193 was built to name. A log that cannot be read starts nothing: it fails toward
 /// silence, as the idle check's other readers do.
-fn in_progress(root: &Path, number: &str, ids: &[String]) -> bool {
-    let git = crate::guards::event_log_hooks::common_git_dir(root);
-    let starts = rows(&git.join("task-starts.jsonl")).unwrap_or_default();
-    let downs = rows(&git.join("set-downs.jsonl")).unwrap_or_default();
-    let marks = crate::speckit::marks::all(&git);
-    let mut lands = HashMap::new();
+///
+/// READ ONCE A CALL (477 T370): `reads` holds the logs, the marks and each feature number's features as [`stalled`]'s first builder
+/// read them, so its later builders read nothing again; a feature's tasks are read only where its directory opens with `number`.
+/// WHY: `make builder-status` took 17.5 s at load 35 (2026-12-12), 8.0 s of it 33 builders each reading all 401 features' tasks and
+/// 477's 56 MB event log afresh.
+pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut Reads) -> bool {
+    let Reads {
+        logs,
+        features,
+        lands,
+    } = reads;
+    let (starts, downs, marks) = logs.get_or_insert_with(|| {
+        let git = crate::guards::event_log_hooks::common_git_dir(root);
+        (
+            rows(&git.join("task-starts.jsonl")).unwrap_or_default(),
+            rows(&git.join("set-downs.jsonl")).unwrap_or_default(),
+            crate::speckit::marks::all(&git),
+        )
+    });
+    features
+        .entry(number.to_owned())
+        .or_insert_with(|| numbered(root, number))
+        .iter()
+        .any(
+            |Feature {
+                 name: feature,
+                 boxes,
+                 landed,
+                 named,
+             }| {
+                let mine =
+                    |r: &&Value, id: &str| field(r, "feature") == feature && field(r, "task") == id;
+                boxes
+                    .iter()
+                    .filter(|(id, _)| ids.contains(id))
+                    .any(|(id, title)| {
+                        let start = starts
+                            .iter()
+                            .filter(|r| mine(r, id))
+                            .map(|r| field(r, "utc"))
+                            .max();
+                        let marked = marks.iter().any(|m| {
+                            field(m, "feature") == feature
+                                && crate::speckit::marks::tasks_of(m).contains(id)
+                        });
+                        let since_landing = start
+                            .and_then(instant)
+                            .is_some_and(|at| landed.get(id).is_none_or(|l| at > *l));
+                        let set_down = start.is_some_and(|s| {
+                            downs
+                                .iter()
+                                .any(|r| field(r, "feature") == feature && field(r, "utc") >= s)
+                        });
+                        (since_landing || marked)
+                            && !set_down
+                            && !named.contains(id)
+                            && !waits(root, feature, boxes, (id, title), lands).unwrap_or(true)
+                    })
+            },
+        )
+}
+
+/// What [`in_progress`] reads, kept for one [`stalled`] call (477 T370): the task starts, the set-downs and the marks; each feature
+/// number's features; and the landings the waits read ([`waits`]' own map, shared by every builder).
+#[derive(Default)]
+pub(super) struct Reads {
+    logs: Option<(Vec<Value>, Vec<Value>, Vec<Value>)>,
+    pub(super) features: HashMap<String, Vec<Feature>>,
+    lands: Lands,
+}
+
+/// One feature of a number, as [`in_progress`] reads it: its directory name, open boxes, landings and the tasks a ruling holds.
+pub(super) struct Feature {
+    name: String,
+    boxes: Vec<(String, String)>,
+    landed: HashMap<String, i64>,
+    named: Vec<String>,
+}
+
+/// The features whose directory opens with `number-` in the clone at `root`, a tasks file of their own read (a rolled-over one's
+/// parts too); no other feature's tasks are read.
+fn numbered(root: &Path, number: &str) -> Vec<Feature> {
+    let prefix = format!("{number}-");
     crate::speckit::feature_dirs(&root.join("specs"))
         .iter()
         .filter_map(|d| {
-            let feature = d.file_name()?.to_string_lossy().into_owned();
+            let name = d.file_name()?.to_string_lossy().into_owned();
+            if !name.starts_with(&prefix) {
+                return None;
+            }
             // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
             std::fs::read_to_string(d.join("tasks.md")).ok()?;
             let text = crate::speckit::tasks::open_text(d).ok()?;
-            feature
-                .starts_with(&format!("{number}-"))
-                .then_some((feature, text))
+            Some(Feature {
+                boxes: open_boxes(&text),
+                landed: landings(root, &name).unwrap_or_default(),
+                named: holds::named(root, &name),
+                name,
+            })
         })
-        .any(|(feature, text)| {
-            let boxes = open_boxes(&text);
-            let landed = landings(root, &feature).unwrap_or_default();
-            let named = holds::named(root, &feature);
-            let mine =
-                |r: &&Value, id: &str| field(r, "feature") == feature && field(r, "task") == id;
-            boxes
-                .iter()
-                .filter(|(id, _)| ids.contains(id))
-                .any(|(id, title)| {
-                    let start = starts
-                        .iter()
-                        .filter(|r| mine(r, id))
-                        .map(|r| field(r, "utc"))
-                        .max();
-                    let marked = marks.iter().any(|m| {
-                        field(m, "feature") == feature
-                            && crate::speckit::marks::tasks_of(m).contains(id)
-                    });
-                    let since_landing = start
-                        .and_then(instant)
-                        .is_some_and(|at| landed.get(id).is_none_or(|l| at > *l));
-                    let set_down = start.is_some_and(|s| {
-                        downs
-                            .iter()
-                            .any(|r| field(r, "feature") == feature && field(r, "utc") >= s)
-                    });
-                    (since_landing || marked)
-                        && !set_down
-                        && !named.contains(id)
-                        && !waits(root, &feature, &boxes, (id, title), &mut lands).unwrap_or(true)
-                })
-        })
+        .collect()
 }
 
 /// The builders the session's transcript reads as running, of a task still open in the clone at `root`, that have no live work by
@@ -166,16 +218,20 @@ pub(super) fn stalled(
     live: &HashSet<String>,
     bound: Duration,
 ) -> Found {
-    let Ok(session) = read_in_order(transcript, "") else {
+    // the session's reading kept by its transcript's growth (477 T373's fold; 477 T370: read whole here, the coordinator's 820 MB
+    // transcript cost 5.9 s a call at load 35, 2026-12-12)
+    let Ok((mut running, _)) = kept_read(transcript, |read| {
+        read.ids.keys().cloned().collect::<Vec<String>>()
+    }) else {
         return Found::default();
     };
     let dir = subagents(transcript);
     let now = SystemTime::now();
     let own = |id: &str| dir.join(format!("agent-{id}.jsonl"));
-    let mut running: Vec<&String> = session.ids.keys().collect();
     running.sort_unstable();
     let mut found = Found::default();
-    for id in running {
+    let mut reads = Reads::default();
+    for id in &running {
         let file = own(id);
         let Some(silent) = age(&file, now) else {
             continue;
@@ -186,6 +242,10 @@ pub(super) fn stalled(
         let Some((number, tasks)) = builders::builder_brief(&dir, id) else {
             continue;
         };
+        // the open-task test before the builder's own transcript is read (477 T370: 37 of them read for 33 builders none in progress)
+        if !in_progress(root, &number, &tasks, &mut reads) {
+            continue;
+        }
         let Ok(work) = read_in_order(&file, id) else {
             continue;
         };
@@ -193,9 +253,6 @@ pub(super) fn stalled(
             .ids
             .keys()
             .any(|w| live.contains(w) || age(&own(w), now).is_some_and(|a| a <= bound));
-        if !in_progress(root, &number, &tasks) {
-            continue;
-        }
         if busy {
             found.watched = true;
             found.working.push(format!(

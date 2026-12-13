@@ -84,7 +84,8 @@ fn a_rerun_takes_the_reader_and_grader_alone_and_is_owed_by_any_file_of_the_deci
 
     answers_for(&out, "reader");
     let said = step(&at(&root, "SOME_RULE", &out, second, None)).unwrap();
-    assert!(said.contains("dispatch the grader on"), "{said}");
+    let typed = said.contains("dispatch the grader, a `decision-quiz-grader` agent, on");
+    assert!(typed, "{said}");
     let grader = std::fs::read_to_string(out.join("grader/bundle.md")).unwrap();
     assert!(grader.contains("reader: <grade>") && !grader.contains("no-history"));
     assert!(!out.join("grader/answers/no-history.md").exists());

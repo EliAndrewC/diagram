@@ -15,11 +15,12 @@ use super::sections::{
     task_sections, typo_only, wording_only, PART_B,
 };
 
+mod scope;
+use scope::cited_scope;
+pub(super) use scope::{push_scope, scope_of, Scope};
+
 pub(super) const RECORD: &str = "plan-review.json";
 pub(super) const REMOVED: &str = "(removed) ";
-/// A ticked box of tasks.md or tasks-done.md and its id.
-static TICKED: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::sections::re(r"(?m)^\s*- \[[xX]\] (T\d+[a-z]?)\b"));
 const HOW: &str = "dispatch `spec-fidelity` in its PLAN REVIEW mode with request.md, spec.md and plan.md, then record its JSON: make plan-verdict F=<feature> FILE=<json> AS=spec-fidelity";
 
 pub(super) fn text_of<'v>(value: &'v Value, key: &str) -> Option<&'v str> {
@@ -343,140 +344,6 @@ pub(super) fn judge(
     judge_in(plan, review_text, history, done, None)
 }
 
-/// What a judgment answers for: the tasks in its scope, and those of them closed by `make task-withdraw` ([`scope_of`]).
-pub(super) struct Scope {
-    tasks: BTreeSet<String>,
-    withdrawn: BTreeSet<String>,
-    /// the blocks outside every task's section it answers for: None every one (`make plan-delta`'s, a push with no base read), else
-    /// these keys alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`]); a
-    /// push's, those and the blocks it changes or removes (477 T317, [`push_scope`])
-    outside: Option<BTreeSet<String>>,
-}
-
-/// The tasks a tick of `asked` answers for (feature 451 T84): `asked` and every task ticked before it - a `[x]` box of `tasks`, the
-/// feature's tasks.md and tasks-done.md joined. A box ticked by `make task-withdraw` (`Withdrawn YYYY-MM-DD:`, 451 T359) is among
-/// them and named apart: nothing was decided in its section, so its removed stub - where a review had recorded it - holds no tick
-/// and no push ([`in_scope`]), while a block that names it and has no other owner is answered for as any ticked task's is, and so
-/// is a removed block of its own that was NOT the unfilled stub (a box written by hand in that form, its filled section deleted).
-pub(super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
-    let ticked = |l: &str| TICKED.captures(l).ok().flatten().map(|c| c[1].to_owned());
-    let boxes = tasks.lines().filter_map(|l| ticked(l).map(|t| (t, l)));
-    let (mut all, mut withdrawn) = (BTreeSet::new(), BTreeSet::new());
-    for (task, line) in boxes {
-        // ...and a box ticked built inside another task's section (451 T307 part 2): its own section was never decided either
-        if l7r_shared::speckit::withdrawn_box(line)
-            || super::inside::built_inside_box(line).is_some()
-        {
-            withdrawn.insert(task.clone());
-        }
-        all.insert(task);
-    }
-    all.extend(asked.iter().map(|t| (*t).to_owned()));
-    Scope {
-        tasks: all,
-        withdrawn,
-        outside: None,
-    }
-}
-
-/// The scope of a tick of `asked` (477 T311): `asked`'s own sections, and what they cite ([`super::show::cited`], `number` the
-/// feature's) - a TICKED task's section (a decision already landed, which the tick relies on) and a block outside every task's section
-/// that holds a cited feature-level decision (`D<n>`, as `make plan-section` finds one). An open task it names is a filing or a task
-/// to land later: its own tick asks its section. The rest of the plan - the preamble and summary, the ticked tasks it does not cite,
-/// another builder's section - is no tick's to ask; [`tick_held`] names it, unasked. WHY: under review-tier builder each builder's
-/// review clears its own section alone, so in a busy feature every other block stays owed: check-2132 refused 477 T308's tick on
-/// `preamble, ## Summary, ## Task sections` (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
-fn cited_scope(
-    tasks: &str,
-    asked: &[&str],
-    text: &str,
-    sections: &BTreeMap<String, String>,
-    number: &str,
-) -> Scope {
-    let wide = scope_of(tasks, asked);
-    let skip: Vec<String> = asked.iter().map(|t| (*t).to_owned()).collect();
-    let named: Vec<String> = asked
-        .iter()
-        .filter_map(|t| sections.get(*t))
-        .flat_map(|s| super::show::cited(s, number, &skip))
-        .collect();
-    let mut own: BTreeSet<String> = skip.into_iter().collect();
-    own.extend(
-        named
-            .iter()
-            .filter(|id| id.starts_with('T') && wide.tasks.contains(*id))
-            .cloned(),
-    );
-    let decisions: Vec<&String> = named.iter().filter(|id| id.starts_with('D')).collect();
-    let outside = blocks(text)
-        .into_iter()
-        .filter(|(_, body, _)| {
-            decisions
-                .iter()
-                .any(|d| super::show::decision_in(body, d).is_some())
-        })
-        .map(|(k, ..)| k)
-        .collect();
-    Scope {
-        tasks: own,
-        withdrawn: wide.withdrawn,
-        outside: Some(outside),
-    }
-}
-
-/// The scope of a push (477 T317), `tasks` and `plan` at the reference, `was` the tasks and the plan at the range's base (None: no
-/// base read, 451 T84's whole scope, [`scope_of`]): what the push LANDS - each task it ticks, its section and what it cites
-/// ([`cited_scope`]) - and what it CHANGES that a ticked task or no task owns - a ticked task's section, a block outside every task's
-/// section, either one it removes. A block the push leaves as it was is no push's to ask: the tick named it (477 T311) and `make
-/// plan-delta` bundles it. An open task's section stays its own tick's (451 T84). WHY: as 477 T311's, under review-tier builder each
-/// builder's review clears its own section alone, so 451 T84's scope held every push of a busy feature on blocks no landing task
-/// touched (477's plan.md 33 KB).
-pub(super) fn push_scope(
-    tasks: &str,
-    plan: &str,
-    done: &str,
-    was: Option<(&str, &str)>,
-    number: &str,
-) -> Scope {
-    let Some((tasks_then, plan_then)) = was else {
-        return scope_of(tasks, &[]);
-    };
-    let ticked = |t: &str| scope_of(t, &[]).tasks;
-    let before = ticked(tasks_then);
-    let landed: Vec<String> = ticked(tasks).difference(&before).cloned().collect();
-    let landed: Vec<&str> = landed.iter().map(String::as_str).collect();
-    let sections = task_sections(plan);
-    // a landed section its tick archived (the promotion's tick) is read from plan-done.md for what it cites
-    let mut read = task_sections(done);
-    read.extend(sections.clone());
-    let mut scope = cited_scope(tasks, &landed, plan, &read, number);
-    let then = task_sections(plan_then);
-    let wide = scope_of(tasks, &[]);
-    scope.tasks.extend(
-        sections
-            .iter()
-            .filter(|(t, s)| wide.tasks.contains(*t) && then.get(*t) != Some(*s))
-            .map(|(t, _)| t.clone()),
-    );
-    let digests = |text: &str| -> BTreeMap<String, String> {
-        blocks(text)
-            .into_iter()
-            .map(|(k, b, _)| (k, block_digest(&b)))
-            .collect()
-    };
-    let (now, earlier) = (digests(plan), digests(plan_then));
-    let changed = now
-        .iter()
-        .filter(|(k, d)| earlier.get(*k) != Some(*d))
-        .map(|(k, _)| k.clone())
-        .chain(earlier.keys().filter(|k| !now.contains_key(*k)).cloned());
-    scope
-        .outside
-        .get_or_insert_with(BTreeSet::new)
-        .extend(changed);
-    scope
-}
-
 /// [`owed`] for a tick of `asked` alone (feature 451 T84): the blocks outside every task's section, and the sections of `asked` and of
 /// the tasks ticked before it ([`scope_of`]).
 pub(super) fn owed_for(spec_dir: &Path, asked: &[&str]) -> Option<(&'static str, String)> {
@@ -532,11 +399,15 @@ pub(super) fn tick_held(
     };
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    let scope = cited_scope(&tasks, asked, text, sections, number);
+    let procedures =
+        super::procedure::replacing(super::procedure::root_of(spec_dir), &tasks, number);
+    let mut scope = cited_scope(&tasks, asked, text, sections, number);
+    scope.procedures.clone_from(&procedures);
     let held = finish(base, Some(&history), Some(&scope));
     let rest = if unasked && held.is_none() {
-        finish(base, Some(&history), Some(&scope_of(&tasks, asked)))
-            .map_or_else(Vec::new, |(.., keys)| keys)
+        let mut wide = scope_of(&tasks, asked);
+        wide.procedures = procedures;
+        finish(base, Some(&history), Some(&wide)).map_or_else(Vec::new, |(.., keys)| keys)
     } else {
         Vec::new()
     };
@@ -639,6 +510,22 @@ fn in_scope(
         .collect()
 }
 
+/// Whether block `key` is one of the own blocks of a task of `tasks` (485 T04): inside its own section (its heading opens with the
+/// id), or a removed block whose heading opened with it.
+fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>) -> bool {
+    if let Some(gone) = key.strip_prefix(REMOVED) {
+        return leading_tasks(&heading_text(gone))
+            .iter()
+            .any(|t| tasks.contains_key(*t));
+    }
+    layout.offsets.get(key).is_some_and(|at| {
+        layout
+            .spans
+            .iter()
+            .any(|(t, own, span)| *own && inside(&[*span], *at) && tasks.contains_key(t))
+    })
+}
+
 /// The blocks `make plan-delta` owes a review (FR-043): the whole plan's owed and BLOCKED keys, but an unwritten section's, read through
 /// [`in_scope`] with every task in scope - so a `(removed)` block a task's CLEAR verdict answers for is owed there exactly as a tick
 /// owes it. WHY (451 T487, 2026-11-27): the two readers asked different questions of one record - plan-delta owed `(removed) ### T475
@@ -670,7 +557,9 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
             .tasks
             .extend(leading_tasks(&title).into_iter().map(str::to_owned));
     }
-    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it
+    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it;
+    // nor does a task whose procedure replaces the plan review (485 T04, plan D5): its close-out record stands for it
+    every.procedures = super::procedure::replacing_in(spec_dir);
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
         if !keys.contains(&key) {
@@ -799,6 +688,27 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
     // an unwritten section is owed by no judgment but its own task's (451 T462): judged per scope, so after the shared base (451 T464)
     let kept = scope.map_or_else(BTreeSet::new, |s| s.tasks.clone());
     let (owed_keys, blocked) = owed_in(base, history, scope, &kept);
+    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is judged on its close-out record alone ([`owed_in`] owes
+    // none of its own blocks): a scoped task, unwithdrawn, with no close-out row is held for it
+    if let Some(scope) = scope {
+        let open: Vec<(&String, &String)> = scope
+            .procedures
+            .tasks
+            .iter()
+            .filter(|(t, _)| scope.tasks.contains(*t) && !scope.withdrawn.contains(*t))
+            .filter(|(t, _)| !super::procedure::closed(review, t))
+            .collect();
+        if let Some((task, name)) = open.first() {
+            let number = scope.procedures.number.as_str();
+            let mut reason = super::procedure::owed_reason(number, task, name);
+            if open.len() > 1 {
+                let rest: Vec<&str> = open[1..].iter().map(|(t, _)| t.as_str()).collect();
+                reason.push_str(&format!("; and so do {}", rest.join(", ")));
+            }
+            let keys = open.iter().map(|(t, _)| (*t).clone()).collect();
+            return Some(("procedure-close-owed", reason, keys));
+        }
+    }
     if !owed_keys.is_empty() {
         return Some((
             "plan-review-stale",
@@ -857,6 +767,13 @@ fn owed_in(
             let layout = layout.get_or_init(|| Layout::of(review, text, sections));
             keys.0 = in_scope(keys.0, review, layout, scope, history);
             keys.1 = in_scope(keys.1, review, layout, scope, history);
+            // a task whose procedure replaces the plan review owes none of its own blocks (485 T04, plan D5): a CLEAR verdict on them
+            // stands for nothing, its close-out record for the review
+            if !scope.procedures.tasks.is_empty() {
+                let theirs = |k: &String| !procedure_block(k, layout, &scope.procedures.tasks);
+                keys.0.retain(theirs);
+                keys.1.retain(theirs);
+            }
         }
     }
     keys

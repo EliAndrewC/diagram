@@ -8,6 +8,10 @@
 //! reserves the tier's peak while it is not running, so the restart lands where a new tree would). Only at the `staged` base, where a
 //! hand-in would start it (`on_hand_in_check_tier`).
 //!
+//! A RUNNER STOPPED ON ITS STEP'S ERROR (477 T433: its `stop` line's why `error: ...`, [`errored`]) is restarted the same way past
+//! [`ERROR_WAIT_S`]: on 2026-12-12 four such stops (check-2432, check-2434, check-2435, check-2436) waited each for a hand-in, a
+//! filing or the session's `make lane-start`, the promotion to `develop` standing still meanwhile.
+//!
 //! IT SAYS SO: a `restart` line of the tier's on the lane's log (`"tier": "check"`, so the lane's wake never reads it as its own
 //! runner's) naming the killed pid, the new one, the reading and the line - `outcome` `restarted`, or `held` (memory past the line;
 //! written once a kill, the start waited for) or `failed` (the start's words; written once a kill, tried again each [`GRACE_S`]).
@@ -27,6 +31,16 @@ pub const EVENT: &str = "restart";
 /// its `stop` line only once the lock is let go, waiting up to its own wait and then [`super::super::KILL_WAIT_S`] (10 s) past a
 /// KILL (`end_now`), so a kill read sooner could be a stop the stopper has not yet written. A failed start is tried again after it.
 pub const GRACE_S: f64 = 30.0;
+
+/// GUESS (477 T433): the seconds a runner stopped on its step's error waits before it is restarted - longer than a kill's grace, so
+/// an error every step meets (a tree that cannot be brought, a ref missing) costs one start each wait, not one a poll. A restart
+/// never runs the same red snapshot again (`snapshot::step`'s `ran_red`): it waits for `staging` to move, as the stopped one would
+/// have. Unmeasured: 2026-12-12's four error stops were restarted by hand or a filing 24 s to 6.8 min after each.
+/// PROCESS: GUESS
+pub const ERROR_WAIT_S: f64 = 120.0;
+
+/// How [`super::work`]'s `stop` line opens its `why` where a step failed.
+const ERROR: &str = "error: ";
 
 /// What one look reads and calls, handed in so a test drives it with a reading and a start of its own.
 pub struct Ask<'a> {
@@ -65,13 +79,30 @@ pub fn killed(common: &Path) -> Option<u64> {
         .and_then(|l| l["pid"].as_u64())
 }
 
+/// The pid of the tier's runner that ended on its step's error (477 T433) and the error: its last line on the lane's log (this
+/// module's own left out) a `stop` whose `why` is `error: ...`, as [`super::work`] writes it; none otherwise.
+#[must_use]
+pub fn errored(common: &Path) -> Option<(u64, String)> {
+    let own = snapshot::lines(common);
+    let last = own.iter().rev().find(|l| l["event"] != EVENT)?;
+    let why = last["why"].as_str().filter(|w| w.starts_with(ERROR))?;
+    (last["event"] == "stop")
+        .then(|| last["pid"].as_u64())
+        .flatten()
+        .map(|p| (p, why.to_owned()))
+}
+
 /// One look (the module's doc): the line written, where one was.
 pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
     let common = ask.common;
-    let pid = (ask.staged && !super::super::held_at(&super::lock_path(common)))
-        .then(|| killed(common))
+    let dead = (ask.staged && !super::super::held_at(&super::lock_path(common)))
+        .then(|| {
+            killed(common)
+                .map(|p| (p, None))
+                .or_else(|| errored(common).map(|(p, e)| (p, Some(e))))
+        })
         .flatten();
-    let Some(pid) = pid else {
+    let Some((pid, error)) = dead else {
         *watch = Watch::default();
         return None;
     };
@@ -79,7 +110,15 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
         Some((p, t)) if p == pid => t,
         _ => watch.seen.insert((pid, ask.now)).1,
     };
-    if ask.now - since < GRACE_S {
+    let (wait, key, how) = match &error {
+        None => (GRACE_S, "killed", "was killed (no stop line)".to_owned()),
+        Some(e) => (
+            ERROR_WAIT_S,
+            "errored",
+            format!("stopped on its step's error ({e})"),
+        ),
+    };
+    if ask.now - since < wait {
         return None;
     }
     #[expect(
@@ -89,7 +128,8 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
     )]
     let at = memuse::reading(&samples(common), ask.cgroup, ask.now as u64);
     let line = at.map(|u| u.handout_line(memuse::reserve(ask.proc, common)));
-    let mut fields = json!({"killed": pid});
+    let mut fields = json!({});
+    fields[key] = json!(pid);
     if let (Some(u), Some(line)) = (at, line) {
         fields["used"] = json!(u.used);
         fields["max"] = json!(u.max);
@@ -107,16 +147,16 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
         },
     );
     let (outcome, why) = if at.zip(line).is_some_and(|(u, l)| u.used > l) {
-        ("held", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); its restart waits for memory under the handout's line ({reading})"))
+        ("held", format!("the correctness tier's runner (pid {pid}) {how}; its restart waits for memory under the handout's line ({reading})"))
     } else {
         let started = (ask.start)();
         if let Some(new) = super::holder(common) {
             fields["pid"] = json!(new);
-            ("restarted", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); restarted as pid {new} under the handout's line ({reading})"))
+            ("restarted", format!("the correctness tier's runner (pid {pid}) {how}; restarted as pid {new} under the handout's line ({reading})"))
         } else {
             watch.seen = Some((pid, ask.now));
             let said = format!("{}{}", started.stdout, started.stderr);
-            ("failed", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); its restart failed ({reading}): {}", said.trim()))
+            ("failed", format!("the correctness tier's runner (pid {pid}) {how}; its restart failed ({reading}): {}", said.trim()))
         }
     };
     if outcome != "restarted" && watch.said == Some((pid, outcome)) {

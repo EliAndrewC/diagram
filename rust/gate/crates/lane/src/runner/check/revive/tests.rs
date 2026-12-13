@@ -9,7 +9,7 @@ use l7r_gate_core::Reply;
 use l7r_shared::memuse::RESERVE_BYTES;
 use serde_json::{json, Value};
 
-use super::{killed, live_start, look, with, Ask, Watch, EVENT, GRACE_S};
+use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, EVENT, GRACE_S};
 use crate::log;
 use crate::snapshot::{lines, TIER};
 
@@ -295,4 +295,48 @@ fn the_live_start_is_the_tier_s_start() {
     let said = r.stdout;
     let none = said.contains("has no staging and develop branches");
     assert!(none, "{said}");
+}
+
+/// 477 T433, RED FIRST on 2026-12-12's four stops: a tier's runner whose step failed wrote `stop` `error: ...` and ended, and only
+/// a hand-in or the session's `make lane-start` brought it back (check-2436's runner, stopped 00:15:04Z, started again 00:21:49Z
+/// by the session's `make file-staged`). Such a stop is a dead runner too: restarted past its wait, said with the error.
+#[test]
+fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
+    let w = world("revive-errored");
+    w.uses(1_000_000_000);
+    w.tier("start", 41);
+    let why = "error: develop was moved by another writer (to f72661c9d1) while snapshot check-2436 was bisected";
+    log::append(
+        &w.common,
+        "2026-12-13T00:15:04Z",
+        "stop",
+        &json!({"tier": TIER, "pid": 41, "why": why}),
+    )
+    .unwrap();
+    let held = RefCell::new(None);
+    let calls = Cell::new(0);
+    let start = || {
+        calls.set(calls.get() + 1);
+        *held.borrow_mut() = Some(hold(&w.common));
+        said("", "")
+    };
+    assert_eq!(killed(&w.common), None);
+    assert_eq!(errored(&w.common), Some((41, why.to_owned())));
+    let mut watch = Watch::default();
+    assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
+    // a kill's grace is not its wait
+    assert_eq!(look(&w.ask(GRACE_S, true, &start), &mut watch), None);
+    assert_eq!(
+        look(&w.ask(ERROR_WAIT_S - 1.0, true, &start), &mut watch),
+        None
+    );
+    assert_eq!(calls.get(), 0);
+    let line = look(&w.ask(ERROR_WAIT_S, true, &start), &mut watch).unwrap();
+    assert_eq!(calls.get(), 1);
+    assert_eq!(line["outcome"], "restarted");
+    assert_eq!(line["errored"], 41);
+    assert!(line.get("killed").is_none());
+    let said = line["why"].as_str().unwrap();
+    let want = format!("(pid 41) stopped on its step's error ({why}); restarted as pid");
+    assert!(said.contains(&want), "{said}");
 }

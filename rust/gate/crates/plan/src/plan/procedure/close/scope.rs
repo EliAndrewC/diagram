@@ -1,0 +1,211 @@
+//! THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
+//! hand-in commits - every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, each against its
+//! first parent - and refuses each touched file that is neither in scope by its path nor a comment-only change of a file the task
+//! may touch.
+//!
+//! IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
+//! conversion, which stand outside the builder's own edits - `make task-add`'s `specs/<feature>/tasks.md` line and its
+//! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row - and the process claims triage's
+//! records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
+//! names the index, the blocks file beside it this task's reading). The check tells a make target's write from a hand edit by
+//! path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
+//!
+//! ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
+//! commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile or Python file,
+//! `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
+//! binary change, or a file of any other kind, is no comment-only change.
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+
+use std::path::Path;
+use std::process::Command;
+
+use l7r_shared::builder_queue::{self, task_refs};
+
+/// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=`.
+pub(super) struct Scope<'a> {
+    pub ident: &'a str,
+    pub feature: &'a str,
+    pub declared: &'a [String],
+}
+
+impl Scope<'_> {
+    /// Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes.
+    fn by_path(&self, path: &str) -> bool {
+        let specs = format!("specs/{}/", self.feature);
+        path.starts_with(&format!("docs/process/{}/", self.ident))
+            || ["tasks.md", "plan.md", "plan-review.json"]
+                .iter()
+                .any(|f| path == format!("{specs}{f}"))
+            || path == "docs/process/claims-index.json"
+            || path == "docs/process/claims-blocks.json"
+    }
+
+    /// Whether `path` is one the queue entry declares: the path itself or under a declared directory.
+    fn declared(&self, path: &str) -> bool {
+        self.declared.iter().any(|d| {
+            let d = d.trim_end_matches('/');
+            path == d || path.starts_with(&format!("{d}/"))
+        })
+    }
+}
+
+/// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
+fn opener(path: &str) -> Option<&'static str> {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
+    match ext {
+        "rs" => Some("//"),
+        "sh" | "py" | "mk" => Some("#"),
+        "md" => Some("<!--"),
+        _ if name == "Makefile" => Some("#"),
+        _ => None,
+    }
+}
+
+/// Whether `text` has a `PROCESS:` line citing `ident` as a whole word (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
+pub(super) fn cites(text: &str, ident: &str) -> bool {
+    text.lines()
+        .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
+        .any(|rest| {
+            rest.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .any(|w| w == ident)
+        })
+}
+
+/// One file of a diff: its path, its changed lines (the `+` or `-` dropped) and whether git called it binary.
+#[derive(Default)]
+struct Touched {
+    path: String,
+    lines: Vec<String>,
+    binary: bool,
+}
+
+/// The files of `diff` (`git diff -U0 --no-renames` text), each with its changed lines.
+fn files_of(diff: &str) -> Vec<Touched> {
+    let mut out: Vec<Touched> = Vec::new();
+    let mut in_hunk = false;
+    for l in diff.lines() {
+        if let Some(rest) = l.strip_prefix("diff --git a/") {
+            let path = rest.split_once(" b/").map_or(rest, |(a, _)| a);
+            out.push(Touched {
+                path: path.to_owned(),
+                ..Touched::default()
+            });
+            in_hunk = false;
+            continue;
+        }
+        let Some(f) = out.last_mut() else { continue };
+        if l.starts_with("@@") {
+            in_hunk = true;
+        } else if l.starts_with("Binary files ") {
+            f.binary = true;
+        } else if in_hunk && (l.starts_with('+') || l.starts_with('-')) {
+            f.lines.push(l[1..].to_owned());
+        }
+    }
+    out
+}
+
+/// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone.
+pub(super) fn out_of_scope(
+    diff: &str,
+    scope: &Scope,
+    text_of: impl Fn(&str) -> Option<String>,
+) -> Vec<String> {
+    let mut why = Vec::new();
+    for f in files_of(diff) {
+        if scope.by_path(&f.path) {
+            continue;
+        }
+        let allowed =
+            scope.declared(&f.path) || text_of(&f.path).is_some_and(|t| cites(&t, scope.ident));
+        if !allowed {
+            why.push(format!("{} is outside docs/process/{}/, not in its queue entry's files= and cites no `PROCESS: {}` - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident));
+            continue;
+        }
+        let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
+            f.lines.iter().all(|l| {
+                let t = l.trim();
+                t.is_empty() || t.starts_with(o)
+            })
+        });
+        if !comment {
+            why.push(format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile or Python file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident));
+        }
+    }
+    why
+}
+
+/// `git -C root <args>`'s output, none where it did not run or failed.
+fn git(root: &Path, args: &[&str]) -> Option<String> {
+    let o = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .ok()?;
+    o.status
+        .success()
+        .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+/// The refusals of the task's hand-in diffs under `root`: `number-task` names its hand-in refs, `dir` its feature directory.
+pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<String> {
+    let feature = dir
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let number = feature.split('-').next().unwrap_or_default();
+    let name = format!("{number}-{task}");
+    let commits: Vec<String> = match task_refs::read(root) {
+        Ok(refs) => refs
+            .into_iter()
+            .filter(|r| r.name == name)
+            .map(|r| r.commit)
+            .collect(),
+        Err(e) => return vec![format!("the task's diff could not be read: {e}")],
+    };
+    if commits.is_empty() {
+        return vec![format!("no hand-in ref stands for {name} (refs/l7r/done/{name} or a task/ branch naming it) - the close-out reads the task's hand-in diff, so run it after make builder-done and before the landing")];
+    }
+    let queue = std::fs::read_to_string(dir.join(builder_queue::FILE)).unwrap_or_default();
+    let declared: Vec<String> = builder_queue::parse(&queue)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.tasks.iter().any(|t| t == task))
+        .flat_map(|e| e.files)
+        .collect();
+    let scope = Scope {
+        ident,
+        feature: &feature,
+        declared: &declared,
+    };
+    let mut why = Vec::new();
+    for c in commits {
+        let Some(diff) = git(
+            root,
+            &[
+                "diff",
+                "-U0",
+                "--no-color",
+                "--no-renames",
+                &format!("{c}^"),
+                &c,
+            ],
+        ) else {
+            why.push(format!(
+                "the diff of {name}'s hand-in commit {c} could not be read (git diff {c}^ {c})"
+            ));
+            continue;
+        };
+        why.extend(out_of_scope(&diff, &scope, |p| {
+            git(root, &["show", &format!("{c}:{p}")])
+        }));
+    }
+    why.sort();
+    why.dedup();
+    why
+}
+
+#[cfg(test)]
+mod tests;

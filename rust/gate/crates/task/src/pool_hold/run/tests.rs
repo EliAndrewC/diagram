@@ -116,7 +116,7 @@ fn a_name_with_no_open_box_is_refused() {
     let bad = run(&root, &words("9001 T02 9001 T999 9999 T01", ""), "u");
     assert_ne!(bad.code, 0);
     let said = format!("{}{}", bad.stdout, bad.stderr);
-    let named = said.contains("pool-run: 9001 T999, 9999 T01 - no open box");
+    let named = said.contains("pool-run: 9001 T999, 9999 T01 - no box");
     assert!(named, "{said}");
     assert!(pool_hold::run::read(&common).is_none());
     // a repair's id is the lane's, no box: taken
@@ -355,3 +355,5 @@ fn a_pause_that_cannot_be_put_back_is_said_with_its_command() {
     std::fs::remove_dir_all(&scratch).unwrap();
     assert!(pool_hold::run::read(&common).is_none());
 }
+
+mod reset;

@@ -56,6 +56,103 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T04": {
+   "section_sha256": "ea6e705e732d14c459b16e7dba6a1d7b77d691db512d389d18b1044e659a6938",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "status-judges-closeout",
+     "summary": "status.rs judges a task whose procedure replaces the plan review on its close-out row (procedure.rs replacing/closed, finish's procedure-close-owed)",
+     "class": "within",
+     "why": "D5 places the change exactly in status.rs and has it judge the close-out record, never a CLEAR verdict."
+    },
+    {
+     "id": "gates-ask-closeout",
+     "summary": "the tick, the push's plan push, plan decided (ready.rs) and plan-delta ask the close-out; plan-delta's delta_keys leaves the task's blocks out",
+     "class": "within",
+     "why": "D5 names these gates and FR-004 has each but the builder-stop hold ask the close-out instead of the plan review."
+    },
+    {
+     "id": "stop-and-handin-quiet",
+     "summary": "the builder-stop hold and the hand-in (Section::Closing) are quiet for a procedure task",
+     "class": "within",
+     "why": "D5 settles the hold at the tick, push and first pass alone, which FR-004 leaves to the plan (ruled legitimate in the spec's round 1)."
+    },
+    {
+     "id": "decide-prints-closeout",
+     "summary": "make decide prints the close-out for such a task",
+     "class": "within",
+     "why": "D5: make decide prints that the procedure replaces the plan review, names the close-out command, writes nothing, exits 0."
+    },
+    {
+     "id": "caller-search",
+     "summary": "the spec's caller search rerun at the base, each caller listed with its handling; none beyond status.rs reads a task's verdict",
+     "class": "within",
+     "why": "D5 asks T04 to rerun US1 scenario 4's search and list each caller with its handling in its Done line; the search space (grep of plan-review.json and status::RECORD over rust/, scripts/, the Makefile) is stated."
+    },
+    {
+     "id": "sc-tests",
+     "summary": "SC-001 and SC-002 held by named tests; the push through the same status.rs judgment; the opening-check refusal clause of SC-001 is 485 T03's",
+     "class": "within",
+     "why": "Enforces SC-001/SC-002 as written; the opening check is D4's (T03), not T04's."
+    },
+    {
+     "id": "FORMAT-reading",
+     "summary": "FORMAT passes on 0 finding(s) for the ident with no BROKEN line, its BUNDLE line naming the newest run directory holding <IDENT>.md; or an arbiter JSON reply ruling accept",
+     "class": "within",
+     "why": "D6: FORMAT's verdict is the last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; reading 'last' as the newest bundle for the ident is the plain reading."
+    },
+    {
+     "id": "QUIZ-bar-line",
+     "summary": "QUIZ passes on the bar line alone (The bar ...: PASS)",
+     "class": "within",
+     "why": "D6: QUIZ's summary reads the bar PASS."
+    },
+    {
+     "id": "TRIAGE-accepts-NONE",
+     "summary": "TRIAGE passes on a TOUCHES line naming the ident, or on NONE saved beside its bundle's triage.json one of whose claim keys names the ident; NONE of another ident's triage, or saved away from its bundle, refused",
+     "class": "narrowing",
+     "why": "LEGITIMATE as in round 1: refusing a triage that cleared every claim it was shown would refuse good work (XIV), and D6's purpose - TRIAGE names the ident's process claims - is now met by the bundle's triage.json naming them. Round 1's NOT LEGITIMATE item (another ident's NONE passing as an accepted limit) is removed: that NONE is now refused.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "diff-by-handin-refs",
+     "summary": "the task's diff is every hand-in ref for <number>-<task>, each commit against its first parent; no ref is a refusal naming when to run; a fix round handed in as another task is not read",
+     "class": "within",
+     "why": "D6 holds 'the task's diff' to D4's scope; the hand-in refs are where that diff stands, and another task is not this task's diff."
+    },
+    {
+     "id": "scope-allow-list",
+     "summary": "in scope by path: docs/process/<IDENT>/, specs/<feature>/tasks.md, plan.md, plan-review.json, claims-index.json and claims-blocks.json; other files declared in files= or citing PROCESS: <IDENT>, comment lines alone; blank line no code, .mk a Makefile, binary or no-comment-form kind refused",
+     "class": "narrowing",
+     "why": "LEGITIMATE as in round 1: the specs files are D4's admitted ones; claims-blocks.json is written by the same triage save D6 admits claims-index.json for, so refusing it would refuse the triage's own record; the rest is D6's rule applied as written.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T11-knob-unbuilt",
+     "summary": "QUIZ=unsampled refused always, the conversion-quiz-every knob unbuilt; filed T11, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: D7 sets the knob at 1 while on trial, at which unsampled is refused anyway, so the trial's behavior is D7's; the knob lands before T05, before batches of five, matching the GM's order to prioritize the trial's blockers.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T12-batched-review-unbuilt",
+     "summary": "the tier's batched review does not leave out procedure tasks and tier_review_owed_for does not hold an unrecorded one; filed T12, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: review-tier is builder (stated, measured at the base), so the trial meets neither path; filed and landing before T05 per the GM's 'prioritize the things that are blockers for our next trial'.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T13-new-ground-fixed-refused",
+     "summary": "a third process-format run of all-new-ground findings fixed with no further run leaves no pass and no arbiter accept, so procedure-close refuses it; filed T13, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: D6's arbiter-accept route remains for that case, so the trial is not stranded; the case arises only on a third run; filed and landing before T05.",
+     "ruling": "LEGITIMATE"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -135,6 +232,30 @@
    "sha256": "cd75e12e77c0d7a38934ab4cefb67046783e60d8b149c7216a00f5ffc91921c6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (plan D5, D6, D7: the gates ask a procedure task's close-out, and make procedure-close records it)": {
+   "sha256": "b22e6af4b4a51aac36403bbb59a24aa9f96385c70c91fe75f5b33b869841a4f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "9b4b37a5066e053f88b5adc939ad47d7270e57536429b83b9a677e5f93ce04f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T10 (485 T03's opening check admits any file under specs/<feature>/ for a conversion; the amended D4 names only the conversion's own records)": {
+   "sha256": "032ed66ebf5e61fcf8b05a61dcaefdb839b94b5ae2efa5dd5ee6c79b91d83539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "e9822a6417878c37add1a08173d92694c332fe97a37a5fd3ce8e6dc89de341c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   }
  },
@@ -1007,6 +1128,396 @@
      "summary": "The working checklist names T410's source_notes rule and path (outside the tree) and runs the cheap checks before make quick.",
      "class": "within",
      "why": "Unchanged, last judged CLEAR. It carries US2 scenario 2 and folds in the GM's four cuts."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T04 (plan D5, D6, D7: the gates ask a procedure task's close-out, and make procedure-close records it)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "build-half-gates",
+     "summary": "status.rs judges a procedure task's review owed on its close-out row; tick, plan push, plan decided, plan-delta ask it; builder-stop hold and hand-in quiet; make decide prints the close-out",
+     "class": "within",
+     "why": "D5 and FR-004 verbatim: the hold at the tick, push and landing's first pass alone, quiet at the stop and hand-in, decide prints and writes nothing."
+    },
+    {
+     "id": "caller-search-handlings",
+     "summary": "Item 9: the rerun caller search, each caller with its handling; the record writers, mergers, display, ledger, task_withdraw, guard hooks left unchanged",
+     "class": "within",
+     "why": "D5 asks T04 to rerun US1 scenario 4's search and handle any further caller through plan decided or quiet; the unchanged ones judge no verdict (or block_reviews alone, which a close-out row is not), as stated. The search space is named (grep of plan-review.json and status::RECORD over rust/, scripts/, Makefile). Judged as stated; the bundle forbids reading the callers."
+    },
+    {
+     "id": "FORMAT-reply-pass",
+     "summary": "FORMAT passes on the process-format reply counting 0 finding(s) for the ident with no BROKEN line, whose BUNDLE line names the newest run directory holding <IDENT>.md; 'last of the stopping rule's runs' read as the newest bundle for the ident",
+     "class": "within",
+     "why": "A reading of D6's 'the last of the stopping rule's runs and passes' that binds the reply to the ident and to its latest run; narrows nothing."
+    },
+    {
+     "id": "FORMAT-arbiter-accept",
+     "summary": "FORMAT also passes on a round arbiter JSON reply ruling accept; which ident's ruling it is stays the session's",
+     "class": "within",
+     "why": "D6 asks only that 'an arbiter ruling of accept is named'; the plan checks that. That the reply names no subject is taken as stated (bundle-only review). Same purpose gap as TRIAGE's NONE but D6's own words carry no ident binding here."
+    },
+    {
+     "id": "QUIZ-bar-line",
+     "summary": "QUIZ passes on the bar line alone (The bar ...: PASS); grade columns and question ids decide nothing; no ident binding stated",
+     "class": "within",
+     "why": "D6: 'QUIZ's summary reads the bar PASS'. Reading the bar line rather than grade words is the plan's fix of a check that misread good work (item 12). D6 asks no ident binding for QUIZ."
+    },
+    {
+     "id": "TRIAGE-accepts-NONE",
+     "summary": "TRIAGE passes on the reply NONE (a triage that cleared every claim it was shown)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D6 says TRIAGE 'names the ident's process claims'; a NONE names none. Applied literally, every triage that rightly touched no claim is refused - a check refusing good work, defeating the close-out's purpose (constitution XIV). Accepting a NONE as such is legitimate."
+    },
+    {
+     "id": "TRIAGE-other-ident-NONE-accepted-limit",
+     "summary": "A NONE reply of another ident's triage would pass, 'an accepted limit of the first cut'; not filed as a task",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a known way the recorder passes bad work (the wrong ident's triage closing out this ident) - a defect by constitution XIV, against D6's 'TRIAGE names the ident's process claims' and the purpose of a close-out that replaces the review. No words in request.md or the spec accept it. It is not shown impossible: the block's own item 4 shows the other evidence bound to the ident by path, so binding the triage evidence (or refusing an unbound NONE) is not ruled out; the plan gives no argument, only 'accepted limit'. Unlike T11-T13 it is not filed, so it stands with no route to be fixed before batches of five, where handing in the wrong one of five replies is a realistic mistake. Legitimate only if the TRIAGE evidence is bound to the ident in T04, or the limit is filed as a task landing before batches (as T11-T13 are), under the GM's 'prioritize the things that are blockers for our next trial'."
+    },
+    {
+     "id": "diff-from-hand-in-refs",
+     "summary": "The task's diff is every hand-in ref for <n>-<task> (done ref and task branch), each commit against its first parent; no ref is a refusal naming when to run; a fix round handed in as another task is not read",
+     "class": "within",
+     "why": "D6 holds 'the task's diff' to D4's scope; a fix round handed in as another task is another task with its own gates, not this task's diff. The refusal on no ref is D6's 'a refusal names the evidence missing'."
+    },
+    {
+     "id": "scope-allow-list",
+     "summary": "In scope by path: docs/process/<IDENT>/, specs/<feature>/tasks.md, plan.md, plan-review.json, claims-index.json, and claims-blocks.json beyond D6's text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The three spec files read D4's 'the feature's own specs/<feature>/ files, which the conversion's records write' as restrictive - an available reading, within. claims-blocks.json is added past D6's words: D6 admits the index because 'the triage's record writes' it, and the block says the same save writes both, so refusing it would refuse every recorded triage (good work). The w.save premise carries no measurement label and is taken as stated."
+    },
+    {
+     "id": "comment-line-rules",
+     "summary": "Other files need files= or a PROCESS: <IDENT> citation, and comment lines alone; a blank changed line counts as no code, .mk read as Makefile, binary or no-comment-form file refused",
+     "class": "within",
+     "why": "D6's own rule and its GUESS list of comment forms, extended by kind; refusing a file with no comment form follows from 'changes comment lines alone'."
+    },
+    {
+     "id": "T11-knob-unbuilt",
+     "summary": "QUIZ=unsampled refused always; the conversion-quiz-every knob unbuilt; filed T11, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows D7 and the task line. The GM asked the trial's blockers first ('prioritize the things that are blockers for our next trial'); D7 sets the knob at 1 while on trial, where unsampled is refused anyway, so the trial's behavior is D7's. Filed to land before T05 (the batch step)."
+    },
+    {
+     "id": "T12-batched-review-unbuilt",
+     "summary": "The tier's batched review does not leave out procedure tasks, and tier_review_owed_for does not hold an unrecorded one; filed T12, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows D5 and the task line. Review-tier is builder (measured 2026-12-12, switches.json), so the trial meets neither; the GM's priority words carry deferring a non-blocker that is filed to land before batches. Holds only while the tier stays builder until T12 lands."
+    },
+    {
+     "id": "T13-new-ground-fixed-refused",
+     "summary": "A third process-format run of all-new-ground findings fixed with no further run leaves no pass and no arbiter accept, so procedure-close refuses it; filed T13, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D6's text gives exactly two FORMAT passes and the plan builds those; the failure is a refusal, not a pass of bad work, and the arbiter route (make arbiter-ask, the block's red exit) stays open if the trial meets it on a third run. Filed before batches, under the GM's trial-first priority. 'Before T05' is not stated to be before the trial; the arbiter route is what carries the trial."
+    }
+   ],
+   "tasks": [
+    "T04"
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T04 (plan D5, D6, D7: the gates ask a procedure task's close-out, and make procedure-close records it)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "status-judges-closeout",
+     "summary": "status.rs judges a task whose procedure replaces the plan review on its close-out row (procedure.rs replacing/closed, finish's procedure-close-owed)",
+     "class": "within",
+     "why": "D5 places the change exactly in status.rs and has it judge the close-out record, never a CLEAR verdict."
+    },
+    {
+     "id": "gates-ask-closeout",
+     "summary": "the tick, the push's plan push, plan decided (ready.rs) and plan-delta ask the close-out; plan-delta's delta_keys leaves the task's blocks out",
+     "class": "within",
+     "why": "D5 names these gates and FR-004 has each but the builder-stop hold ask the close-out instead of the plan review."
+    },
+    {
+     "id": "stop-and-handin-quiet",
+     "summary": "the builder-stop hold and the hand-in (Section::Closing) are quiet for a procedure task",
+     "class": "within",
+     "why": "D5 settles the hold at the tick, push and first pass alone, which FR-004 leaves to the plan (ruled legitimate in the spec's round 1)."
+    },
+    {
+     "id": "decide-prints-closeout",
+     "summary": "make decide prints the close-out for such a task",
+     "class": "within",
+     "why": "D5: make decide prints that the procedure replaces the plan review, names the close-out command, writes nothing, exits 0."
+    },
+    {
+     "id": "caller-search",
+     "summary": "the spec's caller search rerun at the base, each caller listed with its handling; none beyond status.rs reads a task's verdict",
+     "class": "within",
+     "why": "D5 asks T04 to rerun US1 scenario 4's search and list each caller with its handling in its Done line; the search space (grep of plan-review.json and status::RECORD over rust/, scripts/, the Makefile) is stated."
+    },
+    {
+     "id": "sc-tests",
+     "summary": "SC-001 and SC-002 held by named tests; the push through the same status.rs judgment; the opening-check refusal clause of SC-001 is 485 T03's",
+     "class": "within",
+     "why": "Enforces SC-001/SC-002 as written; the opening check is D4's (T03), not T04's."
+    },
+    {
+     "id": "FORMAT-reading",
+     "summary": "FORMAT passes on 0 finding(s) for the ident with no BROKEN line, its BUNDLE line naming the newest run directory holding <IDENT>.md; or an arbiter JSON reply ruling accept",
+     "class": "within",
+     "why": "D6: FORMAT's verdict is the last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; reading 'last' as the newest bundle for the ident is the plain reading."
+    },
+    {
+     "id": "QUIZ-bar-line",
+     "summary": "QUIZ passes on the bar line alone (The bar ...: PASS)",
+     "class": "within",
+     "why": "D6: QUIZ's summary reads the bar PASS."
+    },
+    {
+     "id": "TRIAGE-accepts-NONE",
+     "summary": "TRIAGE passes on a TOUCHES line naming the ident, or on NONE saved beside its bundle's triage.json one of whose claim keys names the ident; NONE of another ident's triage, or saved away from its bundle, refused",
+     "class": "narrowing",
+     "why": "LEGITIMATE as in round 1: refusing a triage that cleared every claim it was shown would refuse good work (XIV), and D6's purpose - TRIAGE names the ident's process claims - is now met by the bundle's triage.json naming them. Round 1's NOT LEGITIMATE item (another ident's NONE passing as an accepted limit) is removed: that NONE is now refused.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "diff-by-handin-refs",
+     "summary": "the task's diff is every hand-in ref for <number>-<task>, each commit against its first parent; no ref is a refusal naming when to run; a fix round handed in as another task is not read",
+     "class": "within",
+     "why": "D6 holds 'the task's diff' to D4's scope; the hand-in refs are where that diff stands, and another task is not this task's diff."
+    },
+    {
+     "id": "scope-allow-list",
+     "summary": "in scope by path: docs/process/<IDENT>/, specs/<feature>/tasks.md, plan.md, plan-review.json, claims-index.json and claims-blocks.json; other files declared in files= or citing PROCESS: <IDENT>, comment lines alone; blank line no code, .mk a Makefile, binary or no-comment-form kind refused",
+     "class": "narrowing",
+     "why": "LEGITIMATE as in round 1: the specs files are D4's admitted ones; claims-blocks.json is written by the same triage save D6 admits claims-index.json for, so refusing it would refuse the triage's own record; the rest is D6's rule applied as written.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T11-knob-unbuilt",
+     "summary": "QUIZ=unsampled refused always, the conversion-quiz-every knob unbuilt; filed T11, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: D7 sets the knob at 1 while on trial, at which unsampled is refused anyway, so the trial's behavior is D7's; the knob lands before T05, before batches of five, matching the GM's order to prioritize the trial's blockers.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T12-batched-review-unbuilt",
+     "summary": "the tier's batched review does not leave out procedure tasks and tier_review_owed_for does not hold an unrecorded one; filed T12, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: review-tier is builder (stated, measured at the base), so the trial meets neither path; filed and landing before T05 per the GM's 'prioritize the things that are blockers for our next trial'.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T13-new-ground-fixed-refused",
+     "summary": "a third process-format run of all-new-ground findings fixed with no further run leaves no pass and no arbiter accept, so procedure-close refuses it; filed T13, lands before T05",
+     "class": "narrowing",
+     "why": "LEGITIMATE: D6's arbiter-accept route remains for that case, so the trial is not stranded; the case arises only on a third run; filed and landing before T05.",
+     "ruling": "LEGITIMATE"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T10 (485 T03's opening check admits any file under specs/<feature>/ for a conversion; the amended D4 names only the conversion's own records)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-1 exact-path records",
+     "summary": "The opening check stops admitting any files= path under specs/<feature>/ and admits only the conversion's own records by exact path (tasks.md, plan.md, plan-review.json); the ident directory and citing files stay admitted.",
+     "class": "within",
+     "why": "Carries out amended D4 as written ('no other file of specs/<feature>/ is in it ... T10 narrows its opening check to this scope') and FR-006 (a task reaching past the decision's directory and its citing comments is not a conversion). It tightens the check toward the spec, so it does not narrow what was asked."
+    },
+    {
+     "id": "T10-2 two docs/process claims records admitted",
+     "summary": "The shared list also admits docs/process/claims-index.json and claims-blocks.json, the five-record list T04's close-out by_path already holds.",
+     "class": "within",
+     "why": "D4 defines the admitted records as 'the files a make target writes for it', and D6 already leaves claims-index.json outside the builder's edits because the triage's record writes it. Admitting the same make-target-written records at the opening check lets the opening and close-out checks use one scope, which is D4/D6's design. Neither file is under specs/<feature>/, so D4's 'no other file' clause is not crossed."
+    },
+    {
+     "id": "T10-3 one shared list",
+     "summary": "The record list lives once in l7r_shared::procedure::conversion_records, read by the opening check now and by T04's close-out after T14.",
+     "class": "within",
+     "why": "This is an implementation choice that keeps the two checks consistent, which D4/D6 require. It narrows nothing."
+    },
+    {
+     "id": "T10-4 refusal wording",
+     "summary": "The refusal names the five records in place of 'is not specs/<feature>/'.",
+     "class": "within",
+     "why": "D4 asks that a refusal name the task and the default. Rewording the scope part changes no behavior that was asked for."
+    },
+    {
+     "id": "T10-5 T04 inline list left, filed T14",
+     "summary": "T04's scope.rs keeps its inline copy of the five records because T04 is not at this tree's base. T14 switches it to the shared list.",
+     "class": "within",
+     "why": "The two lists are equal today, so no wrong outcome is left. Switching the file waits only for it to reach the base, and that change is filed."
+    },
+    {
+     "id": "T10-6 roll-over plan/ and tasks/ parts left, filed T15",
+     "summary": "Neither list admits the specs/<feature>/plan/ and tasks/ parts that make task-add's roll-over writes. A conversion whose filing rolls over would be refused. T15 decides this and lands before T06.",
+     "class": "within",
+     "why": "The spec (FR-006) does not name these parts, and D4 names its three records explicitly, so leaving them out does not narrow the request or the accepted spec. The case could wrongly refuse good work, but it is filed with a landing before T06 and is not carried past the step it would affect."
+    },
+    {
+     "id": "T10-7 order and exits",
+     "summary": "T10 runs after T03/T04 and before 483's single-decision trial (483 T53). Green exit: the procedure tests 6/6, the shared list's test and builder-checks clean. Red exit: arbiter-ask.",
+     "class": "within",
+     "why": "This follows the GM's 2026-12-12 order: the conversion kind and its blockers come before the next single-decision trial."
+    },
+    {
+     "id": "T10-8 tasks briefed with spec.md now refused",
+     "summary": "A conversion whose files= names specs/<feature>/spec.md, or the whole feature directory, is now refused and its task re-filed as a default one.",
+     "class": "within",
+     "why": "This is FR-006 and US2 scenario 5 applied literally. The default procedure (FR-002) is the stated fallback."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "repair-r479-split-scope-topic",
+     "summary": "status.rs past the 1,000-line file_scale bar after T04's additions; the scope topic (Scope, scope_of, cited_scope, push_scope, TICKED) cut into status/scope.rs rather than the procedure lines, no behavior changed",
+     "class": "within",
+     "why": "A file layout choice made to clear a repository check, behavior unchanged and the plan crate's tests green; it moves no requirement of D5/D6/D7, FR-004 or FR-005, leaves the procedure hold whole in status.rs where D5 places it, and narrows nothing the GM asked for."
+    },
+    {
+     "id": "FORMAT-newest-bundle-or-arbiter-accept",
+     "summary": "FORMAT passes on a 0-finding, no-BROKEN process-format reply whose BUNDLE line is the ident's newest run, or on an arbiter accept",
+     "class": "within",
+     "why": "D6's 'the last of the stopping rule's runs and passes, or an arbiter ruling of accept' read onto the writers' actual reply forms; unchanged since its CLEAR."
+    },
+    {
+     "id": "QUIZ-bar-line-alone",
+     "summary": "QUIZ passes on the summary's bar line alone",
+     "class": "within",
+     "why": "D6's 'QUIZ's summary reads the bar PASS', made exact; unchanged since its CLEAR."
+    },
+    {
+     "id": "TRIAGE-accepts-NONE",
+     "summary": "TRIAGE passes on a TOUCHES line naming the ident, or NONE saved beside its bundle's triage.json one of whose claim keys names the ident; another ident's NONE, or one saved away from its bundle, refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled LEGITIMATE in rounds 1-2 and unchanged: refusing a triage that cleared every claim it was shown would refuse good work (XIV), and binding NONE to the ident's own bundle keeps D6's 'names the ident's process claims' purpose."
+    },
+    {
+     "id": "diff-from-hand-in-refs",
+     "summary": "the task's diff read from every hand-in ref for <number>-<task>, each commit against its first parent; no ref is a refusal naming when to run",
+     "class": "within",
+     "why": "How D6's 'the task's diff' is found; unchanged since its CLEAR."
+    },
+    {
+     "id": "scope-allow-list",
+     "summary": "in scope by path: docs/process/<IDENT>/, tasks.md, plan.md, plan-review.json, claims-index.json and claims-blocks.json; other files declared or citing PROCESS, comment lines alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled LEGITIMATE in rounds 1-2 and unchanged: claims-blocks.json is written by the same triage save D6 already exempts, a make target's record by D4/D6's own principle."
+    },
+    {
+     "id": "T11-knob-unbuilt",
+     "summary": "QUIZ=unsampled refused always, conversion-quiz-every unbuilt; filed T11, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since its CLEAR: D7 sets the knob at 1 for the trial, where unsampled is refused anyway; the GM asked the next trial's blockers first, and the rest is filed to land before batches."
+    },
+    {
+     "id": "T12-batched-review-unbuilt",
+     "summary": "tier batched review does not leave out procedure tasks; filed T12, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since its CLEAR: review-tier is builder, so the trial meets no batched review; filed to land before T05 per the GM's prioritization."
+    },
+    {
+     "id": "T13-new-ground-fixed-refused",
+     "summary": "a third all-new-ground process-format run fixed with no further run is refused by procedure-close; filed T13, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since its CLEAR: met only on a third run, the arbiter accept route stands, filed to land before T05."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "FORMAT-newest-bundle-or-arbiter-accept",
+     "summary": "FORMAT passes on a reply counting 0 finding(s), no BROKEN line, whose BUNDLE line names the newest run directory holding <IDENT>.md; or on an arbiter JSON reply ruling accept",
+     "class": "within",
+     "why": "D6: FORMAT's verdict is the last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; reading 'last' as the newest bundle for the ident and the agent's real reply form implements it."
+    },
+    {
+     "id": "QUIZ-bar-line",
+     "summary": "QUIZ passes on the bar line alone (The bar ...: PASS)",
+     "class": "within",
+     "why": "D6: QUIZ's summary reads the bar PASS; reading the bar line rather than grade words is exactly that."
+    },
+    {
+     "id": "TRIAGE-accepts-NONE",
+     "summary": "TRIAGE passes on a TOUCHES line naming the ident, or NONE saved beside its bundle's triage.json one of whose claim keys names the ident; another ident's NONE, or one saved away from its bundle, refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D6's 'TRIAGE names the ident's process claims' would refuse a triage that correctly cleared every claim (good work refused, constitution XIV); the bound to the ident's own bundle keeps the check's purpose - the ident's claims were triaged - intact. Unchanged since its CLEAR rulings."
+    },
+    {
+     "id": "diff-from-hand-in-refs",
+     "summary": "The task's diff is every hand-in ref for <number>-<task>, each commit against its first parent; no ref refused naming when to run; a fix round handed in as another task is not read",
+     "class": "within",
+     "why": "D6 holds 'the task's diff' to D4's scope; the hand-in refs are that task's diff, and another task is not this task."
+    },
+    {
+     "id": "scope-allow-list",
+     "summary": "In scope by path: docs/process/<IDENT>/, tasks.md, plan.md, plan-review.json, claims-index.json and claims-blocks.json; other files declared in files= or citing PROCESS: <IDENT>, comment lines alone; blank line no code, .mk a Makefile, binary or no-comment-form kind refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "claims-blocks.json is written by the same triage save D6 already exempts claims-index.json for; refusing it would refuse every real close-out. The rest is D6's text. Unchanged since its CLEAR rulings."
+    },
+    {
+     "id": "T11-knob-unbuilt",
+     "summary": "QUIZ=unsampled refused always, the conversion-quiz-every knob unbuilt; filed T11, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D7 sets the knob at 1 during the trial, where unsampled is refused anyway, so the trial's behavior is the requested one; the gap is filed and lands before the next step (no known defect carried forward)."
+    },
+    {
+     "id": "T12-batched-review-unbuilt",
+     "summary": "The tier's batched review does not leave out procedure tasks, and tier_review_owed_for does not hold an unrecorded one; filed T12, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "review-tier is builder, so the trial meets neither path; the GM's ordering ('prioritize the things that are blockers for our next trial') supports building what the trial needs first, and it is filed to land before T05."
+    },
+    {
+     "id": "T13-new-ground-fixed-refused",
+     "summary": "A third process-format run of all-new-ground findings fixed with no further run leaves no pass and no arbiter accept, so procedure-close refuses it; filed T13, lands before T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Refusal, not a silent pass; the arbiter-accept route remains; filed to land before T05, consistent with the GM's trial-first priority. Unchanged since its CLEAR rulings."
+    },
+    {
+     "id": "repair-r479-split-scope-topic",
+     "summary": "status.rs past the 1,000-line bar is split by moving the scope topic into status/scope.rs rather than the procedure lines; no behavior changed (status.rs now stated as 866 once formatted, was 863)",
+     "class": "within",
+     "why": "A behavior-free structural split to pass the file-scale check; which topic moves narrows nothing the GM asked. The only text change in this block since its CLEAR is the corrected line count, labeled with its observation and method."
     }
    ]
   }

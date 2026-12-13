@@ -1,0 +1,109 @@
+//! A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (feature 485 T04, plan D5 and D6; spec US1 scenario 4, FR-004): its line tags a
+//! procedure (`[procedure: <name>]`, [`l7r_shared::procedure`]) whose file says `replaces: plan review`. Its plan review is judged on
+//! its close-out record, the row `make procedure-close` writes into `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict:
+//! the plan crate's judgment ([`super::status`]) holds the tick, the push and the landing's first pass (`l7r-gate plan decided`) until
+//! that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
+//! builder-stop hold and the hand-in ask neither: the close-out's process-format runs and quiz are the session's dispatches after the
+//! hand-in (483 T33's brief), so a hold there would wait on what cannot run yet.
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use l7r_shared::procedure::{self, Replaces};
+use serde_json::Value;
+
+use super::status::text_of;
+
+/// A task line's box and id, ticked or open, at any indent.
+static BOX: std::sync::LazyLock<fancy_regex::Regex> =
+    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
+
+/// The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
+pub(super) const AS: &str = "procedure";
+
+/// The tree a spec directory (`<root>/specs/<feature>`) stands in.
+pub(super) fn root_of(spec_dir: &Path) -> &Path {
+    spec_dir
+        .parent()
+        .and_then(Path::parent)
+        .unwrap_or_else(|| Path::new("."))
+}
+
+/// A feature's tasks whose procedure replaces the plan review ([`replacing`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(super) struct Replacing {
+    /// the feature's number, which a hold's command names
+    pub number: String,
+    /// each such task and its procedure's name
+    pub tasks: BTreeMap<String, String>,
+}
+
+/// Each task of `tasks` (feature `number`'s task lines) whose tag names a procedure under `root` that replaces the plan review, with
+/// the procedure's name. A tag with no file (one of US3's kinds, its task running the default) or a file the reader refuses replaces
+/// nothing here: the task runs the default, its plan review owed as before.
+pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
+    let tasks = tasks
+        .lines()
+        .filter_map(|line| {
+            let task = BOX.captures(line).ok().flatten()?[1].to_owned();
+            let name = procedure::of(line)?.ok()?;
+            let found = procedure::find(root, &name).ok()??;
+            (found.replaces == Replaces::PlanReview).then_some((task, name))
+        })
+        .collect();
+    Replacing {
+        number: number.to_owned(),
+        tasks,
+    }
+}
+
+/// [`replacing`] of a feature's directory: its tasks.md and tasks-done.md read whole, the procedures under its tree.
+pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
+    let tasks = l7r_shared::speckit::tasks::joined(
+        &super::once::tasks(spec_dir),
+        &l7r_shared::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
+    );
+    let dir = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    replacing(
+        root_of(spec_dir),
+        &tasks,
+        dir.split('-').next().unwrap_or_default(),
+    )
+}
+
+/// Whether `review` (a feature's `plan-review.json`) holds `task`'s close-out: its row written by `make procedure-close`.
+pub(super) fn closed(review: &Value, task: &str) -> bool {
+    review
+        .get("tasks")
+        .and_then(|t| t.get(task))
+        .is_some_and(|row| {
+            text_of(row, "as") == Some(AS) && text_of(row, "verdict") == Some("CLEAR")
+        })
+}
+
+/// What a hold says of `task` of feature `number`, its procedure `name` and its close-out unrecorded.
+pub(super) fn owed_reason(number: &str, task: &str, name: &str) -> String {
+    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={task} FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>")
+}
+
+/// The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.
+pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
+    let mut found = replacing_in(spec_dir);
+    let name = found.tasks.remove(task)?;
+    let review = super::once::record(spec_dir);
+    if closed(&review, task) {
+        return None;
+    }
+    Some(owed_reason(&found.number, task, &name))
+}
+
+/// Whether `task` of `spec_dir` runs a procedure that replaces the plan review, recorded or not.
+pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
+    replacing_in(spec_dir).tasks.contains_key(task)
+}
+
+pub(super) mod close;
+
+#[cfg(test)]
+mod tests;

@@ -4388,6 +4388,151 @@
      "why": "This is sequencing and a measured exit for the decision above. It is within what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T18 (filed by 483 T16's build half, 2026-12-11: the quiz's writer, readers and grader dispatched as general-purpose agents, the root CLAUDE.md loaded and every tool given, a blind reader's blindness resting on its bundle's words alone)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-types",
+     "summary": "Three defined agent types under .claude/agents/ (decision-quiz-writer, -reader, -grader), each omitClaudeMd: true, and every quiz dispatch line routed through one dispatch(role, kind, bundle) helper naming the type",
+     "class": "within",
+     "why": "Exactly what the T18 task line asks (writer, reader and grader defined as agent types with tools and model, dispatched typed); serves FR-028/D14's blind reader and separate grader. Nothing the quiz does is dropped."
+    },
+    {
+     "id": "T18-one-reader-type",
+     "summary": "One reader type serves the reader, no-history and full-source roles",
+     "class": "within",
+     "why": "What each reader may read is the bundle's, unchanged; all three readers of FR-028/D14/D15 still run. Implementation choice, no role removed."
+    },
+    {
+     "id": "T18-reader-tier",
+     "summary": "Reader pinned to sonnet at medium effort, marked a GUESS with an audit entry's falsifier",
+     "class": "within",
+     "why": "The request and spec set no reader model; the pilot's readers ran on sonnet. A knob, not a narrowing of the quiz."
+    },
+    {
+     "id": "T18-writer-grader-session-model",
+     "summary": "Writer and grader pin no model or effort and join SESSION_TIER",
+     "class": "within",
+     "why": "Follows the GM's 2026-11-24 ruling (451 T216) that judging inherits the session's model; matches what the pilot ran."
+    },
+    {
+     "id": "T18-tools",
+     "summary": "Reader and grader get Read and Write only; writer keeps Read, Grep, Glob, Bash, Write",
+     "class": "within",
+     "why": "Removing search tools from the blind reader strengthens FR-028's 'blind reader'; the writer keeps what D14/D15 need it to do (read source, make plan-section). No requested capability is removed."
+    },
+    {
+     "id": "T18-role-word",
+     "summary": "Dispatch line keeps the role word beside the type because AGENTS= keys on the role",
+     "class": "within",
+     "why": "Preserves D15's AGENTS= recording of named roles."
+    },
+    {
+     "id": "T18-tests-audit",
+     "summary": "New test decision_quiz/tests/agents.rs holds each role to its type and each file to its tools, omitClaudeMd and tier; agent_models TIERS/SESSION_TIER updated, frontmatter made pub(crate); audit entry decision-quiz-agents.md",
+     "class": "within",
+     "why": "Enforcement of the typed dispatch the task asks for and of the existing agent_models rules; verification of what was asked, not new behavior."
+    },
+    {
+     "id": "T18-dispatch-list-left",
+     "summary": "Found and left: the three types are not added to the coordinating session's standing dispatch list; the GM is asked (483#6)",
+     "class": "within",
+     "why": "Not a defect (a defined type dispatches without the list) and the list is the GM's to extend; leaving it with his question asked narrows nothing he asked for."
+    },
+    {
+     "id": "T18-done-by-tests",
+     "summary": "Done is measured by checks crate tests and builder-checks; no typed dispatch tried live",
+     "class": "within",
+     "why": "An exit choice for this task; the quiz runs FR-028/FR-030/FR-035 require are still owed by their own tasks, which will dispatch these types."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Decisions",
+    "### T20 (the round arbiter's ruling ask:plan-483-size-deadlock: its temporary measure's only undo, once 477 T384 landed)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Decisions/D1,D3,D4,D7,D8 restored",
+     "summary": "The five finished decisions return to the Decisions part word for word, each in its original place (D1 before D2, D3 and D4 after D2, D7 and D8 after D6), and the pointer line is removed.",
+     "class": "within",
+     "why": "This is the undo the arbiter's ruling ask:plan-483-size-deadlock prescribed ('back into a plan/ part when 477 T384 lands') and that the T20 task line names. The blocks are byte-identical restorations (approach item 4) and change no decision."
+    },
+    {
+     "id": "T20-move-by-hand",
+     "summary": "The move is made directly into the first decisions part, plan/decisions-01, and plan-split is run afterwards only to confirm the plan stands. The ruling's wording was 'run plan-split so the five decisions move into T384's decisions part'.",
+     "class": "within",
+     "why": "The ruling's goal is the result: the five decisions sit in T384's decisions part, plan-decisions-done.md is deleted and so is the pointer line. The approach reaches exactly that result and checks it with plan-section and plan-split. Which tool makes the move is a means. It narrows nothing."
+    },
+    {
+     "id": "T20-rename-part",
+     "summary": "plan/decisions-01-d2-to-d10.md is renamed to decisions-01-d1-to-d10.md and its line in plan.md is updated.",
+     "class": "within",
+     "why": "The new name follows 477 T384's first-to-last naming for parts and describes the part's new content. It is bookkeeping that the move needs."
+    },
+    {
+     "id": "T20-one-part",
+     "summary": "One part holds D1 to D10 at 10,706 bytes. This is above the split's packing FILL of 10,000 (a GUESS) but within the 20,000-byte bar, and it avoids renumbering parts 02 to 04.",
+     "class": "within",
+     "why": "The bar that binds is 20,000 bytes, and FILL applies only when a split packs a new part. Keeping one part leaves the decisions in their order and drops nothing."
+    },
+    {
+     "id": "T20-refs",
+     "summary": "make process-refs regenerates the pilot's refs.json, which named both old paths.",
+     "class": "within",
+     "why": "refs.json is generated (FR-017), and the check refuses it when stale. Regenerating it keeps the tree passing after the rename and the deletion. Nothing in the pilot's decision changes."
+    },
+    {
+     "id": "T20-records-keep-name",
+     "summary": "After the move, mentions of plan-decisions-done remain only in records (plan-review.json, the archived T15 section, this section).",
+     "class": "within",
+     "why": "The ruling asks for the file and the pointer line to be deleted. Records of what was done are history, not a live pointer, and the ruling does not reach them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T21 (483 T14's process-format agent, new in .claude/agents/, could not be dispatched by its type in the running coordinating session - Claude Code loads agent types at a session's start - so its first run went out as general-purpose reading its definition, 2026-12-12)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-D1 a notice in make builder-done",
+     "summary": "The restart notice is printed by make builder-done (the hand-in), not by the landing, and is a notice only - no restart or registration mechanism.",
+     "class": "within",
+     "why": "The GM's request and the accepted spec say nothing of agent-type loading; T21 is local tooling. Its task line offers 'make builder-done or the landing', and builder-done is one of the two named; a notice is what the line asks for, so no mechanism is cut."
+    },
+    {
+     "id": "T21-D2 the fallback printed in the hand-in notice",
+     "summary": "The general-purpose fallback ('Read .claude/agents/<name>.md and act as that agent.') is printed in the same builder-done line, relayed through the builder's FOR THE SESSION line, rather than in a brief or bundle line.",
+     "class": "within",
+     "why": "Nothing in request.md or the spec asks where the fallback is printed; the task line's 'the brief or bundle line' is the session's own build, and the plan's line still prints the fallback to the session at the moment the type becomes new, which is the task's purpose. A relocation inside a session-filed tooling task narrows nothing the GM asked."
+    },
+    {
+     "id": "T21-D3 detection by the commit's added files",
+     "summary": "The notice fires on agent definitions ADDED under .claude/agents/ by the commit builder-done just made (git diff-tree --diff-filter=A); a changed definition prints nothing.",
+     "class": "within",
+     "why": "The task line concerns a NEW agent definition; a modified one is already loaded by type, so limiting to added files is the task's own scope, not a narrowing."
+    },
+    {
+     "id": "T21-D4 exits, budget and done",
+     "summary": "Green on builder_done/tests/agents.rs and make builder-checks; red recorded and ruled through make arbiter-ask; one landing; live proof on 483 T18's hand-in naming its three types.",
+     "class": "within",
+     "why": "Verification of the requested notice only; nothing the GM did not ask for is swept or measured."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4422,9 +4567,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "f7aa46e9f8b3e727efd98bb156df7a596f3815139269ad9af20ca709422c7d46",
+   "sha256": "5f5de39711c252e495e2515b37521f02883d57dbf37f9a669bde24916a490568",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -4827,6 +4972,42 @@
    "sha256": "e0308bc95226f460c84c9c170e42fc031f62e79f53a1313085734da033dcdcff",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (filed by 483 T16's build half, 2026-12-11: the quiz's writer, readers and grader dispatched as general-purpose agents, the root CLAUDE.md loaded and every tool given, a blind reader's blindness resting on its bundle's words alone)": {
+   "sha256": "edca2dbde25ce15e3dbc6dfcdee65bad5cef07d05e60bba50e646cd4325d778e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "4d3b33e607790b7c9c905089d9761ef23ea50455ee50315cb1b3b95312c28228",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (the round arbiter's ruling ask:plan-483-size-deadlock: its temporary measure's only undo, once 477 T384 landed)": {
+   "sha256": "0b9577f659739d5146b32fe6dca24c47139db34c8dfb8eea5e9fc0b07800c7a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "323cb851d0854aa566dc4abeccb4337608eca260524a063ee4b27f16029c4dea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T21 (483 T14's process-format agent, new in .claude/agents/, could not be dispatched by its type in the running coordinating session - Claude Code loads agent types at a session's start - so its first run went out as general-purpose reading its definition, 2026-12-12)": {
+   "sha256": "96f91d7b58e43efc6c68406548b52079ef95a2f8c1724a1fbacfca77155221a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "ac81c510d4d34f0da2c32b70fd90d74eb88b7386a0251b7a11d9c8bc469407a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   }
  }

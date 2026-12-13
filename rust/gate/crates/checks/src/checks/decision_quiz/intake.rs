@@ -52,10 +52,10 @@ pub(super) fn more(
         }
         let bundle = bundles::writer(s.root, ident, &s.out, pilot, Some(questions))?;
         return Ok(More::Asked(format!(
-            "decision-quiz: {quiz_rel}/questions.md is short of scenario questions ({} of {}) - dispatch the question-writer on {}; then make decision-quiz IDENT={ident} again\n",
+            "decision-quiz: {quiz_rel}/questions.md is short of scenario questions ({} of {}) - {}; then make decision-quiz IDENT={ident} again\n",
             form::scenarios(questions),
             questions.len(),
-            bundle.display()
+            super::dispatch("question-writer", super::WRITER, &bundle)
         )));
     };
     let fail = |p: &[String]| {

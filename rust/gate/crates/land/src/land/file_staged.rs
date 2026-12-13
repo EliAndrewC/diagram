@@ -19,7 +19,8 @@
 //! 3. that HEAD - merged first with the clone's place beside its last held filing, where one is kept ([`kept_ref`], 477 T355) -
 //!    brought under `staging` BY REF, in a scratch tree of the clone ([`filed_aside`], 477 T355: every filing, where before 462
 //!    T626's drafts alone sent it there), by the swap (`branches::advance`, the one function that moves it): a fast-forward where
-//!    `staging`'s tip is already HEAD's ancestor, else HEAD merged onto the tip by the taking of main's rules and verified end
+//!    `staging`'s tip is already on HEAD's first-parent line, a merge of its own keeping the tip first where HEAD holds it only off
+//!    that line (477 T433: a hand `git merge staging` in the clone, whose fast-forward made the clone's line `staging`'s), else HEAD merged onto the tip by the taking of main's rules and verified end
 //!    (`take_main::merge_as`) - so the clone's HEAD is an ancestor of `staging` after, and what is unfiled is
 //!    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
 //!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
@@ -46,7 +47,7 @@
 //! `staging` unmoved and the clone untouched, naming each id.
 //!
 //! A merge the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand
-//! merge that makes the next run a fast-forward. Why a merge and not the hand-in's re-commit of the delta on the tip: a merge keeps
+//! merge that the next run files with `staging`'s tip as its first parent. Why a merge and not the hand-in's re-commit of the delta on the tip: a merge keeps
 //! the clone's own commit in `staging`'s ancestry, so the clone converges with main once the lane lands, and "what is not yet
 //! filed" stays one ancestry question.
 
@@ -115,7 +116,7 @@ impl Done {
         }
         format!(
             "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n{}",
-            self.held.iter().map(held::Held::said).collect::<Vec<_>>().join("; "),
+            held::Held::said_all(&self.held),
             self.fixes
         )
     }
@@ -509,17 +510,47 @@ fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<St
     )))
 }
 
-/// `head` brought onto `tip`: itself where `tip` is its ancestor (a fast-forward), else their merge, and how; where the merge
+/// Whether `tip`, an ancestor of `head`, stands on `head`'s first-parent line (477 T433): `head`'s first parents walked until they
+/// enter `tip`'s ancestry, the last one's first parent `tip` itself - or `head` is `tip`.
+fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result<bool, String> {
+    let walk = must(
+        tree,
+        &[
+            "rev-list",
+            "--first-parent",
+            "--parents",
+            head,
+            &format!("^{tip}"),
+        ],
+    )?;
+    Ok(walk
+        .lines()
+        .last()
+        .is_none_or(|l| l.split_whitespace().nth(1) == Some(tip)))
+}
+
+/// `head` brought onto `tip`: itself where `tip` is on its first-parent line (a fast-forward), else their merge, and how; where the merge
 /// stops, its files, the tree put back at `head`.
 fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String), Stop>, String> {
-    if git(tree, &["merge-base", "--is-ancestor", tip, head])?.0 == 0 {
-        return Ok(Ok((head.to_owned(), "a fast-forward".to_owned())));
-    }
     let subject = format!(
         "file-staged: the clone's {} filed onto staging {}",
         short(head),
         short(tip)
     );
+    if git(tree, &["merge-base", "--is-ancestor", tip, head])?.0 == 0 {
+        if on_first_parent_line(tree, head, tip)? {
+            return Ok(Ok((head.to_owned(), "a fast-forward".to_owned())));
+        }
+        // 477 T433: a HEAD holding the tip only off its first-parent line (a hand `git merge staging` in the clone, its second
+        // parent) is merged by a commit of its own, the tip its first parent - a fast-forward made the clone's line `staging`'s, and
+        // the correctness tier's chain `develop..S` ran over commits lacking `develop`'s own (check-2432 to check-2436)
+        let of = format!("{head}^{{tree}}");
+        let m = must(
+            tree,
+            &["commit-tree", &of, "-p", tip, "-p", head, "-m", &subject],
+        )?;
+        return Ok(Ok((m, "merged, staging's tip kept first".to_owned())));
+    }
     match take_main::merge_as(tree, head, tip, &subject, THE_CLONE_S)? {
         Ok((to, kept)) if kept.is_empty() => Ok(Ok((to, "merged".to_owned()))),
         Ok((to, kept)) => Ok(Ok((to, format!("merged, resolved: {}", kept.join(", "))))),
@@ -565,26 +596,49 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             onto(tree, &to, head)?;
             return Ok(Err(Stop::Taken(taken)));
         }
-        // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03): stopped before the swap
-        let coverage = coverage::refusals(tree, &tip, &to)?;
-        if !coverage.is_empty() {
-            onto(tree, &to, head)?;
-            return Ok(Err(Stop::Coverage(coverage)));
-        }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
-        let held_back = held::held(tree, &tip, &to)?;
+        let mut held_back = held::held(tree, &tip, &to)?;
         let merged = to;
+        let subject = format!(
+            "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
+            short(head),
+            short(&tip),
+            held_back.len(),
+            if held_back.len() == 1 { "y" } else { "ies" }
+        );
+        let mut kept = if held_back.is_empty() {
+            Some(merged.clone())
+        } else {
+            held::without(tree, &tip, &merged, &held_back, &subject)?
+        };
+        // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03), judged on the commit
+        // `staging` takes, after the hold-back (477 T415): a note pointing into a held directory waits with it, any other refusal
+        // stops the filing before the swap
+        if let Some(k) = &kept {
+            let refused = coverage::refusals(tree, &tip, k)?;
+            if !refused.is_empty() {
+                if held_back.is_empty() || !coverage::refusals(tree, &tip, &merged)?.is_empty() {
+                    onto(tree, &merged, head)?;
+                    return Ok(Err(Stop::Coverage(refused)));
+                }
+                let pointing = coverage::pointing(tree, &tip, &merged, &held_back, &refused)?;
+                held_back.extend(pointing);
+                kept = held::without(tree, &tip, &merged, &held_back, &subject)?;
+                // that commit judged again: the tip's own notes there may point at a file the filing removes
+                let again = match &kept {
+                    Some(k) => coverage::judged(tree, &tip, k)?,
+                    None => Vec::new(),
+                };
+                if !again.is_empty() {
+                    onto(tree, &merged, head)?;
+                    return Ok(Err(Stop::Coverage(again)));
+                }
+            }
+        }
         let to = if held_back.is_empty() {
             merged.clone()
         } else {
-            let subject = format!(
-                "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
-                short(head),
-                short(&tip),
-                held_back.len(),
-                if held_back.len() == 1 { "y" } else { "ies" }
-            );
-            if let Some(f) = held::without(tree, &tip, &merged, &held_back, &subject)? {
+            if let Some(f) = kept {
                 f
             } else {
                 onto(tree, &merged, head)?;
@@ -841,7 +895,7 @@ fn filing(
         Err(Stop::Merge(stops)) => Ok(said(
             String::new(),
             format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the merge onto {STAGING} stops on {} - merge it by hand in the clone (git -C {c} merge --no-edit {STAGING}, resolve, git -C {c} commit), then make file-staged again (a fast-forward)\n",
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the merge onto {STAGING} stops on {} - merge it by hand in the clone (git -C {c} merge --no-edit {STAGING}, resolve, git -C {c} commit), then make file-staged again (staging takes that merge with its own tip first, 477 T433)\n",
                 short(&head),
                 lines(&stops.join("\n")).join("; "),
                 c = tree.display()

@@ -758,6 +758,8 @@ impl Found {
             carry_command(p, sha)
             )
         };
+        // 483 T21: an agent type the commit adds is not dispatchable by type in the running session
+        let out = out + &agents::notice(&p.clone, sha);
         reply(out, freed.stderr, freed.code)
     }
 
@@ -818,6 +820,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str
     commit(&f, env)
 }
 
+mod agents;
 mod also;
 mod answered;
 mod build_on;

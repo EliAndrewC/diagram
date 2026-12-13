@@ -7,7 +7,7 @@
 //! Each check is a function that returns its problems, each one naming its fix, and each real-tree test asserts the list is empty, so a
 //! failure prints every problem with its fix; a self-test seeds each defect so every message is proven to fire.
 
-mod agent_models;
+pub(super) mod agent_models;
 mod agent_waves;
 mod citation_inventory;
 mod claude_md_quotes;

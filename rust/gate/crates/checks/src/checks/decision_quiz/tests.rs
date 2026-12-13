@@ -7,6 +7,7 @@ use super::{cli, latest, readers_of, stamp_form, step, Reader, Step, PILOT};
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{put, repo};
 
+mod agents;
 mod form;
 mod parts;
 mod rerun;
@@ -137,7 +138,8 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
 
     // (1) the writer's bundle: the sources by kind, in order; the agents not yet recordable
     let said = step(&at(&root, "SOME_RULE", &out, first, None)).unwrap();
-    assert!(said.contains("dispatch the question-writer on"), "{said}");
+    let typed = said.contains("dispatch the question-writer, a `decision-quiz-writer` agent, on");
+    assert!(typed, "{said}");
     let bundle = std::fs::read_to_string(out.join("writer/bundle.md")).unwrap();
     let order: Vec<usize> = [
         "specs/461-x/tasks.md",
@@ -167,8 +169,8 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
             && said.contains(&format!("{first}/ started - 2 question(s), 2 reader(s)")),
     );
     assert!(
-        said.contains("dispatch the reader on")
-            && said.contains("dispatch the no-history on")
+        said.contains("dispatch the reader, a `decision-quiz-reader` agent, on")
+            && said.contains("dispatch the no-history, a `decision-quiz-reader` agent, on")
             && !said.contains("full-source"),
     );
     let run = quiz(&root, "SOME_RULE").join(first);
@@ -219,7 +221,10 @@ fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     // (3) a reader still owed is named again, its bundle written again where it went
     std::fs::remove_file(out.join("no-history/bundle.md")).unwrap();
     let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
-    assert!(said.contains("dispatch the reader on") && said.contains("dispatch the no-history on"));
+    assert!(
+        said.contains("dispatch the reader, a `decision-quiz-reader` agent, on")
+            && said.contains("dispatch the no-history, a `decision-quiz-reader` agent, on")
+    );
     assert!(out.join("no-history/bundle.md").exists());
     let owed = step(&at(root, "SOME_RULE", out, first, Some("reader=a"))).unwrap_err();
     assert!(owed.contains("still owes 2 reader(s)' answers"), "{owed}");
@@ -233,7 +238,8 @@ fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     );
     let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(
-        said.contains("answers-reader.md taken in") && said.contains("dispatch the no-history on"),
+        said.contains("answers-reader.md taken in")
+            && said.contains("dispatch the no-history, a `decision-quiz-reader` agent, on"),
     );
     put(
         out,
@@ -242,7 +248,8 @@ fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     );
     let said = step(&at(root, "SOME_RULE", out, first, None)).unwrap();
     assert!(
-        said.contains("answers-no-history.md taken in") && said.contains("dispatch the grader on"),
+        said.contains("answers-no-history.md taken in")
+            && said.contains("dispatch the grader, a `decision-quiz-grader` agent, on"),
     );
     let grader = texts(&out.join("grader"));
     assert!(
@@ -410,7 +417,10 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
         ),
     );
     let said = step(&at(&root, PILOT, &out, "2026-12-11T10-00-00Z", None)).unwrap();
-    assert!(said.contains("3 reader(s)") && said.contains("dispatch the full-source on"));
+    assert!(
+        said.contains("3 reader(s)")
+            && said.contains("dispatch the full-source, a `decision-quiz-reader` agent, on")
+    );
     assert!(said.contains("refs.json"), "{said}");
     let refs = std::fs::read_to_string(root.join(format!("{dir}/refs.json"))).unwrap();
     assert!(refs.contains("measurements/quiz/questions.md") && refs.contains("461 T148"));

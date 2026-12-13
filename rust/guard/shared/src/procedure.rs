@@ -202,6 +202,30 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
     }
 }
 
+// GUARD_EDIT_OK: feature 485 T10 - adding an operation, a conversion's own records as one list for the opening check (D4) and the close-out (D6); no guard weakened
+/// A CONVERSION'S OWN RECORDS under `specs/<feature>/` (485 T10; plan D4 as amended 2026-12-12, D6): `make task-add`'s
+/// `tasks.md` line and `plan.md` stub, `make procedure-close`'s `plan-review.json` row - make targets' writes, so in a conversion's
+/// scope by path alone; no other file of the feature's directory is (D4).
+pub const FEATURE_RECORDS: [&str; 3] = ["tasks.md", "plan.md", "plan-review.json"];
+
+/// A conversion's own records outside its feature: the process claims triage's index and the blocks file its save writes beside it
+/// (D6 names the index; 485 T04's reading took the blocks file with it).
+pub const PROCESS_RECORDS: [&str; 2] = [
+    "docs/process/claims-index.json",
+    "docs/process/claims-blocks.json",
+];
+
+/// Every own record of a conversion in feature directory `feature` (`specs/<feature>/`), as paths from the tree's root: one list
+/// for the brief's opening check (D4) and the close-out's diff check (D6), so the two hold one scope.
+#[must_use]
+pub fn conversion_records(feature: &str) -> Vec<String> {
+    FEATURE_RECORDS
+        .iter()
+        .map(|f| format!("specs/{feature}/{f}"))
+        .chain(PROCESS_RECORDS.iter().map(|p| (*p).to_owned()))
+        .collect()
+}
+
 /// `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.
 #[must_use]
 pub fn tagged(title: &str, name: &str) -> String {

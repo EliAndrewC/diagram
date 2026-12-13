@@ -431,6 +431,15 @@ fn bisect(
             let now = branches::tip(&tree, DEVELOP)?.unwrap_or_else(|| d.clone());
             let to = match l7r_gate_land::land::fast_track::promote(&tree, p, &base, &now)? {
                 Ok(to) => to,
+                // 477 T433: develop where it stood - the prefix lacks develop's own code, no writer moved it
+                Err(stands) if stands == d => {
+                    return Err(format!(
+                        "develop {} stands unmoved, but snapshot {}'s green prefix {k} ({}) lacks its code beyond spec-only filings: staging's first-parent line does not run through develop (a clone's merge of staging taken as staging's tip, 477 T433), so the bisection cannot move develop - the tier waits for staging to move",
+                        short(&stands),
+                        snap.id,
+                        short(p)
+                    ))
+                }
                 Err(stands) => {
                     return Err(format!(
                         "develop was moved by another writer (to {}) while snapshot {} was bisected - the correctness tier is its one writer",

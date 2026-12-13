@@ -10,7 +10,9 @@
 
 use std::path::Path;
 
-use super::{boxes, boxes_by, dir_of, Ground, Passed, Ranked, Source, Work};
+// GUARD_EDIT_OK: feature 477 T424 - the box's line read whatever its mark, and staging's branch, for mark
+use super::super::staging_start::{task_line, STAGING};
+use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
 use crate::pool_hold::run::Run;
 
 /// The run standing and what is left of it, as a ranking read it.
@@ -105,29 +107,70 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
             let Some((key, id)) = name.split_once(' ') else {
                 return false;
             };
+            if g.on_main.contains(*name) || g.uncarried.contains(&format!("{key}-{id}")) {
+                return false;
+            }
             let open = dir_of(g.clone, key)
                 .is_some_and(|d| boxes(&d, g.reads).0.iter().any(|(t, _)| t == id));
-            open && !g.on_main.contains(*name) && !g.uncarried.contains(&format!("{key}-{id}"))
+            // GUARD_EDIT_OK: feature 477 T424 - a name make pool-run keeps with no box read yet is left; only a ticked one is not
+            open || mark(g.clone, name) == Mark::Absent
         })
         .cloned()
         .collect();
     Some(State { run, left })
 }
 
-/// Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as the ranking reads them: `make
-/// pool-run` refuses a name with none (a plan review of 477 T344: a typo counted done, and the done line named it finished). A
-/// repair's id (`r224`) is the lane's, never a box: always open here.
+/// Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as [`mark`] reads them: `make
+/// pool-run` refuses a name with no box at all (a plan review of 477 T344: a typo counted done, and the done line named it
+/// finished). A repair's id (`r224`) is the lane's, never a box: always open here.
 #[must_use]
 pub fn open(clone: &Path, name: &str) -> bool {
+    mark(clone, name) == Mark::Open
+}
+
+// GUARD_EDIT_OK: feature 477 T424 - adding an operation, a listed name's box read open, ticked or absent, a feature only staging holds too
+/// What a listed name's box reads ([`mark`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mark {
+    /// An open box, or a repair's id.
+    Open,
+    /// A ticked box, in its feature's tasks or their archive.
+    Ticked,
+    /// No box: a wrong id or feature, or a line not on the branch read yet (a builder's tree holds it).
+    Absent,
+}
+
+/// The box of the listed `name` (`477 T424`) under `clone`, read where the ranking reads a feature's tasks
+/// ([`crate::builder_queue::facts::spec_text`]: `staging` at `hand-in-base` `staged`), its archive beside it; a feature whose
+/// directory the clone's tree lacks is found on `staging` (477 T424: on 2026-12-12 485, filed onto `staging`, was refused by `make
+/// pool-run` until the coordinator's tree took it). A repair's id is [`Mark::Open`].
+#[must_use]
+pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some((key, id)) = name.split_once(' ') else {
-        return true;
+        return Mark::Open;
     };
-    dir_of(clone, key).is_some_and(|d| {
-        boxes_by(&|n| crate::builder_queue::facts::spec_text(&d, n))
-            .0
-            .iter()
-            .any(|(t, _)| t == id)
-    })
+    let Some(d) = dir_of(clone, key).or_else(|| staged_dir(clone, key)) else {
+        return Mark::Absent;
+    };
+    let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
+    let tasks = crate::speckit::archive::tasks_parts::full_with(&|n| Some(read(n)));
+    let line = task_line(&tasks, id)
+        .or_else(|| task_line(&crate::builder_queue::facts::done_text(&d), id));
+    match line.as_deref().map(str::trim_start) {
+        Some(l) if l.starts_with("- [ ]") => Mark::Open,
+        Some(_) => Mark::Ticked,
+        None => Mark::Absent,
+    }
+}
+
+/// The directory under `clone/specs` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
+/// `staging` holds none.
+fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
+    let names = super::super::facts::git_ok(clone, &["ls-tree", "--name-only", STAGING, "specs/"])?;
+    names
+        .lines()
+        .map(|n| clone.join(n))
+        .find(|d| super::super::key_of(d) == key)
 }
 
 /// The run's place of the work `w`: its first listed task's; none off the list. A repair is never asked: [`order`] ranks an owed

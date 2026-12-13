@@ -190,3 +190,16 @@
   ready to land, the other a found defect filed.
 - **Taken**: `other_holds`; their own home filed as 483 T42.
 - **Reopens**: a change to the gate that one of them must follow.
+
+## A procedure task's plan review: its close-out record, or a CLEAR verdict (2026-12-12, 485 T04)
+
+- **Weighed**: judging a task whose procedure replaces the plan review (485 plan D2, D5) on a CLEAR verdict of its section, as
+  every task is, against judging it on the close-out record `make procedure-close` writes into `plan-review.json`.
+- **Rejected**: a CLEAR verdict: such a task writes no plan section and asks no `make decide`, so the plan review would hold
+  every one of its ticks on a stub nobody reviews; and a hold at the builder's stop or the hand-in, since the close-out's
+  process-format runs and quiz are the session's dispatches after it (483 T33's brief).
+- **Taken**: `tick_held`, `push_held` and `reviewer_records` changed: the tick (at every review tier), the push and the
+  landing's first pass (`plan decided`) hold such a task until its row (`"as": "procedure"`) is written, its own blocks owed by
+  no judgment and bundled by no `make plan-delta`; `make procedure-close` writes the row after checking its evidence, with no
+  escape.
+- **Reopens**: a procedure task whose close-out was recorded on evidence the first cut does not check (the diff's scope, D6).
