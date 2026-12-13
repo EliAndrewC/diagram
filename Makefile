@@ -724,7 +724,7 @@ task-add:       ## [project] file a task box (and its plan section) with the nex
 
 tick: export TICK_NOTE = $(NOTE)
 tick: export PLAN_REVIEW_OK := $(PLAN_REVIEW_OK)
-tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [BOXES=1 ticks the research boxes]
+tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [BOXES=1 ticks the research boxes]; at hand-in-base staged, in the coordinator's tree, the tick and its archive move committed and filed onto staging by make file-staged's by-ref door (l7r-gate tick is l7r-gate land --tick), main and develop unmoved; refused in a builder's pool tree, naming make builder-done (486 T03)
 ##  F=<feature>  the feature number or slug - e.g. `188`
 ##  T=<task>     the task id - e.g. `T03`
 ##  NOTE=<text>  what was VERIFIED, which is what the tick is asserting

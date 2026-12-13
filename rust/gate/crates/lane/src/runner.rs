@@ -960,8 +960,10 @@ pub fn on_hand_in_check_tier(
     exe: &Path,
 ) -> Reply {
     let verb = land.first().map(String::as_str);
-    if !matches!(verb, Some("--hand-in" | "--file-staged" | "--file-pages"))
-        || done.code != 0
+    if !matches!(
+        verb,
+        Some("--hand-in" | "--file-staged" | "--file-pages" | "--tick")
+    ) || done.code != 0
         || !staged
     {
         return done;

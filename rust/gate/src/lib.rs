@@ -252,12 +252,13 @@ pub fn cli(args: &[String]) -> Reply {
         Some("impl-check") => claims::impl_check::cli(&args[1..], &top()),
         Some("claims") => claims::cli(&args[1..]),
         Some(
-            verb @ ("tick" | "task-start" | "task-unstart" | "task-withdraw" | "task-add"
-            | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
-            | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
-            | "own-split" | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run"
-            | "prioritize"),
+            verb @ ("task-start" | "task-unstart" | "task-withdraw" | "task-add" | "task-tag"
+            | "set-down" | "phase-read" | "builder-tree" | "builder-brief" | "builder-done"
+            | "queue" | "queue-add" | "builder-next" | "closing-split" | "own-split"
+            | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run" | "prioritize"),
         ) => task_verb(verb, &args[1..], &here()),
+        // 486 T03: the tick, every form, through the land crate's door - at `staged` in the coordinator's tree filed onto `staging`
+        Some("tick") => land_or_hand_in(&[vec!["--tick".to_owned()], args[1..].to_vec()].concat()),
         Some("land") => land_or_hand_in(&args[1..]),
         // the detached backup push of staging or develop (461 T145, plan D16), started by the swap of either ref
         Some("backup-push") => land::backup::cli(&args[1..], &here()),

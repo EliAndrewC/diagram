@@ -1,5 +1,5 @@
 //! The flow test's world (486 T01, plan D1): a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding
-//! feature 900's tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one
+//! feature 900's spec.md, tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one
 //! pool tree held by 900 T01, handed out at `staging`'s tip as a handout leaves it. The hand-in is `land --hand-in` itself
 //! (`l7r_gate_land::land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step
 //! (`crate::snapshot::step`), its checks a stand-in that passes - the gate's long runs, the only stubs.
@@ -15,6 +15,7 @@ use crate::snapshot::{self, Tier};
 
 mod hand_in;
 mod promotion;
+mod tick;
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
@@ -27,6 +28,10 @@ const SPEC: &str = "specs/900-flow";
 const TASKS: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\n\n\
 - [ ] T01 [kind: mechanism/tooling] the flow's first task\n      research: rendering\n\
 - [ ] T02 [kind: mechanism/tooling] the flow's second task\n      research: rendering\n";
+
+/// The feature's spec, reviewed FAITHFUL, so a filing onto `staging` holds its directory back for nothing (468 T13).
+const SPEC_MD: &str =
+    "# Feature 900\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 
 /// The feature's plan: no decision and no task section, so no tick asks a plan review of it.
 const PLAN: &str = "# Plan - feature 900, the flow test's feature\n";
@@ -45,6 +50,8 @@ pub(super) struct World {
     /// The main checkout, whose `.git` is the common directory.
     pub root: PathBuf,
     pub common: PathBuf,
+    /// The coordinator's tree the registry names, detached at the start.
+    pub coordinator: PathBuf,
     /// The pool tree 900 T01 holds.
     pub tree: PathBuf,
 }
@@ -59,6 +66,7 @@ impl World {
         git(&root, &["config", "user.name", "t"]);
         put(&root, &format!("{SPEC}/tasks.md"), TASKS);
         put(&root, &format!("{SPEC}/plan.md"), PLAN);
+        put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
         put(&root, "a.txt", "a\n");
         // the gate's tools a stand-in that passes: the spec lint and the audit register's delta check the staged hand-in asks, the
         // gate's long runs being the only stubs (plan D1)
@@ -76,7 +84,7 @@ impl World {
             git(&root, &["update-ref", r, "HEAD"]);
         }
         let common = root.join(".git");
-        crate::layout_world::coordinator_tree(&root);
+        let coordinator = crate::layout_world::coordinator_tree(&root);
         let by = l7r_shared::tiers::By {
             why: "the flow test hands in onto staging",
             who: "t",
@@ -99,6 +107,7 @@ impl World {
             _dir: dir,
             root,
             common,
+            coordinator,
             tree,
         }
     }

@@ -678,7 +678,7 @@ pub fn cli(words: &[String], cwd: &Path) -> Reply {
 }
 
 /// `l7r-gate tick ...` from `cwd`, `env` what the environment says.
-fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
+pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     match words.first().map(String::as_str) {
         Some("--land-check") => return land_check_cli(&words[1..], cwd, env),
         Some("--resolve") => return resolve_cli(&words[1..], cwd),

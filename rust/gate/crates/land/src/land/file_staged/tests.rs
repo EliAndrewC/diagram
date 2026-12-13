@@ -924,6 +924,7 @@ mod pages;
 mod plan;
 mod refs;
 mod request;
+mod tick;
 mod uncommitted;
 mod verified;
 

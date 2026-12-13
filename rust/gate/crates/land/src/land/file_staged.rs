@@ -971,6 +971,7 @@ mod md_size;
 mod pages;
 mod rolled;
 mod sections;
+pub mod tick;
 
 #[cfg(test)]
 mod tests;

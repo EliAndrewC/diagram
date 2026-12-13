@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T03 (D5: `make tick` in the coordinator's tree wrote tasks.md and its archive and committed nothing, so a tick reached `staging` only by a `make file-staged` the session had to remember; in a pool tree it ticked too)": {
+   "sha256": "db8206609afd17f6009469e2aa544d297f3f9d880f4cd5ca828325605e41ec64",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "697f9592b0dad2822539c85b31d541afa4db156488a24a9f6c0f6685d6fa7ea8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -361,6 +373,171 @@
      "summary": "Every .exec() under rust/ searched; measure's sampler changes no environment and no test calls it, so it is left as is.",
      "class": "within",
      "why": "The enumeration states its search space (every .exec() under rust/, each exec_live call); the excluded site is excluded for a stated factual reason (std swaps environ only for a changed env), not carved out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T03 (D5: `make tick` in the coordinator's tree wrote tasks.md and its archive and committed nothing, so a tick reached `staging` only by a `make file-staged` the session had to remember; in a pool tree it ticked too)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T03-home",
+     "summary": "make tick becomes l7r-gate land --tick in the land crate's new file_staged/tick.rs (the task crate cannot reach the filing); Makefile recipe and help follow",
+     "class": "within",
+     "why": "Where the code lives is design; it carries FR-005 and asks nothing the request does not."
+    },
+    {
+     "id": "T03-pool-refused",
+     "summary": "In a builder's pool tree make tick is refused before anything is read, naming make builder-done",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 read literally would file any tick outside a hand-in, so this is a narrowing. The GM's own words imply it: 'A builder's commit that lands its work should include landing the tick' and 'a task's tick travels inside its own hand-in, so an eject reverts work and tick together'. A builder's tick filed separately would break that eject guarantee, so refusing it serves the request's purpose."
+    },
+    {
+     "id": "T03-ground",
+     "summary": "At hand-in-base staged it first checks the filing's own ground (staged, coordinator's tree, no unfinished work, staging present); a refusal ticks nothing",
+     "class": "within",
+     "why": "A refusal writes nothing, so it never leaves an unfiled tick, which is the defect the task exists to remove. It is a precondition of the normal filing route."
+    },
+    {
+     "id": "T03-commit-paths",
+     "summary": "Under the tree's commit lock, commit what the tick writes in the feature directory (tasks.md, tasks/, plan.md, plan/, archive::WRITTEN) as '<feature> <task> ticked (make tick): <note>'; a change the commit does not take is left and named",
+     "class": "within",
+     "why": "This is SC-010's commit holding the box and its archive move. Leaving unrelated changes alone takes nothing the GM did not ask for."
+    },
+    {
+     "id": "T03-by-ref-door",
+     "summary": "File HEAD by file_staged::filing through process_refs::filed (the make file-staged COMMITTED=1 door), so main is never pushed and develop never moved; chosen because the plain filing does not take plan.md's archived sections",
+     "class": "within",
+     "why": "This is the filing's own code, i.e. the 'normal tooling that handles merges' onto staging. It carries FR-005 and SC-010 (main and develop unmoved) to the letter and in purpose."
+    },
+    {
+     "id": "T03-filing-stops",
+     "summary": "If the filing stops, the tick is left committed and the message names make file-staged COMMITTED=1",
+     "class": "within",
+     "why": "This is a failure path that names its recovery. The normal path files with no second command, which is what the request asks for. It does not carve out a case where filing is skipped."
+    },
+    {
+     "id": "T03-off-staged",
+     "summary": "When hand-in-base is not staged, make tick is the tick alone as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is physically impossible case: with no staging lane as the hand-in base there is no staging to file onto. The ground check's own 'staging present' condition says the same."
+    },
+    {
+     "id": "T03-landing-modes",
+     "summary": "--landing and --land-check stay the tick alone as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These are the landing's own tick and its landed check (D2 names the landed check as --landing's). The GM's own words say 'promotion and landing write nothing of their own', and FR-003 has them removed rather than filed. Filing them onto staging would make landing a writer of state, which defeats the request's purpose. They are left for FR-003's tasks to remove."
+    },
+    {
+     "id": "T03-resolve-archive",
+     "summary": "--resolve and --archive stay the tick alone as before (write, commit nothing, file nothing)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "No reason is given, and nothing in the bundle says what either mode writes. --archive by its name is an archive move, and the GM named archive moves as state that must be 'a commit filed onto staging' ('that seems like it should apply to **all** of the state'; FR-008). Left 'as before', a coordinator's tick --archive or --resolve that writes tracked files reaches staging only by a remembered make file-staged, which is the defect in T03's own title. It is legitimate only if the block states, per mode, that it writes no tracked file, or that its writes ride an enclosing commit (and which one), or that it is filed the same way or by a named task under FR-008's writer search."
+    },
+    {
+     "id": "T03-tier-start",
+     "summary": "The lane's runner::on_hand_in_check_tier starts the correctness tier on a --tick as on a filing",
+     "class": "within",
+     "why": "A tick filed onto staging is a filing like any other. Giving it the normal tooling's downstream check is part of 'the normal tooling'."
+    },
+    {
+     "id": "T03-flow-fixture",
+     "summary": "The flow world gains a FAITHFUL spec.md for feature 900; flow cases 1 and 2 stay #[ignore] for T05/T06; T03 adds flow case 3 and file_staged/tests/tick.rs",
+     "class": "within",
+     "why": "This is test support for SC-010 and D1's red-first case. It is enforcement of the request, not scope."
+    },
+    {
+     "id": "T03-order-exits",
+     "summary": "After T01, beside T04/T12, before T06/T07; exits by builder-checks green, else set down and ruled through arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exit criteria. Nothing in the request is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T03 (D5: `make tick` in the coordinator's tree wrote tasks.md and its archive and committed nothing, so a tick reached `staging` only by a `make file-staged` the session had to remember; in a pool tree it ticked too)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-one-door",
+     "summary": "make tick and the binary's l7r-gate tick arm both become l7r-gate land --tick in the land crate (file_staged/tick.rs), because the task crate cannot reach the filing",
+     "class": "within",
+     "why": "Where the code lives. Sending both entry points through one door carries D5 and FR-005 ('make tick outside a hand-in files onto staging by the normal filing route') and the GM's 'make tick puts something onto staging through the normal tooling'."
+    },
+    {
+     "id": "T03-ground-first",
+     "summary": "At hand-in-base staged, the filing's own ground (file_staged::ground) is asked before the tick, and a refusal ticks nothing",
+     "class": "within",
+     "why": "This is the normal filing route's own precondition, applied first so that a refused filing leaves no tick behind that was never filed. It does not narrow FR-005."
+    },
+    {
+     "id": "T03-commit-and-file",
+     "summary": "The tick's paths (tasks.md, tasks/, plan.md, plan/, archive::WRITTEN) are committed under the commit lock and filed by file_staged::filing through process_refs::filed (the by-ref door), so main is never pushed and develop never moved",
+     "class": "within",
+     "why": "This is D5 and SC-010 as written: staging one commit ahead, holding the box and its archive move, with main and develop unmoved."
+    },
+    {
+     "id": "T03-stopped-filing",
+     "summary": "A change the commit does not take is left and named; a filing that stops leaves the tick committed and names make file-staged COMMITTED=1",
+     "class": "within",
+     "why": "A failure path that tells the session what is left. It does not carve a class of tick out of the filing, because every tick still tries the filing."
+    },
+    {
+     "id": "T03-pool-refused",
+     "summary": "In a builder's pool tree, make tick is refused before anything is read, naming make builder-done",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1, where it was ruled LEGITIMATE. The GM said 'A builder's commit that lands its work should include landing the tick', and fix (1) says a task's tick rides inside the work's own hand-in. A separate tick in a pool tree would be a second writer of that task's state, which defeats the purpose of one writer."
+    },
+    {
+     "id": "T03-archive-filed",
+     "summary": "--archive (moves ticked boxes to tasks-done.md) is committed and filed the same way as a plain tick, as '<feature> ticked tasks archived (tick --archive)'",
+     "class": "within",
+     "why": "This fixes round 1's NOT LEGITIMATE ruling on T03-resolve-archive. An archive move is state the GM named ('ticks, archive moves ... is a commit filed onto staging'), and it now goes through the one filing door."
+    },
+    {
+     "id": "T03-resolve-landcheck-nowrite",
+     "summary": "--resolve and --land-check are not filed, because they write no tracked file and only print JSON",
+     "class": "within",
+     "why": "A read-only form writes no state, so there is nothing for the request to route through staging, and leaving it unfiled carves nothing out. The block states this premise as fact. Under the bundle's read-nothing-else rule it is taken as stated; if --resolve or --land-check does write a tracked file, this decision becomes a narrowing of the kind ruled NOT LEGITIMATE in round 1."
+    },
+    {
+     "id": "T03-landing-left",
+     "summary": "--landing (the landing's own tick) is left as it stands and not filed, because FR-003 removes the landing as a writer in T06 and T07",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's purpose is that 'promotion and landing write nothing of their own'. Filing the landing's tick onto staging would make the landing a writer of state, which is the opposite of that purpose. The writer is removed outright by T06 and T07, which wait on T03. Leaving it alone for one task's interval is a matter of order, not a permanent carve-out."
+    },
+    {
+     "id": "T03-off-staged",
+     "summary": "Off hand-in-base staged (no staging to file onto), and for a command line too short to name a task (usage), make tick is the tick alone as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Off staged: filing onto staging is physically impossible where no staging branch exists. This is unchanged from round 1's LEGITIMATE ruling. Usage: a command that names no task ticks nothing, so it has no state to file."
+    },
+    {
+     "id": "T03-tier-on-tick",
+     "summary": "runner::on_hand_in_check_tier starts the correctness tier on a --tick as it does on a filing",
+     "class": "within",
+     "why": "A tick filed onto staging gets the same treatment as any filing onto staging. This follows from 'the normal tooling that handles merges' and adds no behavior the request lacks."
+    },
+    {
+     "id": "T03-flow-case",
+     "summary": "A flow-test case for the coordinator's tick (staging one ahead, main and develop unmoved) and for the pool-tree refusal; the flow world gains a FAITHFUL spec.md for feature 900 so that a filing is not held back; cases 1 and 2 stay ignored as T05's and T06's defects",
+     "class": "within",
+     "why": "D1 and FR-009 ask that a change to the tick extend the flow test, and SC-010 is that case. The feature-900 spec.md is fixture setup the real filing route needs. The ignored cases follow D1's red-first rule."
     }
    ]
   }

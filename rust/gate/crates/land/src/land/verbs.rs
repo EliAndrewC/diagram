@@ -33,6 +33,8 @@ pub(super) fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Opti
         Some(verb @ ("--file-staged" | "--file-pages")) if args.len() == 1 => {
             file_staged::cli(verb, &root())
         }
+        // `make tick`: at `staged` in the coordinator's tree, the tick committed and filed onto `staging` (486 T03)
+        Some("--tick") => file_staged::tick::cli(&args[1..], cwd),
         // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130)
         Some("--file-onto-staging") if args.len() == 2 => file_staged::file_from(&root(), &args[1]),
         Some("--take-main") if args.len() == 1 => {

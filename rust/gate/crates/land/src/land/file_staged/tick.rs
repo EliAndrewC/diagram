@@ -1,0 +1,175 @@
+//! THE TICK FILED ONTO `staging` (486 T03, plan D5; spec US1 scenario 5, FR-005, SC-010): `make tick`, `l7r-gate tick` (the binary's
+//! `tick` arm, `src/lib.rs`), is `l7r-gate land --tick`. At `hand-in-base` `staged`, in the coordinator's tree, it runs the tick
+//! (`l7r_gate_task::tick`), commits what the tick wrote - the feature's tasks.md and its `tasks/` parts, plan.md and its `plan/` parts, and the archive's writes ([`archive::WRITTEN`]) - as
+//! one commit, and files that commit by the filing's own by-ref door ([`super::filing`], as `make file-staged COMMITTED=1` files),
+//! never pushing main or moving `develop`. In a builder's pool tree it is refused before anything is read, naming the hand-in: a
+//! builder's tick is its hand-in's (plan D2). `--archive <feature>`, the tick's archive step alone, writes tasks-done.md as a tick
+//! does and is filed the same way. At any other base, and for the forms that write no tracked file - `--land-check` and `--resolve`,
+//! which print JSON, and `--landing`, the landing's own tick (FR-003 removes the landing as a writer) - it is the tick alone, as
+//! before; so is a command line too short to name a task, which the tick answers with its usage.
+//!
+//! WHY: before it, a tick in the coordinator's tree wrote tasks.md and its archive and committed nothing, so the tick reached
+//! `staging` only when the session remembered a `make file-staged` - the box written apart from where the queue reads it.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_gate_task::tick::{self, Env};
+use l7r_shared::builder_pool::{self, Base};
+use l7r_shared::speckit::archive;
+
+use super::{common_dir, git, ground, lines, must, said, Door};
+
+/// The tick's own forms that file nothing: the landing's, and its first pass's question and the resolve, which write nothing.
+const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
+
+/// The archive step alone (`--archive <feature>`), filed as a tick is.
+const ARCHIVE: &str = "--archive";
+
+/// The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
+const TICKED: [&str; 4] = ["tasks.md", "tasks", "plan.md", "plan"];
+
+/// `l7r-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
+#[must_use]
+pub fn cli(words: &[String], cwd: &Path) -> Reply {
+    tick_with(words, cwd, &|k| std::env::var(k).ok())
+}
+
+/// [`cli`] with `env` what the environment says.
+#[must_use]
+pub fn tick_with(words: &[String], cwd: &Path, env: Env) -> Reply {
+    match run(words, cwd, env) {
+        Ok(reply) => reply,
+        Err(why) => said(String::new(), format!("tick: {why}\n"), 1),
+    }
+}
+
+fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
+    if words.iter().any(|w| PLAIN.contains(&w.as_str())) {
+        return Ok(tick::cli_with(words, cwd, env));
+    }
+    let args: Vec<&str> = words
+        .iter()
+        .map(String::as_str)
+        .filter(|w| !w.starts_with("--"))
+        .collect();
+    let archive = words.first().is_some_and(|w| w == ARCHIVE);
+    if args.len() < if archive { 1 } else { 2 } {
+        return Ok(tick::cli_with(words, cwd, env));
+    }
+    let root = tick::repo_root(cwd);
+    let common = common_dir(&root)?;
+    let (feature, task) = (
+        args.first().copied().unwrap_or_default(),
+        args.get(1).copied().unwrap_or_default(),
+    );
+    if let Some(why) = pool_tree(&root, &common, feature, task) {
+        return Ok(said(String::new(), format!("{why}\n"), 2));
+    }
+    if l7r_shared::tiers::hand_in_base(&common) != Ok(Base::Staged) {
+        return Ok(tick::cli_with(words, cwd, env));
+    }
+    if let Some(why) = ground(&root, Door::Clone)? {
+        return Ok(said(
+            String::new(),
+            format!(
+                "tick: refused - nothing ticked, as make file-staged would file nothing: {why}\n"
+            ),
+            2,
+        ));
+    }
+    let ticked = tick::cli_with(words, cwd, env);
+    if ticked.code != 0 {
+        return Ok(ticked);
+    }
+    // the tick found it, so it stands
+    let dir =
+        tick::spec_dir(&root, feature).ok_or_else(|| format!("no specs/{feature}* directory"))?;
+    let note = env("TICK_NOTE")
+        .filter(|_| words.iter().any(|w| w == "--note-from-env"))
+        .or_else(|| args.get(2).map(|n| (*n).to_owned()))
+        .unwrap_or_default();
+    let msg = if archive {
+        format!("{feature} ticked tasks archived (tick --archive)")
+    } else {
+        subject(feature, task, &note)
+    };
+    let filed = filed(&root, &dir, &msg)?;
+    Ok(said(
+        ticked.stdout + &filed.stdout,
+        ticked.stderr + &filed.stderr,
+        filed.code,
+    ))
+}
+
+/// The refusal of a tick in a builder's pool tree (none elsewhere): its tick is its hand-in's.
+fn pool_tree(root: &Path, common: &Path, feature: &str, task: &str) -> Option<String> {
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
+    let here = real(root)?;
+    builder_pool::read(common)
+        .iter()
+        .any(|t| real(&t.tree).as_ref() == Some(&here))
+        .then(|| format!(
+            "tick: refused - nothing ticked: {} is a builder's pool tree, and a builder's tick is its hand-in's (486 T03, plan D2): \
+             make builder-done T={task} F={feature} MSG=\"<subject>\" commits the work and its ticked box onto staging together",
+            root.display()
+        ))
+}
+
+/// The tick commit's subject: the task and the first line of what was verified, cut at 100 characters.
+fn subject(feature: &str, task: &str, note: &str) -> String {
+    let first: String = note
+        .lines()
+        .next()
+        .unwrap_or_default()
+        .chars()
+        .take(100)
+        .collect();
+    format!("{feature} {task} ticked (make tick): {first}")
+        .trim_end_matches([' ', ':'])
+        .to_owned()
+}
+
+/// What the tick wrote in `dir` committed on HEAD as `msg` and that commit filed onto `staging` by ref, under the tree's commit lock;
+/// a change the commit does not take left as it stands, named.
+fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {
+    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+        root,
+        "make tick",
+        l7r_gate_reviews::reviews::clone_lock::WAIT,
+    )?;
+    let tracked = git(dir, &["ls-files", "--"])?.1;
+    let paths: Vec<&str> = TICKED
+        .iter()
+        .chain(archive::WRITTEN.iter())
+        .copied()
+        .filter(|p| {
+            dir.join(p).exists()
+                || tracked
+                    .lines()
+                    .any(|l| l == *p || l.starts_with(&format!("{p}/")))
+        })
+        .collect();
+    let mut add = vec!["add", "-A", "--"];
+    add.extend(&paths);
+    must(dir, &add)?;
+    let staged = git(root, &["diff", "--cached", "--quiet"])?.0 != 0;
+    if staged {
+        must(root, &["commit", "-q", "-m", msg])?;
+    }
+    let left = lines(&git(root, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
+    let mut reply =
+        super::super::process_refs::filed(root, || super::filing(root, staged, None, Door::Clone))?;
+    if !left.is_empty() {
+        let _ = writeln!(
+            reply.stdout,
+            "tick: left uncommitted, not the tick's own: {}",
+            left.join("; ")
+        );
+    }
+    if reply.code != 0 {
+        reply.stderr.push_str("tick: the box is ticked and committed in this tree, not yet on staging - make file-staged COMMITTED=1 files it once the stop above is answered\n");
+    }
+    Ok(reply)
+}
