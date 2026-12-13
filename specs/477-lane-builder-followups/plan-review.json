@@ -3625,6 +3625,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T445 (`make wait-reply FORM=plan-review` missed 477 T413's CLEAR, worded \"I recorded **CLEAR** ...\", and waited its full 160 s, observed 2026-12-12 by T413's builder)": {
+   "sha256": "f7dc44f8bc4000682b21379e4d4ac0d61ccf42412eb40bc050b361357f80ca6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T445 Approach (checklist part A)": {
+   "sha256": "174916657c1f03015fc4895a548a70ebc185d67e6710b75807cf1bc99e81e0fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12463,6 +12475,46 @@
      "summary": "Green on the 15 merge tests and builder-checks; after 477 T372; one landing; existing a_same_name_part_* tests held unchanged",
      "class": "within",
      "why": "Verification and sequencing of the requested change only; adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T445 (`make wait-reply FORM=plan-review` missed 477 T413's CLEAR, worded \"I recorded **CLEAR** ...\", and waited its full 160 s, observed 2026-12-12 by T413's builder)",
+    "### T445 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T445-match",
+     "summary": "Form::PlanReview also closes on a line naming exactly one verdict word mid-sentence, bold (**CLEAR**/**BLOCKED**) or in make plan-verdict's printed form (plan-verdict: CLEAR recorded)",
+     "class": "within",
+     "why": "The task line offers 'match the bold form, with a test on each wording seen' as one of its two routes; the printed plan-verdict form is another wording seen in the reviewers' replies and serves the same goal - the wait ends when the review has replied. Nothing the task asked is dropped."
+    },
+    {
+     "id": "T445-both-words",
+     "summary": "A line naming both CLEAR and BLOCKED is treated as a plan, not a verdict, and does not close the wait",
+     "class": "within",
+     "why": "Keeps 477 T407's existing rule (an interim plan naming both words is no verdict); it does not narrow what T445 asks, which concerns lines naming a single verdict."
+    },
+    {
+     "id": "T445-route",
+     "summary": "The plan-review.json reading route is not taken; the bold-form match is chosen because the reply must still be saved whole from the transcript (468 T33)",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives ('read ... or match the bold form'); picking one of the offered alternatives is inside what was asked, and the chosen one fixes the defect on all 28 measured reviews."
+    },
+    {
+     "id": "T445-tests",
+     "summary": "Red-first test over the six wordings copied from the reviews' final messages",
+     "class": "within",
+     "why": "Enforces exactly what the task asked ('with a test on each wording seen'); verification of the requested behavior, not added scope."
+    },
+    {
+     "id": "T445-exits",
+     "summary": "Exits: green on the red-first test and make builder-checks for the reviews crate; red recorded and ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Standard exits; decide nothing the task left open beyond how done is shown."
     }
    ]
   }

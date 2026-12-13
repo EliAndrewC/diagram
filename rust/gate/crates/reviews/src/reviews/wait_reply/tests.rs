@@ -345,3 +345,30 @@ fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     let sleep = rules.contains("never a fixed sleep");
     assert!(sleep, "common.md lost the fixed sleep's refusal (477 T407)");
 }
+
+/// 477 T445: a plan review's final message names its verdict in the middle of a sentence as often as it opens a line with it, and
+/// `FORM=plan-review` saw only the second, so 477 T413's wait ran its full 160 s on "I recorded **CLEAR** for all 4 blocks". Each
+/// wording below is one seen in the reviewers' final messages to 2026-12-13: a bold verdict word anywhere in a line, or the line
+/// `make plan-verdict` prints, quoted. A line that names both words, or one not bold, is still no verdict.
+#[test]
+fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
+    let form = Form::named("plan-review").expect("plan-review is a form");
+    for closing in [
+        "I recorded **CLEAR** for all 4 blocks of feature 477's plan.",
+        "The verdict is **CLEAR**: the two changed T35 blocks of feature 483's plan stay within what the GM asked.",
+        "I've recorded a **CLEAR** verdict for both changed T54 blocks of feature 483's plan.",
+        "The plan review for T342 is **CLEAR**: none of its five decisions narrows what was asked.",
+        "The verdict is **BLOCKED**, and it is recorded (14 decisions, 1 narrowing, ruled NOT LEGITIMATE).",
+        "I recorded it with `make plan-verdict F=477 BLOCKS=1`, which answered: `plan-verdict: CLEAR recorded for 1 block(s) of 477-lane-builder-followups's plan (13 decision(s))`.",
+    ] {
+        let saved = final_reply(&transcript(closing), form);
+        assert_eq!(saved.as_deref(), Some(closing));
+    }
+    for musing in [
+        "I will record **CLEAR** or **BLOCKED** once the bundle is read.",
+        "**Decisions carried over unchanged from round 3's CLEAR:**",
+        "- **Earlier verdict:** the earlier CLEAR on T02 (round 1, 17 decisions) is not touched by these blocks.",
+    ] {
+        assert_eq!(final_reply(&transcript(musing), form), None, "{musing}");
+    }
+}

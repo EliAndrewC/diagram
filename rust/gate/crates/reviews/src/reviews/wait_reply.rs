@@ -35,7 +35,8 @@ pub enum Form {
     /// `spec-amend`'s report: a line opening `COMMIT:` or `NOT SETTLED:`.
     SpecAmend,
     /// A plan review's (`spec-fidelity` MODE 4, a builder's own dispatch, 477 T407): a line that opens with `CLEAR` or `BLOCKED`,
-    /// its markup and lead stripped as [`Form::SpecFidelity`]'s are.
+    /// its markup and lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence, bold or as `make
+    /// plan-verdict` recorded it (477 T445).
     PlanReview,
 }
 
@@ -66,9 +67,24 @@ impl Form {
             Self::SpecFidelity => {
                 verdict_opens(bare, &["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"])
             }
-            Self::PlanReview => verdict_opens(bare, &["CLEAR", "BLOCKED"]),
+            Self::PlanReview => {
+                verdict_opens(bare, &PLAN_VERDICTS) || verdict_named(bare, &PLAN_VERDICTS)
+            }
         }
     }
+}
+
+/// A plan review's verdict words.
+const PLAN_VERDICTS: [&str; 2] = ["CLEAR", "BLOCKED"];
+
+/// Whether `line` names exactly one of `words` as a verdict in the middle of a sentence (477 T445): bold (`**CLEAR**`), or in the
+/// line `make plan-verdict` prints on recording it (`plan-verdict: CLEAR recorded`), which a reviewer quotes. A line naming more
+/// than one - "I will record **CLEAR** or **BLOCKED**" - is a plan, not a verdict.
+fn verdict_named(line: &str, words: &[&str]) -> bool {
+    let named = |w: &&&str| {
+        line.contains(&format!("**{w}**")) || line.contains(&format!("plan-verdict: {w} recorded"))
+    };
+    words.iter().filter(named).count() == 1
 }
 
 /// Whether `bare` opens with one of `words` once its markup (`#`, `*`, `` ` ``, `-`, `>`) and a `Verdict:` lead are stripped.
