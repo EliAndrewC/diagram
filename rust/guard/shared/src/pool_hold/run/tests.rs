@@ -266,3 +266,33 @@ fn a_follow_up_s_own_kind_counts_its_follow_ups() {
         .insert("477 T402".to_owned(), "no such kind".to_owned());
     assert_eq!(odd.cap_of("477 T402"), (None, 10));
 }
+
+/// 477 T424: a re-set naming a follow-up that joined keeps it joined and counted under its kind; one it leaves out is gone.
+#[test]
+fn a_re_set_keeps_the_follow_ups_it_names_joined() {
+    let (_d, common) = common("reset");
+    set(
+        &common,
+        &parse("477 T343").unwrap(),
+        ("a set", "u"),
+        (true, 2, 10),
+    )
+    .unwrap();
+    let parents = ["477 T343".to_owned()];
+    for n in ["477 T401", "477 T402"] {
+        hold_filed_by(&common, n, "u", (&parents, None)).unwrap();
+    }
+    let r = read(&common).unwrap();
+    assert_eq!(r.joined, ["477 T401", "477 T402"]);
+    set(
+        &common,
+        &parse("477 T343 477 T401").unwrap(),
+        ("again", "v"),
+        (true, 2, 10),
+    )
+    .unwrap();
+    let r = read(&common).unwrap();
+    assert_eq!(names(&r), ["477 T343", "477 T401"]);
+    assert_eq!(r.joined, ["477 T401"]);
+    assert_eq!(r.counted.keys().collect::<Vec<_>>(), ["477 T401"]);
+}

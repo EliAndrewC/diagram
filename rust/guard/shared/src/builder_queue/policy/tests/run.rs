@@ -137,3 +137,56 @@ fn a_listed_name_is_open_where_its_box_is() {
 fn pool_run_open(clone: &Path, name: &str) -> bool {
     super::super::run::open(clone, name)
 }
+
+/// 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
+/// directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
+#[test]
+fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_holds_too() {
+    use run_mod::{mark, Mark};
+    let (_dir, clone) = world("run-mark", "");
+    assert_eq!(mark(&clone, "461 T81"), Mark::Open);
+    assert_eq!(mark(&clone, "461 T09"), Mark::Ticked);
+    assert_eq!(mark(&clone, "461 T999"), Mark::Absent);
+    assert_eq!(mark(&clone, "r1"), Mark::Open);
+    // no staging: a feature the tree lacks is no feature
+    assert_eq!(mark(&clone, "9002 T01"), Mark::Absent);
+    assert!(!run_mod::open(&clone, "9002 T01"));
+    // 9002 filed onto staging, its directory gone from the tree
+    put(
+        &clone.join("specs/9002-new/tasks.md"),
+        "- [ ] T01 filed onto staging\n- [x] T02 ticked\n",
+    );
+    let git = |args: &[&str]| {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    git(&["add", "specs/9002-new/tasks.md"]);
+    git(&["commit", "-qm", "9002 filed onto staging"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_dir_all(clone.join("specs/9002-new")).unwrap();
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    assert_eq!(mark(&clone, "9002 T01"), Mark::Open);
+    assert_eq!(mark(&clone, "9002 T02"), Mark::Ticked);
+    assert!(run_mod::open(&clone, "9002 T01"));
+}
+
+/// 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
+/// so the run never reads done while it waits; a ticked one is not.
+#[test]
+fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
+    let (_dir, clone) = world("run-left", "");
+    run(&clone, "461 T09 461 T95");
+    let s = ranked(&clone, "").run.unwrap();
+    assert_eq!(s.left, ["461 T95"]);
+    assert!(s.done().is_none());
+}

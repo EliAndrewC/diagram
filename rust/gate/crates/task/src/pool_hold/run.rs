@@ -2,7 +2,9 @@
 //! [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_shared::pool_hold::run` - the scheduling policy offers only those
 //! tasks, in the order given, until every one is ticked or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make
 //! pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
-//! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no open box is refused. `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
+//! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no box at all is refused, but one
+//! the standing run lists or a builder's tree holds, and a ticked one is dropped, its open lane repair listed in its place (477 T424,
+//! [`sorted`]). `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
 //! depth and cap, 477 T348 and T360; the knobs `run-follow-depth` and `run-follow-cap` of `make tiers` for a task with no kind; a
 //! task's own `:<n>` over the depth).
 
@@ -77,30 +79,31 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(n) => n,
         Err(why) => return refused(format!("pool-run: {why}\n")),
     };
-    // a name with no open box would count done at once, and the done line name it finished
-    let shut: Vec<&str> = names
-        .iter()
-        .map(|(n, _)| n.as_str())
-        .filter(|n| !l7r_shared::builder_queue::policy::run::open(&p.clone, n))
-        .collect();
-    if !shut.is_empty() {
-        return refused(format!(
-            "pool-run: {} - no open box in its feature's tasks.md (a wrong id or feature, or ticked already); nothing set\n",
-            shut.join(", ")
-        ));
-    }
+    let was = pool_hold::run::read(&p.common);
+    let mut out = String::new();
+    let names = match sorted(&p.common, &p.clone, names, was.as_ref(), &mut out) {
+        Ok(n) => n,
+        Err(no) => return refused(no),
+    };
     let knob = |name: &str| tiers::whole(&p.common, name);
     let (depth, cap) = match (knob(tiers::RUN_FOLLOW_DEPTH), knob(tiers::RUN_FOLLOW_CAP)) {
         (Ok(d), Ok(c)) => (d, c),
         (Err(e), _) | (_, Err(e)) => return refused(format!("pool-run: {e}\n")),
     };
     // 477 T360: each listed task's kind sets its depth where its own `:<n>` gives none, the knob's only for a task with no kind
-    let (names, kinds) = kinded(&p.clone, &names, (depth, cap));
+    let (names, mut kinds) = kinded(&p.clone, &names, (depth, cap));
+    // 477 T424: a follow-up joined, its line in no tasks.md yet, keeps the kind it joined with
+    if let Some(was) = &was {
+        for (n, _) in &names {
+            if let (false, Some(k)) = (kinds.contains_key(n), was.kind.get(n)) {
+                kinds.insert(n.clone(), k.clone());
+            }
+        }
+    }
     let reason = match w.reason.trim() {
         "" => REASON,
         r => r,
     };
-    let mut out = String::new();
     let mut paused_was = None;
     // the list is the GM's go on what it names: a pause lifted, each listed task's hold lifted
     match pool_hold::resume(&p.common) {
@@ -161,6 +164,84 @@ fn clear(common: &Path) -> Reply {
             reply(out, String::new(), 0)
         }
     }
+}
+
+/// THE NAMES A LIST KEEPS (477 T424; the GM 2026-12-12: six re-sets refused their own entries, each id dropped by hand): of
+/// `names`, read under `clone` and the git common directory `common` with the run `was` standing, a name with an open box kept; a
+/// name with no box read yet kept where `was` lists it (a follow-up joined from its builder's tree) or a builder's tree holds it (in
+/// flight), each said on `out`, a joined one keeping the depth it joined with where it gives none; a ticked name dropped quietly,
+/// each open lane repair of it listed by its id in its place, said; any other name refused, as a list of only ticked names is.
+///
+/// # Errors
+/// The refusal's line: a name with no box that is neither listed nor held (a wrong id or feature), or every name ticked.
+fn sorted(
+    common: &Path,
+    clone: &Path,
+    names: Vec<(String, Option<u64>)>,
+    was: Option<&Run>,
+    out: &mut String,
+) -> Result<Vec<(String, Option<u64>)>, String> {
+    use l7r_shared::builder_queue::policy::run::{mark, Mark};
+    let held: Vec<String> = l7r_shared::builder_pool::read_all(common)
+        .into_iter()
+        .flat_map(|t| {
+            t.tasks
+                .iter()
+                .map(|x| format!("{} {x}", t.feature))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let (mut kept, mut ticked, mut early, mut shut) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut repairs = None;
+    for (n, d) in names {
+        match mark(clone, &n) {
+            Mark::Open => kept.push((n, d)),
+            Mark::Ticked => {
+                ticked.push(n.clone());
+                let (key, id) = n.split_once(' ').unwrap_or_default();
+                let open =
+                    repairs.get_or_insert_with(|| l7r_shared::builder_queue::repairs::open(common));
+                for r in open
+                    .iter()
+                    .filter(|r| r.key == key && r.tasks.iter().any(|t| t == id))
+                {
+                    let _ = writeln!(
+                        out,
+                        "pool-run: {} listed in place of {n}, ticked - its open lane repair",
+                        r.id
+                    );
+                    kept.push((r.id.clone(), None));
+                }
+            }
+            Mark::Absent if was.is_some_and(|w| w.place(&n).is_some()) || held.contains(&n) => {
+                let joined = was
+                    .filter(|w| w.joined.contains(&n))
+                    .and_then(|w| w.depth.get(&n));
+                early.push(n.clone());
+                kept.push((n, d.or(joined.copied())));
+            }
+            Mark::Absent => shut.push(n),
+        }
+    }
+    if !shut.is_empty() {
+        return Err(format!(
+            "pool-run: {} - no box in its feature's tasks (a wrong id or feature), on the standing run or held by a builder's tree; nothing set\n",
+            shut.join(", ")
+        ));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    kept.retain(|(n, _)| seen.insert(n.clone()));
+    if kept.is_empty() {
+        return Err(format!(
+            "pool-run: every name is ticked ({}) and no lane repair of one is open - nothing left to run; nothing set\n",
+            ticked.join(", ")
+        ));
+    }
+    if !early.is_empty() {
+        let _ = writeln!(out, "pool-run: {} kept with no open box read yet - on the standing run or held by a builder's tree; briefed once its line reaches develop", early.join(", "));
+    }
+    Ok(kept)
 }
 
 /// The names of a run list, each with its depth given, and each one's kind of change by name ([`kinded`]).

@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T439 [kind: local/tooling] the status line's '4 / 2 builders active' reads as nonsense (the GM, 2026-12-12: 'doesn't make any sense'): X is the builder count after the memory sampler lowered it (2 of the recorded count), while Y counts every live builder - those started before the count dropped and the lane's repairs, which the count lets past - so Y can exceed X; show it plainly, e.g. '4 builders active (limit 2, lowered for memory)' or '4 active · limit 2 (memory)', rust/gate/crates/lane/src/segment.rs (477 T417)
       research: rendering
+- [ ] T437 [kind: local/tooling] the run list's left count (rust/guard/shared/src/builder_queue/policy/run.rs, confine) counts only names with an open box the ranking reads, so a name make pool-run keeps with its line in a builder's tree alone, or in a feature the coordinator's tree lacks, is not left and the run can read done while it waits (477 T424, 2026-12-12)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

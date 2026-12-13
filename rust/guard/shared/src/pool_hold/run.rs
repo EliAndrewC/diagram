@@ -185,7 +185,9 @@ pub fn parse(words: &str) -> Result<Vec<(String, Option<u64>)>, String> {
 }
 
 /// The run list set to `names` for `reason` at `utc`, in place of any that stood, each name's depth its own or `depth`, `follow`
-/// and `cap` as given; the pause, the hold on filing and the tasks held kept. The caller lifts what the list overrides (the gate's
+/// and `cap` as given; the pause, the hold on filing and the tasks held kept, and of the run that stood, each follow-up joined that
+/// `names` lists again kept joined and counted where it was (477 T424: a re-set naming the run's own follow-ups reset the count of
+/// those joined, and their mark). The caller lifts what the list overrides (the gate's
 /// `make pool-run`: the pause, the listed tasks' holds).
 ///
 /// # Errors
@@ -196,6 +198,9 @@ pub fn set(
     (reason, utc): (&str, &str),
     (follow, depth, cap): (bool, u64, u64),
 ) -> Result<(), String> {
+    let was = read(common).unwrap_or_default();
+    // GUARD_EDIT_OK: feature 477 T424 - a re-set keeps the follow-ups joined that it names joined, counted as they were
+    let listed = |n: &&String| names.iter().any(|(m, _)| m == *n);
     let r = Run {
         tasks: names.iter().map(|(n, _)| n.clone()).collect(),
         reason: reason.to_owned(),
@@ -205,13 +210,18 @@ pub fn set(
             .iter()
             .map(|(n, d)| (n.clone(), d.unwrap_or(depth)))
             .collect(),
-        joined: Vec::new(),
+        // GUARD_EDIT_OK: feature 477 T424 - adding an operation, the joined follow-ups a re-set names carried
+        joined: was.joined.iter().filter(listed).cloned().collect(),
         cap,
         // a run set over a run keeps the pause the first one lifted, put back when the list is cleared
-        lifted: read(common).and_then(|was| was.lifted),
-        // the kinds the caller records after ([`kinds`]); none joined yet
+        lifted: was.lifted,
+        // the kinds the caller records after ([`kinds`])
         kind: BTreeMap::new(),
-        counted: BTreeMap::new(),
+        counted: was
+            .counted
+            .into_iter()
+            .filter(|(n, _)| listed(&n))
+            .collect(),
     };
     super::write_run(common, Some(&r))
 }

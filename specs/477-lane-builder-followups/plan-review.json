@@ -3418,6 +3418,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T424 (the GM 2026-12-12: every filed fix worked right away; `make pool-run` re-sets refused their own entries)": {
+   "sha256": "064f836f2ca5799d4316d6346ed444d282bc06cad39dabc08360794899939a6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T424 Approach (checklist part A)": {
+   "sha256": "e026741cdf757d0029b576f49f5afd9e6fd83a52bc6e2b270a1774873f35b6d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11036,6 +11048,209 @@
      "summary": "Document the behavior as a row in the lane crate's run-list guide part and in make pool-run's help line.",
      "class": "within",
      "why": "This documents the fixed behavior where its users read it. It adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T424 (the GM 2026-12-12: every filed fix worked right away; `make pool-run` re-sets refused their own entries)",
+    "### T424 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T424-mark",
+     "summary": "pool-run TASKS= sorts each listed name by its box through a new shared l7r_shared::builder_queue::policy::run::mark (open, ticked, absent); open asks it",
+     "class": "within",
+     "why": "Mechanism for the task line's fix (re-set no longer refuses its own entries); serves the GM's 2026-12-10 hand-a-set-of-tasks scheduler (request.md 82-84)."
+    },
+    {
+     "id": "T424-a-staging",
+     "summary": "(a) a feature the coordinator's tree lacks is found on staging (one git ls-tree, only then); its tasks read where the ranking reads them",
+     "class": "within",
+     "why": "Lets a fix filed onto staging be listed at once; serves the GM's 2026-12-10 'anything that you filed ... I also want you to do' (request.md 110) and the follow-ups clause (88)."
+    },
+    {
+     "id": "T424-a-develop-hold",
+     "summary": "a task is still briefed only once its line is on develop (unpromoted::held_back unchanged, 468 T186)",
+     "class": "within",
+     "why": "Keeps an existing constraint; the name stays on the run list and is briefed when it can be, so nothing the request asks for is withheld."
+    },
+    {
+     "id": "T424-b-keep",
+     "summary": "(b) a name with no box read yet is kept when the standing run lists it (joined follow-up) or a pool tree holds it (in flight), said on one line; joined mark, kind-cap count, depth and kind carried through the re-set",
+     "class": "within",
+     "why": "Exactly the task line's 'keep in-flight and joined entries through a re-set'; carrying count/depth/kind keeps the GM's 2026-12-10 per-category follow-up defaults (request.md 92-98) intact."
+    },
+    {
+     "id": "T424-b-ticked-drop",
+     "summary": "a ticked name (box [x] in tasks or archive) is dropped from the list with no refusal",
+     "class": "within",
+     "why": "A ticked task has nothing left to brief; dropping it rather than refusing the re-set is what makes the re-set be taken, and its repair is handled by (c)."
+    },
+    {
+     "id": "T424-c-repair",
+     "summary": "(c) each open lane repair of a ticked name (repairs::open) is listed by its id in the name's place AT A RE-SET; run::ours takes a repair only when listed by id; nothing offers a repair of a task already on the standing list unless the session re-sets",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line names the defect as 'a lane repair of a run-list task ejected at the lane (r474, 477 T407) is not offered until the task is re-listed' and the fix as 'offer a listed task's repair' - not qualified by 'through a re-set'. The plan's own item 12 restates the defect as 'r474 not offered until its task was re-listed', and the plan's cure still requires the task to be re-listed (now accepted instead of refused). A repair filed for a task already on the standing run list is still not offered until someone re-sets. Against the GM's words: the run is 'every follow-up filed from them, at any depth' and 'actually done instead of only partially done' (request.md 110-112), and the hand-a-set scheduler should 'schedule any follow-up tasks or bugs filed by those tasks' (88). Not impossible, not implied by the GM's words; presumed and found not legitimate. Fix: a listed (including ticked-and-kept) run task's open lane repair is offered without a re-set - e.g. run::ours / the standing list takes repairs::open of a listed name - with a red-first test for that standing-list case, alongside the re-set case already planned."
+    },
+    {
+     "id": "T424-still-refused",
+     "summary": "a name that is none of open/joined/in-flight/ticked is still refused (477 T344's typo refusal), as is a list left with nothing but ticked names",
+     "class": "within",
+     "why": "The task asks only that the list's own joined and in-flight entries be kept; refusing a typo or an empty run is existing behavior the request does not touch. A ticked-only list with repairs is not empty under (c)."
+    },
+    {
+     "id": "T424-tests-exits-budget",
+     "summary": "red-first tests in the task and shared crates; make builder-checks; one landing; red exit via make arbiter-ask",
+     "class": "within",
+     "why": "Enforcement of what is asked; the tests fail only when the requested behavior is absent."
+    },
+    {
+     "id": "T424-found-and-left-T437",
+     "summary": "the run's left count (policy::run::confine) does not count a kept name whose line is in a builder's tree alone or whose feature the coordinator's tree lacks, so builder-next can say the run is done while such a name waits; not fixed here ('the ranking's reads are the Stop's hot path, its own change'), filed as T437, lands before none",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a DEFECT (a tool answering wrongly: 'the run list is done' with work kept on it), and T424 newly extends its reach: a staging-only feature's name was refused before, so the run never read done over it; after (a) and (b) it is kept and ignored by the done count - the very names T424 exists to keep. The run reading done while owed work waits is the stop-when-work-is-owed failure the GM raised the same day (request.md 144-150, 'I could have left and then been waiting for another 16 hours') and defeats 'actually done instead of only partially done' (110). The stated reason is cost/locality (hot path, its own change), which does not make an exception legitimate. Fix: either count kept names in left within T424, or order T437 to land before or with T424 (T424 'after T437') so T424 never ships a run that reads done over the names it keeps."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T424 (the GM 2026-12-12: every filed fix worked right away; `make pool-run` re-sets refused their own entries)",
+    "### T424 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T424-mark",
+     "summary": "pool-run TASKS= sorts each listed name by its box through a new shared l7r_shared::builder_queue::policy::run::mark (open, ticked, absent); open asks it",
+     "class": "within",
+     "why": "Mechanism for the task line's fix (re-set no longer refuses its own entries); serves the GM's 2026-12-10 hand-a-set-of-tasks scheduler (request.md 82-84)."
+    },
+    {
+     "id": "T424-a-staging",
+     "summary": "(a) a feature the coordinator's tree lacks is found on staging (one git ls-tree, only then); its tasks read where the ranking reads them",
+     "class": "within",
+     "why": "Lets a fix filed onto staging be listed at once; serves the GM's 2026-12-10 'anything that you filed ... I also want you to do' (request.md 110) and the follow-ups clause (88)."
+    },
+    {
+     "id": "T424-a-develop-hold",
+     "summary": "a task is still briefed only once its line is on develop (unpromoted::held_back unchanged, 468 T186)",
+     "class": "within",
+     "why": "Keeps an existing constraint; the name stays on the run list and is briefed when it can be, so nothing the request asks for is withheld."
+    },
+    {
+     "id": "T424-b-keep",
+     "summary": "(b) a name with no box read yet is kept when the standing run lists it (joined follow-up) or a pool tree holds it (in flight), said on one line; joined mark, kind-cap count, depth and kind carried through the re-set",
+     "class": "within",
+     "why": "Exactly the task line's 'keep in-flight and joined entries through a re-set'; carrying count/depth/kind keeps the GM's 2026-12-10 per-category follow-up defaults (request.md 92-98) intact."
+    },
+    {
+     "id": "T424-b-ticked-drop",
+     "summary": "a ticked name (box [x] in tasks or archive) is dropped from the list with no refusal",
+     "class": "within",
+     "why": "A ticked task has nothing left to brief; dropping it rather than refusing the re-set is what makes the re-set be taken, and its repair is handled by (c)."
+    },
+    {
+     "id": "T424-c-repair",
+     "summary": "(c) each open lane repair of a ticked name (repairs::open) is listed by its id in the name's place at a `make pool-run TASKS=` re-set; the block shows no path by which a repair filed for a task already on the standing run list is offered without a re-set",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line names the defect as 'a lane repair of a run-list task ejected at the lane (r474, 477 T407) is not offered until the task is re-listed' and the fix as 'offer a listed task's repair' - not qualified by 'through a re-set'. The plan's item 12 restates the defect as 'r474 not offered until its task was re-listed', yet the mechanism sits only in the re-set (pool_hold::run::set/sorted), the Done measure (item 9) counts refusals only, and no test row covers a repair filed after the list was set. As written, a repair of a listed task is still offered only once the task is re-listed - the condition the task names as the defect. Against the GM's words: the run is 'every follow-up filed from them, at any depth', 'actually done instead of only partially done' (request.md 110-112), and the scheduler should 'schedule any follow-up tasks or bugs filed by those tasks' (88). Not impossible, not implied by the GM; presumed and found not legitimate. Fix: state how an open lane repair of a task on the standing run list is offered without a re-set, or add it (e.g. the run takes repairs::open of a listed name), with a red-first test for a repair filed after the set."
+    },
+    {
+     "id": "T424-still-refused",
+     "summary": "a name that is none of open/(a)/joined/in-flight/ticked is still refused (477 T344's typo refusal), and a list left with nothing but ticked names (none with an open repair) is refused",
+     "class": "within",
+     "why": "Refusing a typo is existing behavior the request does not touch. A ticked-only list with no open repair has nothing to run; refusing it changes nothing the request asks for (a ticked name with a repair is replaced by it under (c), so the r474 case is not refused). Approach item 9's 'no refusal of a ... ticked name' should read 'of a listed, held or ticked name in a list with work left' - a wording inconsistency, not a narrowing."
+    },
+    {
+     "id": "T424-b-builder-tree-filing",
+     "summary": "(b) keeps a name with no box read only when the standing run lists it or 'a pool tree holds it (in flight)'; the block does not say which branch takes its own measured cases, 483 T54 and 485 T09, whose lines were 'in a builder's tree alone' (filed there, not yet handed in to staging) when refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "483 T54 (refused 19:54:33Z, on staging 19:57:13Z) and 485 T09 (refused 21:25:39Z, on staging 21:44:26Z) are the plan's own evidence. (a) does not take them (their lines were not yet on staging, and (a) is for a feature directory the coordinator's tree lacks); (b) takes them only if they were joined or if 'a pool tree holds it' means 'its line is in a pool tree' rather than 'it is being worked'. Under the 'being worked' reading a fix freshly filed in a builder's tree and listed is still refused until it reaches staging - the case the block heading names ('every filed fix worked right away') and the GM's 2026-12-10 'anything that you filed ... I also want you to do' (request.md 110) covers. A plan whose own cited failures it does not show fixed is not shown to implement the task. Fix: state that a name whose line a pool tree holds (filed, not yet handed in) is kept, or which branch takes 483 T54 and 485 T09, and put that case in the (b) test row; if such a name is meant to stay refused, that is an exception to rule on, not to leave implicit."
+    },
+    {
+     "id": "T424-tests-exits-budget",
+     "summary": "red-first tests in the task and shared crates; make builder-checks; one landing; red exit via make arbiter-ask",
+     "class": "within",
+     "why": "Enforcement of what is asked; the tests fail only when the requested behavior is absent."
+    },
+    {
+     "id": "T424-found-and-left-T437",
+     "summary": "the run's left count (policy::run::confine) does not count a kept name whose line is in a builder's tree alone or whose feature the coordinator's tree lacks, so builder-next can say the run is done while such a name waits; not fixed here ('the ranking's reads are the Stop's hot path, its own change'), filed as T437, lands before none",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a DEFECT (a tool answering wrongly: 'the run list is done' with work kept on it), and T424 newly extends its reach: a staging-only feature's name was refused before, so the run never read done over it; after (a) and (b) it is kept and ignored by the done count - the very names T424 exists to keep. The run reading done while owed work waits is the stop-when-work-is-owed failure the GM raised the same day (request.md 144-150, 'I could have left and then been waiting for another 16 hours') and defeats 'actually done instead of only partially done' (110). The stated reason is cost/locality (hot path, its own change), which does not make an exception legitimate. Fix: either count kept names in left within T424, or order T437 to land before or with T424 (T424 'after T437') so T424 never ships a run that reads done over the names it keeps."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T424 (the GM 2026-12-12: every filed fix worked right away; `make pool-run` re-sets refused their own entries)",
+    "### T424 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T424-sort-by-box",
+     "summary": "make pool-run TASKS= sorts each name by its box (open, ticked or absent) through the shared crate's new policy::run::mark before setting the list; open now asks it",
+     "class": "within",
+     "why": "the mechanism by which a re-set stops refusing its own entries - the task line's ask itself"
+    },
+    {
+     "id": "T424-a-staging-only-feature",
+     "summary": "(a) a feature the coordinator's tree lacks is found on staging (one git ls-tree, asked only then) and its tasks read where the ranking reads them; the task is still briefed only once its line is on develop (unpromoted::held_back, 468 T186, unchanged)",
+     "class": "within",
+     "why": "the name is taken onto the list, which is what the task line asks (keep it through a re-set); not briefing a task into a develop tree that does not hold its line is not a carve-out from the ask - the line cannot be worked from a tree that lacks it, and the entry waits on the list rather than being refused or dropped"
+    },
+    {
+     "id": "T424-b-joined-and-in-flight",
+     "summary": "(b) a name with no box read yet is kept where the standing run lists it (a follow-up joined from its builder's tree, as 483 T54 and 485 T09 were under FOLLOW=1 via pool_hold::hold_filed_by) or a pool tree holds it (in flight); a joined one keeps its joined mark, kind-cap count, depth and kind",
+     "class": "within",
+     "why": "exactly the task line's 'keep in-flight and joined entries through a re-set'; the round-2 finding is answered: the block now names the branch its own measured cases take (joined on filing, kept as the standing run's own, test 9001 T30), and keeping count/depth/kind preserves 477 T344/T360's GM-asked follow-up limits rather than letting a re-set reset them"
+    },
+    {
+     "id": "T424-ticked-dropped",
+     "summary": "a ticked name (box [x] in tasks or archive) is dropped with no refusal",
+     "class": "within",
+     "why": "removes the by-hand drop that the defect required; the ticked task has no work left on the list"
+    },
+    {
+     "id": "T424-c-repair",
+     "summary": "(c) a repair of a task the list still holds is offered at any time, unchanged (run::ours takes a repair whose task is listed, pinned by a_listed_task_s_own_repair_stays_offered_first); each open lane repair of a ticked name (repairs::open) is listed by its id in the name's place at a re-set, so it stays offered after its task is dropped",
+     "class": "within",
+     "why": "the task line's 'offer a listed task's repair'; the round-1/2 finding is answered: a repair of a task still on the standing list is offered with no re-set, and the r474 path (its task ticked, the re-set refusing and the hand-drop taking the repair with it) is closed by listing the repair in the ticked name's place"
+    },
+    {
+     "id": "T424-still-refused",
+     "summary": "a name that is none of these (no box anywhere, e.g. a typo) is still refused, as is a list left with nothing but ticked names",
+     "class": "within",
+     "why": "neither case is an entry the GM reported refused - every refused name in the brief and measurement was live work (in flight, joined or staged); the typo refusal is 477 T344's GM-asked behavior, and a list of only finished names with no open repairs holds no work to keep or offer, so refusing it drops nothing the task line asks to keep"
+    },
+    {
+     "id": "T424-d-left-count",
+     "summary": "(d) policy::run::confine counts a listed name with no box read yet as left (only a ticked or handed-in one is not), so the run never reads done while a kept name waits; mark asked only of a name with no open box and no hand-in; absorbs T437",
+     "class": "within",
+     "why": "a known defect found by this task (the run reading done while kept work waits) is now fixed here rather than deferred; the round-1/2 NOT LEGITIMATE deferral to T437 is withdrawn"
+    },
+    {
+     "id": "T424-constraints",
+     "summary": "constraints kept: 477 T344 typo refusal, 468 T186 develop-only briefing, 477 T360 kind limits",
+     "class": "within",
+     "why": "existing GM-approved behavior the ask does not touch; none of them blocks a case the task line asks for"
+    },
+    {
+     "id": "T424-done-and-budget",
+     "summary": "done = the red-first tests green and, in the field, no make pool-run refusal of a name the standing run lists, a builder's tree holds, or that is ticked beside a name left to run; budget one landing; no order, no constant",
+     "class": "within",
+     "why": "the field measure is the task line's ask stated as an outcome"
     }
    ]
   }
