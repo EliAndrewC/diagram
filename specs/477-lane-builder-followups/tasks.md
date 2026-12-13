@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T444 [kind: docs/tooling] rust/guard/guide/03-guards.md is 19,908 bytes (measured 2026-12-12, wc -c), so 477 T413's row for builder_confine_hooks/sleep.rs (~125 bytes) would pass the 20,000-byte md-size bar: split the part by whole lines (plan D1 of 481) and add the row
       research: rendering
+- [ ] T445 [kind: local/tooling] make wait-reply FORM=plan-review misses a CLEAR worded 'I recorded **CLEAR** ...' (bold, mid-sentence) and waits its full 160 s (477 T413's builder, 2026-12-12) - read the verdict the reviewer recorded (plan-review.json) or match the bold form, with a test on each wording seen
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
