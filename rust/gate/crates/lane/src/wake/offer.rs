@@ -96,9 +96,9 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             return Vec::new();
         }
         // no builder in flight: no tree held, none counted
-        let walk = walked(common, &[], &|_, _| 0, false);
+        let walk = walked(common, &[], &|_, _| 0, None);
         // 477 T134: no pick is offered while every take is refused for the clone's own commits
-        if matches!(walk.refused, Some(handout::Refusal::Clone(_))) {
+        if matches!(walk.refused, Some(Some(handout::Refusal::Clone(_)))) {
             return Vec::new();
         }
         named(walk.verdict)
@@ -111,20 +111,27 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 /// The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
-    free_walk(common, false).map(named).unwrap_or_default()
+    free_walk(common, None).map(named).unwrap_or_default()
 }
 
 /// [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
 /// walked as the RUNNER walks it (477 T419, `builder_queue::runner_walk_in`): the run list's picks it takes, which [`free_pick`]
 /// and [`pick`] - the session's offers - pass over while it lives, are kept. None where the walk names none for its tree, its
-/// pause or a refusal.
+/// pause or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
+/// `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
 #[must_use]
-pub fn free_verdict(common: &Path) -> Option<l7r_shared::builder_queue::Verdict> {
-    free_walk(common, true)
+pub fn free_verdict(
+    common: &Path,
+    back: &dyn Fn(&handout::Pick) -> bool,
+) -> Option<l7r_shared::builder_queue::Verdict> {
+    free_walk(common, Some(back))
 }
 
-/// [`free_verdict`] (`runner` true) or [`free_pick`]'s verdict (false).
-fn free_walk(common: &Path, runner: bool) -> Option<l7r_shared::builder_queue::Verdict> {
+/// [`free_verdict`] (`runner`, the picks it holds back) or [`free_pick`]'s verdict (none).
+fn free_walk(
+    common: &Path,
+    runner: Option<&dyn Fn(&handout::Pick) -> bool>,
+) -> Option<l7r_shared::builder_queue::Verdict> {
     let trees = l7r_shared::builder_pool::read(common);
     let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
     if !free || l7r_shared::pool_hold::paused(common).is_some() {
@@ -140,13 +147,14 @@ fn free_walk(common: &Path, runner: bool) -> Option<l7r_shared::builder_queue::V
 
 /// The ranking walked in the coordinator's tree ([`super::pool_tree`]) over the pool's `held` trees - their count by `counted`, given
 /// the walk's reading and the builder count - each pick asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]);
-/// as the session's offer walks it, the run list's picks the lane's runner takes passed over, or as that `runner` walks it (477 T419).
+/// as the session's offer walks it, the run list's picks the lane's runner takes passed over, or as that `runner` walks it (477 T419),
+/// each pick it holds back refused as `Some(None)` (477 T453), a handout refusal `Some(Some(_))`.
 fn walked(
     common: &Path,
     held: &[l7r_shared::builder_pool::Tree],
     counted: &dyn Fn(&l7r_shared::lane_wake::Reading, usize) -> usize,
-    runner: bool,
-) -> l7r_shared::builder_queue::Walk<handout::Refusal> {
+    runner: Option<&dyn Fn(&handout::Pick) -> bool>,
+) -> l7r_shared::builder_queue::Walk<Option<handout::Refusal>> {
     let tree = super::pool_tree(common);
     let builders = l7r_shared::builder_queue::builders(Some(&tree));
     let now = std::time::SystemTime::now()
@@ -165,8 +173,14 @@ fn walked(
         read: Some(&read),
     };
     let mut owed = None;
-    let refused = |p: &handout::Pick| handout::refusal_in(&pool, p, &mut owed);
-    if runner {
+    let back = runner.unwrap_or(&|_| false);
+    let refused = |p: &handout::Pick| {
+        if back(p) {
+            return Some(None);
+        }
+        handout::refusal_in(&pool, p, &mut owed).map(Some)
+    };
+    if runner.is_some() {
         l7r_shared::builder_queue::runner_walk_in(&tree, builders, &read, refused)
     } else {
         l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)

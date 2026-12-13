@@ -1,0 +1,141 @@
+//! RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep - its first refusal under a run list wakes the
+//! session, a repeat writes its `run-refused` move alone - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
+//! 477 T446) starts its builder with no re-set of the list.
+
+use l7r_shared::lane_wake::take_unread;
+
+use super::super::{next, REFUSED};
+use super::{moves_named, repo, run_list, PROGRAM};
+
+#[test]
+fn a_refused_brief_is_tried_again_and_only_its_first_refusal_wakes() {
+    let (_t, common) = repo("t453-retry");
+    run_list(&common, &["477 T446", "485 T01"], "2026-12-13T04:01:06Z");
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let refusing = "echo 'builder-tree: refused - the clone holds 1 commit staging lacks'; exit 2";
+    let pick = || Some(("477 T446".to_owned(), refusing.to_owned()));
+    assert_eq!(next(&common, &env, "2026-12-13T04:39:29Z", pick()).len(), 2);
+    assert_eq!(take_unread(&common).len(), 1);
+    // tried again: its brief run, its refusal's move written, no second wake
+    let again = next(&common, &env, "2026-12-13T04:41:00Z", pick());
+    assert_eq!(again.len(), 1);
+    assert_eq!(again[0]["move"], REFUSED);
+    assert!(take_unread(&common).is_empty());
+    assert_eq!(moves_named(&common, REFUSED).len(), 2);
+}
+
+/// A refusal move of `task` under run `run` at `utc`, its heads `heads` (none where empty).
+fn refusal(task: &str, run: &str, utc: &str, heads: &str) -> serde_json::Value {
+    let mut l =
+        serde_json::json!({"utc": utc, "event": "move", "move": REFUSED, "task": task, "run": run});
+    if !heads.is_empty() {
+        l["heads"] = serde_json::json!(heads);
+    }
+    l
+}
+
+#[test]
+fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
+    let at = |utc: &str| l7r_shared::iso::parse(utc).unwrap();
+    let lines = vec![
+        refusal("477 T446", "r", "2026-12-13T04:39:29Z", "a b"),
+        refusal("483 T59", "r", "2026-12-13T04:38:00Z", "a b"),
+        refusal("483 T59", "r", "2026-12-13T04:39:50Z", "a b"),
+        refusal("485 T01", "another", "2026-12-13T04:39:29Z", "a b"),
+        refusal("485 T02", "r", "2026-12-13T04:39:29Z", ""),
+        serde_json::json!({"utc": "2026-12-13T04:39:29Z", "event": "owed", "task": "485 T03", "run": "r"}),
+    ];
+    // inside the minute, the heads unmoved: each task's last refusal under the run holds it; another run's, one with no heads
+    // (written before 477 T453) and another event do not
+    let held = super::super::held_back(&lines, "r", at("2026-12-13T04:39:59Z"), 60.0, "a b");
+    assert_eq!(held, ["477 T446", "483 T59"]);
+    // 483 T59's last refusal, not its first, starts its minute
+    let held = super::super::held_back(&lines, "r", at("2026-12-13T04:40:10Z"), 60.0, "a b");
+    assert_eq!(held, ["477 T446", "483 T59"]);
+    let held = super::super::held_back(&lines, "r", at("2026-12-13T04:40:29Z"), 60.0, "a b");
+    assert_eq!(held, ["483 T59"]);
+    // the heads moved (the clone's commit filed): none is held
+    assert!(
+        super::super::held_back(&lines, "r", at("2026-12-13T04:39:59Z"), 60.0, "a c").is_empty()
+    );
+}
+
+#[test]
+fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
+    use super::super::{dispatch_all, heads, DISPATCHED};
+    let (t, common) = repo("t453-all");
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexit 0\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let now = ("2026-12-13T05:00:00Z", 60.0);
+    let brief = |task: &str| {
+        let tree = t.path().join(task.replace(' ', "-"));
+        std::fs::create_dir_all(&tree).unwrap();
+        format!(
+            "printf 'BUILDER-BRIEF {task} KIND=fix JOBS=1 TREE={}\\n'",
+            tree.display()
+        )
+    };
+    let pick = |back: &[String]| {
+        ["477 T446", "477 T450", "483 T59"]
+            .into_iter()
+            .find(|n| {
+                !back.contains(&(*n).to_owned())
+                    && moves_named(&common, DISPATCHED)
+                        .iter()
+                        .all(|d| d["task"] != *n)
+            })
+            .map(|n| {
+                let cmd = if n == "483 T59" {
+                    "echo 'builder-brief: refused - its opening check'; exit 2".to_owned()
+                } else {
+                    brief(n)
+                };
+                (n.to_owned(), cmd)
+            })
+    };
+    // no run list: nothing
+    assert!(dispatch_all(&common, &env, now, &pick, 5).is_empty());
+    run_list(
+        &common,
+        &["477 T446", "477 T450", "483 T59"],
+        "2026-12-13T04:52:52Z",
+    );
+    // 477 T446 refused a minute ago under these heads: passed over, the next two tried in one sweep, the refusal ending it
+    let held = serde_json::json!({"move": REFUSED, "task": "477 T446", "run": "2026-12-13T04:52:52Z", "said": "x", "heads": heads(&common)});
+    crate::log::append(&common, "2026-12-13T04:59:30Z", crate::moves::MOVE, &held).unwrap();
+    // bounded: one tree, one brief
+    let made = dispatch_all(&common, &env, now, &pick, 1);
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["task"], "477 T450");
+    let made = dispatch_all(&common, &env, now, &pick, 5);
+    let tasks: Vec<&str> = made.iter().filter_map(|l| l["task"].as_str()).collect();
+    assert_eq!(tasks, ["483 T59", "483 T59"]);
+    assert_eq!(made[1]["move"], REFUSED);
+    // past its minute 477 T446 is briefed again
+    let later = ("2026-12-13T05:00:31Z", 60.0);
+    let made = dispatch_all(&common, &env, later, &pick, 5);
+    assert_eq!(made[0]["task"], "477 T446");
+    assert_eq!(made[0]["move"], DISPATCHED);
+}
+
+#[test]
+fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
+    let (t, common) = repo("t453-beside");
+    l7r_shared::tiers::set(
+        t.path(),
+        l7r_shared::tiers::RUN_DISPATCH,
+        "runner",
+        super::BY,
+    )
+    .unwrap();
+    let mv = serde_json::json!({"move": super::super::DISPATCHED, "task": "477 T1", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-x"});
+    crate::log::append(&common, "2026-12-13T05:00:00Z", crate::moves::MOVE, &mv).unwrap();
+    // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
+    let read = super::super::with_beside(&common, 0.05, || {
+        super::within(|| !moves_named(&common, super::super::ENDED).is_empty())
+    });
+    assert!(read);
+    assert_eq!(moves_named(&common, super::super::ENDED).len(), 1);
+}

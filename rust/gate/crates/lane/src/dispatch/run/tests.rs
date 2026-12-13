@@ -1,5 +1,5 @@
 //! The run list taken by the lane's runner (477 T416): the run list's pick taken by name, its brief run as an ordinary one (no
-//! runner's marker) and its builder started in the block's tree; a refusal waking once and never retried under that list; a
+//! runner's marker) and its builder started in the block's tree; a refusal waking once under that list (retried since 477 T453); a
 //! builder's end read from its report, waking only where it owes the session; the run list's landing said once a branch; and
 //! nothing at the knob's default. No real `claude` is ever started: the program is a stand-in that exits by itself.
 
@@ -229,7 +229,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
 }
 
 #[test]
-fn a_refused_brief_or_a_failed_start_wakes_once_and_is_not_tried_again_under_that_run_list() {
+fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
     let (t, common) = repo("t416-refused");
     let tree = t.path().join("b3");
     run_list(&common, &["477 T416", "485 T01"], "2026-12-12T19:45:13Z");
@@ -242,9 +242,10 @@ fn a_refused_brief_or_a_failed_start_wakes_once_and_is_not_tried_again_under_tha
     assert_eq!(made[1]["move"], REFUSED);
     let woke = take_unread(&common);
     assert_eq!(woke.len(), 1);
-    assert!(woke[0].starts_with("lane: the runner's brief of the run list's 477 T416 did not start a builder - refused: builder-brief: refused - the memory line; brief it by hand: echo"));
-    // not tried again under the same list
-    assert!(next(&common, &env, now, pick.clone()).is_empty());
+    assert!(woke[0].starts_with("lane: the runner's brief of the run list's 477 T416 did not start a builder - refused: builder-brief: refused - the memory line; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: echo"));
+    // tried again under the same list (477 T453): its refusal's move alone, no second wake
+    assert_eq!(next(&common, &env, now, pick.clone()).len(), 1);
+    assert!(take_unread(&common).is_empty());
     // a new list tries it again; a brief that printed nothing is said so
     run_list(&common, &["477 T416"], "2026-12-12T21:00:00Z");
     let silent = Some(("477 T416".to_owned(), "exit 3".to_owned()));
@@ -265,7 +266,7 @@ fn a_refused_brief_or_a_failed_start_wakes_once_and_is_not_tried_again_under_tha
         "its brief took the pool tree {} but the builder did not start",
         tree.display()
     )));
-    assert_eq!(moves_named(&common, REFUSED).len(), 3);
+    assert_eq!(moves_named(&common, REFUSED).len(), 4);
 }
 
 #[test]
@@ -405,10 +406,10 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
 #[test]
 fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
     let (_t, common) = repo("t416-pick");
-    assert_eq!(pick(&common), None);
+    assert_eq!(pick(&common, &[]), None);
     run_list(&common, &["477 T416"], "u");
     // no pool on disk: no free tree, so no verdict
-    assert_eq!(pick(&common), None);
+    assert_eq!(pick(&common, &[]), None);
     let run = Run {
         tasks: vec!["477 T416".to_owned()],
         ..Run::default()
@@ -481,3 +482,4 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
         ok()
     );
 }
+mod retry;

@@ -265,8 +265,18 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
     assert_eq!(
-        super::free_verdict(&common).map(named).unwrap_or_default(),
+        super::free_verdict(&common, &|_| false)
+            .map(named)
+            .unwrap_or_default(),
         ["451 T3"]
+    );
+    // 477 T453: a pick the runner holds back is passed over as a refused one; the only one held, none is named
+    let back = |p: &l7r_shared::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
+    assert_eq!(super::free_verdict(&common, &back), None);
+    assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()]).is_none());
+    assert_eq!(
+        crate::dispatch::run::pick(&common, &["451 T9".to_owned()]).map(|(n, _)| n),
+        Some("451 T3".to_owned())
     );
     assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);

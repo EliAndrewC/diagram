@@ -14,8 +14,8 @@
 //! THE COORDINATOR IS WOKEN ONLY FOR WHAT IT OWES ([`ended`], [`landed`]): a run builder's end is read from its report file (the
 //! block's REPORT line, [`report_of`]) - handed in (or stopped before building) with `FOR THE SESSION: nothing owed` writes an
 //! `owed` line [`INFO`] (no wake; summed up at the next); anything else - a FOR THE SESSION item, no hand-in, no report - an
-//! `owed` line that wakes, naming the report or the output. A brief refused, or a builder that did not start, wakes once and is
-//! not tried again under that run list ([`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on
+//! `owed` line that wakes, naming the report or the output. A brief refused, or a builder that did not start, wakes once under
+//! that run list and is TRIED AGAIN (477 T453, below; [`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on
 //! `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`). A withdrawn task counts as settled: `make
 //! task-withdraw` ticks its box, ` Withdrawn <date>: <why>` appended (the task crate's `task_withdraw.rs`).
 //! The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
@@ -23,10 +23,19 @@
 //! builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
 //! (`l7r_shared::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
 //!
+//! RETRIED, AND SWEPT BESIDE THE STEP (477 T453; on 2026-12-13 the GM saw the status line read 0 / 4 builders active):
+//! a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
+//! `staging` or the coordinator's `HEAD` moves ([`heads`]: a filing, the cause of the clone's refusal, cleared), then briefed again;
+//! its later refusals write their move alone, no wake. Each sweep briefs listed tasks until no free tree, count or pick is left
+//! ([`dispatch_all`]), and the sweep runs on a thread of its own every poll ([`beside`]), not after the batch step, which holds the
+//! runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
+//! never tried again, stayed the walk's pick, so five free trees stood idle with 26 tasks listed; the list set again at 04:52:52Z
+//! started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
+//! 05:15, 05:17); and 483 T59's list was set again three times (10:43Z, 10:46Z, 10:51Z) to retry its refused brief.
+//!
 //! LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
-//! live run has measured); a refusal waking once and never retried under that run list is the easier route (a decision,
-//! unmeasured) - the walk asks the count, the memory line and the overlaps first, so a refusal it did not foresee is no transient
-//! the next poll cures.
+//! live run has measured); [`RETRY_S`] is a GUESS knob, and the heads that release a back-off at once are a decision (unmeasured):
+//! a memory refusal clears with no commit, so it waits the minute.
 
 use std::path::{Path, PathBuf};
 
@@ -52,13 +61,68 @@ pub const LANDED: &str = "run-landed";
 pub const WHY: &str = "run";
 /// The branches the run list's landing is said on, in order.
 pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
+/// GUESS knob (`LANE_RUN_RETRY_S`, 477 T453): how long a refused run-list task is held back before its brief is tried again, where
+/// [`heads`] have not moved. A minute is twelve polls: a refusal's brief runs `make builder-brief` once a minute, not every poll,
+/// and a memory refusal (07:42:51Z, 477 T450) is asked again well inside a builder's minutes.
+/// PROCESS: GUESS
+pub const RETRY_S: f64 = 60.0;
 
 /// The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
-/// where the run list stands and the pick is one of its tasks; none otherwise.
+/// where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
+/// passed over as the handout's refusal is.
 #[must_use]
-pub fn pick(common: &Path) -> Option<(String, String)> {
+pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
     let run = l7r_shared::pool_hold::run::read(common)?;
-    of_verdict(crate::wake::offer::free_verdict(common), &run)
+    let held = |p: &l7r_shared::handout::Pick| {
+        p.tasks
+            .iter()
+            .any(|t| back.contains(&format!("{} {t}", p.key)))
+    };
+    of_verdict(crate::wake::offer::free_verdict(common, &held), &run)
+}
+
+/// What [`held_back`] compares: the coordinator's `HEAD` and `staging`'s tip under `common`, as `git rev-parse` prints them (a name
+/// it cannot read printed as given, so an unread pair still compares equal).
+#[must_use]
+pub fn heads(common: &Path) -> String {
+    let tree = crate::wake::pool_tree(common);
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&tree)
+        .args(["rev-parse", "HEAD", "refs/heads/staging"])
+        .output();
+    out.map(|o| {
+        String::from_utf8_lossy(&o.stdout)
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    })
+    .unwrap_or_default()
+}
+
+/// THE BACK-OFF (477 T453, the module's doc): the tasks of the lane's `lines` whose last [`REFUSED`] move under the run list set at
+/// `run` is under `retry_s` old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again.
+#[must_use]
+pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str) -> Vec<String> {
+    let mut last: Vec<(&str, &Value)> = Vec::new();
+    let refusals = lines
+        .iter()
+        .filter(|l| l["event"] == moves::MOVE && l["move"] == REFUSED && l["run"] == run);
+    for l in refusals {
+        let task = l["task"].as_str().unwrap_or_default();
+        last.retain(|(t, _)| *t != task);
+        last.push((task, l));
+    }
+    last.into_iter()
+        .filter(|(_, l)| {
+            let at = l["utc"]
+                .as_str()
+                .and_then(l7r_shared::iso::parse)
+                .unwrap_or(0.0);
+            now - at < retry_s && l["heads"] == heads
+        })
+        .map(|(t, _)| t.to_owned())
+        .collect()
 }
 
 /// The run list's pick of verdict `v` ([`listed`]), none for a verdict that is no idle one.
@@ -137,8 +201,9 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
 }
 
 /// THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
-/// started, one [`DISPATCHED`] move; a brief refused or a start failed, one waking `owed` line and a [`REFUSED`] move, never tried
-/// again under that run list. `env` names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no
+/// started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
+/// under, after one waking `owed` line where it is the task's first under that run list (477 T453: tried again, it wakes no one
+/// again). `env` names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no
 /// program named (`super::program`). The lines written.
 #[must_use]
 pub fn next(
@@ -150,16 +215,19 @@ pub fn next(
     let (Some((name, cmd)), Some(run)) = (pick, l7r_shared::pool_hold::run::read(common)) else {
         return Vec::new();
     };
-    if refused_under(&log::read(common), &run.utc, &name) {
-        return Vec::new();
-    }
     let Some(program) = super::program(env, cfg!(test)) else {
         return Vec::new();
     };
+    let first = !refused_under(&log::read(common), &run.utc, &name);
     let refused = |why: String| {
-        let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; brief it by hand: {cmd}");
+        let mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why, "heads": heads(common)});
+        if !first {
+            return log::append(common, now, moves::MOVE, &mv)
+                .map(|()| log::read(common).pop().into_iter().collect())
+                .unwrap_or_default();
+        }
+        let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
         let owed = json!({"why": WHY, "task": name, "line": line});
-        let mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why});
         said(common, now, &owed, &mv)
     };
     let (block, tree) = match brief_as(common, env, &cmd, None) {
@@ -344,8 +412,8 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     made
 }
 
-/// The run list's sweep at `now` (`crate::moves::sweep`), where the `run-dispatch` knob is `runner`: each ended builder read, the
-/// landing said, then the next task dispatched; the lines written. `proc` is `/proc`; `env` names the programs.
+/// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each ended builder read, the landing
+/// said, then the listed tasks dispatched ([`dispatch_all`]); the lines written. `proc` is `/proc`; `env` names the programs.
 #[must_use]
 pub fn sweep(
     common: &Path,
@@ -358,8 +426,72 @@ pub fn sweep(
     }
     let mut made = ended(common, now, proc);
     made.extend(landed(common, now));
-    made.extend(next(common, env, now, pick(common)));
+    let retry_s = crate::runner::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
+    let most = l7r_shared::builder_pool::read(common).len();
+    made.extend(dispatch_all(
+        common,
+        env,
+        (now, retry_s),
+        &|back| pick(common, back),
+        most,
+    ));
     made
+}
+
+/// EVERY FREE TREE BRIEFED (477 T453): [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and
+/// again while it dispatches, at most `most` times (the pool's trees); a refusal, or no pick, ends it, the next sweep going on.
+#[must_use]
+pub fn dispatch_all(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    (now, retry_s): (&str, f64),
+    pick: &dyn Fn(&[String]) -> Option<(String, String)>,
+    most: usize,
+) -> Vec<Value> {
+    let Some(run) = l7r_shared::pool_hold::run::read(common) else {
+        return Vec::new();
+    };
+    let at = l7r_shared::iso::parse(now).unwrap_or(0.0);
+    let mut made = Vec::new();
+    for _ in 0..most {
+        let back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
+        let got = next(common, env, now, pick(&back));
+        let dispatched = got.last().is_some_and(|l| l["move"] == DISPATCHED);
+        made.extend(got);
+        if !dispatched {
+            break;
+        }
+    }
+    made
+}
+
+/// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`] on a scoped thread every `poll_s`, stopped and joined
+/// before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
+pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T {
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|s| {
+        s.spawn(|| beside(common, poll_s, &stop));
+        let done = work();
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        done
+    })
+}
+
+/// THE RUN LIST'S SWEEP BESIDE THE BATCH STEP (477 T453, the module's doc): [`sweep`] every `poll_s` until `stop` is set, read in
+/// tenths of a second between sweeps; the runner's thread of its own (`crate::runner::work_cli`), so a gate's minutes in the step
+/// hold no free tree idle.
+pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) {
+    use std::sync::atomic::Ordering;
+    let env = |k: &str| l7r_shared::env::opt(k);
+    let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
+    while !stop.load(Ordering::Relaxed) {
+        let now = l7r_gate_core::record::repo::utc_now();
+        let _ = sweep(common, &env, &now, Path::new("/proc"));
+        let until = std::time::Instant::now() + poll;
+        while std::time::Instant::now() < until && !stop.load(Ordering::Relaxed) {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
 }
 
 /// THE RUNNER STARTED BY `make pool-run` (477 T420, T416's follow-up): [`sweep`] runs only in the lane's runner, which a hand-in

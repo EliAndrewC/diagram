@@ -893,7 +893,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
         built: &built,
         moved: &asked,
     };
-    let done = work(&mut run);
+    let done = crate::dispatch::run::with_beside(common, poll_s, || work(&mut run));
     // THE RUNNER GOES ON AS ITS TREE'S TOOL (461 T153; the module's doc): where the loop ended on the move - not on a stop request
     // read with it (`moved_stop`) - this process is replaced by the tree's launcher, the lock never let go: its descriptor is
     // left open across the `exec` and named to the new image. An `exec` that fails is a second `stop` line saying so, which

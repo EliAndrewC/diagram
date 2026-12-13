@@ -3697,6 +3697,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T453 (the runner's run list stood idle: a refused brief never retried, and the sweep held by a batch step - 2026-12-13, the GM saw the status line read 0 / 4 builders active)": {
+   "sha256": "e3c93322516e5799cf5fc02e514f50222b7ac37bdb7a2cfe981f12237e85e3d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T453 Approach (checklist part A)": {
+   "sha256": "8823a050fd9fdb29267e79a10766f80a13b5af30c056cb685cc3a38a8b875796",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12817,6 +12829,58 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task line names T437 among the cases, so leaving it narrows the task as filed. It is legitimate on two grounds. First, both remedies the task line offers turn on ALSO= ('builder-done ALSO= writes ... a pointer' / 'the tick reads ALSO's carrier'), and T437 was built with no ALSO=, so the pool log has no record for either way to read: the stated mechanism cannot reach it. Second, the defect is not left. It is filed as its own task (T466) with an ordering (before T345), so the purpose, which is that no built-inside task's tick stays refused, is still carried. The GM's request says nothing about T455's scope that this would contradict."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T453 (the runner's run list stood idle: a refused brief never retried, and the sweep held by a batch step - 2026-12-13, the GM saw the status line read 0 / 4 builders active)",
+    "### T453 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T453.1-retry",
+     "summary": "A task refused under the run list is no longer skipped for good: the walk holds it back while its last refusal is under RETRY_S (60 s, GUESS knob LANE_RUN_RETRY_S) and the heads (coordinator HEAD, staging tip) are unmoved, passes to the next listed task meanwhile, and briefs it again past the minute or at once when a filing moves the heads.",
+     "class": "within",
+     "why": "Carries the task line's 'a refusal whose cause clears (the clone filed) is retried at once': a filing moving the heads releases it at once. The minute's hold does not idle a tree - the walk passes to the next listed task - so the purpose behind '0 / 4 builders active' (free trees left idle) is served, and a cause that clears without moving the heads (memory, count) is retried within a minute rather than never. Not a narrowing."
+    },
+    {
+     "id": "T453.1-wake-once",
+     "summary": "Only the first refusal of a task under a run list writes the waking owed line; a repeat writes its move alone.",
+     "class": "within",
+     "why": "Retrying adds repeat refusals; waking the coordinator on each would add the routine wakes the GM called wasteful (2026-12-12, 'the coordinator's routine wakes'). The coordinator is still told of the refusal once (477 T446's constraint kept)."
+    },
+    {
+     "id": "T453.2-dispatch-all",
+     "summary": "Each sweep calls next repeatedly while it dispatches, bounded by the pool's tree count, ending at a refusal or no pick, so every free tree gets a listed task in one sweep.",
+     "class": "within",
+     "why": "Directly the task line's 'retries the run list on every sweep while a tree is free and the count allows'; the log shows five tasks going out one per step."
+    },
+    {
+     "id": "T453.3-sweep-beside-step",
+     "summary": "The run-list sweep moves out of moves::sweep (run after each batch step) into a scoped thread beside the runner's work, stopped and joined before the loop's end is acted on; other routine moves stay after the step; runner.rs changes one line for its 1,000-line bar.",
+     "class": "within",
+     "why": "The measured 17-minute hold (a fix-up attempt holding the loop) is the same failure - free trees idle while the list stands - and the task line asks the list be tried on every sweep while a tree is free. Leaving the other routine moves where they are narrows nothing that was asked; the join before exec is a correctness detail of the same change."
+    },
+    {
+     "id": "T453-give-back-unchanged",
+     "summary": "The session's give-back of a run-refused task stays; the handout refuses a brief of a task already in flight, so runner and session never hold one task twice. No guard file changed.",
+     "class": "within",
+     "why": "The task asks for the runner to retry, not for the give-back to change; leaving existing behavior the request does not touch, with the double-brief case shown closed by the handout, is not a narrowing of it."
+    },
+    {
+     "id": "T453-found-and-left",
+     "summary": "The duplicate T453 stub in plan part 50 is removed here; the writer that duplicated it is not found and lies outside the lane crate, filed as T465 to land before T464.",
+     "class": "within",
+     "why": "The duplicate is fixed; the writer is a separate defect outside this task's subject, filed with an ordering rather than dropped. The task asked for the run list's retry, not for the plan-split tooling, so filing it narrows nothing."
+    },
+    {
+     "id": "T453-order-and-exits",
+     "summary": "After 477 T416/T419/T420/T446, before T464 (not needed); green on the lane crate's tests and builder-checks; done measured by tests pinning each rule plus a live run-refused followed by a later task's run-dispatch.",
+     "class": "within",
+     "why": "Order, exits and done-measure implement the task as asked and add no scope; the tests enforce exactly the requested behavior."
     }
    ]
   }
