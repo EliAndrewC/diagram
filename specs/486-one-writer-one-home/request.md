@@ -75,3 +75,8 @@ a rule's sites, while instructing docs (agent files, builder rules, skills) coun
 PLAN_REVIEWED_BEFORE_TICK after 486 lands, NO_POLLING before COORDINATOR_KEPT_AWAKE; the citation step written into the
 conversion procedure itself, each run recording minutes, tokens, missed sites and duplicates; a duplicate whose owner is unconverted
 cited to the owner's ident and noted there; guide rows retired per cluster, the module-header file index built first.)
+
+> Okay well definitely don't start the full rollout until I've had a chance to review the results of the first few trials on the first 1-5 reference process decisions we've already converted, since I want to make sure there are no gross inefficiencies before we proceed.
+
+(2026-12-13. A GATE: the citation trials on the five converted decisions run; their results - minutes, tokens, missed sites,
+duplicates, the procedure changes made - go to the GM; the rollout to the other decisions starts only on his go.)
