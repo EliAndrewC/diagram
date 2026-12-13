@@ -3721,6 +3721,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T459 (T421's rest: 477 T416's run-list dispatch measured on origin/main, its trial read to 11:24Z)": {
+   "sha256": "310f935be547337a36ef39754174e7c2b9ea88dcf6285a1e93241c66d898db1c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T459 Approach (checklist part A)": {
+   "sha256": "7554167c55c17419825c34cb478c612673fdf2c85b986b2fd08b1021df303765",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12971,6 +12983,59 @@
      "summary": "Both T451 blocks are the task-add template with every placeholder unfilled; tasks.md has no T451 line",
      "class": "within",
      "why": "A block of placeholders makes no decision, so it can narrow nothing. The loss of the earlier CLEAR'd content (including the T456-before-T452 deferral) is reported to the dispatcher as an anomaly. It is not a fidelity ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T459 (T421's rest: 477 T416's run-list dispatch measured on origin/main, its trial read to 11:24Z)",
+    "### T459 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T459-read-now",
+     "summary": "The figure is read now over the trial to 11:24:39Z instead of waiting for the run list of 04:52:52Z to be ticked whole on origin/main with its run-landed line, as the task line set the trigger.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The trigger is the session's own task line, not the GM's words: the GM (2026-12-09) asked that a process setting be measured after some number of tasks and again much later, and fixed no trigger. The plan states the trigger cannot arrive as written - the list was set again at 09:02:53Z, landed reads the standing list alone so no run-landed line can come, and T450 was refused and dropped from later lists - so waiting would be waiting for nothing (the stall the GM complained of on 2026-12-11/12). The purpose, the coordinator's wakes per task ticked under the runner, is met: the clean window holds 15 run-list ticks on main and no hand-dispatched report, and the whole trial is given beside it."
+    },
+    {
+     "id": "T459-method",
+     "summary": "T421's wakes.sh and classify.jq unchanged rather than T458's make measure wakes, not yet built; each lane-wait wake matched to the lane log's owed lines.",
+     "class": "within",
+     "why": "The task line names either instrument; keeping T421's method makes the windows compare."
+    },
+    {
+     "id": "T459-windows",
+     "summary": "Two windows reported: the whole trial 03:48:44Z-11:24:39Z and its clean part after T421's dispatch 06:09:37Z-11:24:39Z, with a per-hour rate leaving out the GM's wakes.",
+     "class": "within",
+     "why": "The task line asks for wakes per task over the trial; the clean window and the GM-excluded rate are added readings of the same measurement, with the whole trial still reported."
+    },
+    {
+     "id": "T459-knob-stays",
+     "summary": "Decided by the measurement: the run-dispatch knob stays runner (1.5 wakes a task against 3.6), recorded in docs/process/audits/run-dispatch.md naming the record.",
+     "class": "within",
+     "why": "The GM asked (2026-12-09) that a process setting be tried and measured and judged by how it works; recording the reading against the setting's audit entry and keeping it adopted is that judgment. The GM's RN-191 asked for fewer routine coordinator wakes, which the reading shows."
+    },
+    {
+     "id": "T459-found-T468",
+     "summary": "A run list set again before it lands never gets its run-landed line, and the refused T450 was dropped from later lists; not fixed in this measurement, filed as T468, landing before T458.",
+     "class": "within",
+     "why": "A real defect (the GM asked on 2026-12-12 to be woken when a set of in-flight tasks has all landed, and this path never says so), filed and ordered rather than left; a measurement task changes no source. No defect is carried silently."
+    },
+    {
+     "id": "T459-T460",
+     "summary": "The 9 owing ends with a blank FOR THE SESSION: are referred to T460 rather than handled here.",
+     "class": "within",
+     "why": "Already a filed task; this task only measures."
+    },
+    {
+     "id": "T459-exits",
+     "summary": "Green: record written and audit entry names it; Red: failure recorded, task set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Standard exits; nothing of the request narrowed."
     }
    ]
   }

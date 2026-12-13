@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T469 [kind: local/tooling] a red-ejected task's repair cannot hand in: builder-done refuses 'refs/heads/task/<task> (<ejected commit>) is done and not yet carried - carry it first', because hand_in/integrate.rs skips the done-ref carry only for a repair whose why is main or revert, not red (483 T59, r488, 2026-12-13: the fix round built and checked in b4, refused twice; carrying the ejected commit would apply its work twice) - a repair of the ejected commit itself settles that done ref
       research: rendering
+- [ ] T468 [kind: mechanism/tooling] a run list set again before it lands never gets its run-landed line: landed() in rust/gate/crates/lane/src/dispatch/run.rs reads only the standing list (l7r_shared::pool_hold::run::read), so the list of 2026-12-13T04:52:52Z (19 tasks, 17 settled on origin/main by 11:24Z) was replaced at 09:02:53Z and lost its landing, and its refused 477 T450 (07:42:51Z, memory) was dropped from every later list, never briefed again - keep each list's landing owed until its tasks settle, or carry a refused task into the next list (477 T459's record docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

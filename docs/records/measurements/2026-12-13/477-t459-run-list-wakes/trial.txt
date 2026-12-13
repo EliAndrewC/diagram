@@ -1,0 +1,96 @@
+window 2026-12-13T03:48:44Z .. 2026-12-13T11:24:39Z (7.59 h)
+-- wakes by kind
+      7 GM message
+      9 stop-hook feedback
+      1 tn agent: builder report, nothing owed
+      2 tn agent: builder report, owes
+      3 tn agent: other agent
+     20 tn background: lane wait
+   total 42
+-- origin/main: 32 ticked commits, 37 tasks
+-- develop: 33 ticked commits, 38 tasks
+-- develop's promotions (tasks reaching develop by the correctness tier)
+477 T455 ticked (promoted onto develop, check-2514)
+477 T463 ticked (promoted onto develop, check-2503)
+477 T443 ticked (promoted onto develop, check-2501)
+477 T444 ticked (promoted onto develop, check-2498)
+485 T09 ticked (promoted onto develop, check-2495)
+477 T423 ticked (promoted onto develop, check-2492)
+477 T445 ticked (promoted onto develop, check-2490)
+483 T56 ticked (promoted onto develop, check-2488)
+483 T57 ticked (promoted onto develop, check-2486)
+483 T55 ticked (promoted onto develop, check-2485)
+477 T428 ticked (promoted onto develop, check-2483)
+485 T08 ticked (promoted onto develop, check-2481)
+477 T431 ticked (promoted onto develop, check-2477)
+483 T35 ticked (promoted onto develop, check-2475)
+485 T07 ticked (promoted onto develop, check-2474)
+477 T446 ticked (promoted onto develop, check-2472)
+483 T54 ticked (promoted onto develop, check-2470)
+477 T452, 477 T451 ticked (promoted onto develop, check-2468)
+483 T50 ticked (promoted onto develop, check-2467)
+477 T436 ticked (promoted onto develop, check-2464)
+485 T15 ticked (promoted onto develop, check-2458)
+477 T426 ticked (promoted onto develop, check-2457)
+477 T413 ticked (promoted onto develop, check-2449)
+-- the lane log's run-list moves
+2026-12-13T03:55:33Z	run-dispatch	485 T15	null	
+2026-12-13T04:39:29Z	run-refused	477 T446	null	refused: builder-tree: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks (each c
+2026-12-13T05:10:12Z	run-ended	485 T15	false	
+2026-12-13T05:10:12Z	run-dispatch	477 T451	null	
+2026-12-13T05:11:27Z	run-dispatch	477 T452	null	
+2026-12-13T05:14:27Z	run-dispatch	477 T446	null	
+2026-12-13T05:15:40Z	run-dispatch	483 T50	null	
+2026-12-13T05:17:22Z	run-dispatch	483 T54	null	
+2026-12-13T05:45:35Z	run-ended	483 T50	false	
+2026-12-13T05:46:39Z	run-ended	477 T452	false	
+2026-12-13T05:47:19Z	run-ended	477 T451	true	
+2026-12-13T05:47:19Z	run-dispatch	483 T35	null	
+2026-12-13T05:54:13Z	run-ended	483 T54	true	
+2026-12-13T06:04:15Z	run-dispatch	485 T07	null	
+2026-12-13T06:05:00Z	run-ended	477 T446	false	
+2026-12-13T06:09:37Z	run-dispatch	477 T421	null	
+2026-12-13T06:17:30Z	run-dispatch	477 T431	null	
+2026-12-13T06:18:41Z	run-ended	483 T35	false	
+2026-12-13T06:18:41Z	run-ended	485 T07	false	
+2026-12-13T06:18:41Z	run-dispatch	477 T430	null	
+2026-12-13T06:20:04Z	run-ended	477 T430	false	
+2026-12-13T06:20:04Z	run-dispatch	483 T55	null	
+2026-12-13T06:22:49Z	run-ended	477 T421	true	
+2026-12-13T06:48:12Z	run-ended	477 T431	true	
+2026-12-13T06:48:12Z	run-dispatch	477 T428	null	
+2026-12-13T07:00:16Z	run-dispatch	485 T08	null	
+2026-12-13T07:40:21Z	run-ended	483 T55	true	
+2026-12-13T07:40:21Z	run-ended	477 T428	true	
+2026-12-13T07:40:21Z	run-ended	485 T08	false	
+2026-12-13T07:40:21Z	run-dispatch	483 T56	null	
+2026-12-13T07:41:02Z	run-dispatch	483 T57	null	
+2026-12-13T07:41:48Z	run-dispatch	477 T445	null	
+2026-12-13T07:42:51Z	run-refused	477 T450	null	refused: builder-tree: refused - no tree handed out: memory in use is 6.55 of 10.00 GiB (anon + kernel, the containers' 
+2026-12-13T07:49:51Z	run-ended	483 T57	true	
+2026-12-13T08:00:46Z	run-ended	483 T56	false	
+2026-12-13T08:09:05Z	run-dispatch	477 T423	null	
+2026-12-13T09:02:31Z	run-ended	477 T445	true	
+2026-12-13T09:02:31Z	run-ended	477 T423	true	
+2026-12-13T09:02:31Z	run-dispatch	477 T429	null	
+2026-12-13T09:10:05Z	run-ended	477 T429	false	
+2026-12-13T09:10:05Z	run-dispatch	485 T09	null	
+2026-12-13T09:30:03Z	run-ended	485 T09	false	
+2026-12-13T09:30:03Z	run-dispatch	477 T432	null	
+2026-12-13T09:35:01Z	run-ended	477 T432	false	
+2026-12-13T09:35:01Z	run-dispatch	477 T444	null	
+2026-12-13T09:40:48Z	run-dispatch	477 T443	null	
+2026-12-13T09:48:36Z	run-ended	477 T444	false	
+2026-12-13T09:56:54Z	run-ended	477 T443	true	
+2026-12-13T09:56:54Z	run-dispatch	477 T463	null	
+2026-12-13T10:06:06Z	run-ended	477 T463	true	
+2026-12-13T10:45:40Z	run-refused	483 T59	null	refused: builder-brief: refused - 483 T59's opening check (procedure process-decision-conversion): its line names 0 iden
+2026-12-13T10:50:25Z	run-refused	483 T59	null	refused: builder-brief: refused - 483 T59's opening check (procedure process-decision-conversion): its queue entries dec
+2026-12-13T10:55:10Z	run-dispatch	483 T59	null	
+2026-12-13T11:00:05Z	run-dispatch	477 T453	null	
+2026-12-13T11:05:35Z	run-ended	483 T59	true	
+2026-12-13T11:05:35Z	run-dispatch	477 T455	null	
+2026-12-13T11:12:51Z	run-dispatch	477 T435	null	
+2026-12-13T11:19:36Z	run-ended	477 T453	false	
+2026-12-13T11:19:36Z	run-ended	477 T455	true	
+2026-12-13T11:19:36Z	run-dispatch	477 T440	null	
