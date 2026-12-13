@@ -4109,6 +4109,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T481 (2026-12-13: lane-446's ejects 63905205c0, 5b1c68dbb1, 517094d123 and 8e010b714c reverted on `staging` the code of 477 T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a)": {
+   "sha256": "bee7cc59bf476d8310fc120b6ee9bbea076de0b6c42b7e2b0c7d84146bb51d29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T481 Approach (checklist part A)": {
+   "sha256": "5b825df382b250b01c9a6ec432aefdc38fc3c48d6e1f2f73789f7fe44fd91696",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -14666,6 +14678,226 @@
      "summary": "Remove plan/58-t479-to-t484.md (only unfilled duplicate stubs of T479, T480, T484, each standing in another part) and its plan.md line, to clear the spec-lint red on the base.",
      "class": "within",
      "why": "Each removed stub stands in another part (T479 and T480 written, T484 an identical stub), so no task's plan section is lost (FR-002/FR-003's no-drop is not touched); fixes a check refusal on the tree."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T481 (2026-12-13: lane-446's ejects 63905205c0, 5b1c68dbb1, 517094d123 and 8e010b714c reverted on `staging` the code of 477 T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a)",
+    "### T481 Approach (checklist part A)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T481-D1",
+     "class": "within",
+     "summary": "T440's two and T464's five files put back on staging by `git checkout develop -- <files>` rather than re-applying the commits; T461 and T459's record already back by r495 and r494",
+     "why": "The task line asks each reverted task's code back on staging; develop's copy is measured equal to the pre-eject one (`git diff <eject>^ develop` empty over the seven, 2026-12-13), so the outcome is the same as re-applying the commit."
+    },
+    {
+     "id": "T481-D2",
+     "class": "within",
+     "summary": "No plan text dropped for T440/T464 (each has one section, measured); the two removed blocks are T461's duplicate template stubs the eject's revert left beside its filled section",
+     "why": "The task line asks the duplicate stubs dropped; the removed blocks' earlier text is pure placeholder template, T461's filled section stays, and T440/T464 hold no duplicate (`make plan-section` each prints one, 2026-12-13)."
+    },
+    {
+     "id": "T481-D3",
+     "class": "within",
+     "summary": "T440's and T464's boxes left open on staging for the lane's tick, as r495 left T461's",
+     "why": "Matches the GM's 2026-12-08 rule (a box ticks when its task reaches develop): the tick is develop's, and the promotion-tick clash itself is filed as 477 T480, which the block declares itself independent of."
+    },
+    {
+     "id": "T481-D4",
+     "class": "within",
+     "summary": "The refusal: a new snapshot/reverts.rs asked by the correctness tier's run before develop moves; a standing eject of a develop-held hand-in holds the snapshot red, owed once naming task, eject, file and fix, develop unmoved, nothing ejected, not re-run until staging moves (464 T131's hold shape)",
+     "why": "Carries the task line's 'the promotion refuses a staging that reverts a develop-ticked task's files' and the defect item 12 names (tools regressing on develop with their boxes ticked); holding rather than ejecting avoids compounding the eject."
+    },
+    {
+     "id": "T481-D5",
+     "class": "within",
+     "summary": "'Develop holds it' is read as the reverted hand-in sha being an ancestor of develop, not by reading the tick box",
+     "why": "Widens the hold to a promoted hand-in whose tick did not go; the code is on develop either way, which is what the regression is about. Promotion keeps shas (bb2a4d8a0c and fc87283f5e measured ancestors of develop, 2026-12-13), so no promoted hand-in escapes the test."
+    },
+    {
+     "id": "T481-D6",
+     "class": "within",
+     "summary": "Only commits whose subject is a lane eject (`eject: revert ...`, land's eject_revert.rs) are examined",
+     "why": "The defect filed is lane ejects reverting promoted work; that is the one mechanism that reverts hand-ins on staging, and no other path to the regression is known or observed. Covers the whole class the task is about."
+    },
+    {
+     "id": "T481-D7",
+     "class": "within",
+     "summary": "Only files the eject changed outside specs/ are judged",
+     "why": "specs/ holds tasks.md and plan.md, which under the 2026-12-08 tick-on-develop rule legitimately differ between staging and develop; the task line's subject is the tasks' code (and records, T459's under docs/ is reached), and plan stubs are mended by the repair as r495 did."
+    },
+    {
+     "id": "T481-D8",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "A file an eject reverted and a later staging commit edited again is not judged reverted ('the hold names only the plain case'), left as 'Not a defect seen' because lane-446's four ejects did not hit it",
+     "why": "Item 9's test name bundles two unlike cases: an eject of a hand-in develop lacks (nothing to lose, correctly unheld - within) and a reverted file later edited (develop's code still removed by the next promotion). The second defeats the block's own goal (item 1: a later eject of a promoted hand-in 'cannot take it off develop unseen') and is exactly item 12's defect - a check that passes bad work, a tool regressing on develop with its box ticked. None of the grounds holds: it is not impossible (e.g. judge whether the hand-in's change is still absent at the snapshot, such as its diff no longer reverse-applying, rather than whole-file blob equality), nothing in the GM's words implies it, and applying the rule does not defeat any purpose. That the four present ejects did not hit it is no answer for a guard whose job is 'whatever ejects next' (item 5); a further hand-in touching a just-ejected file is the ordinary next event on staging. Instead: the hold reaches the edited-after-revert case, or the item takes the deferral form 'Not fixed here: <why>. Filed as T<n>; lands before T<m>.' with the task filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T481 (2026-12-13: lane-446's ejects 63905205c0, 5b1c68dbb1, 517094d123 and 8e010b714c reverted on `staging` the code of 477 T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a)",
+    "### T481 Approach (checklist part A)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T481-D1",
+     "summary": "Put back: T440's two and T464's five files taken from develop unchanged (git checkout develop --), develop's copy measured to be the pre-eject one; T461 and T459's record already back by r495 and r494",
+     "class": "within",
+     "why": "The task line asks each reverted task's code put back on staging; restoring develop's byte-identical copy does exactly that."
+    },
+    {
+     "id": "T481-D2",
+     "summary": "No plan text dropped for T440/T464 (each prints one section, measured), their task lines left open on staging for the lane's tick",
+     "class": "within",
+     "why": "The task line asks duplicate stubs dropped; none exist for these two, measured. Boxes tick on develop (477 T198, the GM 2026-12-08), so staging's open lines are the rule, not a departure."
+    },
+    {
+     "id": "T481-D3",
+     "summary": "The refusal lives in a new snapshot/reverts.rs asked by the correctness tier's run before develop moves",
+     "class": "within",
+     "why": "The task line asks that 'the promotion refuses' such a staging; the tier's run is where develop moves."
+    },
+    {
+     "id": "T481-D4",
+     "summary": "Ejects recognized by their commit subject form from land's eject_revert.rs",
+     "class": "within",
+     "why": "How ejects are found; the subject is written by the tool that makes every eject, so it reaches the case asked."
+    },
+    {
+     "id": "T481-D5",
+     "summary": "'Develop holds it' read as the hand-in being an ancestor of develop, not by reading the box",
+     "class": "within",
+     "why": "Broader than 'develop-ticked': it also holds a promotion whose tick did not go, the code being on develop either way. A widening, not a narrowing."
+    },
+    {
+     "id": "T481-D6",
+     "summary": "Only files outside specs/ are judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since the two earlier rounds, which passed it. Under 477 T198 (the GM 2026-12-08) boxes tick on develop, so specs/ differs between staging and develop by design and holding on it would refuse good promotions; the task line has stubs handled by hand. The reverted code and records the task line names (rust/, docs/records/) are all outside specs/ and held."
+    },
+    {
+     "id": "T481-D7",
+     "summary": "Hold shape: run red, owed once with why reverts-develop naming task, eject, file and the fix, develop unmoved, nothing ejected, not re-run until staging moves (464 T131's shape)",
+     "class": "within",
+     "why": "This is the refusal the task line asks for, in the tier's existing hold shape."
+    },
+    {
+     "id": "T481-D8",
+     "summary": "A reverted file edited again since the eject is now held while a line the hand-in added to it (blank lines aside) is missing at the snapshot; red-first test an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held measured failing then passing",
+     "class": "within",
+     "why": "Answers rounds 1 and 2's NOT LEGITIMATE ruling for files the hand-in added lines to. The Approach, item 9 and Found-and-left agree, and so does the test name. Ignoring blank lines leaves no wrong outcome: a blank line carries no behavior."
+    },
+    {
+     "id": "T481-D9",
+     "summary": "Found and left: 'A hand-in that only removed lines from a file is judged by the revert's blob alone, a removed line being free to stand elsewhere in the file'. That covers a removal-only file reverted by an eject and then edited again, and likewise a file whose added lines stand again while its removed lines are back.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Follow it literally. A promoted hand-in deletes lines from a non-specs file, the eject puts them back, and a later staging commit edits that file. The blob is now neither the revert's nor develop's, and no added line is missing, so nothing holds and develop moves over the revert. The owed line also does not name that file when the same eject is held for its other files, so the repair's 'git checkout develop -- <its files>' leaves it reverted and the hold clears. The same happens to a mixed file whose additions were restored by hand while the re-added deletions stay. The task line asks the promotion to refuse 'a staging that reverts a develop-ticked task's files', and the goal (item 1) is that an eject 'cannot take it off develop unseen'. This is a check passing bad work, a defect (constitution XIV), and it is the same edited-after-revert case rounds 1 and 2 ruled NOT LEGITIMATE, narrowed rather than closed. The stated reason only shows that a bare line-presence test cannot decide it, not that the case cannot be decided: the hunk the eject re-added, read with its context, still standing at the snapshot is decidable. No GM words exempt it. The item also carries neither 'Fixed here' nor 'Not fixed here: <why>. Filed as T<n>; lands before T<m>.', so in the template's own terms it is an unfiled deferral. Fix: hold a file while any hunk the eject re-added (the hand-in's removed lines, in their context) still stands at the snapshot, and give it a red-first test for the removal-only file edited after the revert."
+    },
+    {
+     "id": "T481-D10",
+     "summary": "The two unfilled T461 template stubs removed from the plan",
+     "class": "within",
+     "why": "Their earlier text is the bare template, a duplicate of T461's filled section that the eject's revert left behind. The task line asks 'the duplicate plan stubs dropped'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T481 (2026-12-13: lane-446's ejects 63905205c0, 5b1c68dbb1, 517094d123 and 8e010b714c reverted on `staging` the code of 477 T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a)",
+    "### T481 Approach (checklist part A)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T481-D1",
+     "summary": "T440's two and T464's five files are put back on staging by checking them out from develop unchanged (develop's copy measured to be the pre-eject one)",
+     "class": "within",
+     "why": "The task line asks each reverted task put back on staging; develop holds exactly the promoted code, so taking it unchanged restores it."
+    },
+    {
+     "id": "T481-D2",
+     "summary": "T461 and T459's record count as already put back by repairs r495 and r494; no further work on them here",
+     "class": "within",
+     "why": "The put-back the task asks for is already done for those two; repeating it would change nothing."
+    },
+    {
+     "id": "T481-D3",
+     "summary": "No plan text is dropped for T440/T464 because neither plan holds a duplicate stub (measured); their task lines stay open on staging for the lane's tick",
+     "class": "within",
+     "why": "The task line drops duplicate stubs where they exist; none exist for these two. Leaving the staging boxes to the normal tick follows 477 T198's tick-at-develop rule, and nothing is left undone."
+    },
+    {
+     "id": "T481-D4",
+     "summary": "The removed blocks: T461's duplicate unfilled make task-add stub and its second Approach template, left beside its filled section by the eject's revert",
+     "class": "within",
+     "why": "The task line asks for the duplicate plan stubs to be dropped; these are empty templates duplicating T461's filled section."
+    },
+    {
+     "id": "T481-D5",
+     "summary": "The refusal is a new snapshot/reverts.rs check in the correctness tier's run before develop moves, holding the snapshot red and owed once (why reverts-develop), nothing ejected, develop unmoved, not re-run until staging moves (464 T131's hold shape)",
+     "class": "within",
+     "why": "Implements the task line's 'the promotion refuses a staging that reverts a develop-ticked task's files' in the tier's existing hold shape."
+    },
+    {
+     "id": "T481-D6",
+     "summary": "Only files outside specs/ are judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled LEGITIMATE in round 3 and unchanged since. specs/ text (tasks.md boxes, plan sections) legitimately differs between staging and develop under the tick-at-develop rule, so judging it would refuse correct promotions. The defect the task names is code and records leaving develop, and records under docs/ are still judged."
+    },
+    {
+     "id": "T481-D7",
+     "summary": "'develop holds it' is read as the reverted hand-in being an ancestor of develop, not by reading the box",
+     "class": "within",
+     "why": "Ancestry is a superset of 'develop-ticked' (477 T198 ticks at develop), so this widens rather than narrows the refusal and catches a promotion whose tick failed. That serves the purpose of keeping develop's code."
+    },
+    {
+     "id": "T481-D8",
+     "summary": "Eject commits are recognized by land's eject subject ('eject: revert <feature> <tasks> (<sha>) ...')",
+     "class": "within",
+     "why": "The eject is the mechanism that produced the defect and the one tool that writes such reverts onto staging. The goal (part A item 1) is that an eject of a promoted hand-in cannot take it off develop unseen. No other revert writer is in the record, so this is no defect left."
+    },
+    {
+     "id": "T481-D9",
+     "summary": "A reverted file edited again since is held while a line the hand-in added is missing at the snapshot (blank lines aside)",
+     "class": "within",
+     "why": "This answers round 1/2's D8 finding and was measured red first then green. Ignoring blank lines is a tolerance and leaves no defect."
+    },
+    {
+     "id": "T481-D10",
+     "summary": "A hand-in that removed lines: held while a run of lines it removed stands again at the snapshot with the line before and after it in its hunk; a mixed file is held by either rule",
+     "class": "within",
+     "why": "This answers round 3's D9 NOT LEGITIMATE finding: the removal-only case and the mixed case are now held, measured red first (2 passed, 1 failed) then green. The earlier carve-out is gone from Found and left."
+    },
+    {
+     "id": "T481-D11",
+     "summary": "The owed line names each task, eject and file, with the fix 'git checkout develop -- <files>' in a repair's tree",
+     "class": "within",
+     "why": "Reports the refusal with the same remedy part (1) used, and adds no behavior."
+    },
+    {
+     "id": "T481-D12",
+     "summary": "Ordered independent of 477 T480 (the tick refusal that caused the ejects)",
+     "class": "within",
+     "why": "The task line names T480 only as the cause. A guard on whatever ejects next does not depend on that cause being fixed."
     }
    ]
   }

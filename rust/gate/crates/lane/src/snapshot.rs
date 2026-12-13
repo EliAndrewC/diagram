@@ -64,10 +64,12 @@ pub mod direct;
 mod first;
 pub mod promoted;
 mod red;
+mod reverts;
 mod review;
 pub mod waits;
 
 pub(crate) use red::DEVELOP_RED;
+pub use reverts::REVERTS;
 
 /// Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
@@ -325,6 +327,16 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
             code = 1;
         }
     }
+    // a lane eject still reverting a hand-in develop holds (477 T481): held as a taken id is, one owed line, nothing ejected
+    let reverting = reverts::standing(&tree, d, s, &changes);
+    if !reverting.is_empty() {
+        append_to(
+            &attempt,
+            &format!("== {REVERTS} ==\n{}\n", reverting.join("\n")),
+        )?;
+        red.push(REVERTS.to_owned());
+        code = if code == 0 { 1 } else { code };
+    }
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
@@ -349,9 +361,18 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
             &json!({"id": id, "snapshot": s, "why": TAKEN, "line": said}),
         )?;
         red.retain(|r| r != TAKEN);
-        if red.is_empty() {
-            return Ok(false);
-        }
+    }
+    if !reverting.is_empty() {
+        let said = reverts::said(&id, s, d, &reverting);
+        line(
+            t.common,
+            "owed",
+            &json!({"id": id, "snapshot": s, "why": REVERTS, "line": said}),
+        )?;
+        red.retain(|r| r != REVERTS);
+    }
+    if (!taken.is_empty() || !reverting.is_empty()) && red.is_empty() {
+        return Ok(false);
     }
     if code != 0 {
         let snap = red::Snap {

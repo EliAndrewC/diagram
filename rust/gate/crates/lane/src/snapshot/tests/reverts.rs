@@ -1,0 +1,171 @@
+//! 477 T481, RED FIRST: a snapshot of `staging` whose lane eject (`eject: revert <feature> <tasks> (<sha>) ...`) reverts a hand-in
+//! `develop` already holds - lane-446's ejects of 477 T461, T440 and T464, ticked onto develop by check-2518 - is held red with one
+//! owed line naming the task and its files, `develop` unmoved and nothing ejected; the files put back on `staging` move it.
+
+use super::*;
+
+use crate::snapshot::REVERTS;
+
+impl World {
+    /// A commit on `staging`'s tip writing `files` (a `None` text removes the file) under `msg`, `staging` moved to it.
+    fn on_staging(&self, files: &[(&str, Option<&str>)], msg: &str) -> String {
+        let side = self.root.with_file_name("hand");
+        if !side.is_dir() {
+            let at = side.to_string_lossy();
+            git(&self.root, &["worktree", "add", "-q", "--detach", &at]);
+        }
+        git(&side, &["checkout", "-q", "--detach", STAGING]);
+        for (file, text) in files {
+            let path = side.join(file);
+            match text {
+                Some(t) => {
+                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                    std::fs::write(path, t).unwrap();
+                }
+                None => std::fs::remove_file(path).unwrap(),
+            }
+        }
+        git(&side, &["add", "-A"]);
+        git(&side, &["commit", "-qm", msg]);
+        let sha = git(&side, &["rev-parse", "HEAD"]);
+        git(&self.root, &["update-ref", STAGING, &sha]);
+        sha
+    }
+}
+
+fn green() -> Make {
+    Make {
+        codes: Vec::new(),
+        calls: RefCell::new(Vec::new()),
+    }
+}
+
+#[test]
+fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_once() {
+    let w = World::new("check-reverts");
+    let m = green();
+    let mut seen = None;
+    let code = "rust/fix.rs";
+    let handed = w.on_staging(
+        &[
+            (code, Some("fn fixed() {}\n")),
+            ("rust/old.rs", Some("a\n")),
+        ],
+        "477 T440",
+    );
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    // lane-446's eject: the hand-in's code reverted on staging, its record (specs/) kept
+    let short = &handed[..10];
+    let msg = format!(
+        "eject: revert 477-lane-builder-followups T440 ({short}) of snapshot b32fbd18b4 - refusal"
+    );
+    let eject = w.on_staging(
+        &[
+            (code, None),
+            ("rust/old.rs", Some("b\n")),
+            ("specs/477-x/plan.md", Some("# plan\n")),
+        ],
+        &msg,
+    );
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed, "develop moved over the revert");
+    assert_eq!(w.tip(STAGING), eject, "something was ejected");
+    let own = lines(&w.common);
+    let run = own.iter().rfind(|l| l["event"] == "run").unwrap();
+    assert_eq!(run["code"], 1);
+    assert_eq!(run["red"], serde_json::json!([REVERTS]));
+    let owed: Vec<&Value> = own.iter().filter(|l| l["event"] == "owed").collect();
+    assert_eq!(owed.len(), 1);
+    assert_eq!(owed[0]["why"], REVERTS);
+    let said = owed[0]["line"].as_str().unwrap();
+    let named = said.contains("477-lane-builder-followups T440");
+    assert!(named, "{said}");
+    assert!(said.contains("rust/fix.rs, rust/old.rs"), "{said}");
+    assert!(!said.contains("specs/477-x"), "{said}");
+    assert!(said.contains("git checkout develop -- "), "{said}");
+    assert!(!own.iter().any(|l| l["event"] == "eject"));
+    // not run again until staging moves
+    assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(lines(&w.common).len(), own.len());
+    // one file put back still leaves the other reverted
+    w.on_staging(&[(code, Some("fn fixed() {}\n"))], "477 T481 half");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    let own = lines(&w.common);
+    let said = own.iter().rfind(|l| l["event"] == "owed").unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(said.contains("(rust/old.rs)"), "{said}");
+    // every file put back as develop has it (r495's form): develop moves
+    let mended = w.on_staging(&[("rust/old.rs", Some("a\n"))], "477 T481");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), mended);
+}
+
+/// An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing; a reverted file a
+/// later commit edits again is held while a line the hand-in added is missing (the plan review of 477 T481), and moves once the
+/// hand-in's lines stand again beside the edit.
+#[test]
+fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held() {
+    let w = World::new("check-reverts-not");
+    let m = green();
+    let mut seen = None;
+    let msg = "eject: revert 477-x T9 (0123456789) of snapshot 0123456789 - red";
+    let eject = w.on_staging(&[("rust/a.rs", Some("a\n"))], msg);
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), eject);
+    let handed = w.on_staging(&[("rust/b.rs", Some("b\n\n"))], "477 T10");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    let short = &handed[..10];
+    let msg = format!("eject: revert 477-x T10 ({short}) of snapshot 0123456789 - red");
+    w.on_staging(&[("rust/b.rs", Some("c\n"))], &msg);
+    w.on_staging(&[("rust/b.rs", Some("d\n"))], "477 T11");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(
+        w.tip(DEVELOP),
+        handed,
+        "develop moved over the edited revert"
+    );
+    let own = lines(&w.common);
+    let said = own.iter().rfind(|l| l["event"] == "owed").unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(
+        said.contains("477-x T10") && said.contains("(rust/b.rs)"),
+        "{said}"
+    );
+    let mended = w.on_staging(&[("rust/b.rs", Some("b\nd\n"))], "477 T12");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), mended);
+}
+
+/// A hand-in that only removed lines, its eject putting them back and a later commit editing the file: held while the removed run
+/// stands again with its neighbors (the plan review of 477 T481, round 2), moved once it is gone.
+#[test]
+fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
+    let w = World::new("check-reverts-removed");
+    let m = green();
+    let mut seen = None;
+    w.on_staging(&[("rust/c.rs", Some("x\ny\nz\n"))], "477 T20");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    let handed = w.on_staging(&[("rust/c.rs", Some("x\nz\n"))], "477 T21");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    let short = &handed[..10];
+    let msg = format!("eject: revert 477-x T21 ({short}) of snapshot 0123456789 - red");
+    w.on_staging(&[("rust/c.rs", Some("x\ny\nz\n"))], &msg);
+    w.on_staging(&[("rust/c.rs", Some("x\ny\nz\nw\n"))], "477 T22");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(
+        w.tip(DEVELOP),
+        handed,
+        "develop moved over the removal put back"
+    );
+    let mended = w.on_staging(&[("rust/c.rs", Some("x\nz\nw\n"))], "477 T23");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), mended);
+}

@@ -823,6 +823,7 @@ mod joined;
 mod pin;
 mod promoted;
 mod reported;
+mod reverts;
 mod review;
 mod stuck;
 mod taken;
