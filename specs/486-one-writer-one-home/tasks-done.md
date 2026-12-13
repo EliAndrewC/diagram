@@ -1,8 +1,0 @@
-# 486-one-writer-one-home - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
-
-- [x] T01 [kind: mechanism/tooling] the flow test, part 1 (plan D1; spec US3 scenarios 1, 2 and 6, FR-009, SC-001): a scratch repository with a bare origin, main, staging and develop and one feature's tasks.md and plan.md, under rust/gate/crates/lane/src/flow/tests/, running the real hand-in (land --hand-in) and the correctness tier's promotion, only the gate's long runs stubbed; case 1, the hand-in's one commit on staging holds work, ticked box and archive move; case 2, the promotion's moves of develop add no tracked change of their own and the box is ticked on develop by the hand-in's commit; each red today lands #[ignore = "red until 486 T<n>: ..."], its red run recorded in the plan section; read by: nothing outside the test - make rust-test CRATE=rust/gate/crates/lane and make done run it
-      research: rendering
-      verify: DONE. reached develop 9147256493 by the correctness tier's promotion (check-2576), its checks green - ticked there (477 T198, the GM 2026-12-08)
-- [x] T18 [kind: local/tooling] flaky lane test review::own::tests::what_the_filing_s_archive_step_moved_is_committed_with_it (rust/gate/crates/lane/src/review/own/tests.rs:406): git update-index --cacheinfo of specs/461-x/plan.md failed 'nul byte found in provided data', 1 of 3 whole-crate lane runs red (observed 2026-12-13, method: make builder-checks CRATE=lane in pool tree b2, the next run green) - find why the blob sha reads with a nul and pin it
-      research: rendering
-      verify: DONE. reached develop c35489829e by the correctness tier's promotion (check-2578), its checks green - ticked there (477 T198, the GM 2026-12-08)
