@@ -5417,6 +5417,58 @@
      "why": "Sequencing and close-out inside the task line; the next quiz writer is taken in under the check, so the pilot's next key is a blind one."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T60 (T59's finding: make preflight's help and make done's flag named a coverage step gone with pytest)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-1",
+     "summary": "make preflight's help line reworded to the steps preflight.rs runs, as GATE_PREFLIGHT_FIRST's cheap_first states them; the stale 'changed engine lines a quick test runs' coverage step dropped",
+     "class": "within",
+     "why": "The task line's own fix: a help text that tells its reader the tool runs a step it does not is a wrong answer from a tool (a defect under the fix-as-we-go rule). Wording it from cheap_first and the read of preflight.rs's run is what the line asks."
+    },
+    {
+     "id": "T60-2",
+     "summary": "make done's preflight call drops --no-coverage, which parse ignores in its _ => {} arm; the phase runs unchanged",
+     "class": "within",
+     "why": "Named in the task line; the parsed Asked is the same before and after, so nothing the done phase does changes."
+    },
+    {
+     "id": "T60-3",
+     "summary": "flags_are_read in preflight/tests.rs drops --no-coverage from its flag list, keeping --other to pin the ignored-word arm",
+     "class": "within",
+     "why": "Follows from T60-2; the ignored-word arm is still pinned, so the test still checks what it checked."
+    },
+    {
+     "id": "T60-4",
+     "summary": "No red-first run for the help/flag change, since no behavior moves",
+     "class": "within",
+     "why": "Nothing the GM asked for is narrowed. The change is text plus a flag no code reads, and the test pins that both calls parse the same."
+    },
+    {
+     "id": "T60-a",
+     "summary": "The help also names the probe-test refusal, as cheap_first and preflight.rs do",
+     "class": "within",
+     "why": "The task line says to word the help as cheap_first states the phase; cheap_first names that refusal first and preflight.rs runs it, so leaving it out would leave the help incomplete."
+    },
+    {
+     "id": "T60-b",
+     "summary": "Dated history entries quoting --no-coverage or the old help (GATE_PREFLIGHT_FIRST/history.md's 405 T47 entry, the quiz answer, other idents' history tables) left as they are",
+     "class": "within",
+     "why": "The request accepts history.md's dated, append-only form. These entries record what was true then and do not describe the tool now, so leaving them is not a defect and narrows nothing."
+    },
+    {
+     "id": "T60-fixed-in-passing",
+     "summary": "plan lint's tasks_without_approach leaves out tasks whose procedure (procedure::replacing_in) replaces the plan review, as delta_keys and make decide already do; red-first recorded (6 passed, 1 failed), an untagged task still owes its block",
+     "class": "within",
+     "why": "The GM, 2026-12-12: a process decision editing task should have its own procedure rather than the usual planning and plan review, with each kind of task defining its own opening check. A lint that asks a process-decision-conversion task for the Approach block that procedure replaces refuses correct work. The fix covers only the tasks that procedure names, every other task still owes its block, and the red-first test pins both."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6010,6 +6062,18 @@
   },
   "### T58 Approach (checklist part A)": {
    "sha256": "857780b4bf14f6f4e210b8b81c4b074f24482ba5a2ec801c9491e95a992e8070",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (T59's finding: make preflight's help and make done's flag named a coverage step gone with pytest)": {
+   "sha256": "e054039455a3c01b7207e337881720a887624ff84567731f97f8196bbe71db03",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "da7fff1d91fa804d3640adcc3ded09a84496de8027e78ee3120bc0812de1db4a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

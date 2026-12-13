@@ -192,3 +192,23 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
         found.len() == 1 && found[0].starts_with("procedure-close-owed T05 runs procedure conv");
     assert!(named && found[0].contains("; and so do T06"), "{found:?}");
 }
+
+/// RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
+/// section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
+/// section refused every builder's `make plan-delta` on feature 483 for its missing block.
+#[test]
+fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
+    let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
+    let plan =
+        "# Plan\n\n### T05 Approach (checklist part A)\n\n1. x\n\n### T06 repair r1 (a red)\n\nx\n";
+    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &|_| false);
+    assert_eq!(refusal, "");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [ ] T05 the bath\n- [ ] T06 the wells\n",
+    )
+    .unwrap();
+    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &|_| false);
+    let owed = refusal.contains("no `### Txx Approach (checklist part A)` block");
+    assert!(owed, "{refusal}");
+}
