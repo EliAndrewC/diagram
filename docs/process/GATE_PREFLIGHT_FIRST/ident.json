@@ -7,5 +7,5 @@
     {"kind": "tool", "what": "rust/gate/crates/measure/src/preflight.rs cites it: make done's preflight phase, its tree snapshot and tree check"},
     {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs cites it: make quick checks each derived file and runs its engine build last"}
   ],
-  "self_assessment": [{"kind": "tool", "what": "make done's run records (jq over the run log) count the tree check's fails and the preflight's seconds, and make guard-log EVENT=escaped the PREFLIGHT_OK escapes, recorded under measurements/results/"}]
+  "self_assessment": [{"kind": "tool", "what": "make done's run records (jq over the run log) count the tree check's fails and the preflight's seconds, and make guard-log EVENT=escaped the `PREFLIGHT_OK` escapes, recorded under measurements/results/"}]
 }

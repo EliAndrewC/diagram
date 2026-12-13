@@ -38,7 +38,7 @@ sources:
 kind: scenario
 question: A builder adds a new cheap text check line to `_quick:` in the Makefile, placing it just below the existing `mode-a building-programs --check` line. The check itself is correct. What happens when the checks crate's tests run, and what should the builder do instead?
 answer: The test `make_quick_runs_its_cheap_checks_before_the_engine_build` goes red: `order_problems` finds the first `mode-a` line in `_quick` and names every non-`mode-a` check line after it, saying "make quick runs the cheap `<check>` after an engine build (`mode-a`, 342 s cold) - move the `mode-a` line below it, last in `_quick:` in the Makefile". The fix is to put the new line before the engine line, so the `mode-a` line stays last. Nothing is dropped or skipped. The order is the whole rule: `mode-a` builds `l7r-mode-a` from the tree's own sources when it is stale (342 s cold, 0.7 s warm), while every other line takes 0.07 to 3.4 s, so a cheap red placed after it waits behind the build.
-source: rust/gate/crates/checks/src/checks/documents/derived_quick.rs:83-90 (order_problems, message at line 88; rule cited at line 67 as GATE_PREFLIGHT_FIRST.quick_engine_last); 477 T409 (specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md)
+source: rust/gate/crates/checks/src/checks/documents/derived_quick.rs:83-90 (order_problems, message at line 88; rule cited at line 67 as `quick_engine_last`); 477 T409 (specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md)
 
 ## Q2
 kind: scenario

@@ -6,9 +6,10 @@ something only of the tree it ran on.
 - **`cheap_first`: a red the preflight finds costs seconds; the same red at the gate's end costs the whole gate.** The phase
   stops at its first failure, saying which step, and prints each derived file its regeneration changed so it is committed with
   the change. A probe test file a diagnosis left behind is refused first, since it would run in the full suite and could turn
-  it red on its own. The record build is kept though it is most of the phase (43 of its 51 s at load 7.4 when it was built):
-  the phase costs about a tenth of a gate. The changed lines' coverage is not checked here: the gate's own coverage floor
-  judges every changed line. The phase can run without `make quick` (`--skip-quick`), a seam for its tests alone: no recipe
+  it red on its own. It matches the name `tests/**/test_zz_probe*.py` alone, the name of the stale probes once found in a
+  red gate's failure list; a stray test of any other name is not refused, and no source says why the line stops there
+  beyond that finding. The record build is kept though it is most of the phase (43 of its 51 s at load 7.4 when it was built):
+  the phase costs about a tenth of a gate. The phase can run without `make quick` (`--skip-quick`), a seam for its tests alone: no recipe
   passes it, and the `FROM_PREFLIGHT=1` the phase hands `make quick` is read by no line of the Makefile. `PREFLIGHT_OK`
   opens this rule alone. Its sources name no case it is for, and none is supplied here: when it fits is unruled. What to do
   instead is fix the red the preflight names and run `make done` again.
@@ -17,12 +18,15 @@ something only of the tree it ran on.
   is invisible to the reuse key, so this path does not catch it; `derived_in_quick` catches it at a builder's
   `make quick`, and `FULL=1` runs the preflight whatever the key says.
 - **`derived_in_quick`: a stale derived file is found where it costs a builder seconds.** Each check is 0.4 to 0.7 s warm
-  (2026-12-12), and it names the command that regenerates the file; found first at `make done`, it cost a red gate. A
-  `_quick:` recipe lacking the check line of a file the preflight regenerates, or a derived file the check does not know,
-  turns the checks crate's tests red (`derived_quick.rs`), naming the line to add. No escape: add the line it names.
+  (2026-12-12), and it names the command that regenerates the file; found first at `make done`, it cost a red gate. The
+  checks crate's test (`derived_quick.rs`) reads each target of the preflight's `DERIVED` list against its own `CHECKED`
+  table, a row a target with the `_quick:` line that checks it. A target new to `DERIVED` with no row turns it red, naming
+  both fixes: the check line in `_quick:` and the row in `CHECKED`, so the `_quick:` line alone leaves it red. A row whose
+  line `_quick:` lacks turns it red naming that line. No escape: add what it names.
 - **`quick_engine_last`: the engine build is the one slow line of `make quick`.** `mode-a building-programs --check` builds
   `l7r-mode-a` from the tree's sources where stale, 342 s cold and 0.7 s warm (measured 2026-12-12), against 0.07 to 3.4 s
-  for every other line. A check line standing after an engine line turns the checks crate's tests red (`derived_quick.rs`),
+  for every other line. make stops `_quick` at its first red line, so the order alone brings a cheap red back before the
+  build. A check line standing after an engine line turns the checks crate's tests red (`derived_quick.rs`),
   naming it. No escape: move the `mode-a` line last in `_quick:`.
 - **`tree_still`: a green vouches for the tree the gate read, and no other.** An edit, a commit or a checkout while the gate
   runs may be one the gate never tested. The snapshot is taken after the preflight, which itself rewrites derived files. It

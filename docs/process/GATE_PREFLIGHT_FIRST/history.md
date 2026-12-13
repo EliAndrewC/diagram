@@ -3,8 +3,10 @@
 - **Weighed**: the cheap checks left to the session before it runs the gate, against a phase inside `make done` that runs them
   first and stops there, from 372's wave 106, whose gate went red about six times on causes a cheap check finds.
 - **Taken**: the phase inside the gate, `cheap_first`, and the tree check, `tree_still`, for the reasons why.md gives (375 T23,
-  commit 598a79e663); its quick tier `make quick`, the spec lint on the delta among its lines then as now; the files the gate
-  writes itself measured on a gate run and excluded by name.
+  commit 598a79e663); its steps then the derived files, the research pointers, the spec lint as a step of its own and the
+  quick tier with coverage on the changed engine files (375 T23's line), the spec lint a line of `make quick` since (477
+  T409's plan lists `spec-lint --delta` among `_quick`'s lines); the files the gate writes itself measured on a gate run and
+  excluded by name.
 - **Weighed**: keeping the record build in the phase, 43 of its 51 s at load 7.4 (`m:preflight-cost`), against dropping it.
 - **Taken**: keeping it (plan amendment 2), for the reason why.md's `cheap_first` gives.
 - **Taken**: `PREFLIGHT_OK` the phase's escape, its reason required and logged (amendment 2), its case not stated there.
@@ -22,16 +24,25 @@
 
 - **Weighed**: failing the gate on any tracked change while it runs, against passing a change no phase of the gate reads.
 - **Rejected**: any change: the gate could not run beside the claims round, whose records it does not read (405 T41's line).
+- **Weighed**: a change unseen by its semantic id (a docstring or comment edit) for a `.py` file outside the byte-hashed
+  `page` and `browser` areas alone, as the gate stamp's own semantic id reads it, against widening that to any file whose
+  semantic id is unchanged.
+- **Rejected**: any file: the stamp's own semantic id decides, so the gate's tree check and its stamp cannot disagree (405
+  T41's plan, its exits).
 - **Taken**: `unseen_changes`, asked by the gate-write guard too (commit b9663cb511): the claims round's records, the review
   ledger among them, and the active feature's `found.jsonl`, `arbiter.jsonl`, `claims-carried.jsonl` and `tasks.md`, the
-  last the claims carry's box; a docstring-only `.py` edit too; no feature's `plan.md`, which the gate's spec lint reads (D15).
+  last the claims carry's box; a `.py` change of an unchanged semantic id outside those areas; no feature's `plan.md`, which
+  the gate's spec lint reads (D15).
 - **Reopens**: a gate voided by a record it does not read, or a change it reads passed.
 
 ## The coverage step: in every gate, or on demand (2026-10-21, 405 T47, plan D25)
 
 - **Weighed**: the changed lines' coverage in every gate's preflight, against only in `make preflight`.
 - **Rejected**: every gate: it was 98 s of T19's 5-minute gate, the gate's own run measured coverage again, and the quick tests
-  ran twice (13 s); it earned its time only when it refused a gap in seconds (405 T47's line).
+  ran twice (13 s); it earned its time only when it refused a gap in seconds (405 T47's line); the gate's own 100% floor
+  judges every changed line minutes later (D25).
+- **Weighed**: reusing the step's coverage pass inside the gate, against the gate's own coverage run alone.
+- **Rejected**: the reuse: the gate measures coverage over the full suite, a different run (405 T47's plan, its exits).
 - **Taken**: on demand, `make done` passing `--no-coverage` (commit 177098da7c); 449 T071's plan kept the step a Python door
   for `make preflight` and put it in phase 4 with pytest, and the Rust preflight holds no coverage step.
 - **Reopens**: more than 10% of the last 50 landed tasks with a gap the gate's floor found that the step would have found in
@@ -50,8 +61,8 @@
 
 - **Weighed**: a tracked map file rewritten mid-gate excused where the roll census `_census.py` wrote named it, against every
   tracked move counted.
-- **Taken**: every tracked move counted (commit 888d20fd9d): 449 T222's line removed the preflight's census read, since
-  nothing writes the census once `_census.py` is deleted, and the Rust driver writes only gitignored renders.
+- **Taken**: every tracked move counted (commit 888d20fd9d), 449 T222's line removing the preflight's roll-census read since
+  nothing writes the census; the rule's reason is why.md's `tree_still`.
 - **Reopens**: a gate's own phase that writes a tracked file again.
 
 ## A docstring-only `.py` edit: unseen, or a move (2026-11-22, 449 T247)
@@ -59,7 +70,7 @@
 - **Weighed**: keeping the docstring-blind `.py` test, asked of `codeid.py`, against a change unseen on its path and bytes
   alone.
 - **Taken**: path and bytes alone (commit baee11705f): 449 T247 deleted `codeid.py`, the last tracked Python outside
-  `specs/`, with its readers, and with it the last `.py` file such an edit could touch.
+  `specs/` and the one reader that could tell a docstring-only edit, with its readers.
 - **Reopens**: a tracked source whose comment-only edits void gates.
 
 ## The derived files: at the gate alone, or at `make quick` too (2026-11-23, 451 T198)
@@ -79,16 +90,20 @@
 ## The tree read: on the tree's own index, or a private one (2026-11-27, 451 T446)
 
 - **Weighed**: `git diff HEAD` on the tree's own index, against a private copy of it.
-- **Taken**: the private index (commit 4bcfca99fa), for the reason why.md's `tree_still` gives; 451 T446's line measured
-  142 of 200 commits refused beside such diff loops, against 0 of 200 for `git status`.
+- **Taken**: the private index (commit 4bcfca99fa), for the reason why.md's `tree_still` gives; 142 of 200 commits refused
+  beside such diff loops, against 0 of 200 for `git status` (451 T304's measurement, as 451 T446's line quotes it).
 - **Reopens**: a gate's commit refused on the index lock while the gate-write guard asks.
 
 ## The trees a gate is voided by: any, or its own alone (2026-11-27, 461 T28)
 
-- **Weighed**: 451 T405's options - (A) and (B), against (C), every landing gated in the lane's tree at its commit, so the
-  clone's writes cannot void it.
-- **Taken**: (C), pinned by a test that the coordinator's plan stub, measurement record and fetch log neither void the lane
-  tree's tree check nor move its green stamp's key (commit c0657936a5); (A) and (B) not built (461 T28's line).
+- **Weighed**: 451 T405's three options for a gate voided by a write it never read: (A) a moved path outside every stamp
+  area passed as unseen, owing first an inventory of what each gate phase reads outside the areas; (B) the landing
+  committing the append-only logs as its own records before its dirty-clone test; (C) every landing gated in the lane's
+  tree at its commit, so the clone's writes cannot void it.
+- **Rejected**: (A) and (B): the same writes in the gated tree still void it, and neither is needed once nothing but the
+  landing writes there (the doc comment of the test commit c0657936a5 adds).
+- **Taken**: (C), 461 T28, pinned by that test: the coordinator's plan stub, measurement record and fetch log neither void
+  the lane tree's tree check nor move its green stamp's key.
 - **Reopens**: a landing gated in a tree another session writes.
 
 ## The landing cohort's records: unseen in the tree, or out of it (2026-11-28, 462 T595)
@@ -118,8 +133,13 @@
   checks first and `mode-a` last, from the GM's four cuts of 2026-12-12 (483 request.md, in 477 T409's line).
 - **Rejected**: the old order: a builder's `make quick` went red on a cheap text check after about 100 s, twice in 483 T33's
   conversion and once in its fix round 1.
+- **Weighed**: a separate fail-fast pass of the cheap checks ahead of `make quick`, against reordering `_quick` alone.
+- **Rejected**: the separate pass: make already stops a recipe at its first red line, so the cheap lines first are the
+  fail-fast pass, and a separate pass would run the cheap checks twice on every green (477 T409's plan, its first
+  decision).
 - **Taken**: `quick_engine_last`, every check kept and only the order changed, pinned by `derived_quick.rs` (commit
-  dffda5ccbe).
+  dffda5ccbe); with the engine stale, a red on a planted `escapes_backticked` came back in 3.6 and 7.4 s, against 62.2 and
+  23.7 s in the old order (measured 2026-12-12, 477 T409's plan).
 - **Reopens**: a cheap check placed after an engine line.
 
 ## One rule, or a rule a behavior (2026-12-13, 483 T59)

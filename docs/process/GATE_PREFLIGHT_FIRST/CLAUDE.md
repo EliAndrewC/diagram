@@ -7,7 +7,8 @@ The gate begins with the checks that cost seconds, and gives no green on a tree 
   `make docs`, `building-programs` and `glossary`, builds the record (`make record CHECK=1`), resolves its research pointers
   and runs `make quick`; the first failure stops the gate (`GATE FAILED: preflight`) before any expensive phase.
 - `verified_skips`: where `state verified-done` holds and `FULL` is unset, the preflight stands aside and the gate reuses.
-- `derived_in_quick`: each file `cheap_first` regenerates is checked by `make quick` too.
+- `derived_in_quick`: each file `cheap_first` regenerates has its check line in `make quick` and its row in
+  `derived_quick.rs`'s `CHECKED`.
 - `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`mode-a`) last.
 - `tree_still`: after the preflight the gate snapshots HEAD and the hash of each tracked file of its own tree differing from
   it; before green it reads them again, and a change fails the gate (`GATE NOT GREEN: the tree moved`), naming each file, or
