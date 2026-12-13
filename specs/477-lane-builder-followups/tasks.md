@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T469 [kind: local/tooling] a red-ejected task's repair cannot hand in: builder-done refuses 'refs/heads/task/<task> (<ejected commit>) is done and not yet carried - carry it first', because hand_in/integrate.rs skips the done-ref carry only for a repair whose why is main or revert, not red (483 T59, r488, 2026-12-13: the fix round built and checked in b4, refused twice; carrying the ejected commit would apply its work twice) - a repair of the ejected commit itself settles that done ref
       research: rendering
+- [ ] T470 [kind: local/tooling] the lane's runner, retrying the run list (T453), briefs tasks below the scheduling policy's pick while that pick waits on memory, each refused 'departs from the scheduling policy' and each refusal relayed to the session (483 T60, 477 T465, T466 on 2026-12-13 ~12:00Z, T450 the pick held at the memory line) - while the policy's pick waits on memory the runner waits too, quietly, and says one line when memory frees
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
