@@ -33,5 +33,7 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T13 [kind: local/tooling] make procedure-close's FORMAT= passes only a 0-finding verdict on the ident's newest bundle or an arbiter accept, so a third process-format run whose findings are all new ground, fixed with no further run (process-format.md's new_ground_fixed), cannot be recorded: take the third run's verdict with its findings classed fixed (rust/gate/crates/plan/src/plan/procedure/close.rs format_refusal)
       research: rendering
+- [ ] T18 [kind: local/tooling] a conversion task needs its queue entry's files= before its first brief, but neither make task-add PROCEDURE= nor the procedure file says so - the trial's first two briefs were each refused once (483 T59, 2026-12-13: no backticks, then no files=): make task-add PROCEDURE=process-decision-conversion writes the queue entry with files= (the ident's directory and the files citing it, found by git grep) when it files the task; fold into 485 T17 if it is built first
+      research: rendering
 - [ ] T19 [kind: local/tooling] the hand-in's repair rule (rust/gate/crates/land/src/land/hand_in/review_again.rs, 461 T136 rule iv) refuses a procedure task's repair whose plan section is the ejected change's unchanged ('owes its review again'), though a procedure task's section is a stub and the procedure's close-out stands for its review (483 T59, r488, 2026-12-13) - a procedure task's repair owes the procedure's close-out again, not a plan-section rewrite and review
       research: rendering
