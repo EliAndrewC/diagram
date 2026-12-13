@@ -350,6 +350,18 @@ fn parse_batch(
     }
 }
 
+// GUARD_EDIT_OK: feature 477 T450 - the ticked ids of a text, read once, so an open box beside its archived tick is no owed tick
+/// EVERY ID `text` HOLDS TICKED (`- [x] T402 ...`, column 0), once: [`archived`] for a whole set of ids at one pass (477 T450). WHY:
+/// a merge on 2026-12-12 (e95bfb4d15) put 477 T402's open box back beside its archived tick, and the lane read the open box as a tick
+/// owed, refused every step for want of the plan section the archive held.
+#[must_use]
+pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
+    text.lines()
+        .filter(|l| l.starts_with("- [x] ") || l.starts_with("- [X] "))
+        .filter_map(|l| TICKED.captures(l).ok().flatten().map(|c| c[1].to_owned()))
+        .collect()
+}
+
 /// Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {

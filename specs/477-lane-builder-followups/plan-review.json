@@ -3709,6 +3709,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T450 (477 T402 ticked twice - the session's make tick on staging at 16:28 on 2026-12-12, 38589fb764, and the lane's step on main at 16:43, 2c16efbc98 - then owed a third tick the lane could not make)": {
+   "sha256": "4fd09e976c2e50cc8c7520e0006f93d5646efe6ccbe0b6b42281789062609084",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T450 Approach (checklist part A)": {
+   "sha256": "5d8b31fdb692a4afd65ed531d519ba69b9cfd0a8b98e13042f6c680aee7ad237",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12930,6 +12942,59 @@
      "summary": "Done is the red-first test over the three directories, a removal, a nested rust/x/tmp/tests.rs passing and 468 T151's root cases; one landing; found-and-left none.",
      "class": "within",
      "why": "Verification of exactly what the task asks for; 'found and left: none' is consistent since the root-anchored and not-by-name exclusions are scope choices that avoid refusing good work, not defects left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 (477 T402 ticked twice - the session's make tick on staging at 16:28 on 2026-12-12, 38589fb764, and the lane's step on main at 16:43, 2c16efbc98 - then owed a third tick the lane could not make)",
+    "### T450 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T450-1 settled-not-owed",
+     "summary": "An open box whose id the feature's text also holds ticked (archived) is settled and owed no tick: the lane's step (owed_tick.rs open_ids, whole task text incl. archive) and the ranking's owed reading (ranked.rs open_of, less tasks-done's ticked ids) both subtract ticked ids via one new reader speckit::tasks::ticked_ids.",
+     "class": "within",
+     "why": "The task line's first clause verbatim: 'a tick owed for a task whose box is already archived is settled, not owed'. Applying it in both places a tick is read as owed (the lane step that ticks and the builder-next ranking that names it owed) is that clause, not more; a single shared reader is implementation."
+    },
+    {
+     "id": "T450-2 make tick refuses an owed task",
+     "summary": "make tick refuses a hand tick of a task the lane owes its tick (last hand-in on origin/main, box open, by on_main::read At::Main).",
+     "class": "within",
+     "why": "The task line's second clause: 'make tick refuses a task the lane owes its tick (the session should not tick a landed task by hand)'. 'Owed' is decided by the lane's one owed reader (464 T37, on_main), and 'landed' is on main, so At::Main is the clause's own reach; a develop hand-in is not landed and is ticked by the promotion (477 T203/T198), so leaving it alone narrows nothing asked."
+    },
+    {
+     "id": "T450-3 hand tick allowed once the lane logs owed-tick",
+     "summary": "The refusal lifts once the lane's log holds its owed line (why owed-tick) for that task - the line the lane writes when it cannot make the tick itself and that names this make tick as the route.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A carve-out from 'make tick refuses a task the lane owes its tick', so presumed wrong, but applying the rule literally defeats the request's own purpose: the purpose is that a landed task is ticked once, by the lane, with no second tick by hand. When the lane has recorded that it cannot make the tick, a refusal leaves the task owed forever with no route to its one tick, which is zero ticks, not one. The exception covers only that case, keyed to the lane's own record for that task, so it cannot produce the second tick the rule exists to prevent."
+    },
+    {
+     "id": "T450-4 make tick alone",
+     "summary": "Only the make tick CLI is guarded; a landing's tick and builder-done ALREADY_BUILT= call tick in process and are untouched.",
+     "class": "within",
+     "why": "The task line names 'make tick' and its reason is 'the session should not tick a landed task by hand'; the in-process calls are the tooling's own tick paths (the lane's landing tick among them), which the clause does not ask to refuse. Refusing them would be unrequested behavior."
+    },
+    {
+     "id": "T450-5 stale T402 box left, filed as T472",
+     "summary": "The stale open '- [ ] T402' box in tasks/03-t370-to-t406.md is not removed here; filed as T472, landing before T470.",
+     "class": "within",
+     "why": "The task asks for the reading (an archived box's tick settled, not owed) and the make tick refusal, not for editing T402's box; after this change the box is owed nothing, so the woken-again defect the task names is fixed. The leftover box is filed as its own task, not dropped."
+    },
+    {
+     "id": "T450-6 plan stub housekeeping",
+     "summary": "The duplicate T450 stub in plan/50-t450-to-t451.md is removed and the section filled in plan/50-t450-to-t453.md.",
+     "class": "within",
+     "why": "Housekeeping of this task's own plan section; changes nothing asked."
+    },
+    {
+     "id": "T450-7 order, exits, done",
+     "summary": "Red-first tests on the old code (3 of 3 failed), green by the three tests and make builder-checks on the three crates; after T451, independent of it; one landing.",
+     "class": "within",
+     "why": "Verification whose only effect is to make the two requested behaviors happen and keep happening; enforcement of the request, not scope."
     }
    ]
   }

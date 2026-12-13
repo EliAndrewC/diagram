@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T482 [kind: mechanism/tooling] the lane's per-task eject repairs (a repair of one ejected change, rNNN, e.g. r492-r498 of lane-446) are still offered to the session - make builder-next and the pool-idle Stop name them 'an owed repair first of all' - so the session briefs them as its own subagents, each waking it, though run-dispatch=runner and lane-dispatch=runner hand the run list and batch fix-ups to the runner (the GM saw five builder subagents in the session on 2026-12-13): the runner dispatches every lane repair it owns at run-dispatch=runner, and the session's offers pass them over as T419 does the run list's picks
       research: rendering
+- [ ] T472 [kind: local/tooling] 477 T402's stale open box in specs/477-lane-builder-followups/tasks/03-t370-to-t406.md (put back by merge e95bfb4d15 2026-12-12, carried by rollover ed7172feaf) stands beside its archived tick in archive/tasks-done/187-T402-T402.md on origin/main, develop and staging: remove the open line (found by 477 T450, whose change makes it owed no tick)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
