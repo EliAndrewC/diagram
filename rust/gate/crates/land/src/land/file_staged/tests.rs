@@ -912,6 +912,7 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
     }
 }
 
+mod archive_stop;
 mod by_ref;
 mod committed;
 mod coverage;

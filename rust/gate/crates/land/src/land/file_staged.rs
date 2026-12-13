@@ -917,10 +917,10 @@ fn filing(
         Err(Stop::Merge(stops)) => Ok(said(
             String::new(),
             format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the merge onto {STAGING} stops on {} - merge it by hand in the clone (git -C {c} merge --no-edit {STAGING}, resolve, git -C {c} commit), then make file-staged again (staging takes that merge with its own tip first, 477 T433)\n",
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the merge onto {STAGING} stops on {} - {}\n",
                 short(&head),
                 lines(&stops.join("\n")).join("; "),
-                c = tree.display()
+                archive_stop::route(&stops, tree)
             ),
             1,
         )),
@@ -960,6 +960,7 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
 
 pub use from_held::file_from;
 
+mod archive_stop;
 mod carried;
 mod coverage;
 mod done_rows;

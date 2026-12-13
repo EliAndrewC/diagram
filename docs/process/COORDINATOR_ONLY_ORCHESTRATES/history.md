@@ -193,3 +193,14 @@
   such a threshold is a share of tasks, not of hours or days. The run below the first entry, 476 escapes, was indexed by 483 T07
   and not weighed against either threshold; 483 T10 weighs it.
 - **Reopens**: a window too short to hold one escape at the work's pace, or a share that a known misuse of the escapes stays under.
+
+## An archive in a merge: the escape, or no escape (2026-12-13, 477 T451)
+
+- **Weighed**: `COORDINATOR_EDIT_OK` passing a write under a feature's `archive/` while a merge is in progress, as it passes
+  `other_writes`, against no escape there, `archive_merge`.
+- **Taken**: no escape, the refusal naming `git merge --abort` then `make archive-split F=<feature>`: the session's hand merges
+  of 477's archive on 2026-12-12 renumbered parts and left an `index.json` that was not JSON in a merge base, and with a
+  fast-forward filing stopped the correctness runner twice (escalation-check EXTEND, 2026-12-13). `make file-staged`'s stop on an
+  archive path names the same route, not a hand merge.
+- **Rejected**: the escape: it passes the very hand merge this entry is about.
+- **Reopens**: a merge whose archive conflict `make archive-split` cannot settle, met in use.

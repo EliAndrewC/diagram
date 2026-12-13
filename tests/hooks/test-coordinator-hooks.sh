@@ -231,5 +231,14 @@ for row in "escaped|scratch-read-ok|an image to view" "escaped|scratch-permit|$P
 done
 
 echo
+echo "11. COORDINATOR_ONLY_ORCHESTRATES.archive_merge AN ARCHIVE WRITTEN WHILE A MERGE IS IN PROGRESS (477 T451): no escape passes it"
+A="specs/461-lane/archive/plan-01.md"; mkdir -p "$C/specs/461-lane/archive"; echo x > "$C/$A"
+echo abc > "$C/.git/MERGE_HEAD"
+check "an escaped write of an archive part in a merge" blocked "$(bash_ev "COORDINATOR_EDIT_OK=\"merging the archive\" sed -i 's/a/b/' $A")" 'git merge --abort, then make archive-split F=461'
+check "an Edit of an archive part in a merge" blocked "$(edit_ev "$C/$A")" "BLOCKED: $A - a merge is in progress"
+rm -f "$C/.git/MERGE_HEAD"
+check "no merge: the escape passes it" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' $A")"
+
+echo
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

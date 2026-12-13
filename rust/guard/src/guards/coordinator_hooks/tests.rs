@@ -992,4 +992,5 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());
 }
 
+mod archive_merge;
 mod doc;

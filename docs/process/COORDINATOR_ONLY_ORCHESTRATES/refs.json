@@ -36,13 +36,16 @@
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
     "rust/guard/guide/03-guards.md",
+    "rust/guard/guide/06-guards-more.md",
     "rust/guard/shared/src/tree/written.rs",
     "rust/guard/src/guards/coordinator_hooks.rs",
+    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
     "rust/guard/src/guards/coordinator_hooks/doc.rs",
     "rust/guard/src/guards/coordinator_hooks/logs.rs",
     "rust/guard/src/guards/coordinator_hooks/scratch.rs",
     "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs",
     "rust/guard/src/guards/coordinator_hooks/tests.rs",
+    "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
     "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
@@ -163,6 +166,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T451"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -1191,8 +1198,16 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
     },
     {
+      "file": "rust/guard/guide/06-guards-more.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
       "file": "rust/guard/shared/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -1251,6 +1266,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
+      "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
     },
@@ -1283,6 +1302,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
+      "file": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
       "file": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
     },
@@ -1309,6 +1332,10 @@
     {
       "file": "specs/483-process-ident-format/spec-2026-12-10.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",

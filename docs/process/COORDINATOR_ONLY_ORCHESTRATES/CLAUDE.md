@@ -14,6 +14,8 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
   interpreter;
 - `unbriefed_edits`: a subagent's Edit or Write of a held file with no `BUILDER-BRIEF` line;
 - `scratchpad_reads`: Read of a file in any Claude scratchpad, not only the session's own.
+- `archive_merge`: write under a feature's `archive/` while a merge is in progress in the tree (its `MERGE_HEAD`), no
+  escape passing it; the route is `git merge --abort`, then `make archive-split F=<feature>`.
 
 **Let through:**
 
@@ -23,7 +25,7 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
   revision is no discard.
 
 **Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch for
-`unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest.
+`unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest but `archive_merge`, which has none.
 
 - `edit_permit`: `COORDINATOR_EDIT_OK` used in a Bash command opens the Edit and Write tools for `PERMIT_SECONDS`;
 - `escapes_separate`: `COORDINATOR_EDIT_OK` and `CARRY_HERE_OK` do not cover each other; a token with no reason is refused.

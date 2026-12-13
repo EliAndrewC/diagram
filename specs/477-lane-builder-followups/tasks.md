@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T455 [kind: local/tooling] a task built inside another's hand-in (477 T437 in T424, T441 and T442 in T436; ALSO= on builder-done) keeps its unfilled make task-add plan stub, so its tick at promotion is refused ('section is the unfilled make task-add stub', check-2464, 2026-12-13) and is owed again on every promotion: builder-done ALSO= writes each also-task's section from the carrying task's (a pointer to it) so the tick goes, or the tick reads ALSO's carrier
       research: rendering
+- [ ] T456 [kind: mechanism/tooling] measure whether make archive-split settles the archive conflict a make file-staged merge stops on (477 T451's route, rust/gate/crates/land/src/land/file_staged/archive_stop.rs and rust/guard/src/guards/coordinator_hooks/archive_merge.rs name git merge --abort then make archive-split F=<feature>): after the abort the clone's archive is its own, so a filing that stopped on its parts or index.json against staging's may stop again; unmeasured 2026-12-13, no reproduction of a real stop - a test with both sides adding parts, and a route that settles it if this one does not (477 T451's follow-up)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

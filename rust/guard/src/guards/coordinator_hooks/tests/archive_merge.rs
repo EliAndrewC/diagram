@@ -1,0 +1,66 @@
+//! `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` THE HAND MERGE OF AN ARCHIVE (477 T451): while a merge is in progress in the
+//! coordinator's tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit,
+//! the refusal naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the archive's rules are as before.
+
+use serde_json::json;
+
+use super::{ask, bash, edit, event, put, refused};
+use crate::shared::layout::own_git_dir;
+
+const PART: &str = "specs/477-lane-builder-followups/archive/plan-03.md";
+const ROUTE: &str =
+    "git merge --abort, then make archive-split F=477 (it writes the parts and index.json whole)";
+
+/// `world`'s layout with a merge begun in the coordinator's tree: `MERGE_HEAD` in the tree's own git directory.
+fn merging(tag: &str) -> (crate::shared::tempdir::TempDir, std::path::PathBuf) {
+    let (dir, clone) = super::world(tag);
+    put(&clone.join(PART), "x\n");
+    put(&own_git_dir(&clone).join("MERGE_HEAD"), "abc\n");
+    (dir, clone)
+}
+
+#[test]
+fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped() {
+    let (_dir, clone) = merging("archive-merge");
+    let escaped = format!("COORDINATOR_EDIT_OK=\"merging the archive\" sed -i 's/a/b/' {PART}");
+    assert!(refused(&bash(&clone, &escaped), ROUTE));
+    assert!(refused(
+        &bash(&clone, &format!("git checkout --theirs {PART}")),
+        ROUTE
+    ));
+    let index = "specs/477-lane-builder-followups/archive/index.json";
+    assert!(refused(
+        &bash(&clone, &format!("echo '{{}}' > {index}")),
+        "BLOCKED: "
+    ));
+    // the Edit tool, its permit open, is refused too
+    assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a stated reason\" true").is_empty());
+    assert!(refused(&edit(&clone, PART), ROUTE));
+    let input = json!({"file_path": clone.join(PART), "content": "y"});
+    assert!(refused(
+        &ask(&event("Write", &input, &clone), &clone, 1000.0),
+        ROUTE
+    ));
+    // the refusal names the path and the merge it found
+    assert!(refused(
+        &edit(&clone, PART),
+        &format!("BLOCKED: {PART} - a merge is in progress")
+    ));
+}
+
+#[test]
+fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
+    let (_dir, clone) = merging("archive-no-merge");
+    // in a merge, a write outside an archive is judged as before: the escape passes it
+    let other = "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md";
+    assert!(bash(&clone, other).is_empty());
+    // a read of the archive is no write
+    assert!(bash(&clone, &format!("grep -n T01 {PART}")).is_empty());
+    std::fs::remove_file(own_git_dir(&clone).join("MERGE_HEAD")).unwrap();
+    // no merge: the escape passes the archive's write, and bare it is refused as before
+    let escaped = format!("COORDINATOR_EDIT_OK=\"a hand fix\" sed -i 's/a/b/' {PART}");
+    assert!(bash(&clone, &escaped).is_empty());
+    let bare = bash(&clone, &format!("sed -i 's/a/b/' {PART}"));
+    assert!(refused(&bare, &format!("BLOCKED: {PART}")));
+    assert!(!refused(&bare, ROUTE));
+}

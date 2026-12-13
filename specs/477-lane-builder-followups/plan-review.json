@@ -3526,6 +3526,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T451 (escalation-check EXTEND, 2026-12-13: the session's hand merges of 477's archive on 2026-12-12 renumbered parts, left an index.json that was not JSON in a merge base, and with a fast-forward filing stopped the correctness runner twice)": {
+   "sha256": "f2bba4d7b19997058421bfc7bacf0325352159914ce1214b5e7f72f8180f4403",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T451 Approach (checklist part A)": {
+   "sha256": "c6a5892a1a1e46bd307ad3b071dbefbb992bd3ee3bb784dc9e7051e30be19ac4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11944,6 +11956,76 @@
      "summary": "exits: green on both red-first tests and the guard's suite and messages; red recorded, a cannot-be-done claim through make arbiter-ask; one landing; nothing found and left",
      "class": "within",
      "why": "Process for this task; leaves no known defect (the hand reset already restored the tree and re-filed T448/T449 as T450/T451)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T451 (escalation-check EXTEND, 2026-12-13: the session's hand merges of 477's archive on 2026-12-12 renumbered parts, left an index.json that was not JSON in a merge base, and with a fast-forward filing stopped the correctness runner twice)",
+    "### T451 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 guard rule ahead of every escape",
+     "summary": "New rule COORDINATOR_ONLY_ORCHESTRATES.archive_merge asked in judge before every escape: before the small-doc pass and the permit for Edit/Write/NotebookEdit, and before COORDINATOR_EDIT_OK for Bash writes found by shared::tree::written.",
+     "class": "within",
+     "why": "The task line asks the guard to refuse a write under specs/*/archive/** during a merge 'even with COORDINATOR_EDIT_OK'; refusing it past the other escapes too is the same refusal made whole (an escape the rule did not reach would let the same hand merge through), and it covers every tool that writes, as 'a write' says."
+    },
+    {
+     "id": "D2 merge detected in the tree's own git dir",
+     "summary": "A merge in progress means MERGE_HEAD in the coordinator tree's own git directory (layout::own_git_dir), so a linked worktree reads <common>/worktrees/<id>/MERGE_HEAD, never the common one.",
+     "class": "within",
+     "why": "Implements 'while a merge is in progress in the coordinator's tree (MERGE_HEAD set)' for that tree specifically; reading the common dir would answer for some other tree."
+    },
+    {
+     "id": "D3 refusal wording",
+     "summary": "The refusal names 'git merge --abort, then make archive-split F=<feature>' with the feature's number.",
+     "class": "within",
+     "why": "Exactly the route the task line names."
+    },
+    {
+     "id": "D4 no merge or outside an archive: rules unchanged",
+     "summary": "With no merge, or a path outside an archive, every rule stands as before; pinned by a test and the hook suite's section 11.",
+     "class": "within",
+     "why": "Keeps the change to the case asked for; a test that only fails if the rule over-reaches enforces the request's scope."
+    },
+    {
+     "id": "D5 process decision card, history and refs",
+     "summary": "COORDINATOR_ONLY_ORCHESTRATES card gains the rule (its Escapes line says it has none), history.md an entry, refs.json regenerated.",
+     "class": "within",
+     "why": "The task adds a rule to that decision; recording it in the decision's own documents is how the project carries a rule change (the GM, 2026-12-12, on fixes being built into process decision documentation)."
+    },
+    {
+     "id": "D6 file-staged archive stop route",
+     "summary": "file_staged.rs's Stop::Merge asks archive_stop::route: a stop on a path under a feature's archive/ names git -C <clone> merge --abort (where a merge was begun), make archive-split F=<feature> there and a commit, then the filing again, never 'merge it by hand'.",
+     "class": "within",
+     "why": "The task line asks that the stop message name that route, not 'merge it by hand', when an archive path conflicts; the commit and the re-run are the route's completion in the clone, not new behavior."
+    },
+    {
+     "id": "D7 other stops keep their words and order",
+     "summary": "Any non-archive stop keeps its old wording and order so the pages door's rewrite of 'make file-staged again' holds (its test kept).",
+     "class": "within",
+     "why": "Limits the change to the archive case asked for and keeps existing behavior working."
+    },
+    {
+     "id": "D8 file placement",
+     "summary": "Logic in new archive_stop.rs and archive_merge.rs; file_staged.rs at 976 lines under the 1,000-line bar; guard guide row opens guide/06-guards-more.md since 03-guards.md is near its size limit; index rows in the crates' CLAUDE.md.",
+     "class": "within",
+     "why": "Housekeeping under the project's file-size rules; decides nothing about what was asked."
+    },
+    {
+     "id": "D9 order and exits",
+     "summary": "Before T452, T456 after it; green is both crates' tests and the guard suite; red is recorded and a claim it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Scheduling and exits only; no narrowing of the asked change."
+    },
+    {
+     "id": "D10 route's effectiveness left unmeasured, filed as T456",
+     "summary": "Whether make archive-split after git merge --abort clears a real archive stop is not measured here (no real stop reproduced); a filing could stop again. Filed as T456, landing before T452.",
+     "class": "within",
+     "why": "The task line asks the stop to NAME this route, and the plan names it; it does not ask T451 to prove the route clears every archive stop. No defect is established (no stop reproduced), and the open question is filed and ordered ahead of the work that would cause such merges, not dropped."
     }
    ]
   }

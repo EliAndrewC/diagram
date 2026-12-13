@@ -372,6 +372,11 @@ pub(crate) fn judge(
         return answers;
     }
     if let Some((rule, rel)) = edit_hit {
+        // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of the doc pass and the permit
+        if let Some(text) = archive_merge::refusal(&rel, clone) {
+            record("blocked", &rel, "archive-merge");
+            return vec![Answer::Refuse(text)];
+        }
         // `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` 477 T273: a small edit of a .md doc is the session's own, filed by make file-staged
         let doc = (rule != Rule::Spec)
             .then(|| doc::judge(event.tool(), input, &rel, clone))
@@ -391,6 +396,13 @@ pub(crate) fn judge(
         };
         return vec![Answer::Refuse(text)];
     }
+    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of every escape
+    let written = crate::shared::tree::written::written(cmd, standing, &home);
+    if let Some((rel, text)) = archive_merge::held(&written, clone) {
+        record("blocked", &rel, "archive-merge");
+        return vec![Answer::Refuse(text)];
+    }
     // `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`: the edit token here and the carry token below, each judged alone
     match escape_or_refuse(cmd, EDIT_TOKEN) {
         Escape::Escaped(why) => {
@@ -403,7 +415,6 @@ pub(crate) fn judge(
             return vec![Answer::Refuse(text)];
         }
         Escape::None => {
-            let home = crate::shared::env::opt("HOME").unwrap_or_default();
             // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
             let hit = held_shell(cmd, standing, &home, clone);
             if let Some((rule, rel)) = hit {
@@ -507,6 +518,7 @@ pub(crate) fn escape(shell: bool) -> String {
     }
 }
 
+mod archive_merge;
 mod doc;
 mod logs;
 mod scratch;
