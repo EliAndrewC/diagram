@@ -124,7 +124,7 @@ fn a_session_start_entry_runs_it_with_async_rewake() {
         h["command"]
             .as_str()
             .unwrap_or("")
-            .ends_with("l7r-hook --watchdog-start")
+            .ends_with("l7r-hook Watchdog") // the launcher maps Watchdog to --watchdog-start (477 T498)
     });
     assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{hooks:?}");
 }
