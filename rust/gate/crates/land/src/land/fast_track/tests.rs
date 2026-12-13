@@ -866,3 +866,4 @@ fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_u
 
 /// 477 T362: the archive index and note under `staging`.
 mod archive;
+mod archived_section;

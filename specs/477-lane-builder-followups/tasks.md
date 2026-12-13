@@ -77,6 +77,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T502 [kind: local/tooling] a fix required before work can move on is never put to the GM (the GM, 2026-12-13: 'If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!'): escalation-check KEPT 477#3, the round arbiter's process-fault remedy weighed against the GM's earlier instruction, and landing stayed frozen ~2 h waiting on him - escalation-check's rubric cuts any item whose only choice is whether to carry out a required fix (an arbiter's process-fault or continue ruling, a red the lane needs fixed), and the session carries the fix out as the ruling says; .claude/agents/escalation-check.md and docs/process (the ESCALATION ident) state it, with the GM's words
       research: rendering
+- [ ] T503 [kind: mechanism/tooling] the plan merge's archived-section rule (477 T501, carry/sections/archived.rs's by_section) reaches the carry's and hand-in's work-tree merges alone: fast_track/spec_files.rs (the promotion's merge under staging, the filing's lay onto develop, a merge-tree with no work tree, its archive parts settled after the plan by archive_index.rs) and pull_archive.rs's by_section still stop on 'the builder changed the section ..., which the clone removed' where one side archived a section the other edited - give each merged_with with an archive test on its commits and carry the open words into the settled tree's part
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
