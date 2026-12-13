@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T470 [kind: local/tooling] the lane's runner, retrying the run list (T453), briefs tasks below the scheduling policy's pick while that pick waits on memory, each refused 'departs from the scheduling policy' and each refusal relayed to the session (483 T60, 477 T465, T466 on 2026-12-13 ~12:00Z, T450 the pick held at the memory line) - while the policy's pick waits on memory the runner waits too, quietly, and says one line when memory frees
       research: rendering
+- [ ] T473 [kind: local/tooling] a reversal tripwire on a builder's file (reversal:/diagram/.worktrees/b1/rust/gate/crates/task/src/task_add.rs, 2026-12-13 ~12:00Z) is named 'ARBITER OWED' on every session prompt, but make arbiter-bundle refuses it - 'the record lacks what the arbiter rules on: no check rounds and no history of the file (neither the hook's kept reply nor the agent's transcript has it)' - so it can neither be ruled nor cleared: a trigger whose record cannot be bundled is said once with what it lacks and leaves the owed list, or the tripwire keeps the record the bundle needs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
