@@ -3898,7 +3898,7 @@
    "declared": "spec-fidelity"
   },
   "### T440 (2026-12-12, twice: `make wait-for COND=\"ref:refs/heads/develop <commit>\"` answered \"is no condition\" while its own usage names `ref:<ref> <commit>`)": {
-   "sha256": "80aad3f7323577c62880744695caa8ffcbf120892884d62ef75bfd18fdf274d8",
+   "sha256": "eb887ff71b1383c3c77c2a2323e2251829d356404446ee99c74b02650398313b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -4013,18 +4013,6 @@
   },
   "### T479 Approach (checklist part A)": {
    "sha256": "64281f46d59dc3685584a96c68cf9479ce8bf520a400d673e53bc19f47c9d119",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
-   "declared": "spec-fidelity"
-  },
-  "### T461 (<why: the finding or measurement that files it>)": {
-   "sha256": "bfaed98636bf2a827813f1f2fb241599780b7d0f729b482a6c531ed319b95f8f",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
-   "declared": "spec-fidelity"
-  },
-  "### T461 Approach (checklist part A)#2": {
-   "sha256": "3ac04ab9a015a16a31335f962a966de1957e93837a4c327b96b649caeda82767",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -14225,6 +14213,65 @@
      "summary": "The lane's fix hold (lane runner/run/snapshot/pending.rs) still reads the candidate's tasks alone, so it can hold a change the first pass now drops as ticked. Not fixed here; filed as T483, ordered to land before T364.",
      "class": "within",
      "why": "The task line names the first-pass tick only, and the hold's matching fix is filed as its own ordered task (T483), not excluded, so the request's rule (tick at develop, read as ticked) is still carried through. The outcome in between is no worse than today: a change the old pass refused and ejected may now be held instead. This is splitting the work into tasks, not an exception to what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T440 (2026-12-12, twice: `make wait-for COND=\"ref:refs/heads/develop <commit>\"` answered \"is no condition\" while its own usage names `ref:<ref> <commit>`)",
+    "(removed) ### T461 (<why: the finding or measurement that files it>)",
+    "(removed) ### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T440-cause",
+     "summary": "Cause located in l7r_shared::wait_for::parse splitting every form's words at whitespace, ',' and '/', so a slashed ref broke the ref: arm; sha length not the cause",
+     "class": "within",
+     "why": "Unchanged from the CLEAR round; diagnosis of the bug the task line names, decides nothing the task leaves open in a narrowing direction."
+    },
+    {
+     "id": "T440-fix",
+     "summary": "ref: arm splits at whitespace alone; task forms keep their separators; batch: unchanged",
+     "class": "within",
+     "why": "Unchanged; makes the documented ref:<ref> <commit> form parse, which is what the task asks; leaving the other forms as they are narrows nothing since they were not reported broken."
+    },
+    {
+     "id": "T440-test",
+     "summary": "A test parses and prints back a concrete case of every form FORMS names, ref: cases with develop, refs/heads/develop, origin/main and short and full shas, checked against a repository built in the test; red first",
+     "class": "within",
+     "why": "Unchanged; the task line asks for 'a test on each form the message names' - enforcement of the requested fix."
+    },
+    {
+     "id": "T440-shared-parse",
+     "summary": "make owe WHEN= and the owed list's Stop read the same parse, so they take the slashed ref too",
+     "class": "within",
+     "why": "Unchanged; a consequence of fixing the one shared parser, no separate behavior added."
+    },
+    {
+     "id": "T440-r497-reapply",
+     "summary": "Repair r497: after lane-446's eject reverted T440's code and tick on staging while develop already held them, re-apply the eject's two code files unchanged (byte-identical to develop's) rather than withdraw as ALREADY_BUILT, so staging's next promotion does not take the fix off develop",
+     "class": "within",
+     "why": "Restores exactly the reviewed fix the task asks for; choosing re-application over a withdrawal that would leave the fix lost from develop keeps the requested behavior rather than narrowing it. No source differs from the reviewed change."
+    },
+    {
+     "id": "T440-r497-no-rerun-red",
+     "summary": "Not run red again because no source differs from the reviewed change; builder-checks re-run clean",
+     "class": "within",
+     "why": "The red-first evidence already recorded covers byte-identical code; the test that enforces the request is kept and re-run green. Nothing the request or task asks for is dropped."
+    },
+    {
+     "id": "T440-r497-refusal-attribution",
+     "summary": "The gate's refusal (stub section, no current CLEAR review) attributed to 477 T480's case, a task ticked at promotion read as owed, since landed",
+     "class": "within",
+     "why": "A record of why the eject happened, handled by a separate landed task; it narrows nothing of T440."
+    },
+    {
+     "id": "T461-plan-stub-removed",
+     "summary": "Removal of T461's plan section and its Approach checklist, both the unfilled make task-add template with no content",
+     "class": "within",
+     "why": "The earlier text is placeholders only (<why...>, <what changes...>, an empty table, an unfilled checklist): it carried no decision, so removing it drops no requirement, approach or finding the request or spec carries."
     }
    ]
   }
