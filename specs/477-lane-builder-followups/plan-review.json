@@ -4157,6 +4157,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T491 (r498, 477 T464, 2026-12-13: a repair's tree handed back at develop's tip, unapplied, and its hand-in naming `make carry` of a develop commit)": {
+   "sha256": "0644e05649b5b5d4138fbd13d5539d3f30a0af4012de9fe630efa94dc436b9b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T491 Approach (checklist part A)": {
+   "sha256": "e5af176f66dcd1ac7174eeed9d5aa1bd451922e7b6d653bbee756e7c3b2b449c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -15062,6 +15074,47 @@
      "summary": "T472's plan section and its Approach removed from the live plan.",
      "class": "within",
      "why": "Removal of a finished data-fix task's plan text (previously CLEAR) decides nothing about what was asked and narrows no requirement; it serves the request's own purpose of keeping live plan files small."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T491 (r498, 477 T464, 2026-12-13: a repair's tree handed back at develop's tip, unapplied, and its hand-in naming `make carry` of a develop commit)",
+    "### T491 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T491-1 rehand",
+     "summary": "A per-task repair's take (at= given) of a tree its tasks hold from a plain handout (recorded start develop/staging) releases that hold and proceeds as a new handout, so the tree stands at staging's tip with the repair's keep applied and builds-on logged, replacing settled.rs's 'already holds it'.",
+     "class": "within",
+     "why": "This is the task line's own fix: a revert repair's tree starts at staging's tip with the eject applied, whatever brief held the tree before."
+    },
+    {
+     "id": "T491-2 scope of rehand",
+     "summary": "Only a per-task repair take of a PLAIN hold is rehanded; a batch's fix-up ref and an at-take hold (recorded origin) are left to 468 T201's grow, which this leaves as it is.",
+     "class": "within",
+     "why": "The task line names a per-task revert repair handed out at develop's tip from a plain brief; at-take holds already start at the repair's base and grow by 468 T201, so nothing the task asks for is left out."
+    },
+    {
+     "id": "T491-3 refuse a tree carrying work",
+     "summary": "Where the held tree carries work (uncommitted changes, or HEAD off the recorded base) the repair's take is refused, the tree untouched, naming make builder-done or make builder-tree-release and a fresh brief, rather than rehanded.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule cannot be applied literally here without destroying work: putting that tree at staging's tip would discard another task's uncommitted changes or strand its uncarried done commits, which 461 T09/T398 (an uncarried done commit waits) and the feature's own no-work-dropped purpose forbid. The task's purpose - a repair builder never starts in a wrong tree - still holds: the repair is refused, not handed the develop-based tree, and the route to the correct start is named. Not a convenience carve-out."
+    },
+    {
+     "id": "T491-4 at_base is not waiting",
+     "summary": "builder_done's waits treats a task branch standing at the base the registry records for its held tree as no done commit waiting on carry (task_branch::dropped's rule), so the hand-in no longer names make carry of the handout's base.",
+     "class": "within",
+     "why": "The task line's second clause: the hand-in must not ask to carry a develop commit that is merely the handout's base (the f4aa5da12e case). A branch past the base is still refused as waiting (the control test), so real uncarried work still gets its carry ask; reading 'names only staging commits' as 'never names a commit that is only its base' is the defect the task observed, not a narrowing of it."
+    },
+    {
+     "id": "T491-5 order and exits",
+     "summary": "Independent of T482; after 468 T201's grow; one landing; red-first tests rehand.rs and at_base.rs; done measured live by the next repair briefed onto a plain hold logging release and take with builds-on.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested behavior only; the tests fail only when the requested behavior is absent."
     }
    ]
   }

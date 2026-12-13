@@ -886,7 +886,13 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
                 kept: args.iter().skip(3).any(|w| w == CONFLICT_KEPT),
                 measurement: args.iter().skip(3).any(|w| w == MEASUREMENT),
             };
+            // 477 T491: a repair's take of a tree a plain brief holds hands it out again, or refuses where it carries work
+            let again = match rehand::stale(&p, &tasks, &feature, at, env) {
+                Ok(said) => said,
+                Err(refusal) => return refusal,
+            };
             let mut r = take(&p, &tasks, &feature, how, at, keep, env);
+            r.stderr.insert_str(0, &again);
             if r.code == 0 {
                 r.stderr.push_str(&task_branch::made(
                     &p.common,
@@ -946,6 +952,7 @@ mod pids;
 mod pin;
 mod prewarm;
 mod pushed;
+mod rehand;
 mod settled;
 mod standing;
 mod start;

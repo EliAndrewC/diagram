@@ -29,9 +29,10 @@ pub(super) fn waits(
         })
         .collect();
     let waiting = uncarried(&p.clone, dones);
+    let bases = held_bases(p, tasks, feature);
     let waits = waiting
         .iter()
-        .find(|d| names.contains(&d.name) && !on.contains(&d.sha))?;
+        .find(|d| names.contains(&d.name) && !on.contains(&d.sha) && !at_base(d, &bases))?;
     Some(format!(
         "{} ({}, \"{}\") is done and not yet carried - carry it first: {}",
         waits.refname,
@@ -39,6 +40,25 @@ pub(super) fn waits(
         waits.subject(),
         carry_command(p, &waits.sha)
     ))
+}
+
+/// The bases the registry records for the trees `tasks` of `feature` hold (`builder_pool::started`).
+fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
+    l7r_shared::builder_pool::read_all(&p.common)
+        .iter()
+        .filter(|t| builder_tree::holds(t, tasks, feature))
+        .filter_map(|t| l7r_shared::builder_pool::started(&p.common, &t.tree))
+        .map(|s| s.base)
+        .collect()
+}
+
+/// A TASK BRANCH AT ITS HOLD'S START IS NO DONE COMMIT (477 T491, `task_branch::dropped`'s rule): `d` a task branch standing at
+/// one of `bases`, which holds nothing of its tasks' own. WHY: r498's builder moved its tree off the branch made at its `develop`
+/// handout, and the hand-in named `make carry` of that `develop` commit.
+fn at_base(d: &Done, bases: &[String]) -> bool {
+    d.refname
+        .starts_with(l7r_shared::builder_queue::task_refs::TASK_BRANCHES)
+        && bases.contains(&d.sha)
 }
 
 /// The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), each ONCE - two tasks built in
