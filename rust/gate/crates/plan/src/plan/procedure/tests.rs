@@ -150,3 +150,45 @@ fn only_a_procedure_replacing_the_review_is_read_as_one() {
     ));
     assert!(!closed(&json!({}), "T01"));
 }
+
+/// The crate's own asks (`plan::procedure_owed`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
+/// stands and replacing the review either way, an untagged one neither; a bare directory name stands in the working tree.
+#[test]
+fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
+    let (_root, dir) = reviewed(TAGGED);
+    let owed = super::super::procedure_owed(&dir, "T06").unwrap_or_default();
+    assert!(owed.contains("T06 runs procedure conv"), "{owed}");
+    assert!(super::super::replaces_plan_review(&dir, "T06"));
+    assert!(!super::super::replaces_plan_review(&dir, "T05"));
+    assert_eq!(super::super::procedure_owed(&dir, "T05"), None);
+    close_out(&dir, "T06");
+    assert_eq!(super::super::procedure_owed(&dir, "T06"), None);
+    assert!(super::super::replaces_plan_review(&dir, "T06"));
+    assert_eq!(super::root_of(Path::new("x")), Path::new("."));
+}
+
+/// A push landing two procedure tasks, neither closed out, holds the first naming the other; T06's section removed by the push is
+/// one of its own blocks, owed nothing.
+#[test]
+fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_nothing() {
+    let (root, dir) = reviewed(
+        "# Tasks\n\n- [ ] T05 [procedure: conv] the bath\n- [ ] T06 [procedure: conv] the wells\n",
+    );
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    std::fs::write(
+        dir.join("tasks.md"),
+        "# Tasks\n\n- [x] T05 [procedure: conv] the bath\n- [x] T06 [procedure: conv] the wells\n",
+    )
+    .unwrap();
+    let plan = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", "");
+    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    git(&root, &["commit", "-qam", "both landed"]);
+    let found: Vec<String> =
+        super::super::task::push_owed(&root, &format!("{}...HEAD", base.trim()), "HEAD")
+            .into_iter()
+            .map(|(_, rule, reason)| format!("{rule} {reason}"))
+            .collect();
+    let named =
+        found.len() == 1 && found[0].starts_with("procedure-close-owed T05 runs procedure conv");
+    assert!(named && found[0].contains("; and so do T06"), "{found:?}");
+}

@@ -481,9 +481,10 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .flatten()
         .map(|e| e.path())
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("spec") && n.ends_with(".md"))
+            p.extension().is_some_and(|e| e == "md")
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("spec"))
         })
         .collect();
     files.sort();

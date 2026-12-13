@@ -21,6 +21,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/review-ledger/2026-12-21.md",
+    "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",
     "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
     "rust/guard/shared/src/wait_for.rs",

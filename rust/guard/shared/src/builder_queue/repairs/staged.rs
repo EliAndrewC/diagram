@@ -7,7 +7,7 @@
 //!   line). Neither names a task or a feature, and neither writes an `eject` line (nothing is ejected), so rule 1 of the module's
 //!   doc never offered one - [`main_open`] is its own rule: OPEN while no done line answers it and, for a conflict the taking filed,
 //!   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it) and no later open taking names
-//!   every file it conflicts in ([`uncovered`], 477 T426; GUARD_EDIT_OK: the doc of the new rule). A red merge is already on
+//!   every file it conflicts in ([`uncovered`], 477 T426). A red merge is already on
 //!   `staging`; it is open until answered. ITS HOLDER, a DECISION of T03 (the record silent): no task is its own, so the entry's id
 //!   is its task and [`MAIN_KEY`] its feature - `make builder-brief REPAIR=r<n>`, 477 T108 - which the pool holds as
 //!   any hold and frees at its hand-in (no tasks.md ticks it). A THIRD WRITER (464 T51), the lane's `unmerged` (develop's snapshot
