@@ -4350,6 +4350,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T494 (477 T488's third part: the watchdog the coordinator's one standing wake source, the lane-wait folded in)": {
+   "sha256": "3cf15ad981ebabc1f5e8b5a07a99821ccc3f47f41390d63e468b5fae6fc9913b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T494 Approach (checklist part A)": {
+   "sha256": "df4c068042ebe0d85e403add391156db069aa4049f7a04d0caa2e7c998bb7345",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16323,6 +16335,59 @@
      "summary": "The double tick that sets the case up is left to 477 T450/T480.",
      "class": "within",
      "why": "The task line itself assigns it: 'the double tick that sets it up ... is 477 T450/T480's'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T494 (477 T488's third part: the watchdog the coordinator's one standing wake source, the lane-wait folded in)",
+    "### T494 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T494 approach: lane-owed finding by the wait's own filter",
+     "summary": "The watchdog gains a lane-owed finding over the owed lines past l7r-lane/read-mark, read by lane-wait's owed-only filter (and the quiet filter under a run list), so info/shown/runner-moved lines never wake it.",
+     "class": "within",
+     "why": "Carries the GM's 2026-12-12 asks: a mechanical check that wakes the coordinator only when the proper conditions hold, and no wakes for routine lane notices. The task line asks for exactly this."
+    },
+    {
+     "id": "T494 approach: the watchdog takes the lines at a wake, mark untouched while at work",
+     "summary": "At a wake on lane-owed the watch moves the read mark (take_unread_split under its lock, info lines summed ahead), so the next watchdog does not wake on lines already said; if the prompt hook took them first the finding is dropped.",
+     "class": "within",
+     "why": "How the one standing wake source avoids waking twice for one thing, which is the GM's point about wasted turns. A third taker under the existing lock is a mechanism choice and decides nothing the request left open."
+    },
+    {
+     "id": "T494 approach: Held hold accepts a running watchdog",
+     "summary": "The pool-idle Stop's Held hold passes when the watchdog's lock is held, as it passes for a running lane-wait.",
+     "class": "within",
+     "why": "The task line's own ask (the Stop blocks accept a running watchdog, so the coordinator does not restart a lane-wait after each notice). The watchdog now wakes for the owed lines that Held is about, so it wakes for the same thing."
+    },
+    {
+     "id": "Decision: the stall with a runner alive still asks the wait",
+     "summary": "The Stalled hold (and LANE_WAIT_OK over a stall) accepts a running watchdog only where no lane runner lives. With a runner alive it still asks for make lane-wait. The rest of the wait's own lines (dead runner, unserved hand-ins, stalled batch, heartbeat, frozen tier) are filed as T504.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the task line, which has the Stalled block accept a running watchdog with no condition. The GM's request does not name the Stalled block. Its purpose, in his words of 2026-12-12 on what catches a stopped coordinator ('I could have left and then been waiting for another 16 hours'), is that a stalled coordinator gets woken. The watchdog's stall finding holds only where no runner lives, and while a runner lives only the wait writes the heartbeat. So taking the literal reading and accepting the watchdog there would let a stalled lane with a live runner sit unwoken: the rule would defeat the request's own purpose, concretely. The rest is filed as T504, ordered after this task, so nothing is dropped."
+    },
+    {
+     "id": "Decision: the settle window at its constant",
+     "summary": "owing holds appended reds for SETTLE_S (30 s), not the wait's LANE_APPEND_SETTLE_S knob.",
+     "class": "within",
+     "why": "An implementation detail of the filter that the GM's words do not reach. It drops no case the request covers, because the reds are still woken for after the window. The premise that the knob 'would change nothing it sees' holds only while the knob stays under the 60 s idle bound. The block says this is unmeasured, and that is a design note, not a fidelity finding."
+    },
+    {
+     "id": "Decision: the Held and Stalled blocks' wording unchanged",
+     "summary": "The two block messages still name make lane-wait alone. A running watchdog now passes them, so they reach only a session with neither running.",
+     "class": "within",
+     "why": "The request and the task line ask for these blocks to accept a running watchdog, not for them to be reworded. A lane-wait is still a working wake source in the case the block now reaches, so leaving the wording is not a defect left in place. No message changes, so no message check is owed."
+    },
+    {
+     "id": "Approach part A: order, exits, done-measure",
+     "summary": "Lands after T398, T486 and T488 and before T504. Exits by builder-checks, or by a red recorded and ruled through arbiter-ask. Done when watchdog-report shows lane-owed wakes and the coordinator's transcript starts no lane-wait beside a running watchdog over an open batch.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested behavior. The done-measure enforces what was asked, which is the GM's own wish (2026-12-12) to measure whether the wakes were correct."
     }
    ]
   }
