@@ -21,10 +21,11 @@ that indicates the work was done"), all the state through staging ("that seems l
 the route ("Not that it gets a builder, but that `make tick` puts something onto staging through the normal tooling that handles
 merges") and integration testing ("shouldn't their plan include some amount of 'make sure this works with other pieces'?"). The
 archive move riding with the tick, "promotion and landing write nothing of their own", the scratch-repository fixture and the
-runner's restart are the session's proposal and list, which he approved and answered, not his words. Three facts below are the
+runner's restart are the session's proposal and list, which he approved and answered, not his words. Four facts below are the
 session's, not in request.md: the duplicate T472 line on 2026-12-13 that check-2565 refused (commit 8d1f7e9c28), the correctness
-tier's runner dying twice that day and stalling landing until noticed, and `make land` writing review-ledger rows straight onto
-main.
+tier's runner dying twice that day and stalling landing until noticed, `make land` writing review-ledger rows straight onto
+main, and three `"fix": "open"` rows in `specs/477-lane-builder-followups/arbiter.jsonl` holding 26 hand-ins out of lane-448 and
+lane-449 on 2026-12-13 though two of those fixes (477 T476, T480) were already on `develop`.
 
 ## Why
 
@@ -47,7 +48,8 @@ What it touches: the tick and its archive (rust/gate/crates/task tick), the hand
 the filing onto `staging` (land file_staged), the promotion's ticks (rust/gate/crates/lane snapshot/promoted.rs), the landing's
 ticks and writes (land ticks.rs, the landing's ledger rows), the ejection's revert (land eject_revert.rs), the builder queue's
 reading of done boxes (rust/guard/shared builder_queue/facts.rs), the lane's and the correctness tier's runners (lane runner.rs,
-the tier's `check`), and the decision `docs/process/TASK_TICK_BRANCH`, whose mechanism this phase replaces.
+the tier's `check`), the round arbiter's fix record (rust/gate/crates/arbiter fixes.rs, reviews closing), and the decision
+`docs/process/TASK_TICK_BRANCH`, whose mechanism this phase replaces.
 
 Out, each a LATER phase of this feature, not specified here (the GM: the crucial fixes come "before starting **any** of
 this"): the proposal's item 2, one code home for each rule behind the fan-out, cited by its ident; the rewrite rollout
@@ -57,10 +59,15 @@ same rule written across decisions ("part of our deduplication process we're on 
 library, over the session's rule inventory (not yet filed in this directory); and the proposal's item 3 half on builders' plans -
 naming the components that read what a change changes and adding one test through a real caller.
 
-EXCEPTION, for `spec-fidelity` to rule on: the GM's "**all** of the state" is read as all the state the branches carry - every
-tracked file. The lane's own logs and records in the git directory (`l7r-lane/*.jsonl`, the pending entries, the kept results),
-which no branch carries and no merge meets, are left where they are (this spec's choice: they are no part of what is promoted,
-landed or merged back, so they cannot conflict there).
+"**All** of the state" (his words) is the tracked files the branches carry and merge: the tasks and their archive, the plan's
+sections, the review ledger's rows, the gm-review rows (`specs/*/gm-review.jsonl`), the round arbiter's rows
+(`specs/*/arbiter.jsonl`), a fix's done or pending state among them (US2 scenario 5), and the research queues
+(`specs/*/queue.txt`). The append-only run logs in the git common directory - the lane's log (`l7r-lane/lane.jsonl` and its
+siblings there), `l7r-events`, `l7r-reports` - are out of scope: no branch carries them, so no promotion, landing or merge back
+ever merges them, and the conflict this phase removes cannot arise in them (this spec's reading). A run log may not hold state a
+branch's work depends on: a fix's done-ness, which today stands as a pending entry in the clone's git directory that the
+landing's tick commit settles (`arbiter/fixes.rs`), moves into the tracked record by US2 scenario 5; what becomes of that entry
+is the plan's.
 
 ## User Scenarios & Testing
 
@@ -87,20 +94,26 @@ Promotion and landing write no task state of their own.
    its blocking hand-ins on main (`snapshot/direct.rs`, 461 T233), the lane's ticks of a hand-in main reached by another route
    (`runner/run/other_route.rs`, 461 T235) and of a task owed its tick (`runner/run/owed_tick.rs`, 477 T24), and the landing's
    (`land/src/land/ticks.rs`, `snapshot_box.rs`, `hand_in/already_built.rs`). The direct route, the other route and the owed tick
-   tick on main today; under this scenario each is either gone or a hand-in's own tick, and which is the plan's (an open point).
-4. EXCEPTION, for `spec-fidelity` to rule on: an ejection's revert (`eject_revert.rs`) puts "the record" - everything under
-   `specs/` and the review ledger's month files - back as the tip has it, so the revert covers the code alone (the round arbiter's
-   ruling of 2026-11-28, 461 plan D21 step 3). That ruling is replaced in one part only: the ejected hand-in's own tick and archive
-   move are reverted WITH its work, in the same revert commit, so the task's box is open again and its archive move undone. The
-   rest of the record stays kept as the ruling says (this spec's choice, the narrowest change that does what the session's
-   proposal says: "an eject reverts work and tick together").
+   tick on main today. Landing writes no task state of its own (the proposal: "promotion and landing write nothing of their
+   own"), so each of the three is removed, or, where it covers a case no hand-in carries, becomes a tick filed onto `staging` by
+   scenario 5's route; none ticks on main. The plan names, for each of the three, which.
+4. An ejection reverts the hand-in's work and its tick together: the ejected hand-in's own tick and archive move are reverted
+   WITH its work, in the same revert commit, so the task's box is open again and its archive move undone. This is what the GM
+   approved: the proposal, "a task's tick travels inside its own hand-in, so an eject reverts work and tick together", and his
+   words, "A builder's commit that lands its work should include landing the tick that indicates the work was done". Today an
+   ejection's revert (`eject_revert.rs`) puts "the record" - everything under `specs/` and the review ledger's month files - back
+   as the tip has it, so the revert covers the code alone (the round arbiter's ruling of 2026-11-28, 461 plan D21 step 3). This
+   requirement supersedes that ruling for the ejected hand-in's own tick and archive move only; the rest of the record stays
+   kept as the ruling says.
 5. A tick with no builder hand-in (a session's own task, a research box): `make tick` in the clone puts the tick and its archive
    move onto `staging` by the normal filing route there (today `make file-staged`), never onto main or `develop` (the GM: "`make
    tick` puts something onto staging through the normal tooling that handles merges").
-6. Whether a task is done, as the builder queue's `waits=` asks, is read from its box on `develop` (this spec's choice, an open
-   point for `spec-fidelity`). Today the queue reads boxes at `staging`, which held only promoted ticks; under scenario 1 a box on
-   `staging` is ticked at the hand-in, before the correctness tier has passed the work, and a tree started at `develop` would not
-   hold the work it waited on. Reading `develop` keeps the meaning of the GM's ruling of 2026-12-08, a task done "as they reach
+6. Whether a task is done, as the builder queue's `waits=` asks, is read from its box on `develop`. This is a consequence this
+   spec derives from scenario 1, not a request of the GM's: a wait on a task is met when that task's hand-in, its work and tick
+   together, reaches `develop`. That is the same moment as today's, when the promotion ticks the box (`TASK_TICK_BRANCH`), so
+   the meaning of a wait does not change; only the branch read does. Today the queue reads boxes at `staging`, which held only
+   promoted ticks; under scenario 1 a box on `staging` is ticked at the hand-in, before the correctness tier has passed the work,
+   so reading `staging` would meet a wait earlier than today. It keeps the GM's ruling of 2026-12-08, a task done "as they reach
    develop".
 7. `docs/process/TASK_TICK_BRANCH` is replaced: its mechanism (the promotion ticks on `develop`; the landing ticks nothing; `waits=`
    met at `staging`) is this story's. A task of this phase rewrites the decision, its history and its `ident.json` to say so;
@@ -129,6 +142,16 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
    snapshot's. So merging main back into `develop` and `staging` after a lane landing brings nothing they do not already hold
    (this spec's inference from scenario 3; work main takes by another route - the direct route, 461 T233, `make land-tooling` -
    still brings its own changes back).
+5. A round-arbiter fix's done-ness is tracked state: the fix's own hand-in writes it into `arbiter.jsonl` (the row's `open`
+   becoming its done state) in the one commit that carries the fix, so the fix is done on every branch that holds its work and
+   open on every branch that does not, and nothing settles it at landing. A fix pending on a task (`make builder-done ...
+   ARBITER_FIX=`, `make arbiter-fix-done ... LANDING=`) holds that pending state in the tracked row too, written by the commit
+   that pends it. On 2026-12-13 three open rows held 26 hand-ins out of lane-448 and lane-449 though two of those fixes were on
+   `develop` (the session's account, Input) - the same defect as the tick's, state written apart from the work it records. The
+   writers and readers of a fix's state are found by `grep -rlnE 'open_fixes|fix_hold|pend_fix|pend_at_hand_in|settle_fix|"fix"'
+   rust/gate/crates scripts --include=*.rs --include=*.sh`, tests and fixtures left out; run at 57b0d5f446 it names 22 files,
+   among them `arbiter/src/arbiter/fixes.rs`, `reviews/src/reviews/closing/landing.rs`, `land/src/land/hand_in.rs` and
+   `task/src/tick.rs`. The plan reads each and gives each its route.
 
 ### User Story 3 - A minimal flow test, built alongside (Priority: P1)
 
@@ -185,17 +208,24 @@ The lane's runner and the correctness tier's runner restart without the session 
   into the one commit that lands its work on `staging` (US1 scenario 1).
 - **FR-002**: The tick's checks run at the hand-in, and one that refuses refuses the hand-in with nothing written (US1 scenario 2).
 - **FR-003**: Promotion and landing write no tick, archive move or owed tick line; every other writer of a tick, found by US1
-  scenario 3's search, goes or becomes a hand-in's own tick (US1 scenario 3).
-- **FR-004**: An ejection's revert reverts the hand-in's own tick and archive move with its work, in one commit, and keeps the
-  rest of the record as the round arbiter's ruling of 2026-11-28 says (US1 scenario 4, an exception for `spec-fidelity`).
+  scenario 3's search, goes or becomes a hand-in's own tick; the three routes that tick on main (461 T233, T235, 477 T24) are
+  each removed or, where they cover a case no hand-in carries, file their tick onto `staging`, the plan naming which (US1
+  scenario 3).
+- **FR-004**: An ejection's revert reverts the hand-in's own tick and archive move with its work, in one commit, as the GM
+  approved; for those two alone it supersedes the round arbiter's ruling of 2026-11-28, and the rest of the record stays kept
+  (US1 scenario 4).
 - **FR-005**: `make tick` outside a hand-in files onto `staging` by the normal filing route (US1 scenario 5).
-- **FR-006**: `waits=` reads a task's box on `develop` (US1 scenario 6, this spec's choice).
+- **FR-006**: `waits=` reads a task's box on `develop`, so a wait is met when the task's hand-in reaches `develop`, the same
+  moment as today (US1 scenario 6, a consequence this spec derives, not the GM's request).
 - **FR-007**: `docs/process/TASK_TICK_BRANCH`, its history and `ident.json` are rewritten to say this phase replaces its
   mechanism (US1 scenario 7).
 - **FR-008**: Every write of tracked state reaches the branches through `staging`: inside a hand-in where a builder's task makes
   it, by the normal filing route otherwise; promotion and landing write no tracked file of their own, the landing's review-ledger
-  rows included; the writers are found by US2 scenario 3's search; the lane's records in the git directory are left where they
-  are (Scope's EXCEPTION) (US2).
+  rows included; the writers are found by US2 scenario 3's search; the append-only run logs in the git common directory are out
+  of scope as Scope says (US2).
+- **FR-011**: A round-arbiter fix's done or pending state lives in its tracked `arbiter.jsonl` row, written by the commit that
+  carries or pends the fix (the fix's own hand-in for done), never settled at landing; its writers and readers are found by US2
+  scenario 5's search (US2 scenario 5).
 - **FR-009**: A flow test over a scratch repository with `staging`, `develop` and main runs the real hand-in, promotion, landing,
   merge back and ejection, with the five cases of US3 scenarios 1 to 5, where the gate's tests run; a later change to those steps
   extends it (US3).
@@ -221,6 +251,10 @@ The lane's runner and the correctness tier's runner restart without the session 
   killed `RESTART_MAX` times within the window is not, and the session is woken once.
 - **SC-008** (FR-003, FR-008): every writer the plan finds by US1 scenario 3's and US2 scenario 3's searches at e935ac6d06 is
   named in the plan with its outcome - gone, or its new route (the hand-in or the filing onto `staging`) and the test that shows
-  it - and no writer the plan names still commits onto `develop` or main after this phase lands.
+  it - and no writer the plan names still commits onto `develop` or main after this phase lands. Each of the three routes that
+  tick on main (461 T233, T235, 477 T24) is named removed or filed onto `staging`, none left ticking on main.
+- **SC-009** (FR-011): in a test, a fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no
+  landing; a hand-in waiting on that fix is not held at `develop` by it; and the fix's row is open still on a branch that does
+  not hold the fix's hand-in.
 
 ## Review history
