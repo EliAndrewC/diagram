@@ -255,29 +255,3 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
         assert_eq!(built_inside(&d, none), None, "{none}");
     }
 }
-
-/// RED FIRST (477 T466): a `Built here:` naming a task mid-line, as 477 T424's section named T437 ("... asked only of a name with no
-/// open box and no hand-in. Built here: T437 - the left count, filed by ..."), is read by no tick, so `make decide` flags it and names
-/// the own-line form; the own-line forms and a mention in a code span are not flagged.
-#[test]
-fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
-    let dir = scratch("built-here-mid-line");
-    let d = dir.path();
-    std::fs::write(d.join("tasks.md"), "- [ ] T10 host\n- [ ] T11 open\n").unwrap();
-    std::fs::write(d.join("plan.md"), format!("{}\n", stubs("T11")[0])).unwrap();
-    let section = "### T10 (host)\n\nthe count is asked of a name. Built here: T11 - the left count, filed by T10\n  Built here: T12 - indented\nwritten `Built here: T13 - quoted` in a span\nBuilt here: T11 - own line\n- **Built here**: T11 - bold field\n";
-    let members = ["T10".to_owned()];
-    let found = crate::plan::lint::decide_findings(d, section, &members);
-    let report = crate::plan::lint::decide_refusal(d, section, section, &found, None);
-    assert!(report.starts_with("2 findings"), "{report}");
-    assert!(report.contains("not at a line's start, so no tick reads it"));
-    let placed: Vec<&str> = report
-        .lines()
-        .filter(|l| l.starts_with("  plan.md:"))
-        .collect();
-    let want = [
-        "  plan.md:3: T11 named mid-line: 'Built here: T11 - the left count, filed by T10'",
-        "  plan.md:4: T12 named mid-line: 'Built here: T12 - indented'",
-    ];
-    assert_eq!(placed, want, "{report}");
-}

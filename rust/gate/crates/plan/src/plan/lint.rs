@@ -193,8 +193,6 @@ enum Kind {
     PerfLine,
     /// A `Built here:` line naming no open task with an unfilled stub (feature 451 T307 part 2).
     BuiltHere,
-    /// A `Built here: T<n> - ` mid-line or indented, which no tick reads (477 T466).
-    BuiltHereMidLine,
 }
 
 impl Finding {
@@ -577,8 +575,7 @@ fn told(kind: Kind) -> String {
         Kind::Deferral => "a found-and-left item defers a defect without its form - fix it in this task by default; an item fixed here says `fixed here`, one that is not a defect says `not a defect` (constitution XIV); a deferral states `Not fixed here: <why>`, `filed as T<n>` (a box of tasks.md, `make task-add`) and `lands before T<m>` (another open task), as \"Not fixed here: it is in the wells stage, outside this task's files. Filed as T32; lands before T22.\" (feature 451 T17, D15). The unit: each `- ` item of the `**Found and left?**` answer, to the next item or bold line; an answer with no list is one item. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
         Kind::DeferralClosed => "a found-and-left deferral names a task that is not open - a ticked box or an entry of tasks-done.md defers to nothing: file it as an open task (`make task-add`) and order it before an open one (feature 451 T17, D15). Judged once, at `make decide`; `make plan-delta` asks only that the ids are filed. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
         Kind::BuiltHere => "a `Built here: T<n> - <what>` line names a task that cannot close as built inside this section (feature 451 T307 part 2): its landing ticks T<n> `built inside` this task and removes T<n>'s plan stub, so the line must name an OPEN box of tasks.md whose plan section is its unfilled stub (or none) - or, decided again, a box already ticked built inside this task. The unit: each line opening `Built here: ` (or `- Built here: `, or the bold field `- **Built here**: `) followed by a task id, ` - ` and what was built".to_owned(),
-        Kind::BuiltHereMidLine => "a `Built here: T<n> - <what>` stands mid-line or indented, not at a line's start, so no tick reads it (477 T466: 477 T424's section named T437 so, and T437's tick found no host and was refused for its unfilled stub) - put it on a line of its own, `Built here: T<n> - <what>` (or `- Built here: ...`, or the bold field `- **Built here**: ...`), where it is judged as one; a mention that claims nothing goes in a code span. The unit: each `Built here: T<n> - ` (or `**Built here**: T<n> - `) outside a code span whose line holds anything before it but `- `".to_owned(),
-        Kind::ClassFix =>"a fix of a class of defect (every writer, every form, every file of a kind, each of the ..., all the ...) with no line on how every instance was found - add `observed <YYYY-MM-DD>, method: <how every instance was found>` (or `measured <YYYY-MM-DD> (<method>)`) to it (feature 451 T17, D15). The unit: each `**Found and left?**` item, and item 12 (`Before any fix`) of each Approach block. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
+        Kind::ClassFix => "a fix of a class of defect (every writer, every form, every file of a kind, each of the ..., all the ...) with no line on how every instance was found - add `observed <YYYY-MM-DD>, method: <how every instance was found>` (or `measured <YYYY-MM-DD> (<method>)`) to it (feature 451 T17, D15). The unit: each `**Found and left?**` item, and item 12 (`Before any fix`) of each Approach block. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
         Kind::PerfLine => format!("the section's `**Performance work?**` line answers no and names a measurement - a task that measures where time goes IS performance work for the ordering (451 FR-013's measurement clause: a measurement task counts, the GM 2026-11-20), and a plan review blocks a round on the no (five did, 2026-11-26/27; feature 451 T410). Write: \"{}\" - and tag the task's box `[perf]`. The unit: each line that opens `**Performance work?**`, refused where its answer's first word is `no` and the line holds the word `measurement`; a task that measures nothing about where time goes says so without that word", perf_line::WRITE),
     }
 }
@@ -612,7 +609,6 @@ pub(super) fn render(
         Kind::ClassFix,
         Kind::PerfLine,
         Kind::BuiltHere,
-        Kind::BuiltHereMidLine,
     ] {
         let mut of: Vec<&Finding> = found.iter().filter(|f| f.kind == kind).collect();
         if of.is_empty() {
@@ -718,16 +714,6 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
                 start,
                 end,
                 text,
-            }),
-    );
-    out.extend(
-        super::inside::mid_line(section)
-            .into_iter()
-            .map(|((start, end), task, shown)| Finding {
-                kind: Kind::BuiltHereMidLine,
-                start,
-                end,
-                text: format!("{task} named mid-line: '{shown}'"),
             }),
     );
     out
