@@ -41,3 +41,5 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T17 [kind: local/tooling] make task-add PROCEDURE=process-decision-conversion files a line the procedure's own opening check refuses when the title names the ident bare (483 T59, 2026-12-13: 'names 0 idents in backticks') - task-add runs the opening check at filing and says what it needs, or wraps an ident it finds in backticks
       research: rendering
+- [ ] T18 [kind: local/tooling] a conversion task needs its queue entry's files= before its first brief, but neither make task-add PROCEDURE= nor the procedure file says so - the trial's first two briefs were each refused once (483 T59, 2026-12-13: no backticks, then no files=): make task-add PROCEDURE=process-decision-conversion writes the queue entry with files= (the ident's directory and the files citing it, found by git grep) when it files the task; fold into 485 T17 if it is built first
+      research: rendering
