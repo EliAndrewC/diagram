@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T442 [kind: local/tooling] make prioritize pulls ahead only waits named in the task's own feature (477 T436, rust/gate/crates/task/src/pool_hold/run/prioritize.rs ahead/follow_ups): a line's 'after 485 T03', a queue's waits=<feature>:T<n> or a follow-up of another feature's task is not read; read the feature-qualified forms and put those tasks ahead too
       research: rendering
+- [ ] T453 [kind: mechanism/tooling] at run-dispatch=runner the lane's runner tries the run list's next brief only when a tree frees, so one refused brief (04:39Z, 477 T446: the clone held an unfiled commit) left five free trees idle with 26 tasks listed and no retry - a re-set of the list (04:55Z) started nothing either: the runner retries the run list on every sweep while a tree is free and the count allows, and a refusal whose cause clears (the clone filed) is retried at once (2026-12-13; the GM saw '0 / 4 builders active')
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
