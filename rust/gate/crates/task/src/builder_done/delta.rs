@@ -108,12 +108,21 @@ fn scratch(name: &str) -> bool {
     })
 }
 
-/// The new files at the repository's root (`changed`'s untracked or added paths with no `/`) that have a scratch file's shape.
+/// The directories at the repository's root that hold only scratch (477 T457): a new file under one is a builder's output redirected
+/// by a relative path into its tree (483 T54's hand-in 2fd9ab81de committed `scratchpad/483-t54-done.log`). By directory, not by
+/// name: measurement records below the root carry the `<feature>-t<n>-` prefix as work. No tracked path stood under any of them but
+/// that log (2026-12-13), so none refuses work.
+const SCRATCH_DIRS: [&str; 3] = ["scratchpad/", "scratch/", "tmp/"];
+
+/// The new files (`changed`'s untracked or added paths) that are scratch: at the repository's root with a scratch file's shape, or
+/// anywhere under a root scratch directory ([`SCRATCH_DIRS`]).
 pub(super) fn stray(changed: &[(String, String)]) -> Vec<String> {
     changed
         .iter()
         .filter(|(xy, path)| {
-            (xy == "??" || xy.starts_with('A')) && !path.contains('/') && scratch(path)
+            (xy == "??" || xy.starts_with('A'))
+                && (!path.contains('/') && scratch(path)
+                    || SCRATCH_DIRS.iter().any(|d| path.starts_with(d)))
         })
         .map(|(_, path)| path.clone())
         .collect()
