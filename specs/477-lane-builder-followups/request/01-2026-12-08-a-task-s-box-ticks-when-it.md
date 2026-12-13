@@ -130,3 +130,7 @@
 ## The GM on the status line's builder count (2026-12-12)
 
 > Okay, thanks. Um, and then I guess can you also update my status line so that instead of `X build slots`, it will say `Y / X builders active`?
+
+## The GM on builders run as the session's subagents (2026-12-13)
+
+> Like I thought that things like this were costing us time, turns, and tokens,and that's why we didn't want to run builders as subagents of the main orchestrastion session
