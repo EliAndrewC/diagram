@@ -4,8 +4,8 @@
 //! missing and writes nothing; there is no escape, as `reviewer_records` has none.
 //!
 //! Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
-//! findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run), or a round arbiter's reply
-//! ruling `accept`; QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
+//! findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
+//! every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply ruling `accept`; QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
 //! `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
 //! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself); and the task's hand-in diff held to the opening check's scope ([`scope`]).
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
@@ -48,34 +48,113 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
 
 /// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `common` (the
 /// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply ruling `accept` (`{"ruling": "accept",
-/// ...}`, `.claude/agents/round-arbiter.md`'s reply), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") whose
-/// second line counts `0 finding(s)` for the ident, with no rule ruled BROKEN, on the newest bundle written for the ident. None
-/// passes; the refusal's text otherwise.
+/// ...}`, `.claude/agents/round-arbiter.md`'s reply), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
+/// the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
+/// on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
+/// (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
     if serde_json::from_str::<Value>(text).is_ok_and(|v| v["ruling"] == "accept") {
         return None;
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    if lines.iter().any(|l| l.ends_with(": BROKEN"))
-        || !lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str())
-    {
-        return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's accept"));
-    }
     let bundle = lines.iter().find_map(|l| l.strip_prefix("BUNDLE: "));
     let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
     let named = bundle.and_then(|b| Path::new(b).parent().and_then(run));
-    let newest = std::fs::read_dir(common.join("l7r-process-format"))
+    let root = common.join("l7r-process-format");
+    let mut runs: Vec<String> = std::fs::read_dir(&root)
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| e.path())
         .filter(|d| d.join(format!("{ident}.md")).is_file())
         .filter_map(|d| run(&d))
-        .max();
-    match (named, newest) {
-        (Some(n), Some(m)) if n == m => None,
-        (n, m) => Some(format!("is not the verdict on {ident}'s newest process-format bundle (it names run {}, the newest is {}) - give the last run's verdict", n.as_deref().unwrap_or("none"), m.as_deref().unwrap_or("none"))),
+        .collect();
+    runs.sort();
+    let clean = !lines.iter().any(|l| l.ends_with(": BROKEN"))
+        && lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str());
+    let earlier: Vec<&String> = runs
+        .iter()
+        .filter(|r| named.as_ref().is_some_and(|n| *r < n))
+        .collect();
+    if !clean && earlier.len() < 2 {
+        return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's accept"));
     }
+    match (&named, runs.last()) {
+        (Some(n), Some(m)) if n == m => {}
+        (n, m) => return Some(format!("is not the verdict on {ident}'s newest process-format bundle (it names run {}, the newest is {}) - give the last run's verdict", n.as_deref().unwrap_or("none"), m.map_or("none", String::as_str))),
+    }
+    if clean {
+        return None;
+    }
+    let seen: Vec<String> = earlier
+        .iter()
+        .filter_map(|r| std::fs::read_to_string(root.join(r).join(format!("{ident}.md"))).ok())
+        .collect();
+    let old: Vec<String> = findings(text)
+        .into_iter()
+        .filter(|f| !new_ground(&seen, f))
+        .map(|(at, words)| {
+            format!(
+                "{} \"{}\"",
+                at.unwrap_or("(no AT)"),
+                words.unwrap_or("(no WORDS)")
+            )
+        })
+        .collect();
+    (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its accept (old_text_to_arbiter)", old.join("; ")))
+}
+
+/// Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
+/// quotation's inside), either None where the block has none.
+fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
+    let mut out: Vec<(Option<&str>, Option<&str>)> = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if line.ends_with(": BROKEN") {
+            out.push((None, None));
+        } else if let Some(last) = out.last_mut() {
+            if let Some(at) = line.strip_prefix("AT: ") {
+                last.0 = Some(at.split_once(", ").map_or(at, |(file, _)| file));
+            } else if let Some(words) = line.strip_prefix("WORDS: ") {
+                last.1 = Some(words.trim_matches('"'));
+            }
+        }
+    }
+    out
+}
+
+/// Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
+/// earlier bundle's section of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
+/// file or words cannot be classed, so is not.
+fn new_ground(seen: &[String], (file, words): &(Option<&str>, Option<&str>)) -> bool {
+    let (Some(file), Some(words)) = (file, words) else {
+        return false;
+    };
+    let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
+    let words = one(words);
+    !seen
+        .iter()
+        .any(|bundle| one(&section(bundle, file)).contains(&words))
+}
+
+/// The fenced text a bundle holds under its `### <file>` heading (`checks::process_idents::review`'s `bundle_text`), empty where
+/// it holds none.
+fn section(bundle: &str, file: &str) -> String {
+    let mut lines = bundle
+        .lines()
+        .skip_while(|l| l.trim() != format!("### {file}"));
+    let fence = lines
+        .by_ref()
+        .skip(1)
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or_default();
+    let fence = fence.chars().take_while(|c| *c == '`').collect::<String>();
+    if fence.len() < 3 {
+        return String::new();
+    }
+    lines
+        .take_while(|l| l.trim_end() != fence)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Whether the quiz's `summary.md` reads the bar PASS: its bar line (`checks::decision_quiz::record::summary`, "The bar (spec US8

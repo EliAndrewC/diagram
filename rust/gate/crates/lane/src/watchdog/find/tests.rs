@@ -17,28 +17,48 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
+        lane: &|| {
+            vec![
+                "lane: batch lane-9 landed".to_owned(),
+                "lane: repair r5 filed".to_owned(),
+            ]
+        },
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "stall", "orphan", "unwoken"]
+        [
+            "owed-due",
+            "pick",
+            "dispatch",
+            "lane-owed",
+            "stall",
+            "orphan",
+            "unwoken"
+        ]
     );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
-    assert!(all[5].line.contains("#3, #4"), "{}", all[5].line);
+    // 477 T494: the lane's owed lines past the mark, one finding, a line each
+    assert_eq!(
+        all[3].line,
+        "lane: batch lane-9 landed\nlane: repair r5 filed"
+    );
+    assert_eq!(all[3].evidence, json!({"lines": 2}));
+    assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
     let (gone, b4) = (
-        &all[4].line,
+        &all[5].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
     );
     assert!(gone.contains(b4), "{gone}");
     assert_eq!(
-        all[4].evidence,
+        all[5].evidence,
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 5);
+    assert_eq!(find(&r).len(), 6);
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
@@ -47,6 +67,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
+        lane: &Vec::new,
     };
     assert!(find(&none).is_empty());
 }

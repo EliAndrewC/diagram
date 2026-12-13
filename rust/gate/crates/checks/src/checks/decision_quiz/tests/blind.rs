@@ -83,6 +83,14 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
             vec![attached(&card)],
             "had docs/process/SOME_RULE/CLAUDE.md attached",
         ),
+        (
+            // the directory itself, not only a file under it
+            vec![call(
+                "Grep",
+                &serde_json::json!({"paths": ["src", format!("{DIR}/SOME_RULE")]}),
+            )],
+            "Grep input names docs/process/SOME_RULE",
+        ),
     ] {
         writer_transcript(&out, "dirty", WRITER, &lines);
         let refused = step(&at(&root, "SOME_RULE", &out, s, None)).expect_err(why);

@@ -27,6 +27,7 @@ const SIDES: &str = "; there the clone is the side merged in, the builder HEAD";
 /// had archived T139 (its marker where the section stood) and dropped T140's stub, the pages side kept both open and filed T141 after
 /// them - and the session merged it by hand (e7efe9c132). The section rule drops a section one side removed and the other left
 /// alone, keeps each side's new sections and the archiving side's markers, so it settles that case as the hand did.
+/// A section one side archived at its tick and the other edited is archived, the edit carried into its part and staged (477 T501).
 fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, String> {
     // plan.md or a rolled-over part of it (477 T329)
     if !super::carry::plan_file(path) {
@@ -40,8 +41,10 @@ fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, Str
         }
         sides.push(text);
     }
-    // the incoming side (stage 3, main in every merge of main) stands as the rule's clone, whose markers a landing writes
-    match super::carry::sections::merged(&sides[0], &sides[2], &sides[1]) {
+    // the incoming side (stage 3, main in every merge of main) stands as the rule's clone, whose markers a landing writes; a
+    // section one side archived and the other edited carried into its part (477 T501)
+    let three = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
+    match super::carry::sections::archived::by_section(root, path, "MERGE_HEAD", "HEAD", three) {
         Ok(text) => {
             std::fs::write(root.join(path), text).map_err(super::io)?;
             git(root, &["add", "--", path])?;

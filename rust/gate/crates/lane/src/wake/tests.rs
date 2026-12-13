@@ -652,6 +652,8 @@ mod settle;
 mod info;
 // 470 T114: the pool idle over a handout that would now succeed, and an owed item come due
 mod pool;
+// 477 T494: the watchdog's reading of the owed lines past the mark
+mod owing;
 
 /// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, waits as one
 /// under a done ref does, and waits no more once its branch is deleted.
