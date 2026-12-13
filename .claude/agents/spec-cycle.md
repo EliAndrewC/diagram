@@ -53,7 +53,7 @@ already know you need in ONE message.
   `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`), saves it WHOLE and exits 0; exit 3 means not yet - run the same command
   again, as many times as it takes. Read the reply from that file. Its exit-3 line says how long the transcript has stood unchanged:
   at 45 minutes or more (a GUESS ceiling, past any check a reviewer runs) the agent ended with no reply in its form - a "Prompt is
-  too long" error, a report with no verdict word - and the cycle ends (step 6) with `no reply in form: <its last words>`. Do not read the output file yourself, and treat any notice about
+  too long" error, a report with no verdict word - and the cycle ends (step 7) with `no reply in form: <its last words>`. Do not read the output file yourself, and treat any notice about
   the agent as nothing to act on but that command.
 - ONE `spec-amend` across the rounds (477 T390; the GM 2026-12-12, RN-187: "Considering that we're now at 45 minutes for a
   spec-cycle this seems like a pretty big deal"): a later round RESUMES the round-1 drafter by `SendMessage` (`to` its agentId, as
@@ -80,7 +80,7 @@ Before the first dispatch, read once `git -C <TREE> rev-parse HEAD`: `<START>`, 
 this cycle are `request.md` and its `request/` parts as they stood at `<START>`, and EVERY `spec-amend` and `spec-fidelity` prompt
 below ends ` REQUEST_AT=<START>.`: each reads the request there (`git -C <TREE> show <START>:<path>`), and on that key
 `review_round_hooks.rs` leaves the request's files out of a later round's diff. Words the GM adds mid-cycle, committed or not,
-are the NEXT amendment's: never sent on, named in your reply (step 6). WHY (RN-187, the GM 2026-12-12): 483 T29-T31's cycle read
+are the NEXT amendment's: never sent on, named in your reply (step 7). WHY (RN-187, the GM 2026-12-12): 483 T29-T31's cycle read
 request.md live; it moved four times in the run (07:03, 07:06, 07:31, 07:37), the amendment widened to T32 and T33 at round 2,
 round 3's reviewer judged an uncommitted request.md hunk the diff carried, and the cycle took five rounds (its saved replies 07:01 to 07:44), the cap's arbiter ruling the fifth. Frozen
 at the start rather than at round 1's draft, so drafter and judge read one text (477 plan, T389).
@@ -90,7 +90,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <TREE>: <WHAT>. The GM's words: the request.md section "<HEADING>". REQUEST_AT=<START>.`
    (and, for a first spec, the Approved and Affects lines as given). Wait for its report with `make wait-reply FORM=spec-amend`
    (above); it opens `COMMIT: <sha> <subject>`. A report whose
-   NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 6).
+   NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 7).
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
    <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
    "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294). REQUEST_AT=<START>: read the request as it stood there (git -C <TREE> show
@@ -108,11 +108,30 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      the reply, waited on without `PRIOR=`. Back to step 2 on its new commit, round n+1.
    - `FAITHFUL`: `SendMessage` the same `spec-amend`: `spec-fidelity returned FAITHFUL at round <n> on commit <sha>; record it
      (your Review history line) and commit. REQUEST_AT=<START>.`, waited on with `PRIOR=` as above (the FALLBACK's fresh dispatch prefixed `Feature
-     <FEATURE> in <TREE>: `). Wait for its report, then step 4.
-   - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 6).
+     <FEATURE> in <TREE>: `). Wait for its report, then step 5 (the plan review).
+   - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 7).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
-5. **Close.** In the tree, one command each:
+5. **The plan review (477 T435), after FAITHFUL and before the close.** FAITHFUL judges the amendment against the request; it
+   records no plan block's verdict, and a plan block changed with no CLEAR in `plan-review.json` holds every batch carrying the
+   feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:
+   - `plan-delta: no block of <feature>'s plan is owed a review` (a spec-only amendment, as a rule): nothing owed, on to step 6.
+   - A refusal (exit 1 or 2): the cycle ends (step 7) with `plan-delta refused: <its first line>`.
+   - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim (the guard passes a
+     MODE 4 review unrouted; never resume a round's reviewer), wait with `cd <TREE> && make wait-reply FORM=plan-review
+     OUTPUT=<its output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
+     its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). On `CLEAR`, commit the record:
+     `git -C <TREE> commit -m "<FEATURE> <TASK>: the amendment's plan blocks reviewed, CLEAR" --
+     specs/<feature dir>/plan-review.json`, and run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
+     `BLOCKED`, a guard's refusal (the plan-round cap) or blocks still owed: the cycle ends (step 7) with `plan review <BLOCKED:
+     its first decision ruled NOT LEGITIMATE | the refusal, a clause | still owed: <the blocks>>`; the session asks the next
+     amendment or the arbiter.
+
+   WHY: 485's plan amendment returned FAITHFUL on 2026-12-12 with its changed blocks unreviewed; lane-435 was refused at the
+   plan gate and halved, and the session ran `make plan-delta F=485` and a MODE 4 review by hand (CLEAR for 3 blocks).
+   <!-- PROCESS: GUESS -->
+   <!-- the plan review inside the spec-cycle, 477 T435: no ident holds where an amendment's plan review is asked -->
+6. **Close.** In the tree, one command each:
    - The ledger: `cd <TREE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
      AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>" COMMIT="<FEATURE> <TASK>: its ledger rows"`.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later
@@ -127,13 +146,13 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
-6. **Return ONE line** and stop, nothing before or after it. Its `later words` clause: `git -C <TREE> diff --quiet <START> --
+7. **Return ONE line** and stop, nothing before or after it. Its `later words` clause: `git -C <TREE> diff --quiet <START> --
    specs/<feature dir>/request.md specs/<feature dir>/request/` and `git -C <TREE> ls-files --others --exclude-standard --` on the
    same paths - both silent, `none`; else `request moved since <START>, the next amendment's`.
 
 ```
-spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; ledger <n> written; <your commit shas (the ledger's, the task line's) or "no commit">; later words <none|request moved since <START>, the next amendment's>
-spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | <the guard refusal or error, a clause>>; last commit <sha>; later words <none|request moved since <START>, the next amendment's>
+spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; plan review <CLEAR on <n> block(s)|none owed>; ledger <n> written; <your commit shas (the plan record's, the ledger's, the task line's) or "no commit">; later words <none|request moved since <START>, the next amendment's>
+spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | plan review <BLOCKED: ... | plan-delta refused: ... | still owed: ...>, after FAITHFUL | <the guard refusal or error, a clause>>; last commit <sha>; later words <none|request moved since <START>, the next amendment's>
 ```
 
 ## What you do NOT do

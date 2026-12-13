@@ -3709,6 +3709,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T435 (485's plan amendment, 2026-12-12: FAITHFUL with its changed blocks unreviewed, lane-435 refused at the plan gate and halved)": {
+   "sha256": "0441b9f942bc77532f4433fbb000b7f27c3a48cd51f5007b023459716b94389a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T435 Approach (checklist part A)": {
+   "sha256": "cfdddb6bf94e7c3a5381c9394683dc5c0dcdfc13cbac52593f228a5c23eb6f6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12881,6 +12893,84 @@
      "summary": "After 477 T416/T419/T420/T446, before T464 (not needed); green on the lane crate's tests and builder-checks; done measured by tests pinning each rule plus a live run-refused followed by a later task's run-dispatch.",
      "class": "within",
      "why": "Order, exits and done-measure implement the task as asked and add no scope; the tests enforce exactly the requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T435 (485's plan amendment, 2026-12-12: FAITHFUL with its changed blocks unreviewed, lane-435 refused at the plan gate and halved)",
+    "### T435 Approach (checklist part A)",
+    "### T451 (<why: the finding or measurement that files it>)",
+    "### T451 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T435-placement",
+     "summary": "spec-cycle.md gains a step 5, the plan review, after the reviewer's FAITHFUL and before the cycle returns",
+     "class": "within",
+     "why": "The task line asks that the cycle record the changed blocks' plan review before it returns FAITHFUL; this is exactly where that goes."
+    },
+    {
+     "id": "T435-none-owed",
+     "summary": "When make plan-delta names no owed block (a spec-only amendment) the cycle goes on",
+     "class": "within",
+     "why": "Nothing is owed, so nothing has to be recorded; FR-043 owes a review only for changed blocks."
+    },
+    {
+     "id": "T435-dispatch",
+     "summary": "When plan-delta prints the MODE 4 prompt, the cycle dispatches a fresh spec-fidelity with that prompt verbatim",
+     "class": "within",
+     "why": "This is the 'runs MODE 4 on them' branch of the task line, using the agent type the cycle is already allowed to dispatch."
+    },
+    {
+     "id": "T435-wait",
+     "summary": "The cycle waits for the reply with make wait-reply FORM=plan-review (477 T407's form)",
+     "class": "within",
+     "why": "This is how the cycle waits; it removes nothing from what was asked."
+    },
+    {
+     "id": "T435-commit-recheck",
+     "summary": "On CLEAR the cycle commits specs/<feature>/plan-review.json by pathspec and re-runs plan-delta to confirm nothing is owed",
+     "class": "within",
+     "why": "The record has to reach the landing for the plan gate to pass, and re-running plan-delta confirms the goal the task line states."
+    },
+    {
+     "id": "T435-stopped",
+     "summary": "On BLOCKED, a guard refusal or blocks still owed, the cycle returns STOPPED with the reason, never FAITHFUL",
+     "class": "within",
+     "why": "No path lets the cycle return FAITHFUL with a block still owed, which is the task line's whole point; the cycle is not allowed to edit the plan itself, so stopping is how the outcome gets surfaced."
+    },
+    {
+     "id": "T435-return-line",
+     "summary": "The return line gains 'plan review <CLEAR on n block(s)|none owed>'",
+     "class": "within",
+     "why": "It reports the step's outcome to the dispatcher; no behavior is added."
+    },
+    {
+     "id": "T435-renumber",
+     "summary": "Old steps 5 and 6 become 6 and 7, and step 3's FAITHFUL 'then step 4' now points to step 5",
+     "class": "within",
+     "why": "Upkeep the insertion requires."
+    },
+    {
+     "id": "T435-no-red-first",
+     "summary": "No red-first test; Green is make builder-checks on the checks crate over the changed agent file",
+     "class": "within",
+     "why": "The change is an agent's instructions, and the request asks for no particular test, so nothing that was asked is narrowed. The incident (485's FAITHFUL with 3 blocks owed) is the recorded failure."
+    },
+    {
+     "id": "T435-done-future",
+     "summary": "Done is measured partly by the next plan amendment's spec-cycle reply naming its plan review",
+     "class": "within",
+     "why": "This adds an observation of the requested outcome and narrows nothing."
+    },
+    {
+     "id": "T451-scaffold",
+     "summary": "Both T451 blocks are the task-add template with every placeholder unfilled; tasks.md has no T451 line",
+     "class": "within",
+     "why": "A block of placeholders makes no decision, so it can narrow nothing. The loss of the earlier CLEAR'd content (including the T456-before-T452 deferral) is reported to the dispatcher as an anomaly. It is not a fidelity ruling."
     }
    ]
   }
