@@ -9,6 +9,8 @@
 //!   a tick writes, as `pull_archive.rs`'s `by_section` stands main (477 T145) - a section it archived dropped, `staging`'s new
 //!   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
 //!   477 T219's box and section kept, each archive marker the tick wrote kept.
+//!   A section one side archived and the other edited is archived, the edit written into its part in the tree after the archive's
+//!   parts are settled (477 T501, `carry/sections/archived.rs`).
 //!
 //! - a `specs/*/tasks.md` git merged WITHOUT a conflict, its text neither side's (477 T233): a task block both sides hold that git
 //!   laid twice laid once (`carry/once.rs`) - git's merge-tree lays it twice as `merge-file` does (477 T231), and with no conflict
@@ -52,8 +54,14 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 /// One conflicted path's text merged by its file's rule from its three stages' blobs (`1` the base, `2` ours - `staging` - and `3`
-/// the commit taken in), or why it is left.
-fn ruled(tree: &Path, path: &str, blobs: [Option<&str>; 3]) -> Result<String, String> {
+/// the commit taken in), with a plan's sections one side archived (477 T501, `sides` the commits ours and theirs asked which) -
+/// or why it is left.
+fn ruled(
+    tree: &Path,
+    path: &str,
+    blobs: [Option<&str>; 3],
+    sides_at: (&str, &str),
+) -> Result<(String, Vec<sections::Carried>), String> {
     // tasks.md or a rolled-over part of it (477 T330)
     let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it (477 T329)
@@ -66,9 +74,14 @@ fn ruled(tree: &Path, path: &str, blobs: [Option<&str>; 3]) -> Result<String, St
         sides.push(git(tree, &["cat-file", "blob", blob])?.1);
     }
     if tasks {
-        tasks_union(tree, &sides[0], &sides[1], &sides[2])
+        Ok((
+            tasks_union(tree, &sides[0], &sides[1], &sides[2])?,
+            Vec::new(),
+        ))
     } else {
-        sections::merged(&sides[0], &sides[2], &sides[1])
+        // the commit taken in stands as the rule's clone
+        let three = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
+        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, three)
     }
 }
 
@@ -217,6 +230,7 @@ fn settled(
 ) -> Result<String, String> {
     let mut files = Vec::new();
     let mut features: Vec<&str> = Vec::new();
+    let mut archived = Vec::new();
     for Conflicted { path, mode, blobs } in paths {
         if let Some(d) = archive_index::feature_of(path) {
             if !features.contains(&d) {
@@ -224,12 +238,26 @@ fn settled(
             }
             continue;
         }
-        let text = ruled(tree, path, [0, 1, 2].map(|i| blobs[i].as_deref()))
+        let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
+        let (text, carried) = ruled(tree, path, blobs, (commits.1, commits.2))
             .map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
+        archived.push((path, carried));
     }
     let of = written(tree, of, &files, &[])?;
-    archive_index::settled(tree, &of, &features, paths, commits)
+    let of = archive_index::settled(tree, &of, &features, paths, commits)?;
+    // a section one side archived: the other's words into its part, now the parts are settled (477 T501)
+    let mut parts = Vec::new();
+    for (path, carried) in archived {
+        parts.extend(
+            sections::archived::in_tree(tree, &of, path, &carried)
+                .map_err(|why| format!("{path} ({why})"))?,
+        );
+    }
+    if parts.is_empty() {
+        return Ok(of);
+    }
+    written(tree, &of, &parts, &[])
 }
 
 mod archive_index;

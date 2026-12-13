@@ -579,7 +579,9 @@ impl Found {
     /// Why the tree is not committed, nothing done (the module's doc, step 1); none where it is ready.
     #[must_use]
     pub fn unready(&self) -> Option<String> {
-        let on = built_on(&self.p, &self.tree, &self.holder());
+        let mut on = built_on(&self.p, &self.tree, &self.holder());
+        // 477 T469: the briefed repair's own ejected changes are this commit's work too
+        on.extend(build_on::ejected_by(&self.p, self.repair().as_deref()));
         unready(&self.p, &self.tree, &self.ask(), &self.dones, &on)
     }
 

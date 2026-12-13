@@ -478,6 +478,34 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
         .collect()
 }
 
+/// THE LANE'S OWED LINES AS THE WATCHDOG READS THEM (477 T494): the `line` of each unread `owed` line of `common` ([`unread_owed`],
+/// the mark not moved) where `make lane-wait` would end on them at `now` - one owes an action, no appended red holds the window
+/// ([`settling`], at [`SETTLE_S`]), and under the quiet wait ([`quiet::on`]) one wakes it, `working` its [`quiet::Quiet::alive`].
+#[must_use]
+pub fn owing(common: &Path, now: f64, working: &dyn Fn() -> bool) -> Vec<String> {
+    let unread = unread_owed(common);
+    let quiet = || quiet::on(common) && !quiet::owes(&unread, &quiet::Quiet { alive: working });
+    if settling(common, now, SETTLE_S) || !owes(common) || quiet() {
+        return Vec::new();
+    }
+    unread
+        .iter()
+        .filter_map(|l| l["line"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The lines a wake on [`owing`] prints, taken as `make lane-wait` takes them (the mark moved, the `info` lines summed up ahead);
+/// none where another reader took every line that owes first.
+#[must_use]
+pub fn take_owing(common: &Path) -> Vec<String> {
+    let taken = take_unread_split(common);
+    if taken.iter().any(|(_, info)| !info) {
+        wake_lines(taken)
+    } else {
+        Vec::new()
+    }
+}
+
 /// The lane's log's events that are a batch moving (468 T129, review f195): the landing runner's own steps - a batch formed, run,
 /// run beside, fixed up, taken, landed, ejected, reverted, carried, snapshotted, moved, pushed, and a take of main. NOT the log's
 /// other writers: `backup-push` (land's backup.rs, on every filing), the `knob` of `make tiers` and the sampler, `tree-held`, `hold`

@@ -4,6 +4,8 @@
 
 Findings, questions and significant offers reach the GM only after an `escalation-check` has filtered them: a review dispatch arms the requirement and the filter's dispatch disarms it, and a final message holding an ask with no filter since the GM's last message is refused once. An escalation that proves to be nothing teaches the GM to doubt the ones that matter (2026-09-12). The record of his words: `specs/429-memory-rules-as-guards/request.md` (the request of 2026-10-26, "our tooling must enforce the correct behavior every time", and his approval of the four guards it named).
 
+A required fix is never put to the GM (the GM, 2026-12-13, answering 477#3: *"If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!"*, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`): the filter CUTS any item whose only choice is whether to carry out a fix the work cannot move on without - a round arbiter's `process-fault` or `continue` ruling, a red the lane needs fixed - and the session carries the fix out as the ruling says. Its cost in turns, tokens or usage, and an earlier general instruction of the GM's, shape how the fix is done, never whether. On 2026-12-13 the filter KEPT 477#3, an arbiter's process-fault remedy weighed against that morning's instruction against builder work in the session, and landing stayed frozen about 2 hours waiting on him (477 T502; the rubric in `.claude/agents/escalation-check.md`, "A REQUIRED FIX IS NEVER PUT TO THE GM").
+
 Feature 375 (FR-007) added: a review whose own ledger rows dispose of every finding disarms the filter, and a row from 2026-10-11 on says how each was disposed.
 
 ## Its guards

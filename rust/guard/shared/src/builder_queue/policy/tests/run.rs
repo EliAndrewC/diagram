@@ -357,3 +357,56 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     assert_eq!(names(&ranked(&clone, "").work), before);
     assert!(pool_run::standing_priority(&common).is_empty());
 }
+
+/// 477 T496, red first: a lane repair the session's offers pass over as the runner's (`make builder-next`'s `passed over: ... - the
+/// lane's runner takes it`) is named by the runner's own walk at a full builder count too - the handout's own rule lets an owed
+/// repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
+/// quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
+/// its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
+#[test]
+fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_full_count() {
+    use crate::builder_queue::{runner_walk_in, Verdict};
+    let (_dir, clone) = world("run-runner-count", "");
+    let common = clone.join(".git");
+    run(&clone, "461 T81 462 T301");
+    let by = crate::tiers::By {
+        why: "477 T496's test",
+        who: "test",
+        utc: "2026-12-13T17:00:00Z",
+    };
+    crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    let held = crate::tool::flock_within(
+        &common.join("l7r-lane").join(crate::lane_wake::RUNNER_LOCK),
+        1.0,
+    )
+    .unwrap()
+    .unwrap();
+    // one builder counted, its tree held by a run-list task (no repair of the runners'), one tree free
+    let at = |b: &str| {
+        let p = clone.join(".worktrees").join(b);
+        std::fs::create_dir_all(&p).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let busy = tree(&at("b2"), "461", &["T81"]);
+    crate::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
+    // the session's offer passes the run's repair over as the runner's
+    let (_, said) = run_mod::runners_said(&common, &ranked(&clone, ""));
+    let repair = "462 T301 (repair r1)";
+    assert!(
+        said.contains(&format!(
+            "passed over: {repair} - {}",
+            run_mod::RUNNER_TAKES
+        )),
+        "{said:?}"
+    );
+    // the runner's walk at the count: the handout refuses every pick but the owed repair, which it lets past the count
+    let read = crate::lane_wake::Reading::new(common.clone());
+    let count = |p: &crate::handout::Pick| (!p.repair).then(|| "count".to_owned());
+    let walk = runner_walk_in(&clone, 1, &read, count);
+    let named =
+        matches!(&walk.verdict, Verdict::Idle(i) if i.pick.repair && i.tasks.starts_with(repair));
+    assert!(named, "{:?}", walk.verdict);
+    assert!(crate::tool::flock(&held, "-u"));
+    drop(held);
+}
