@@ -7,7 +7,9 @@
 //! The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_shared`'s `archive::merge`, 464 T133), on a
 //! tree in place of a working tree: the commit taken in (stage 3) keeps its parts' names, each part `staging` (stage 2) added is
 //! renumbered after every part either side holds, its header line with it, the index is the two merged, and the note is written
-//! again from the merged index and the merged tree's parts. A conflicted note with the index merged clean is written again too.
+//! again from the merged index and the merged tree's parts. A conflicted note or part with the index merged clean is written
+//! again too, the three sides then read from the merge's own commits (its base, `staging`'s tip, the commit taken in; 477 T462),
+//! never the merged index as all three, which folded nothing.
 //!
 //! THE FOLD AND THE SPLIT ON BLOBS (477 T372), as the resolver does them in a working tree: a task archived on both sides (465 T05)
 //! keeps the commit taken in's copy - `staging`'s part removed where the task is all it holds, else its pieces cut from that part -
@@ -29,6 +31,9 @@ pub(super) fn feature_of(path: &str) -> Option<&str> {
     merge::feature_of(path)
 }
 
+/// A merge's commits: its base where given (else theirs and ours' merge base), `staging`'s tip and the commit taken in.
+pub(super) type Commits<'a> = (Option<&'a str>, &'a str, &'a str);
+
 /// The tree `of` with each of `features`' archive index and note merged by the rule (the module's doc), `paths` the merge's
 /// conflicted ones - or the path and why it was left.
 pub(super) fn settled(
@@ -36,12 +41,22 @@ pub(super) fn settled(
     of: &str,
     features: &[&str],
     paths: &[Conflicted],
+    commits: Commits,
 ) -> Result<String, String> {
     let mut of = of.to_owned();
     for d in features {
-        of = feature(tree, &of, d, paths)?;
+        of = feature(tree, &of, d, paths, commits)?;
     }
     Ok(of)
+}
+
+/// The index `at` as `commit` holds it, `{}` where it holds none (a feature the base had not archived).
+fn index_in(tree: &std::path::Path, commit: &str, at: &str) -> Result<String, String> {
+    let (_, entry) = git(tree, &["ls-tree", commit, "--", at])?;
+    match entry.split_once('\t') {
+        Some((info, _)) => blob(tree, info.split(' ').nth(2).unwrap_or_default()),
+        None => Ok("{}".to_owned()),
+    }
 }
 
 /// A blob's text.
@@ -55,10 +70,12 @@ fn feature(
     of: &str,
     d: &str,
     paths: &[Conflicted],
+    commits: Commits,
 ) -> Result<String, String> {
     let at = format!("{d}/{INDEX}");
     let said = |why: &str| format!("{at} ({why})");
-    // the index's three stages, or (the note or a part alone in conflict) the merged tree's index as all three
+    // the index's three stages, or (the note or a part alone in conflict, the index merged clean) the merge's three commits' -
+    // never the merged tree's as all three, so a task archived on both sides is still folded (477 T462)
     let texts = match paths.iter().find(|c| c.path == at) {
         Some(c) => {
             let mut texts = Vec::new();
@@ -68,7 +85,18 @@ fn feature(
             }
             texts
         }
-        None => vec![file(tree, of, &at)?.1; 3],
+        None => {
+            let (base, ours, theirs) = commits;
+            // a merge-tree conflicted has a base (it refuses unrelated histories before any path), so git's answer is read as given
+            let merge_base =
+                || git(tree, &["merge-base", ours, theirs]).map(|(_, b)| b.trim().to_owned());
+            let base = base.map_or_else(merge_base, |b| Ok(b.to_owned()))?;
+            let mut texts = Vec::new();
+            for c in [base.as_str(), ours, theirs] {
+                texts.push(index_in(tree, c, &at)?);
+            }
+            texts
+        }
     };
     let mut sides = Vec::new();
     for (n, text) in texts.iter().enumerate() {
