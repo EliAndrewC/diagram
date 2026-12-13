@@ -3745,6 +3745,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T461 (2026-12-13: the Stop's \"A MAKE RUN THIS SESSION STARTED IS STILL RUNNING\" named the lane runner's own `make builder-brief` as the coordinator's, pids 3825500 and 3441702)": {
+   "sha256": "e278df349d4baf9332400f951e8b9c11cf3ea43122e509ace5be32131898408d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T461 Approach (checklist part A)": {
+   "sha256": "c2d94f2a34761a64f210f37fa350c2edc37e5b20334cc964400f74a425dd81f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13112,6 +13124,46 @@
      "summary": "Done is the red-first test over the three directories, a removal, a nested rust/x/tmp/tests.rs passing and 468 T151's root cases; one landing; found-and-left none.",
      "class": "within",
      "why": "Verification of exactly what the task asks for; 'found and left: none' is consistent since the root-anchored and not-by-name exclusions are scope choices that avoid refusing good work, not defects left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T461 (2026-12-13: the Stop's \"A MAKE RUN THIS SESSION STARTED IS STILL RUNNING\" named the lane runner's own `make builder-brief` as the coordinator's, pids 3825500 and 3441702)",
+    "### T461 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T461-D1",
+     "summary": "runs.rs judge_runs_by sets aside a root make whose ancestry, read up to its nearest harness, holds a lane runner (is_runner, matching both the lane's and the correctness tier's `l7r-gate lane --work ...`)",
+     "class": "within",
+     "why": "This is the task's own fix: the runner's run-list `make builder-brief` (cwd in the coordinator's tree, no harness above it) stops being counted as the session's run, so the coordinator's Stop is no longer refused at each brief. It covers both runner kinds, so the defect is fixed whole rather than for one tier."
+    },
+    {
+     "id": "T461-D2",
+     "summary": "Not every harness-less make is set aside: a make the session itself left detached (no runner above it) is still refused, as before",
+     "class": "within",
+     "why": "The task line says to count only makes whose ancestry is the session's shell, not the runner's. Read literally, that would also drop the session's own detached make, which is reparented to init and so has no shell above it, and dropping it would gut feature 246, the guard's whole purpose (a turn may not close over a run nothing will wake the session for). Keeping that case narrows nothing the GM or the spec asked for. The task line is the session's wording, its stated intent is 'not the runner's', and the plan sets aside exactly the runner's makes. The guard keeps refusing what it existed to refuse, so this is a choice of mechanism inside the task."
+    },
+    {
+     "id": "T461-D3",
+     "summary": "a harness nearer than the runner (a headless builder the runner started) holds its own runs, judged as before; the runner's make beside it is set aside",
+     "class": "within",
+     "why": "This leaves behavior outside the defect unchanged (451 T85/T171: a run is its starter's to wait on). It is not an exception to the fix: the runner's own makes are still set aside, and the test a_harness_under_the_runner_still_holds_its_own_run checks both halves."
+    },
+    {
+     "id": "T461-D4",
+     "summary": "builder_pool_hooks::runner::is_runner made pub(crate) as the one matcher of the runner command line",
+     "class": "within",
+     "why": "An implementation choice that reuses the existing matcher. It changes no behavior anyone asked about."
+    },
+    {
+     "id": "T461-D5",
+     "summary": "exits, done-measure and budget: red-first tests (0 passed, 2 failed on the old code, both pass on the fix), rust/guard first tier clean, one landing; Found and left: none",
+     "class": "within",
+     "why": "These tests only check that the requested fix happens and that the existing guard still refuses a session's own detached make. They enforce the task and add no scope. No known defect is carried forward."
     }
    ]
   }
