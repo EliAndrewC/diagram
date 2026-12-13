@@ -236,3 +236,66 @@ fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop()
     assert_eq!(events(&w), ["snapshot", "run", "owed", "review-held"]);
     assert_eq!(of(&w, "owed")[0]["changes"], serde_json::json!([s]));
 }
+
+/// A blocking hand-in's prefix (468 T44) run green at `staged-to-develop` is held for its review: the step ends there, the whole tip
+/// not run and `develop` unmoved until the reply is read.
+#[test]
+fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
+    use super::direct::{handed_in, stepped, world, BLOCKING};
+    let (w, _origin) = world("check-review-first");
+    staged_to_develop(&w);
+    let before = w.tip(DEVELOP);
+    handed_in(&w, "T02", "- [ ] T02 an ordinary task", "x.txt");
+    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    assert!(stepped(&w, &|_, _| 0, &no_push, &no_mirror));
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), 1, "{snaps:?}");
+    assert_eq!(snaps[0]["snapshot"], b.as_str());
+    assert_eq!(of(&w, "review-held").len(), 1);
+    assert_eq!(w.tip(DEVELOP), before);
+}
+
+/// Two findings on one change eject it once, the repair holding both; a snapshot left with only that change and its revert asks no
+/// review and moves `develop`.
+#[test]
+fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_owes_none() {
+    let w = World::new("check-review-twice");
+    staged_to_develop(&w);
+    let m = green();
+    let mut seen = None;
+    let b = w.hand_in("b.txt");
+    one_step(&w, &m, 0.0, 100.0, &mut seen);
+    let finding = |what: &str| {
+        format!(
+            "FINDING {} | {what} | dependent: no | occurred: yes | wrong\n",
+            &b[..10]
+        )
+    };
+    let said = record(
+        &w,
+        "check-1",
+        &format!("{}{}VERDICT: FINDINGS\n", finding("redo"), finding("scope")),
+    );
+    assert!(said.contains("2 finding(s)"), "{said}");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    let eject = of(&w, "eject");
+    assert_eq!(eject.len(), 1);
+    assert_eq!(eject[0]["change"], b.as_str());
+    assert_eq!(
+        crate::repairs::read(&w.common)[0]["units"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    // run again over b and its revert alone: nothing to review, develop moved
+    one_step(&w, &m, 0.0, 100.0, &mut seen);
+    let reviews = of(&w, "owed")
+        .into_iter()
+        .filter(|l| l["review"].is_string())
+        .count();
+    assert_eq!(reviews, 1);
+    assert_eq!(develop_at(&w), staging_at(&w));
+    assert!(!holds(&w, &w.tip(DEVELOP), "b.txt"));
+}

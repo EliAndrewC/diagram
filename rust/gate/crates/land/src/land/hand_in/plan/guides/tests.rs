@@ -1,10 +1,11 @@
 //! 477 T423: the crate row index's roll by topic, on texts and on a crate directory.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use l7r_shared::speckit::archive::MD_BOUND;
 
-use super::{crates_of, key, roll, rolled, spans, Doc, INDEX};
+use super::{claims, crates_of, key, roll, rolled, spans, Doc, INDEX};
 
 /// A further row naming `path`, about 1,000 bytes, marked `n`.
 fn row(path: &str, n: usize) -> String {
@@ -183,9 +184,10 @@ fn what_no_move_can_bring_within_the_bar_is_left() {
     let index = format!("# demo\n\n| part | its rows |\n|---|---|\n| [`guide/01-only.md`](guide/01-only.md) | (`only.rs`) |\n\n{HEAD}");
     let given = files(&[(INDEX, index), ("guide/01-only.md", part)]);
     assert_eq!(rolled("demo", &given), given);
-    let bare: String = (1..=24)
-        .map(|n| format!("|  | `make it` (row {n:03}): {} |  |\n", "x".repeat(990)))
-        .collect();
+    let bare = (1..=24).fold(String::new(), |mut s, n| {
+        let _ = writeln!(s, "|  | `make it` (row {n:03}): {} |  |", "x".repeat(990));
+        s
+    });
     let given = files(&[(INDEX, format!("# demo\n\n{HEAD}{bare}"))]);
     assert_eq!(rolled("demo", &given), given);
     let given = files(&[("guide/01-x.md", "x\n".to_owned())]);
@@ -231,4 +233,47 @@ fn a_crate_directory_rolls_in_place() {
     assert_eq!(roll(&krate), Ok(Vec::new()));
     std::fs::create_dir_all(krate.join("guide/02-bad.md")).unwrap();
     assert!(roll(&krate).unwrap_err().contains("guide/02-bad.md"));
+}
+
+/// An index with no module table moves nothing, and a parts-table line with no second cell claims nothing.
+#[test]
+fn an_index_with_no_module_table_or_a_parts_line_with_no_cell_is_passed_over() {
+    let given = files(&[(INDEX, "# demo\n\nno table here\n".to_owned())]);
+    assert_eq!(rolled("demo", &given), given);
+    let odd = Doc::new(
+        "| part | its rows |\n|---|---|\n|odd\n| [`guide/01-a.md`](guide/01-a.md) | (`a/`) |\n",
+    );
+    assert_eq!(
+        claims(&odd),
+        vec![("guide/01-a.md".to_owned(), "a".to_owned())]
+    );
+}
+
+/// A crate with no `guide/` directory rolls its index alone; one whose `guide` is a file, or whose index cannot be written, says why.
+#[test]
+fn a_crate_directory_with_no_guide_or_one_that_cannot_be_written_is_said() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = l7r_gate_core::ci::fixtures::scratch("guide-roll-errors");
+    let krate = dir.path().join("demo");
+    std::fs::create_dir_all(&krate).unwrap();
+    std::fs::write(
+        krate.join(INDEX),
+        format!("# demo\n\n{HEAD}{}", row("a/x.rs", 1)),
+    )
+    .unwrap();
+    assert_eq!(roll(&krate), Ok(Vec::new()));
+    let many: String = (1..=24)
+        .map(|n| row(&format!("widget/x_{n}.rs"), n))
+        .collect();
+    std::fs::write(krate.join(INDEX), format!("# demo\n\n{HEAD}{many}")).unwrap();
+    std::fs::write(krate.join("guide"), "a file, not a directory\n").unwrap();
+    let err = roll(&krate).unwrap_err();
+    let said = err.starts_with("hand-in: ") && !err.contains("writing");
+    assert!(said, "{err}");
+    std::fs::remove_file(krate.join("guide")).unwrap();
+    std::fs::write(krate.join(INDEX), format!("# demo\n\n{HEAD}{many}")).unwrap();
+    std::fs::set_permissions(krate.join(INDEX), std::fs::Permissions::from_mode(0o444)).unwrap();
+    let err = roll(&krate).unwrap_err();
+    std::fs::set_permissions(krate.join(INDEX), std::fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(err.contains("hand-in: writing CLAUDE.md"), "{err}");
 }

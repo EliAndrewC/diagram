@@ -227,3 +227,32 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     assert!(widget.starts_with("Load this file when:"), "{widget}");
     assert!(widget.contains("`widget/part_24.rs`"), "{widget}");
 }
+
+/// 477 T423: a hand-in changing a crate's row index within the bar rolls nothing over and says nothing of it.
+#[test]
+fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
+    let (_dir, root, tree) = pool("hand-in-guide-within");
+    commit(
+        &root,
+        "the crate's index",
+        &[
+            (INDEX, &index(&row("kept_1.rs", 1))),
+            ("specs/9001-x/tasks.md", "- [ ] T01 one\n"),
+        ],
+    );
+    handed_out(&root, &tree);
+    let grown = index(&format!("{}{}", row("kept_1.rs", 1), row("kept_2.rs", 2)));
+    put(&tree, INDEX, &grown);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    assert!(
+        !said.stdout.contains("rolled over by topic"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(
+        git(&root, &["show", &format!("{DONE}:{INDEX}")]),
+        grown.trim_end()
+    );
+}
