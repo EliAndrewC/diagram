@@ -37,9 +37,9 @@ pub(super) fn crates_of(paths: &[String]) -> Vec<String> {
         .filter_map(|p| {
             let (name, rest) = p.strip_prefix(CRATES)?.split_once('/')?;
             let ours = rest == INDEX
-                || rest
-                    .strip_prefix(GUIDE)
-                    .is_some_and(|r| !r.contains('/') && r.ends_with(".md"));
+                || rest.strip_prefix(GUIDE).is_some_and(|r| {
+                    !r.contains('/') && Path::new(r).extension().is_some_and(|e| e == "md")
+                });
             (ours && !name.is_empty()).then(|| format!("{CRATES}{name}"))
         })
         .collect();
@@ -61,7 +61,7 @@ pub(super) fn roll(dir: &Path) -> Result<Vec<String>, String> {
     if let Ok(entries) = std::fs::read_dir(dir.join(GUIDE)) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name.ends_with(".md") {
+            if Path::new(&name).extension().is_some_and(|e| e == "md") {
                 let rel = format!("{GUIDE}{name}");
                 files.insert(rel.clone(), read(&rel)?);
             }
@@ -140,16 +140,15 @@ impl Doc {
 
     /// `rows` appended to the module table's end, the table made at the file's end where it has none.
     fn put(&mut self, rows: Vec<String>) {
-        let end = match self.table(TABLE) {
-            Some((_, end)) => end,
-            None => {
-                if self.lines.last().is_some_and(|l| !l.is_empty()) {
-                    self.lines.push(String::new());
-                }
-                self.lines.push(TABLE.to_owned());
-                self.lines.push("|---|---|---|".to_owned());
-                self.lines.len()
+        let end = if let Some((_, end)) = self.table(TABLE) {
+            end
+        } else {
+            if self.lines.last().is_some_and(|l| !l.is_empty()) {
+                self.lines.push(String::new());
             }
+            self.lines.push(TABLE.to_owned());
+            self.lines.push("|---|---|---|".to_owned());
+            self.lines.len()
         };
         self.lines.splice(end..end, rows);
     }
@@ -172,7 +171,7 @@ fn key(span: &str) -> Option<String> {
     let named = !path.is_empty()
         && !path.contains(' ')
         && !path.starts_with('-')
-        && (path.ends_with(".rs") || path.contains('/'));
+        && (Path::new(path).extension().is_some_and(|e| e == "rs") || path.contains('/'));
     named
         .then(|| {
             path.trim_end_matches('/')
@@ -268,7 +267,7 @@ fn rolled(name: &str, files: &BTreeMap<String, String>) -> BTreeMap<String, Stri
             continue;
         }
         let Some((topic, rows)) =
-            largest(doc, &rel, docs.get(INDEX).map(claims).unwrap_or_default())
+            largest(doc, &rel, &docs.get(INDEX).map(claims).unwrap_or_default())
         else {
             continue;
         };
@@ -291,7 +290,7 @@ fn rolled(name: &str, files: &BTreeMap<String, String>) -> BTreeMap<String, Stri
 
 /// The topic of `doc` (`rel`) to move out and its rows: the largest by bytes, the index's own topics (`this file`) taken last; in the
 /// index by first component, in a part one component deeper each time all its rows share one, never all of a part's rows.
-fn largest(doc: &Doc, rel: &str, claimed: Vec<(String, String)>) -> Option<(String, Vec<usize>)> {
+fn largest(doc: &Doc, rel: &str, claimed: &[(String, String)]) -> Option<(String, Vec<usize>)> {
     let movable = doc.movable();
     let own = |t: &str| claimed.iter().any(|(p, c)| p == INDEX && under(t, c));
     for depth in 1..=DEEPEST {
@@ -361,22 +360,21 @@ fn opening(name: &str, topic: &str, from: &str) -> String {
 /// `part` listed in the index's parts table, the table made before the module table where it has none.
 fn list(index: &mut Doc, part: &str, topic: &str) {
     let row = format!("| [`{part}`]({part}) | the `{topic}` rows ({}), rolled over at the md-size bar (477 T423) |", spans(topic));
-    let at = match index.table(PARTS) {
-        Some((_, end)) => end,
-        None => {
-            let head = index.table(TABLE).map_or(index.lines.len(), |(at, _)| at);
-            let made = [
-                "This file is the crate's index; its rows by topic are split into parts (477 T423, make quick's md-size bar), each opening",
-                "with when to load it - a new entry goes in its topic's part:",
-                "",
-                PARTS,
-                "|---|---|",
-                "| this file | every other row |",
-                "",
-            ];
-            index.lines.splice(head..head, made.map(str::to_owned));
-            head + 6
-        }
+    let at = if let Some((_, end)) = index.table(PARTS) {
+        end
+    } else {
+        let head = index.table(TABLE).map_or(index.lines.len(), |(at, _)| at);
+        let made = [
+            "This file is the crate's index; its rows by topic are split into parts (477 T423, make quick's md-size bar), each opening",
+            "with when to load it - a new entry goes in its topic's part:",
+            "",
+            PARTS,
+            "|---|---|",
+            "| this file | every other row |",
+            "",
+        ];
+        index.lines.splice(head..head, made.map(str::to_owned));
+        head + 6
     };
     index.lines.insert(at, row);
 }
