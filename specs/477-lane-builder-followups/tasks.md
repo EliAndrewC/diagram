@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T460 [kind: local/tooling] the runner's owed line for a run-list builder whose report's FOR THE SESSION holds bulleted items reads 'FOR THE SESSION:  (its report ...' - the items dropped (477 T451's wake, lane.jsonl 2026-12-13T05:47:19Z): report_of in rust/gate/crates/lane/src/dispatch/run.rs reads the heading line alone; take the item lines under it (to the next heading such as CANDIDATES:), capped
       research: rendering
+- [ ] T461 [kind: local/tooling] the Stop hook's 'A MAKE RUN THIS SESSION STARTED IS STILL RUNNING' names the lane runner's own make builder-brief (run-dispatch=runner) as the session's, blocking the coordinator's Stop each time the runner briefs (2026-12-13, pids 3825500, 3441702) - count only make runs whose process ancestry is the session's shell, not the runner's
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
