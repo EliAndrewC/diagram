@@ -75,7 +75,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/004-T02-T02.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan.md",
+    "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/spec.md"
   ],
   "names": [
@@ -550,15 +550,15 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan.md",
+      "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan.md",
+      "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan.md",
+      "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     }
   ]
