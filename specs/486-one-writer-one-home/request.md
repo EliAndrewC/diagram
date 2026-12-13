@@ -40,3 +40,10 @@ transitive; TASK_TICK_BRANCH cited by 6 code files while 216 non-test gate sourc
 > The main thing we might not have right now is deduplication across process decisions, i.e. we probably will end up with rules recorded across multiple process decisions which are actually just the same, and we need to decide what to do about that.  But that feels like part of our deduplication process we're on the hook for anyway.
 >
 > Of course, a few of our fixes sound absolutely crucial to make before starting **any** of this, since things like "changes land on staging along with the ticks saying that they were done" need to be fixed before our other work, since otherwise we'll keep getting stuck.
+
+> Okay, please start on those crucial fixes now.
+
+(2026-12-13. "Those crucial fixes", as the session listed them just before: (1) a task's tick and its archive move ride inside the
+work's own hand-in, and promotion and landing write no task state of their own; (2) every other state write - ledger rows,
+gm-review rows - goes through staging too; (3) a minimal flow test built alongside, its cases tonight's failures: hand-in,
+promotion, landing, main merged back, eject; (4) a dead runner restarts itself.)
