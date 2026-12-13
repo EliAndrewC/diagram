@@ -1,5 +1,6 @@
-<!-- Part 1 of specs/486-one-writer-one-home/plan.md, its open task sections, whole and in order (477 T238); plan.md lists every part -->
+# 486-one-writer-one-home - the plan's finished sections (feature 375 FR-044; no review reads this file)
 
+<!-- plan-archive: archived 2026-12-13 -->
 ### T01 (the flow test, part 1: plan D1; spec US3 scenarios 1, 2 and 6, FR-009, SC-001)
 
 - **Approach**: a new test-only module of the `lane` crate, `rust/gate/crates/lane/src/flow.rs` with `flow/tests.rs` (the world)
