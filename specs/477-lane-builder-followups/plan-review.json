@@ -3793,6 +3793,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T466 (477 T455's found-and-left: 477 T437, built inside T424 with no `make builder-done ALSO=` and named only mid-line there, still finds no host, its tick refused for its unfilled stub)": {
+   "sha256": "a943589c040ecf5c8eac961807c88189410368abab974635205453100ab93686",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T466 Approach (checklist part A)": {
+   "sha256": "d2f328e868d47f4040d4056b5d66c42e73aa609fbc9a1f6ca7a784caa3028a24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13333,6 +13345,52 @@
      "summary": "Red-first tests on the old code (3 of 3 failed), green by the three tests and make builder-checks on the three crates; after T451, independent of it; one landing.",
      "class": "within",
      "why": "Verification whose only effect is to make the two requested behaviors happen and keep happening; enforcement of the request, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T466 (477 T455's found-and-left: 477 T437, built inside T424 with no `make builder-done ALSO=` and named only mid-line there, still finds no host, its tick refused for its unfilled stub)",
+    "### T466 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T466-flag",
+     "summary": "make decide flags a mid-line 'Built here: T<n> - ' (or bold-field form) as a new decide_findings kind BuiltHereMidLine, rather than teaching the reader to accept mid-line carriers",
+     "class": "within",
+     "why": "Exactly the task line's fix (477 T455's found-and-left, filed under FR-006): 'make decide flags a mid-line Built here: T<n> - in a section, naming the own-line form'. The GM's request says nothing narrower or wider on this tooling defect."
+    },
+    {
+     "id": "T466-indented",
+     "summary": "An indented Built here (anything before it on the line but '- ') is flagged alongside a mid-line one",
+     "class": "within",
+     "why": "Same defect class the task names: a Built here line the reader, by the plan's stated premise (proved by 477 T455), reads only at a line's start, so an indented one claims nothing just as a mid-line one does. It serves the task's purpose (a carrier named where the tick does not read it is caught before review) and adds no new behavior beyond that."
+    },
+    {
+     "id": "T466-codespan",
+     "summary": "Code spans masked byte for byte so a mention of the form inside backticks is not flagged; offsets kept",
+     "class": "within",
+     "why": "Keeps the flag to carriers that fail to claim, not quotations of the form (this very section quotes it); without it the check would refuse correct work. Enforcement detail of the requested flag."
+    },
+    {
+     "id": "T466-decide-only",
+     "summary": "Judged at make decide alone, as BuiltHere is; make plan-delta not extended",
+     "class": "within",
+     "why": "The task line names make decide as where the flag fires; the plan follows it and the existing BuiltHere precedent (451 T307 part 2)."
+    },
+    {
+     "id": "T466-T437-left",
+     "summary": "T437 itself (its carrier line in ticked T424's archived section, or a withdrawal) is left to the session, named in the report's FOR THE SESSION line",
+     "class": "within",
+     "why": "The task line itself assigns it: 'and T437 is closed by the session (its carrier's line, or a withdrawal)'. The defect is not dropped; it is routed to its named owner, so this narrows nothing that was asked of the builder task."
+    },
+    {
+     "id": "T466-exits",
+     "summary": "Exits: green = red-first test passes and plan crate first tier clean; red = recorded, set down, cannot-be-done via make arbiter-ask; budget one landing; done = mid-line and indented flagged once each with place, code span / own line / bold field not flagged",
+     "class": "within",
+     "why": "Verification that only fails when the requested flag is absent or misfires; enforcement of the task, not added scope."
     }
    ]
   }
