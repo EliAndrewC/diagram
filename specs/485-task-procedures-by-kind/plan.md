@@ -150,7 +150,6 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/04-t06-to-t10.md`
 - `plan/06-t09-to-t12.md`
 - `plan/07-t13-to-t14.md`
-- `plan/09-t18.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T19 (<why: the finding or measurement that files it>)
