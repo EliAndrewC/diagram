@@ -4088,7 +4088,7 @@
    "declared": "spec-fidelity"
   },
   "### T450 Approach (checklist part A)": {
-   "sha256": "b071f1fa051adefc66f064087ea512afc8b86c5cfb2d4c184d459245001a9f23",
+   "sha256": "5d8b31fdb692a4afd65ed531d519ba69b9cfd0a8b98e13042f6c680aee7ad237",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -4371,6 +4371,30 @@
   },
   "### T496 Approach (checklist part A)": {
    "sha256": "a4d6008179e373b920e2d653f4a47920cfb6b270b2b126578693f0df9c36d821",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T472 (477 T450's find: T402's open box stands beside its archived tick)": {
+   "sha256": "39bd552c29a26ad57490e90975989331f3f3add921c64d045e0518e8cd459d92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T472 Approach (checklist part A)": {
+   "sha256": "61863f1f828beab45387da93212f2fe3ee2457762d0538487c9fc778143ccc2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T450 repair r505 (the correctness tier could not take origin/main 3694ad2527 into staging 010d4a527c: three paths in conflict)": {
+   "sha256": "4b69478ab8dbd2de14078306ee2d5eaa59a29eeeaaeae34a93baa74b90a22cba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T450 repair r505 Approach (checklist part A)": {
+   "sha256": "ae56a71d675ec3459d0db4c3e9ea60137d61ade0c0d8a8bb4f45e60dd8f61455",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -16440,6 +16464,58 @@
      "summary": "The block claims held_at's early exit in walk_as is the only place where the runner's walk goes quiet with a free tree before the handout is asked. free_walk's other exits (no free tree, the pool paused) are shared with the session's offers.",
      "class": "within",
      "why": "The census names its method (reading walk_as, free_walk, dispatch::run::{pick,listed,dispatch_all}, observed 2026-12-13). The other exits it names apply to both walks alike, so they cannot cause the disagreement the task names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 repair r505 (the correctness tier could not take origin/main 3694ad2527 into staging 010d4a527c: three paths in conflict)",
+    "### T450 repair r505 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r505-1 blind.rs",
+     "summary": "decision_quiz/tests/blind.rs resolved by keeping staging's cases and adding main's new case (a Grep naming docs/process/SOME_RULE itself) as a fourth refused case; the conflict block's two cases, copies of staging's, dropped",
+     "class": "within",
+     "why": "A merge resolution that keeps every distinct test case from both sides and drops only duplicates; it loses no check and adds no behavior, which is the block's stated goal (no test case lost). Nothing in the request is narrowed."
+    },
+    {
+     "id": "r505-2 plan part",
+     "summary": "The T450 plan part takes staging's text with r501's paragraph, main's being the same but for that paragraph",
+     "class": "within",
+     "why": "Keeps the superset of both sides; no requirement or task is dropped."
+    },
+    {
+     "id": "r505-3 renamed plan part",
+     "summary": "plan/54-t460-to-t461.md (paired by git's rename detection with main's plan/50-t450-to-t451.md) takes staging's text: main only removed T450's stub there, and staging had archived T451 under FR-044",
+     "class": "within",
+     "why": "Follows FR-044 (finished sections leave the plan); main's only change to the part is subsumed by staging's archiving. Nothing of the request is narrowed."
+    },
+    {
+     "id": "r505-4 duplicate T472 box",
+     "summary": "The second T472 box git merged into tasks.md from main is dropped, its box already open on staging in tasks/05-t468-to-t476.md",
+     "class": "within",
+     "why": "Removes a duplicate, not a task: T472 stays open once. Consistent with FR-003's 'no box dropped' and the block's goal that no task is doubled."
+    },
+    {
+     "id": "r505-5 kept from main",
+     "summary": "Main's T472 plan section (with its removal of the T402 open box from tasks/03), the review-ledger rows 2026-12-24.md and 2026-12-25.md, and plan-review.json's records are taken from main",
+     "class": "within",
+     "why": "Takes main's landed work into staging, the purpose of the merge (468 T192); nothing narrowed."
+    },
+    {
+     "id": "r505-6 T450 code",
+     "summary": "T450's code is neither reverted nor added by the merge: main's land and eject of T450 net to nothing over the merge base, so staging's r501-repaired T450 stands; the merge's diff touches no code file but blind.rs",
+     "class": "within",
+     "why": "Leaves T450 (the task line's owed-tick fix) as staging holds it; drops none of T450's scope and reopens nothing."
+    },
+    {
+     "id": "r505-7 red-first",
+     "summary": "No red-first test is run: no behavior moves, the red is the merge that stopped in three paths; done is make builder-checks on the checks crate clean",
+     "class": "within",
+     "why": "A merge repair with no behavior change has no behavior to show red; the exit check (checks crate green) enforces the stated goal. Not a narrowing of anything requested."
     }
    ]
   }
