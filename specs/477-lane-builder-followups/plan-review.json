@@ -3817,6 +3817,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T472 (477 T450's find: T402's open box stands beside its archived tick)": {
+   "sha256": "39bd552c29a26ad57490e90975989331f3f3add921c64d045e0518e8cd459d92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T472 Approach (checklist part A)": {
+   "sha256": "61863f1f828beab45387da93212f2fe3ee2457762d0538487c9fc778143ccc2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13498,6 +13510,34 @@
      "summary": "The fast track asks git merge-base only for an archive whose index merged clean, not in spec_files::merged itself; a conflicted merge-tree always has a base.",
      "class": "within",
      "why": "An implementation placement that narrows nothing: every clean-index archive case still gets its base, and merges with no archive path are untouched."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T472 (477 T450's find: T402's open box stands beside its archived tick)",
+    "### T472 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T472-remove",
+     "summary": "Remove T402's stale open line and its research: line from tasks/03-t370-to-t406.md and nothing else; the archived tick in archive/tasks-done/187-T402-T402.md is left unchanged.",
+     "class": "within",
+     "why": "The task line asks for exactly this (remove the open line beside its archived tick). It serves FR-010/SC-008 (the feature closes when every task is ticked or withdrawn; no open box). It does not drop a box under FR-003: T402 stays ticked in its archive, and the line removed is a copy a merge put back. Leaving the archived tick alone keeps T402 recorded as done."
+    },
+    {
+     "id": "T472-no-red-first",
+     "summary": "A data fix with no code change, so no red-first test. The before state (one open T402 line) and the after state (none) are shown by grep instead.",
+     "class": "within",
+     "why": "Nothing in the request or the spec asks for a test of a one-line data removal. The tooling change that makes such a line owed no tick is T450's work, which already landed red-first. The grep before and after shows the requested result happened."
+    },
+    {
+     "id": "T472-done-measure",
+     "summary": "Done when grep -c '^- \\[ \\] T402 ' over the feature's task files returns 0 in every file, with the archived tick unchanged. Red exit goes through make arbiter-ask.",
+     "class": "within",
+     "why": "This measures the outcome the task asks for and adds no scope."
     }
    ]
   }
