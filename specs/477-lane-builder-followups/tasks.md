@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T445 [kind: local/tooling] make wait-reply FORM=plan-review misses a CLEAR worded 'I recorded **CLEAR** ...' (bold, mid-sentence) and waits its full 160 s (477 T413's builder, 2026-12-12) - read the verdict the reviewer recorded (plan-review.json) or match the bold form, with a test on each wording seen
       research: rendering
+- [ ] T446 [kind: mechanism/tooling] make lane-wait still wakes the coordinator for every lane event (a batch landed, a red, a fix-up owed and alive, a 60-minute stall line) - the GM's RN-191 asked for a wake only when something is owed the session or the run list has all landed on develop and again on main: give lane-wait a quiet mode at run-dispatch=runner that wakes on (a) a repair or question owed the session, (b) the run list wholly on develop, (c) wholly on main, (d) a stall past a ceiling with nothing alive working it; measure the coordinator's wakes per landed task before and after (T421)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
