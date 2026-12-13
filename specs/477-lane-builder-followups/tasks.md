@@ -80,6 +80,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T481 [kind: mechanism/tooling] lane-446's ejects reverted on staging the code of tasks check-2518's 8ebde2da3a had already ticked onto develop - 477 T461 (63905205c0: rust/guard/src/guards/finished_run_hooks/runs.rs, tests/runner.rs), T440 (5b1c68dbb1: rust/guard/shared/src/wait_for.rs and its tests), T464 (517094d123: rust/gate/crates/task/src/task_add.rs, rust/guard/shared/src/pool_hold/run.rs and tests), T459's record (8e010b714c, put back by repair r494) - so staging's next promotion takes each off develop, and a repair answered moot as ALREADY_BUILT (r492's form) leaves it so: put each back on staging (its commit re-applied, the duplicate plan stubs dropped), and the promotion refuses a staging that reverts a develop-ticked task's files (477 T480 the tick's cause)
       research: rendering
+- [ ] T482 [kind: mechanism/tooling] the lane's per-task eject repairs (a repair of one ejected change, rNNN, e.g. r492-r498 of lane-446) are still offered to the session - make builder-next and the pool-idle Stop name them 'an owed repair first of all' - so the session briefs them as its own subagents, each waking it, though run-dispatch=runner and lane-dispatch=runner hand the run list and batch fix-ups to the runner (the GM saw five builder subagents in the session on 2026-12-13): the runner dispatches every lane repair it owns at run-dispatch=runner, and the session's offers pass them over as T419 does the run list's picks
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
