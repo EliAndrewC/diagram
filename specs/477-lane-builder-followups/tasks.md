@@ -73,6 +73,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T495 [kind: mechanism/tooling] the correctness tier left develop f835d0d3cb behind staging 23cc17f0f5's taken origin/main 1a64a0691d for 75+ minutes on 2026-12-13 (arbiter.jsonl ask:take-main-stall-1a64a0691d) - find why it did not promote (rust/gate/crates/lane snapshot.rs's correctness tier run, its moved/declines lines that hour); 477 T476's stalled-taking repair (closes on develop) is offered meanwhile but its staging handout may hold nothing to merge
       research: rendering
+- [ ] T501 [kind: mechanism/tooling] the plan merger (make file-staged, the handout's merge of origin/main onto develop, 477 T427's section rules) stops on a section one side edited while the other archived it at its tick - 477 T457 (plan/53-t456-to-t459.md) and 483 T58 (plan.md): on origin/main 17054e3ccb each section is open and a builder's change edited it; on develop adc24c1342 the correctness tier ticked the task and moved the section to archive/plan-done (483's 050-T58-T58.md) - so every handout since ~16:30Z fails ('the builder changed the section ... which the clone removed') and landing froze (the GM, 2026-12-13): an archived section wins, with the other side's edit carried into its archive part, and the merge never stops for a person; the double tick that sets it up (develop at promotion, main at landing) is 477 T450/T480's
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
