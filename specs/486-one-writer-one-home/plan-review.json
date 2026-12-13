@@ -1,0 +1,234 @@
+{
+ "feature": "486-one-writer-one-home",
+ "blocks": {
+  "preamble": {
+   "sha256": "fc6ee185fe60b6969b7e32d529748165f40deb887488bcc994fa18f5b19f3f75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "955d9ef45a8afbed48bc59528b32753338cc72d4f98dd58a0e5d752500b3eff1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "a87074e84b2662691d8c8187b367dcad7f4aaf696c687a178fdbd167bd7b2d63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "2e1ba6fa6e258facd26878b808df14f646821cb19db95b5b7eab398d37436587",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "0cf136a71ace49e6cacf9bab3af4d67930aa784b0bdda11dfc16a18b530da416",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "43ba35ecc4a0b1f10ded70cc6236060a5b9b482afce8272e1a70df76cf0a6e39",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble-phase",
+     "summary": "This plan covers the four crucial fixes only; conversion, the shared-fact library, guide retirement and builders' reader-naming plans are later plans",
+     "class": "within",
+     "why": "The GM's order: 'land the fixes we've identified as being needed before we proceed with any part of this roll-out', then convert; 'Okay, please start on those crucial fixes now.'"
+    },
+    {
+     "id": "D1-home",
+     "summary": "The flow test lives in the lane crate, real git on a scratch repo with a bare origin, reaching hand-in/eject/landing through land's public doors; only the gate's long runs are stubbed",
+     "class": "within",
+     "why": "Crucial fix (3) and 477#5 item 3: a scratch repository with staging, develop and main running the real steps. The GM: builders 'don't run all tests (they shouldn't!)', so stubbing make done/cohort/claims does not weaken the steps the test exists to run."
+    },
+    {
+     "id": "D1-red-cases",
+     "summary": "Red cases land #[ignore = red until T<n>], or as assertions of today's defect if a check refuses #[ignore]; a case already green lands pinned; T17 refuses an #[ignore] left",
+     "class": "within",
+     "why": "Mechanics of landing a test first; every case still turns green before the phase closes."
+    },
+    {
+     "id": "D1-extension-rule",
+     "summary": "'Any lane change extends it' is carried by a rule line in builder/common.md and the lane crate's CLAUDE.md, not a diff check; T03 and T11 add cases",
+     "class": "within",
+     "why": "477#5 item 3 asks that later lane changes extend the fixture; a standing instruction does that. A check on the diff would be optional extra enforcement, not something left out."
+    },
+    {
+     "id": "D1-T04-no-case",
+     "summary": "T04's (waits= reads develop) test is its own module, not a flow-test case",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own proposal separates the lane from the fan-out's rules: 477#5 item 2 lists 'who dispatches, whether a task is done' as fan-out rules, and item 3 asks that a 'lane change' extend the fixture. The queue's waits= read is a dispatch rule (is a task done). It changes no hand-in, promotion, landing, merge-back or eject step, and FR-009 asks only that changes to those steps extend the fixture. The accepted crucial-fix (3) names the cases: hand-in, promotion, landing, main merged back, eject."
+    },
+    {
+     "id": "D1-T12-no-case",
+     "summary": "T12's (runner restart) test is its own module, not a flow-test case",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The accepted crucial-fix list puts the restart as its own fix (4), separate from the flow test's enumerated cases (3). The restart moves no branch, so a case in a scratch repository of branches would model nothing it changes. SC-007's test kills a real runner under its real supervisor, which is a test through the real caller, so the GM's integration concern is met there."
+    },
+    {
+     "id": "D2",
+     "summary": "land --hand-in ticks the task (and Built here/ALSO= tasks) after step 4's apply and stages box, verify note, archive move, plan-review ledger rows and the closing feature report into the one commit; a refusal writes nothing",
+     "class": "within",
+     "why": "Crucial fix (1), FR-001 and FR-002; the GM: 'A builder's commit that lands its work should include landing the tick'. The feature report and ledger rows riding along apply 'all of the state'."
+    },
+    {
+     "id": "D2-landed-check",
+     "summary": "The tick's 'landed' check is left out at the hand-in",
+     "class": "within",
+     "why": "Per the plan, the promotion's tick already runs under --landing, which omits this check today, so the hand-in keeps the lane's existing check set. A check that the work has landed also cannot hold in the very commit that lands it, the commit the GM asked the tick to ride in."
+    },
+    {
+     "id": "D3",
+     "summary": "All three main-ticking routes (direct.rs tick_held, other_route.rs, owed_tick.rs) are removed; promotion's and make land's ticks, the first pass's tick checks and snapshot_box's owed note go; already_built.rs's staging filing is kept",
+     "class": "within",
+     "why": "FR-003 lets the plan remove or file each route onto staging and asks it to say which; 'promotion and landing write nothing of their own'. Pre-D2 hand-ins are ticked by make tick (T13), and that goes through staging."
+    },
+    {
+     "id": "D4",
+     "summary": "eject_revert's untick is widened to a tick inside the ejected commit (box, archive move, the hand-in's own arbiter.jsonl row) in the one revert commit; `kept` keeps every other record path",
+     "class": "within",
+     "why": "Crucial fix (1): 'an eject reverts work and tick together'. FR-004 and SC-004 ('its ledger rows stand') make keeping the other records the accepted spec's scope. The GM's request asks only that work and tick revert together, and keeping the other records does not contradict that."
+    },
+    {
+     "id": "D5",
+     "summary": "make tick in the clone commits and files onto staging by file_staged's filing and never moves main or develop; in a pool tree it is refused, naming the hand-in",
+     "class": "within",
+     "why": "The GM: 'make tick puts something onto staging through the normal tooling that handles merges' (FR-005). The pool-tree refusal only enforces the GM's 'a task's tick travels inside its own hand-in' for builder ticks, and it reaches nothing beyond that."
+    },
+    {
+     "id": "D6",
+     "summary": "waits= reads a waited-on task's box on develop; the open-task list and filings stay read at staging; lands before D2",
+     "class": "within",
+     "why": "FR-006 exactly. The ordering keeps every intermediate state correct."
+    },
+    {
+     "id": "D7-ledger-rows",
+     "summary": "Plan-review ledger rows and traced passes are written by the hand-in into its commit; the push's plan-review rows move to the hand-in or to the session's file-staged filing; the landing writes none",
+     "class": "within",
+     "why": "Crucial fix (2), 'ledger rows ... goes through staging too', and FR-008's 'the landing's review-ledger rows included'."
+    },
+    {
+     "id": "D7-owed-row-prephase",
+     "summary": "A ledger row owed at landing for a hand-in made before this phase is filed onto staging",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible otherwise: a hand-in commit already made cannot be changed to carry the row. Filing onto staging is the route the GM named for state not made inside a hand-in ('make tick puts something onto staging through the normal tooling ... apply to all of the state'). It is transitional, and it never writes onto develop or main."
+    },
+    {
+     "id": "D7-compared-generated",
+     "summary": "Generated files a check compares (make-targets page, claims index rekeys, each touched ident's refs.json names) are regenerated by the hand-in or filing that moves their input",
+     "class": "within",
+     "why": "Moves state into the hand-in, as 'all of the state' asks. For refs.json the plan follows the GM's later 2026-12-13 words ('apply to **all** of the state', 'promotion and landing write nothing of their own') over a 2026-12-12 'regenerate at landing' answer. That moves toward the request, so it is not a narrowing. The 2026-12-12 quote is outside this bundle and was not verified."
+    },
+    {
+     "id": "D7-uncompared-rule",
+     "summary": "The general rule: a generated file no check compares is regenerated where the landing regenerates it today, and that commit is filed onto staging to reach main with the next batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally, the landing authors a commit, against 'promotion and landing write nothing of their own' and FR-008's 'no tracked file of their own'. But the crucial-fix list the GM ordered started confines the 'write nothing' clause to task state (fix 1) and sends 'every other state write' 'through staging too' (fix 2). The GM's own words name the filing as the route for all state ('onto staging through the normal tooling that handles merges ... should apply to **all** of the state'), and FR-008 itself says 'by the normal filing route otherwise'. The purpose holds: nothing lands on develop or main outside the merge queue, so there is no conflict and no hand surgery, and SC-002 holds because main's tree at landing is develop's snapshot's. Its only instance in this plan is pool/, ruled below."
+    },
+    {
+     "id": "D7-pool",
+     "summary": "pool/ output that the gate regenerates (long_runs.rs commit_regenerated) is regenerated at landing and its commit is filed onto staging",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As D7-uncompared-rule: crucial fix (2) and the GM's 'all of the state ... onto staging' route. The literal alternative, regenerating at the hand-in, would have builders run the gate's long runs, against the GM's own 'builders don't run all tests (they shouldn't!)'. The distinction from refs.json is principled: refs.json is cheap and compared by a check, while pool/ is a long-run byproduct that no check compares before the next gate regenerates it. Eject is unharmed, because pool/ is not task state and the next gate regenerates it."
+    },
+    {
+     "id": "D7-other-writers",
+     "summary": "land-tooling.sh's rows ride in its tooling commit; gm-review, ledger-owed --commit, carry filings and arbiter rulings already reach staging by make file-staged, so US2 scenario 2 needs no change beyond the push's rows; T17 re-runs the search",
+     "class": "within",
+     "why": "Crucial fix (2), 'gm-review rows ... through staging'. The plan reports these as already routed (observed 2026-12-13, labeled). The D12 writer list itself (plan/d12-writers.md) is outside the bundle and was not judged."
+    },
+    {
+     "id": "D8",
+     "summary": "A fix's done/pending state is its tracked arbiter.jsonl row, written by the commit carrying or pending it; the clone-git pend_fix entry is retired; the landing settles nothing; D4's untick removes the ejected hand-in's own row",
+     "class": "within",
+     "why": "FR-011 and FR-004. Retiring the untracked duplicate serves 'one canonical home' and the GM's 'all of the state'."
+    },
+    {
+     "id": "D9-supervisor",
+     "summary": "Each runner runs under its own supervisor process with its own lock read by the lane's wait; a death with work waiting restarts the runner after LANE_DEAD_GRACE_S+START_WAIT_S, under RESTART_S; stops by design, hold leaves and lock losses end it; RESTART_S/RESTART_MAX/RESTART_WINDOW_S are GUESS knobs; past the cap one gave-up line wakes the session once; the watchdog restarts nothing",
+     "class": "within",
+     "why": "Crucial fix (4), 'a dead runner restarts itself', and FR-010/SC-007. The supervisor-vs-mutual-restart choice is design, not fidelity."
+    },
+    {
+     "id": "D9-no-work-no-restart",
+     "summary": "A runner that dies with no work waiting is not restarted; the next hand-in starts it as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "SC-007 frames the requested restart as 'killed while a hand-in waits'. A literal restart with no work would idle out by LANE_IDLE_S, the plan's stop by design, and reach the exact state the plan leaves: no runner and nothing waiting. The next hand-in starts it without the session, so no work ever waits on a dead runner and the GM's purpose ('otherwise we'll keep getting stuck') is fully served."
+    },
+    {
+     "id": "D9-supervisor-killed-alone",
+     "summary": "Exception: a supervisor killed by itself (e.g. the OOM killer) leaves its runner unsupervised until the next hand-in or make lane-start; the lane's wait writes its dead-runner line as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically unavoidable: any supervisor is itself a killable process, and every finite chain of supervisors ends in an unsupervised one. The plan makes the supervisor that end and leaves the case exactly as today, with the session woken by the dead-runner line once the supervisor's lock drops. It does not gut the purpose, which concerns the runner dying (tonight's failures), not the tiny parent."
+    },
+    {
+     "id": "D9-reboot",
+     "summary": "Exception: a reboot kills supervisor and runner both; the runner restarts at the next hand-in or make lane-start",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible otherwise: no process of the tool survives a host reboot, the session included, so 'restarts itself' has nothing to restart from. Today's start paths are the only route back."
+    },
+    {
+     "id": "D10",
+     "summary": "TASK_TICK_BRANCH is kept and rewritten (decision, history, ident.json) rather than renamed",
+     "class": "within",
+     "why": "FR-007 and SC-011 ('or what the plan makes of the ident'). The rename-or-keep call is the plan's to make."
+    },
+    {
+     "id": "D11",
+     "summary": "Task order: flow test first; D6 before D2; D4 before D2; interim already-ticked boxes dropped by promotion/landing until T06/T07; T10 waits on nothing of the GM's",
+     "class": "within",
+     "why": "Sequencing that keeps every intermediate state working (constitution XIII). It narrows nothing asked."
+    },
+    {
+     "id": "D12",
+     "summary": "Every writer found by US1 sc.3, US2 sc.3 and sc.5 searches is listed with outcome and test in plan/d12-writers.md",
+     "class": "within",
+     "why": "SC-008. The list's file is outside this bundle and was not judged here."
+    },
+    {
+     "id": "technical-context",
+     "summary": "Crates and files touched; HELD files opened by make guard-edit; tests by rust-test/builder-checks/done",
+     "class": "within",
+     "why": "Implementation context; it decides nothing against the request."
+    }
+   ]
+  }
+ ]
+}
