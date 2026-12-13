@@ -796,6 +796,23 @@ pub(super) fn one(
             ),
             Some(repair),
         ),
+        // ALREADY REVERTED (477 T467): an earlier ejection took its code out of staging - settled, said once, nothing owed
+        Ejected::Settled { revert } => {
+            let said = format!(
+                "lane: the correctness tier's snapshot {} ({}) is red in {} on {whose}, already reverted from staging{} - settled, nothing ejected again; develop stays at {}",
+                snap.id,
+                short(snap.s),
+                units.join(", "),
+                revert.map_or_else(String::new, |r| format!(" by {}", short(&r))),
+                short(d)
+            );
+            line(
+                t.common,
+                "owed",
+                &json!({"id": snap.id, "change": sha, "line": said, "info": true}),
+            )?;
+            return Ok(false);
+        }
     };
     owe_ejected(t, snap, sha, &said, repair)?;
     Ok(moved)

@@ -171,13 +171,15 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
                 .map(|c| c.key.as_str())
                 .filter(|k| !due.iter().any(|(d, _)| d == k))
                 .collect();
+            let cited: Vec<&str> = w.claims.iter().map(|c| c.key.as_str()).collect();
             if keys.is_empty() {
-                let reply = bundles::none(&out, &checked)?;
-                o.say(&format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply and the {} claim(s) owed nothing are recorded: TRIAGE={}", checked.len(), reply.display()));
+                let reply = bundles::none(&out, &checked, &cited)?;
+                o.say(&format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the {} claim(s) read and the {} owed nothing, are recorded: TRIAGE={}", cited.len(), checked.len(), reply.display()));
                 return Ok(0);
             }
             let claims: Vec<&found::Claim> = keys.iter().filter_map(|k| w.claim(k)).collect();
-            let manifest = bundles::triage(root, &claims, &checked, &w.index, &w.store, &out)?;
+            let manifest =
+                bundles::triage(root, &claims, &checked, &cited, &w.index, &w.store, &out)?;
             o.say(&manifest.to_string_lossy());
             o.say(&format!("claims-triage KIND=process: {} claim(s); dispatch the `claims-triage` agent on the MANIFEST, save its reply, then `make claims-triaged KIND=process BUNDLE=<dir> REPLY=<file>`", keys.len()));
             Ok(0)

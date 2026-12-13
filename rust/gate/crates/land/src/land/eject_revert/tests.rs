@@ -678,6 +678,7 @@ mod carry_back;
 mod foreign;
 mod ledger_readers;
 mod moved;
+mod settled;
 mod task_branch;
 mod untick;
 mod untick_plan;

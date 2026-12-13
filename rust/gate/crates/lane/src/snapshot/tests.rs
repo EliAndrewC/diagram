@@ -825,6 +825,7 @@ mod promoted;
 mod reported;
 mod reverts;
 mod review;
+mod settled;
 mod stuck;
 mod taken;
 mod waits;

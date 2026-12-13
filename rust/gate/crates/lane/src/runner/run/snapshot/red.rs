@@ -50,6 +50,7 @@ use crate::tripwire;
 
 mod candidate;
 pub(crate) mod hunks;
+mod settled;
 
 use candidate::onto_candidate;
 #[cfg(test)]
@@ -253,6 +254,15 @@ fn eject_twice(
                 format!("no repair filed: the round arbiter is owed {trigger} - {asked}"),
                 with,
             )
+        }
+        // ALREADY REVERTED ON STAGING (477 T467, [`settled`]): settled, its repair the earlier ejection's - never the runner's stop
+        Ejected::Settled { revert } => {
+            let said = format!(
+                "lane: batch {} (develop's snapshot {}) {cause} on {whose}",
+                s.id,
+                short(s.d)
+            );
+            return settled::settled(l, s, h, revert.as_deref(), spent, &said);
         }
         // A REVERT THAT CANNOT BE MADE HOLDS ITS CHANGE OUT (468 T175, `out::hold_out`): the change and those built on it leave the
         // candidate, nothing reverted there, and the rest runs again in this batch

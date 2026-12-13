@@ -38,18 +38,21 @@ fn write(path: &Path, text: &str) -> Result<(), Fail> {
     std::fs::write(path, text).map_err(fail)
 }
 
-/// `data` (a `triage.json`) with `checked` written beside its units.
-fn checked_in(mut data: Value, checked: &[&str]) -> Value {
+/// `data` (a `triage.json`) with `checked` and `cited` written beside its units: the claims owed nothing, and every claim the
+/// triage read (485 T21: its never-judged ones too, owed process-drift and no triage, so `make procedure-close` finds an ident's
+/// citations there).
+fn checked_in(mut data: Value, checked: &[&str], cited: &[&str]) -> Value {
     data["checked"] = json!(checked);
+    data["cited"] = json!(cited);
     data
 }
 
-/// A triage owing nothing written into `out` (485 T20): its `triage.json` with no unit and the claims `checked`, and beside it the
-/// reply `NONE`, so `make procedure-close`'s TRIAGE= has a recorded reply to give. The reply's path.
-pub fn none(out: &Path, checked: &[&str]) -> Result<std::path::PathBuf, Fail> {
+/// A triage owing nothing written into `out` (485 T20): its `triage.json` with no unit, the claims `checked` and `cited`, and beside
+/// it the reply `NONE`, so `make procedure-close`'s TRIAGE= has a recorded reply to give. The reply's path.
+pub fn none(out: &Path, checked: &[&str], cited: &[&str]) -> Result<std::path::PathBuf, Fail> {
     write(
         &out.join("triage.json"),
-        &checked_in(json!({"units": {}}), checked).to_string(),
+        &checked_in(json!({"units": {}}), checked, cited).to_string(),
     )?;
     let reply = out.join("reply.md");
     write(&reply, "NONE\n")?;
@@ -65,11 +68,13 @@ fn last(index: &Index, key: &str) -> String {
 }
 
 /// The triage bundle of `claims` (each owed a triage) into `out`: its MANIFEST's path. Its `triage.json` names beside the claims shown
-/// those `checked`, owed nothing when it was written (485 T20): `make procedure-close` reads an ident's claims there as triaged.
+/// those `checked`, owed nothing when it was written (485 T20), and every claim it read `cited` (485 T21): `make procedure-close`
+/// reads an ident's claims there as triaged.
 pub fn triage(
     root: &Path,
     claims: &[&Claim],
     checked: &[&str],
+    cited: &[&str],
     index: &Index,
     store: &Map<String, Value>,
     out: &Path,
@@ -140,7 +145,7 @@ pub fn triage(
     write(&manifest, &m)?;
     write(
         &out.join("triage.json"),
-        &checked_in(fingerprints(root, claims), checked).to_string(),
+        &checked_in(fingerprints(root, claims), checked, cited).to_string(),
     )?;
     Ok(manifest)
 }

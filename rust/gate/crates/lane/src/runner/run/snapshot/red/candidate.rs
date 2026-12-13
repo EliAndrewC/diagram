@@ -112,7 +112,8 @@ fn copied(tree: &Path, c: &str) -> bool {
 fn take_out(s: &Snap, h: &HandIn, made: &[String], revert: &str) -> Result<bool, String> {
     let tree = s.tree;
     let at = head(tree);
-    if made.iter().all(|c| copied(tree, c)) {
+    // no commit made (477 T467: a settled change no message names) picks nothing: the change reverted alone
+    if !made.is_empty() && made.iter().all(|c| copied(tree, c)) {
         return Ok(true);
     }
     clean(tree);
