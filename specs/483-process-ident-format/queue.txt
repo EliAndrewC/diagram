@@ -13,3 +13,4 @@ T10 fix crates=- files=- waits=GM:483#2
 T53 fix crates=- files=- waits=session note=waits on 485 T01-T04 landing (the conversion procedure it trials); the session briefs it then
 T20 fix crates=- files=- waits=alone note=next free tree; T18's closing half took b3 first
 T59 fix crates=- files=docs/process/GATE_PREFLIGHT_FIRST,Makefile,rust/gate/crates/checks/src/checks/documents/derived_quick.rs,rust/gate/crates/measure/src/preflight.rs procedure=process-decision-conversion note=the GM's single-decision trial (483 T53 measures it)
+T59 fix crates=- files=- procedure=process-decision-conversion waits=session note=fix round 2 (the last): process-format run 2's 9 BROKEN + the quiz's Q2, Q8, Q11 (and Q10's reason); briefed by the session as memory frees
