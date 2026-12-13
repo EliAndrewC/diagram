@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T455 [kind: local/tooling] a task built inside another's hand-in (477 T437 in T424, T441 and T442 in T436; ALSO= on builder-done) keeps its unfilled make task-add plan stub, so its tick at promotion is refused ('section is the unfilled make task-add stub', check-2464, 2026-12-13) and is owed again on every promotion: builder-done ALSO= writes each also-task's section from the carrying task's (a pointer to it) so the tick goes, or the tick reads ALSO's carrier
       research: rendering
+- [ ] T457 [kind: local/tooling] make builder-done commits the tree whole, so a builder's own output redirected under the tree (483 T54, 2fd9ab81de: an empty scratchpad/483-t54-done.log) lands in the repository - refuse or leave out new files under scratchpad/ and other untracked scratch paths at the hand-in, naming them; and remove scratchpad/483-t54-done.log from the tree (2026-12-13)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
