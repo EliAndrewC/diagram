@@ -34,6 +34,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T59 [kind: docs/tooling] [procedure: process-decision-conversion] convert `GATE_PREFLIGHT_FIRST` (docs/process/GATE_PREFLIGHT_FIRST/, 3 citing files) to the new layout under the process-decision-conversion procedure - the GM's single-decision trial (2026-12-12; 483 T53 measures it against 483 T33's 50.5 min)
       research: rendering
+- [ ] T60 [kind: local/tooling] make preflight's help line (Makefile:1131) still says it runs 'the changed engine lines a quick test runs', a step the Rust preflight.rs no longer has (the Python --cover went with pytest in 449 phase 4), and make done still passes --no-coverage (Makefile:80), a flag preflight.rs's parse ignores - reword the help to the phase as GATE_PREFLIGHT_FIRST.cheap_first states it and drop the flag (found by 483 T59)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
