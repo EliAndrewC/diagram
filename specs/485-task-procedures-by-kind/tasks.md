@@ -35,5 +35,3 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T19 [kind: local/tooling] the hand-in's repair rule (rust/gate/crates/land/src/land/hand_in/review_again.rs, 461 T136 rule iv) refuses a procedure task's repair whose plan section is the ejected change's unchanged ('owes its review again'), though a procedure task's section is a stub and the procedure's close-out stands for its review (483 T59, r488, 2026-12-13) - a procedure task's repair owes the procedure's close-out again, not a plan-section rewrite and review
       research: rendering
-- [ ] T20 [kind: local/tooling] make procedure-close refuses a conversion whose process claims triage owed nothing ('claims-triage KIND=process: no process claim is owed a triage' writes no bundle or triage.json, so TRIAGE= has no recorded reply to give; 483 T59, 2026-12-13) - when the triage owes nothing for the ident, it writes a NONE reply and triage.json naming the ident's citations as checked, or procedure-close accepts TRIAGE=none after running the triage itself
-      research: rendering
