@@ -79,8 +79,10 @@ fixture hand-in carrying its own tick, and BEFORE T05: once a hand-in carries it
 would leave the box ticked over reverted work. T05 (D2) after T02, T04 and T08. From T05 until T06 and T07 land, the promotion's
 and the landing's ticks meet boxes already ticked: the tick drops a ticked box as "already ticked", as the landing dropped 485 T20
 (spec Input) - T05's tests pin that, and make it so if it is not. T15 (the feature report at the hand-in) after T05. T06 and T07
-after T05 and T03 (`make tick` files before the owed ticks go). T09 (D7's rows) after T02 and T05; T10 (D7's other records, flow
-cases 3 and 4) after T06, T07 and T09, waiting on nothing of the GM's (D7); T11 (D8's writers)
+after T05 and T03 (`make tick` files before the owed ticks go). T09 (D7's rows; it removes flow case 3's `#[ignore]`, the
+landing's ledger row being what case 3 is red on, and adds case 5's "its ledger rows stand", as T02's plan block
+sets them, 2026-12-13) after T02 and T05; T10 (D7's other
+records, adding their assertions - the make-targets page, `refs.json` - to case 3, and case 4) after T06, T07 and T09, waiting on nothing of the GM's (D7); T11 (D8's writers)
 after T05; T16 (D8's readers and SC-009) after T08 and T11; T13 (the owed ticks of earlier hand-ins) after T06 and T07; T14 (the
 decision) after T05, T06 and T07; T17 (the closing audit) last. Each task line carries this order as its `(waits: ...)` clause, so
 the run list dispatches in it (tasks.md, "The order").
@@ -92,6 +94,8 @@ outcome and test are in `plan/d12-writers.md`.
 retiring the `rust/*/guide/` file tables, and builders' plans naming their readers - each its own plan, after this one lands.
 
 ## Review history
+
+- 2026-12-13, round 1: FAITHFUL.
 
 ## Task sections
 
