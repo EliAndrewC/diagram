@@ -55,3 +55,43 @@ fn a_kept_reading_is_read_back_as_it_was_folded() {
     assert_eq!(asked(&bare), first);
     assert!(!bare.with_extension("").exists());
 }
+
+/// 477 T370: the stall reading asks the session's transcript through the kept fold - its reading kept beside it, never read whole
+/// at every call - as `running` does (red before T370: `stalled` read the 820 MB transcript whole, 5.9 s a call at load 35).
+#[test]
+fn the_stall_reading_keeps_the_session_s_reading() {
+    let (_dir, c, tr) = world("kept-stalls", "no");
+    std::fs::create_dir_all(tr.with_extension("")).unwrap();
+    append(&tr, r#"{"toolUseResult":{"agentId":"a1"}}"#);
+    let none = std::collections::HashSet::new();
+    let bound = std::time::Duration::from_secs(600);
+    let found = super::super::stalls::stalled(&tr, &c, &none, bound);
+    assert!(found.stalls.is_empty() && found.working.is_empty());
+    let kept = tr.with_extension("").join("l7r-kept-last-words");
+    assert!(std::fs::read_to_string(&kept)
+        .unwrap()
+        .contains("\na1 L -\n"));
+    forget();
+}
+
+/// 477 T370: the open-task test reads its logs and its number's features once a stall reading, however many builders it asks of,
+/// and no other number's features (red before T370: each builder read all 401 features' tasks and 477's 56 MB event log afresh).
+#[test]
+fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
+    use super::super::stalls::{in_progress, Reads};
+    let (_dir, c, _tr) = world("kept-progress", "no");
+    std::fs::create_dir_all(c.join("specs/999-y")).unwrap();
+    std::fs::write(c.join("specs/999-y/tasks.md"), "- [ ] T01 other\n").unwrap();
+    let ids = ["T02".to_owned()];
+    let mut reads = Reads::default();
+    assert!(in_progress(&c, "385", &ids, &mut reads));
+    let read: Vec<&String> = reads.features.keys().collect();
+    assert_eq!(read, ["385"]);
+    std::fs::remove_file(super::common(&c).join("task-starts.jsonl")).unwrap();
+    std::fs::remove_file(c.join("specs/385-x/tasks.md")).unwrap();
+    assert!(in_progress(&c, "385", &ids, &mut reads), "read once");
+    assert!(
+        !in_progress(&c, "385", &ids, &mut Reads::default()),
+        "a fresh call reads again"
+    );
+}

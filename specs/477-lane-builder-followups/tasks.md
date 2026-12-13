@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T433 [kind: mechanism/tooling] the correctness tier's runner stopped after check-2435 went red (2026-12-12 ~23:20, pid 3927906) and nothing restarted it: staging sat 19 commits ahead of develop for 30+ minutes, main unmoved 2 h, until the session ran make lane-start by hand - find why it exited (its log), and have the lane's runner or the watchdog restart a dead correctness-tier runner as it does its own
       research: rendering
+- [ ] T434 [kind: speed/tooling] make scratch-sweep with no build running walks the build cache up to three times - sweep.rs budgeted()'s targets() byte sum, cargo.rs plan()'s bytes() and evict::choose, then prune::plan - over 797,864 entries (697,618 under incremental/, 19 build directories, 2026-12-12): one DRY=1 run on that branch took 9.2 s at load 33 against 0.62-0.92 s with a build running after 477 T370's parallel prune; one walk serving all three
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -64,21 +64,31 @@ fn knob(c: &Config) -> Duration {
 }
 
 /// Every stale unit's and incremental directory's paths, in every profile no live process holds, each with why.
+///
+/// EACH PROFILE WALKED ON ITS OWN THREAD (477 T370), the plan the same and in the same order: the walk stats every file of the
+/// cache - 797,864 entries in 19 build directories, 697,618 of them under `incremental/` (2026-12-12) - and was `make scratch-sweep
+/// DRY=1`'s largest share, 3.2 to 6.4 s of a 5.2 to 11.6 s run at load 35 to 46, the kernel's stat time most of it.
 pub(super) fn plan(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
-    let mut out = Vec::new();
+    let mut profiles = Vec::new();
     for (target, _, meta) in children(&c.cargo) {
         if !meta.is_dir() || super::cargo::run_member_alive(&target, 3, &c.proc) {
             continue;
         }
-        let mut profiles = Vec::new();
         profiles_in(&target, DEPTH, &mut profiles);
-        for profile in profiles {
-            if !held.iter().any(|h| h.starts_with(&profile)) {
-                out.extend(stale(&profile, knob(c)).into_iter().map(|p| (p, WHY)));
-            }
-        }
     }
-    out
+    profiles.retain(|profile| !held.iter().any(|h| h.starts_with(profile)));
+    let knob = knob(c);
+    std::thread::scope(|s| {
+        let walks: Vec<_> = profiles
+            .iter()
+            .map(|profile| s.spawn(move || stale(profile, knob)))
+            .collect();
+        walks
+            .into_iter()
+            .flat_map(|w| w.join().unwrap_or_default())
+            .map(|p| (p, WHY))
+            .collect()
+    })
 }
 
 /// Every profile at most `depth` below `dir`: a directory holding `.fingerprint/`, never looked inside.

@@ -3382,6 +3382,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T370 (make builder-status and make scratch-sweep DRY=1 slow on their own work, measured 2026-12-10 (477 T361, 6 runs each, load 17-30): 4.4 to 11.3 s and 3.0 to 62.9 s)": {
+   "sha256": "a7dcd92be24d2e067311fc46cccd7fffba2f770a0cd92d596cdaef628779433d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T370 Approach (checklist part A)": {
+   "sha256": "9d2ccb0f09d272eff94a8a49dc44ce2cce95227607fda3718580d09af607f798",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10862,6 +10874,46 @@
      "summary": "Two guard defects seen in the measured cycles (a plan round misrouted to spec-fidelity-verify; the later-round preamble quoting STOPPED as the previous verdict) are not fixed in this measurement task but filed as T431 and T432, landing before T392.",
      "class": "within",
      "why": "Both are real defects, and neither is left unfixed: each is filed as its own task and ordered before the next step (T392). A measurement task not carrying a guard's routing fix is task scoping, not a narrowing of anything the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T370 (make builder-status and make scratch-sweep DRY=1 slow on their own work, measured 2026-12-10 (477 T361, 6 runs each, load 17-30): 4.4 to 11.3 s and 3.0 to 62.9 s)",
+    "### T370 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T370-method",
+     "summary": "Locate the cost by phase timers in a scratch build (removed before the fix), then fix where the time went with every answer unchanged",
+     "class": "within",
+     "why": "The task line asks to find where each command spends its time; measuring before fixing and keeping outputs unchanged is the task itself. The byte-for-byte cmp is the session's own check that nothing changed, not an exactness standard placed on anyone's work."
+    },
+    {
+     "id": "T370-builder-status",
+     "summary": "stalls.rs: the session transcript read through 477 T373's kept fold; a Reads held per call so logs, marks and features are read once and only the number's directories opened; the open-task test runs before a builder's own transcript is read",
+     "class": "within",
+     "why": "Each change removes measured recomputation and leaves the named builders the same. It matches the GM's 2026-12-10 words on a 'ridiculous amount of recomputation every time'. The pool-idle Stop getting faster is a side effect of the shared stalled() call, not new behavior."
+    },
+    {
+     "id": "T370-scratch-sweep",
+     "summary": "prune.rs: each profile walked on its own thread with std::thread::scope, results joined in profile order so the plan is the same list in the same order",
+     "class": "within",
+     "why": "A speed change to the measured dominant phase (3.2 to 6.4 s of the run) that leaves the planned entries unchanged."
+    },
+    {
+     "id": "T370-goal-and-exits",
+     "summary": "Done means builder-status under about a second and DRY=1 about one second, shown by paired old/new timings in one load band; a red exit is recorded and set down, and a cannot-be-done claim goes through make arbiter-ask",
+     "class": "within",
+     "why": "The done line is the speed the task exists for, measured before and after. It adds no scope."
+    },
+    {
+     "id": "T370-found-and-left",
+     "summary": "make scratch-sweep with NO build running still walks the cache up to three more times (9.2 s for one DRY=1 run after the fix); left to T434, a box of its own",
+     "class": "within",
+     "why": "Nothing the GM asked is dropped: the residual cost stays an open task (T434) in this same feature, which FR-010 keeps open until it is done. The GM's request and the accepted spec do not tie this cost to T370's box, and splitting work into another filed box narrows nothing the GM asked. The plan's case that it is not a defect also holds under constitution XIV, because the printed plan is right and only its time differs."
     }
    ]
   }
