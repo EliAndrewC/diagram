@@ -317,6 +317,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T09 (`a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already` failed once under 485 T02's builder-checks dependents run - `left: 1, right: 0`, the ref not read within the 1 s `L7R_WAIT_FOR_CEILING_S` - and passed alone 6 of 6, observed 2026-12-12)": {
+   "sha256": "8a5f9c2731820b461b1d890b69e6e6e510f9a05fcc195c96f4955450d3fe58b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "f884bc7249af5a70203b3a5c0198755352b0e96ab13b1b498c284b158857ce77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1843,6 +1855,46 @@
      "summary": "Green when every module has its row and every touched .md is under the bar (wc -c, grep); red sets the task down and routes a can't-do claim through make arbiter-ask; one landing.",
      "class": "within",
      "why": "The done test is the task's own goal; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T09 (`a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already` failed once under 485 T02's builder-checks dependents run - `left: 1, right: 0`, the ref not read within the 1 s `L7R_WAIT_FOR_CEILING_S` - and passed alone 6 of 6, observed 2026-12-12)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-ceiling",
+     "summary": "Raise the flaky test's own wait ceiling from world()'s 1 s to 60 s, thread-local via crate::shared::env::set, so no other test's ceiling moves; the wait still ends at the poll that reads the update.",
+     "class": "within",
+     "why": "One of the two remedies the task line itself names ('raise the test's ceiling'); fixes a check that refused correct code under load (a defect under XIV: a check refusing good work), the filed-fix run the GM ordered after 485's conversion kind ('the run list of filed fixes after'). Test-only; scope confined to one test."
+    },
+    {
+     "id": "T09-delay",
+     "summary": "The thread's git update-ref delay goes from 200 ms to 500 ms so the wait's first reading comes before the update and the test still proves the not-at-once HOLDS: wording.",
+     "class": "within",
+     "why": "A test knob serving the same flake fix; keeps what the test proves (constraint 2) rather than weakening it. No behavior and no requirement touched."
+    },
+    {
+     "id": "T09-no-clock-injection",
+     "summary": "Driving the condition without wall-clock sleep is not taken, because waited builds its clock and sleep internally and injecting them needs a production change for a test's sake; wait_for::wait is already tested with an injected clock.",
+     "class": "within",
+     "why": "The task line offers the two remedies as alternatives ('or'); choosing one is not a narrowing of anything the GM asked. The GM's request says nothing about this test's mechanism."
+    },
+    {
+     "id": "T09-no-production-change",
+     "summary": "Constraint: no production change; the production CEILING_S and owed.rs waited untouched.",
+     "class": "within",
+     "why": "The observed failure is a test timing flake on correct code; leaving correct production behavior unchanged takes nothing out of what was asked."
+    },
+    {
+     "id": "T09-exits",
+     "summary": "Done when the module is green with the update delayed past the old ceiling (1,500 ms probe) and make builder-checks CRATE=guard is clean; red-first shown by the same probe failing the old test.",
+     "class": "within",
+     "why": "Verification that the fix does what it says: the red reproduces the observed failure, the green shows it gone. Enforcement of the fix, not added scope."
     }
    ]
   }

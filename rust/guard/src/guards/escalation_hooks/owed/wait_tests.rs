@@ -80,10 +80,13 @@ fn a_wait_on_a_condition_that_holds_ends_at_once_and_one_that_does_not_at_its_ce
 fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already() {
     let (d, _, b) = world("later");
     let at = d.to_string_lossy().into_owned();
-    // develop reaches b during the wait's one-second sleep, before its next reading
+    // develop reaches b after the wait's first reading, by one of its one-second polls; the ceiling is a minute, not world()'s
+    // second, so an update or reading slowed by load is read at a later poll, not taken for the ceiling (485 T09: once red,
+    // `left: 1`, under 485 T02's builder-checks run). The wait ends at the poll that reads it, so the minute is never waited.
+    crate::shared::env::set("L7R_WAIT_FOR_CEILING_S", "60");
     let (repo, tip) = (PathBuf::from(&at), b.clone());
     let thread = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(200));
+        std::thread::sleep(std::time::Duration::from_millis(500));
         git(&repo, &["update-ref", "refs/heads/develop", &tip]);
     });
     let (out, _, code) = run(&["wait-for", &at, &format!("ref:develop {b}")]);
