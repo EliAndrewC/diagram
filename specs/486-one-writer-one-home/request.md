@@ -1,0 +1,36 @@
+# 486 - one writer, one home, one flow test
+
+<!-- SOURCE: GM NOTES -->
+
+Filed 2026-12-13 from the root-cause analysis of 477's follow-up defects (477#4, 477#5). **Not to be worked yet**: the GM wants to
+talk more before it starts.
+
+## The proposal the GM approved (477#5)
+
+1. All state - ticks, archive moves, ledger rows, gm-review rows - is a commit filed onto staging through the normal hand-in
+   route; a task's tick travels inside its own hand-in, so an eject reverts work and tick together; promotion and landing write
+   nothing of their own.
+2. The rules behind the fan-out (who dispatches, whether a task is done, which tree a builder owns) each get one code home every
+   caller uses, cited by its ident, so its refs.json lists its readers.
+3. A builder's plan names the components that read what it changes and adds one test through a real caller; a lane-simulation
+   fixture (a scratch repository with staging, develop and main) that any lane change extends.
+
+The measurements behind it (2026-12-13): 112 tooling tasks filed since 2026-12-12 - 34 missing test, 31 seam, 19 other, 10
+pre-existing, 8 shared state, 5 hand intervention, 5 duplicate; median 1 follow-up per parent, 477 T416 alone 10 direct and 25
+transitive; TASK_TICK_BRANCH cited by 6 code files while 216 non-test gate source files carry tick code.
+
+## The GM's words, 2026-12-13
+
+> I mean, wouldn't that kind of pause just leave a bunch of known bugs in place?
+>
+> The only reason to pause would be to do a RCA on why we're filing 3-6 defects after many of these tasks.  Which does seem good, so let's do that.  Stop assigning new tasks to builders and let's talk about why this is happening while the in-progress stuff promotes and validates its way to main.
+
+> Why is the same rule written in so many places?  I thought the whole point of our process decision system was to put that stuff in a single canoncal location with indexing to make this kind of problem no longer an issue.  Do we need to do the process decision writeup rollout prior to doing more work just to make this category of problem go away?
+>
+> And as for conflicts, it sounds like the act of ticking a box should go into the same landing queue onto the staging branch that everything else gets.  Not that it gets a builder, but that `make tick` puts something onto staging through the normal tooling that handles merges. Does that sound reasonable? And that seems like it should apply to **all** of the state.  This also seems like it would eliminate most of the hand surgery you're doing.  What other hand surgery are you doing aside from that?
+>
+> I understand that builders don't run all tests (they shouldn't!) but shouldn't their plan include some amount of "make sure this works with other pieces"?  Like, are the builders literally making changes and then saying "unit tests passed, so literally zero integration testing is **ever** required for me to call this done"?!?!
+
+> Oh that's a great point.  A builder's commit that lands its work should include landing the tick that indicates the work was done.
+>
+> Yes please file that feature but don't work it yet, since I want to talk more before we kick that off.
