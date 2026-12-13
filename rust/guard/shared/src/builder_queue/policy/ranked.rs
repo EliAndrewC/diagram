@@ -53,10 +53,19 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
     // GUARD_EDIT_OK: feature 464 T37 - the tasks whose hand-in is on origin/main, read once for the ground and the list
+    // GUARD_EDIT_OK: feature 477 T450 - an open box whose id tasks-done.md holds ticked is settled, owed no tick
     let open_of = |k: &str| -> Vec<String> {
         let dir = dir_of(clone, k);
         dir.as_deref()
-            .map(|d| boxes(d, &reads).0.into_iter().map(|(id, _)| id).collect())
+            .map(|d| {
+                let ticked = crate::speckit::tasks::ticked_ids(&reads.done(d));
+                boxes(d, &reads)
+                    .0
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .filter(|id| !ticked.contains(id))
+                    .collect()
+            })
             .unwrap_or_default()
     };
     // GUARD_EDIT_OK: feature 477 T261 - and the tasks a landed hand-in left open, their rest filed

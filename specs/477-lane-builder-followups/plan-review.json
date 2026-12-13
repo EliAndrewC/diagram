@@ -4023,7 +4023,7 @@
    "declared": "spec-fidelity"
   },
   "### T450 Approach (checklist part A)": {
-   "sha256": "5d8b31fdb692a4afd65ed531d519ba69b9cfd0a8b98e13042f6c680aee7ad237",
+   "sha256": "b071f1fa051adefc66f064087ea512afc8b86c5cfb2d4c184d459245001a9f23",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -15276,6 +15276,46 @@
      "summary": "The lane tick judging a box the land said lands unticked is not fixed here; filed as T497",
      "class": "within",
      "why": "A separate lane-tooling defect beside this task, not part of what T466 or its task line asked; it is filed, not dropped, so nothing this task owes is narrowed. (Its 'Found and left? none' line does not mention T497 - a bookkeeping note, not a fidelity finding.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T450 Approach (checklist part A)",
+    "### T487 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T450 r501-forward",
+     "summary": "Repair r501 is made forward: the 9 code files the eject reverted are put back on staging as develop holds them, and the section stands as reviewed.",
+     "class": "within",
+     "why": "Restores the already-approved T450 change (task line: a tick owed for an archived box is settled; make tick refuses a landed task) on staging so staging's next promotion does not carry a revert onto develop, where ae50376b78 still stands. Nothing of the task is narrowed or added; the equality to develop is a restore, not an exactness standard."
+    },
+    {
+     "id": "T450 r501-drop-eject-spec-edits",
+     "summary": "The eject's two spec edits (a T472 box and a T472 stub) are dropped.",
+     "class": "within",
+     "why": "The T472 box is already on staging, so the filing of the stale T402 box stays as the earlier CLEAR block recorded it ('Filed as T472'); the stub is on neither staging nor develop. Nothing found is dropped."
+    },
+    {
+     "id": "T450 r501-no-red-first",
+     "summary": "No new red-first is run for the repair, since no code changes; the original 3-of-3 red-first stands.",
+     "class": "within",
+     "why": "The repair re-applies code already shown red-then-green in item 4; it changes nothing the GM asked for."
+    },
+    {
+     "id": "T450 r501-main-stubs",
+     "summary": "The two unfilled T450 stubs on origin/main are left to go when this section reaches main by develop's promotion.",
+     "class": "within",
+     "why": "The stubs are already removed on staging and develop (the block's earlier, CLEAR 'fixed here' item); main gets the fix by the normal promotion. The lane's refusing a tick on main from main's stale tree is the promotion-tick clash, filed as 477 T480 and cited in the heading of the repair, so no known defect is left unfiled. This narrows nothing of the T450 task line."
+    },
+    {
+     "id": "T487 found-and-left-none",
+     "summary": "The 'Found and left?' entry recording the removal of plan/58-t479-to-t484.md's duplicate T479/T480/T484 stubs is replaced by 'none'.",
+     "class": "within",
+     "why": "That stub cleanup was incidental housekeeping and was never part of T487's task line (a held tree with no live builder past a ceiling wakes the session once) or of the GM's request; whether or not T487 carries it, nothing asked of T487 is narrowed. D1 to D4 and items 1 to 12 are unchanged from the CLEAR round."
     }
    ]
   }
