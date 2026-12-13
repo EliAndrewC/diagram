@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T477 [kind: mechanism/tooling] a run-list task refused and then left off the next list is never briefed again: 477 T450 (refused 2026-12-13T07:42:51Z for memory under the list of 04:52:52Z) was in none of the lists set at 09:02:53Z or 10:51:24Z, and nothing said so - make pool-run (or the runner's sweep, rust/gate/crates/lane/src/dispatch/run.rs) should carry a refused, unsettled task of the list it replaces into the new one, or name it once; 477 T468 keeps the replaced list's landing owed (its run-listed moves) but that landing waits on the dropped task (477 T459's record docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md)
       research: rendering
+- [ ] T479 [kind: local/tooling] 477's plan holds a second, unfilled copy of T462's section (plan/54-t460-to-t462.md lines 32-39, the make task-add stub) beside the landed one in plan/55-t462.md, and make arbiter-ruled recorded the stub's blocks CLEAR (2026-12-13) - remove the stub copy, and have the spec lint refuse a task with two ### T<n> sections across a plan's parts (the session's hand merges and re-files of 2026-12-12/13 left such copies)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
