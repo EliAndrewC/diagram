@@ -45,6 +45,7 @@ use super::process_coverage::ledger::ident_form;
 use super::process_idents::DIR;
 use super::Outcome;
 
+mod blind;
 pub(super) mod bundles;
 pub mod form;
 mod intake;
@@ -133,6 +134,8 @@ pub(super) struct Step<'a> {
     pub stamp: String,
     pub agents: Option<&'a str>,
     pub readers: Option<&'a str>,
+    /// The question-writer's agent (`WRITER=`), whose transcript `blind.rs` reads; none, the newest naming the writer's bundle.
+    pub writer: Option<&'a str>,
     pub transcripts: PathBuf,
 }
 
@@ -235,6 +238,7 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
                 dispatch("question-writer", WRITER, &bundle)
             ));
         };
+        blind::check(s)?;
         intake::check(&text, pilot, ident, &citing).map_err(|p| {
             problems(
                 &format!(
@@ -502,17 +506,19 @@ fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from(common).join("l7r-decision-quiz").join(ident))
 }
 
-const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--out <dir>] [--transcripts <dir>]\n";
+const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--writer <agent id>] [--out <dir>] [--transcripts <dir>]\n";
 
 /// `check decision-quiz <IDENT> <ROOT> ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let mut words: Vec<&str> = Vec::new();
-    let (mut agents, mut readers, mut out, mut transcripts) = (None, None, None, None);
+    let (mut agents, mut readers, mut writer, mut out, mut transcripts) =
+        (None, None, None, None, None);
     let mut rest = args.iter();
     while let Some(a) = rest.next() {
         match a.as_str() {
             "--agents" => agents = rest.next().map(String::as_str),
             "--readers" => readers = rest.next().map(String::as_str),
+            "--writer" => writer = rest.next().map(String::as_str),
             "--out" => out = rest.next().map(PathBuf::from),
             "--transcripts" => transcripts = rest.next().map(PathBuf::from),
             _ if a.starts_with("--") => return Outcome::usage(USAGE),
@@ -538,6 +544,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         stamp,
         agents: agents.filter(|a| !a.is_empty()),
         readers: readers.filter(|r| !r.is_empty()),
+        writer: writer.filter(|w| !w.is_empty()),
         transcripts,
     };
     match step(&s) {

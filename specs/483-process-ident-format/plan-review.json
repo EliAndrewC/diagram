@@ -5359,6 +5359,64 @@
      "why": "Ordinary closure of a tooling fix; no exception, carve-out or deferred defect (Found and left: none)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T58 (T57's finding: the writer's blindness was held by its instructions alone)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-placement",
+     "summary": "A new module decision_quiz/blind.rs, asked by make decision-quiz before any writer draft is taken in (the first set via decision_quiz.rs step, more scenarios via intake.rs more) and ahead of the form checks, refusing the draft with the fix (a fresh decision-quiz-writer).",
+     "class": "within",
+     "why": "The task line asks the intake to refuse a set whose writer read the decision; both intake paths take writer drafts in, and judging before mending keeps a non-blind draft from being repaired in place. Enforces FR-030 (keyed from outside the decision) and D15 (the writer given no file of the ident's directory but refs.json), which serve the GM's 2026-12-11/12 purpose: a quiz that finds whether the decision conveys enough not to be misunderstood."
+    },
+    {
+     "id": "T58-(a)",
+     "summary": "A tool input naming docs/process/<IDENT> counts with or without the trailing slash, the ident name kept whole (docs/process/<IDENT>_TWO/ does not count).",
+     "class": "within",
+     "why": "Reaches the history writer's observed form (ls -R docs/process/COORDINATOR_ONLY_ORCHESTRATES;) that the task line's literal trailing slash would miss; the whole-name rule only excludes paths that are not this ident's directory. Wider than the task line, toward the rule's purpose."
+    },
+    {
+     "id": "T58-(b)",
+     "summary": "A nested_memory attachment of any file under docs/process/<IDENT>/ counts, not only its CLAUDE.md.",
+     "class": "within",
+     "why": "D15 lists measurements/CLAUDE.md among the decision's files; the writer must see none of them. Wider than the task line, toward D15."
+    },
+    {
+     "id": "T58-refs-json",
+     "summary": "(unlabeled by the author) The check refuses any tool input naming docs/process/<IDENT>, an in-place read of that directory's refs.json included, though D15 gives the scenario writer refs.json.",
+     "class": "within",
+     "why": "D15 gives the writer refs.json's content, not leave to read inside the ident's directory; the task line records that a Bash read of refs.json in place is what attached the CLAUDE.md as nested_memory to a8ae85fac1fd40288, and the plan has the writer work on its bundle. Enforces D15 and T41 (no read inside docs/process/<IDENT>/)."
+    },
+    {
+     "id": "T58-(c)",
+     "summary": "Which transcript: WRITER=<agent id> (new on make decision-quiz, --writer on the gate command), found as make review-cost finds one; else the newest agent-*.jsonl whose .meta.json agentType is decision-quiz-writer and whose text names this ident's writer bundle directory.",
+     "class": "within",
+     "why": "The task line names both sources (a WRITER= agent id or the newest decision-quiz-writer transcript); requiring the bundle to be named only keeps another ident's writer from being judged for this one."
+    },
+    {
+     "id": "T58-(d)",
+     "summary": "No transcript found is a refusal with the WRITER= fix, not a pass.",
+     "class": "within",
+     "why": "Wider than the task line, which refuses a transcript showing a breach: this refuses also where no transcript is found (fail-closed). A widening toward the rule's purpose, not a narrowing - a set whose writer's reads cannot be seen is unchecked, and passing it would leave blindness held by instructions alone, the finding T58 answers."
+    },
+    {
+     "id": "T58-tests",
+     "summary": "tests/blind.rs pins the two observed breaches (red on the old code, recorded 2026-12-13); the tests' at() lays a blind writer transcript so earlier quiz cases run through the check.",
+     "class": "within",
+     "why": "Verification that the requested refusal happens and keeps happening."
+    },
+    {
+     "id": "T58-order-exits",
+     "summary": "After T41 and T57, before the pilot's next writer (T36's run) is taken in; done when make builder-checks on the checks crate is green with the blind cases; a claim of impossibility goes to make arbiter-ask; one landing; nothing found and left.",
+     "class": "within",
+     "why": "Sequencing and close-out inside the task line; the next quiz writer is taken in under the check, so the pilot's next key is a blind one."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5940,6 +5998,18 @@
   },
   "### T56 Approach (checklist part A)": {
    "sha256": "e7dab7146ad780491a6130c2fc07d3dbfec4bdf8ae4401fea286729305783767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T58 (T57's finding: the writer's blindness was held by its instructions alone)": {
+   "sha256": "c102f338a966deb8ef815b9c980fe9e0204b5e53c848873cfe8453670acd4a3d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "857780b4bf14f6f4e210b8b81c4b074f24482ba5a2ec801c9491e95a992e8070",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

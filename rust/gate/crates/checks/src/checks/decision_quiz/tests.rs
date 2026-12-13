@@ -8,6 +8,7 @@ use crate::checks::process_idents::DIR;
 use crate::checks::tests::{put, repo};
 
 mod agents;
+mod blind;
 mod form;
 mod parts;
 mod rerun;
@@ -75,6 +76,13 @@ fn at<'a>(
     stamp: &str,
     agents: Option<&'a str>,
 ) -> Step<'a> {
+    // a blind writer's transcript naming the bundle, laid once so a test's own later one is the newest (483 T58)
+    if !out
+        .join("transcripts/p/s/subagents/agent-blind.jsonl")
+        .exists()
+    {
+        blind::writer_transcript(out, "blind", super::WRITER, &[]);
+    }
     Step {
         root,
         ident,
@@ -82,6 +90,7 @@ fn at<'a>(
         stamp: stamp.to_owned(),
         agents,
         readers: None,
+        writer: None,
         transcripts: out.join("transcripts"),
     }
 }
@@ -512,6 +521,8 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
         "--out",
         &out,
         "--agents",
+        "",
+        "--writer",
         "",
         "--readers",
         "",
