@@ -22,8 +22,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/03-t370-to-t406.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T423 [kind: structural/tooling] a row-index CLAUDE.md is no rolling series (RN-190, T411's left half): rust/gate/crates/*/CLAUDE.md and their guide/ parts grow one row a task (lane-382: rust/gate/crates/lane/CLAUDE.md past the bar ejected 477 T151; land/CLAUDE.md 16,155 bytes on 2026-12-12) and are split by hand (468 T281); declare them a series in docs/settings/md-rolling.jsonl with a tool that moves a topic's rows into its guide/ part where the row is written, or the hand-in's md-size refusal (477 T411, hand_in/md_size.rs) stays their only guard
-      research: rendering
 - [ ] T421 [kind: local/tooling] measure 477 T416's run-list dispatch after its trial (make tiers SET=run-dispatch=runner): the coordinator's wakes per task ticked on origin/main (its transcript's user entries that are no tool result, by kind, against git log origin/main's ticked commits) beside 2026-12-12's baseline of 151 wakes, 40 builder-report wakes (6 nothing owed) and 34 tasks ticked on main, and the lane log's run-dispatch, run-ended (owes true/false), run-refused and run-landed moves
       research: rendering
 - [ ] T429 [kind: local/tooling] the archive index merge keeps a part's old name when the other side renamed it in an earlier merge (477 T383's finding, 2026-12-12: the root of T381's dangling 097-T343-T343) - T381's spec-lint check catches the result; fix the merge rule (rust/gate archive merge resolve) so the renamed part's old entry is dropped, red-first; withdraw if T381 (bd37fc6404) already changed the rule
