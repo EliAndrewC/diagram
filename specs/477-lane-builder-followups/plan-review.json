@@ -3562,6 +3562,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T431 (477 T391's record: 485's first plan, round 2, rewritten as round 1 of a new pass with the spec-cycle's own FAITHFUL as its previous verdict, returned unreviewed, about 3.5 min lost, observed 2026-12-12, method: 477 T391's transcript read)": {
+   "sha256": "11691ecb1536db71d4971d54be8c7a1af871909c03f1622cb3e16a622f378abe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T431 Approach (checklist part A)": {
+   "sha256": "7221cead94959a11fffec5b4bf12856f8cd4044f4f5849d458169243daa28b61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12282,6 +12294,40 @@
      "summary": "Runs after T416, T419 and T420, beside T446 (lane-wait quiet mode, which reads these figures) and before T459.",
      "class": "within",
      "why": "Sequencing only; it narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T431 (477 T391's record: 485's first plan, round 2, rewritten as round 1 of a new pass with the spec-cycle's own FAITHFUL as its previous verdict, returned unreviewed, about 3.5 min lost, observed 2026-12-12, method: 477 T391's transcript read)",
+    "### T431 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T431-D1 reviewer known by .meta.json agentType",
+     "summary": "previous_verdict passes over a subagent transcript whose .meta.json names an agentType other than spec-fidelity or spec-fidelity-verify (is_reviewer), rather than testing the prompt's shape",
+     "class": "within",
+     "why": "A mechanism choice for the filed defect (a check that refuses good work: a spec-cycle's later plan round handed the cycle's own FAITHFUL and returned unreviewed). It fixes the whole case the task line names and narrows nothing the GM asked; the GM's 2026-12-12 concern with spec-cycle time is served, not trimmed."
+    },
+    {
+     "id": "T431-D2 transcript with no meta still read",
+     "summary": "a transcript with no .meta.json is read as before, so fixtures without meta and a harness that stopped writing meta degrade to today's behavior",
+     "class": "within",
+     "why": "A fallback, not a carve-out from the fix: every nested agent's meta carries agentType (read 2026-12-13), so the misroute the task names is fixed in every observed case. It preserves no behavior the GM asked to change; it keeps a verdict where the alternative is none."
+    },
+    {
+     "id": "T431-D3 verify contract names spec-cycle plan rounds as its own",
+     "summary": "one sentence in spec-fidelity-verify.md: a spec-cycle's later round over plan.md, its parts or tasks.md is its own; MODE 4 plan review stays never its job",
+     "class": "within",
+     "why": "Part of fixing the same defect: the round-2 reply refused citing its own 'a plan review is never this agent's job'. Goal 1 (judged by the verify agent without a re-send) needs the contract not to refuse; it adds no new behavior beyond the round routing that already exists (features 249/251)."
+    },
+    {
+     "id": "T431-D4 T432 not taken",
+     "summary": "the preamble's wording (T432) is left to its own task, ordered beside it",
+     "class": "within",
+     "why": "Scheduling between two filed tasks; T431's task line does not include the preamble wording, so nothing of T431's ask is dropped."
     }
    ]
   }

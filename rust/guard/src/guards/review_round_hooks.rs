@@ -161,7 +161,19 @@ pub(crate) fn verdict_of(text: &str) -> String {
     best.0.to_owned()
 }
 
-/// A subagent transcript's lines, newest first in the caller's order; only what can be read.
+/// Whether a subagent transcript may hold a review's verdict: its `.meta.json` names `spec-fidelity` or its twin, or it has none to
+/// read. A spec-cycle's transcript names the feature and is the newest while it waits on a round, so its own reply ("FAITHFUL at round
+/// 3") was read as the previous verdict (477 T431: 485's plan round 2, 2026-12-12, returned unreviewed).
+fn is_reviewer(path: &Path) -> bool {
+    let meta: Value = std::fs::read(path.with_extension("meta.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or(Value::Null);
+    let kind = field(&meta, "agentType");
+    kind.is_empty() || [AGENT, TWIN].contains(&kind)
+}
+
+/// A subagent transcript's lines, newest first in the caller's order; only a reviewer's, and only what can be read.
 fn subagent_files(transcript: &str) -> Vec<PathBuf> {
     let Some(stem) = transcript.strip_suffix(".jsonl") else {
         return Vec::new();
@@ -176,6 +188,7 @@ fn subagent_files(transcript: &str) -> Vec<PathBuf> {
                 name.starts_with("agent-")
                     && Path::new(&name).extension().is_some_and(|e| e == "jsonl")
             })
+            .filter(|e| is_reviewer(&e.path()))
             .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
             .collect();
     files.sort_by(|a, b| b.0.cmp(&a.0));
@@ -904,6 +917,8 @@ use count::{block_reviews, rounds_in};
 #[cfg(test)]
 use count::{plan_rounds, READS};
 
+#[cfg(test)]
+mod cycle_tests;
 #[cfg(test)]
 mod frozen_tests;
 #[cfg(test)]

@@ -44,7 +44,9 @@ returned two findings it found the missing success criterion and MISSED the larg
 carrying scope the GM's cut did not. So the effort is `spec-fidelity`'s too, and what this agent saves
 is the narrower job and the shorter contract, not the thinking. Stay strictly on the previous verdict's
 items and the diff. If what you were handed is NOT a later round - no previous verdict, no diff, a plan
-to review, an exception to rule on - say so and stop; that work is `spec-fidelity`'s.
+to review, an exception to rule on - say so and stop; that work is `spec-fidelity`'s. A spec-cycle's later round over
+`plan.md`, its `plan/` parts or `tasks.md` (dispatched in its MODE 2 form, recorded in the Review history) IS a later round and
+yours; the plan review you never do is MODE 4's (`make decide`, `make plan-delta`, recorded `AS=spec-fidelity`), 477 T431.
 
 ## VERIFY (a round after the first)
 
