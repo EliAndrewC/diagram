@@ -863,44 +863,8 @@ fn a_bundle_s_builder_is_read_once_for_all_its_tasks() {
     assert_eq!(brief("b4"), None);
 }
 
-/// 449 T268 (the session's note, 2026-11-22): A TASK THE GM IS ASKED ABOUT WAITS. An open question of the GM-review queue naming the task
-/// in its text holds it from being named next, until his answer moves the row on; a cut question, or one whose source alone names a
-/// task, holds nothing.
-#[test]
-fn a_task_an_open_gm_question_names_is_never_the_next() {
-    let (_dir, c, tr) = world("gm-wait", "no");
-    std::fs::write(
-        c.join("specs/385-x/tasks.md"),
-        "- [ ] T04 on the GM's answer\n- [ ] T05 five\n- [ ] T06 six\n",
-    )
-    .unwrap();
-    let queue = |status: &str| {
-        [
-            json!({"kind": "question", "status": status, "question": "One command or two? A MINOR amendment either way (T04).", "source": "385 T05, escalation-check KEEP"}),
-            json!({"kind": "question", "status": "cut", "question": "Was T05 right?", "source": "x"}),
-            json!({"kind": "decision", "status": "kept", "question": "T05 again", "source": "x"}),
-        ]
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join("\n")
-    };
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("kept")).unwrap();
-    let text = said(&c, &tr).unwrap();
-    let fifth = text.contains("start the next (T05 five: make task-start F=385 T=T05)");
-    assert!(fifth, "{text}");
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("owed")).unwrap();
-    let still = said(&c, &tr)
-        .unwrap()
-        .contains("(T05 five: make task-start F=385 T=T05)");
-    assert!(still);
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("answered")).unwrap();
-    let text = said(&c, &tr).unwrap();
-    let fourth = text.contains("(T04 on the GM's answer: make task-start F=385 T=T04)");
-    assert!(fourth, "{text}");
-}
-
 mod briefs;
+mod gm_wait;
 mod idle;
 mod kept;
 mod late_notice;

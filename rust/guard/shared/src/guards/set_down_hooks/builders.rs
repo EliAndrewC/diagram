@@ -15,17 +15,18 @@ use crate::state::field;
 
 /// Does a task wait on the GM's answer (449 T268, the session's note 2026-11-22: "a task whose line waits on the GM (T252, filed for his
 /// answer) shouldn't be named as the next to start")? An open question of the feature's GM-review queue (`gm-review.jsonl`, a
-/// `question` row `owed` or `kept`, `make gm-review`'s two open states) names it in its text - T252's kept question ends "(T252)".
-/// Its end is recorded: the GM's answer moves the row out of those states, and the task can start. The question's text alone is read,
-/// not its `source`, which names the task that asked it (T252's names T228).
+/// `question` row `owed` or `kept`, `make gm-review`'s two open states, the GM not yet reviewing it: [`crate::builder_queue::gm::open`],
+/// the one reading) names it in its text - T252's kept question ends "(T252)". Its end is recorded: the GM's answer moves the row out
+/// of those states or gives it a `reviewed` date (477 T507: `make gm-reviewed` leaves it `kept`), and the task can start. The
+/// question's text alone is read, not its `source`, which names the task that asked it (T252's names T228).
+// GUARD_EDIT_OK: feature 477 T507 - one open-question reading, a reviewed one holding nothing
 pub(super) fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, String> {
     let named = re(&format!(r"\b{}\b", fancy_regex::escape(id)));
     Ok(
         rows(&root.join("specs").join(feature).join("gm-review.jsonl"))?
             .iter()
             .any(|r| {
-                field(r, "kind") == "question"
-                    && matches!(field(r, "status"), "owed" | "kept")
+                crate::builder_queue::gm::open(r)
                     && named.is_match(field(r, "question")).unwrap_or(false)
             }),
     )

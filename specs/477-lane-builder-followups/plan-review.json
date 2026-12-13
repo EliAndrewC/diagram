@@ -3733,6 +3733,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T507 (an answered GM question still held the tasks it names: 477's rows 5-6, reviewed 2026-12-13, held T500, T456, T458, T470, T490, T492 and T498 from `make builder-next`)": {
+   "sha256": "9a49f9994baa83d5479a95689222989567eb9b9fc415697599b5903b55c10601",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T507 Approach (checklist part A)": {
+   "sha256": "632b4fe73fa283d223045b3327a35dfe2b137c1049de3506edbeba33df0ba459",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13035,6 +13047,46 @@
      "summary": "Done when grep -c '^- \\[ \\] T402 ' over the feature's task files returns 0 in every file, with the archived tick unchanged. Red exit goes through make arbiter-ask.",
      "class": "within",
      "why": "This measures the outcome the task asks for and adds no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T507 (an answered GM question still held the tasks it names: 477's rows 5-6, reviewed 2026-12-13, held T500, T456, T458, T470, T490, T492 and T498 from `make builder-next`)",
+    "### T507 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T507-D1",
+     "summary": "A gm-review question row is open (holds a task) only while its status is owed or kept AND its `reviewed` field is empty; a row make gm-reviewed has answered holds nothing.",
+     "class": "within",
+     "why": "This is the task line's own rule ('a question row the GM has reviewed (its reviewed field) holds nothing') and carries the GM's 2026-12-13 answers: a question he has answered can no longer be waiting on him. Choosing to read `reviewed` instead of changing the status gm-reviewed writes is a mechanism choice the task line itself names, and it matches gm_review.rs's own test of a row still waiting on the GM."
+    },
+    {
+     "id": "T507-D2",
+     "summary": "One reading: builder_queue::gm::open is made pub and set_down_hooks asks_the_gm calls it in place of its own copy, so the Stop's next pick, make builder-next (through waits_on) and a waits=GM entry's hold all read open the same way.",
+     "class": "within",
+     "why": "Both holds carried the bug. Fixing the waits=GM hold as well as asks_the_gm serves the task line's 'holds nothing' with no exception, and is not added scope. Sharing one function is how the fix is done and narrows nothing."
+    },
+    {
+     "id": "T507-D3",
+     "summary": "Scope: the two holds found by grep '\"kept\"' over rust/ are fixed; gm_review.rs, listing.rs and escalation_hooks.rs are left because they list or write the GM's queue and hold no task.",
+     "class": "within",
+     "why": "The task is about holds. Readers that hold no task are outside it, so leaving them unchanged leaves no defect behind and is not a narrowing. The search space is stated and starts from the two waists the task line names (asks_the_gm, and builder-next through waits_on)."
+    },
+    {
+     "id": "T507-D4",
+     "summary": "Order: before the tasks rows 5-6 name (T500 first), after nothing.",
+     "class": "within",
+     "why": "The tasks those rows name are held until this lands, so it must come first. This is ordering only and changes nothing the GM asked for."
+    },
+    {
+     "id": "T507-D5",
+     "summary": "Exits and done: the reviewed-row case is added to a_task_an_open_gm_question_names_is_never_the_next and a_gm_wait_by_id_holds_while_that_row_is_an_open_question, red on the old code (2 of 2, measured 2026-12-13) and green after, plus builder-checks.",
+     "class": "within",
+     "why": "These tests only enforce the requested rule: they fail only when a reviewed row still holds a task. That makes them enforcement of the request, not added scope."
     }
    ]
   }
