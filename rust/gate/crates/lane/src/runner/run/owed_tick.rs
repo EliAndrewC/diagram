@@ -36,16 +36,11 @@ use crate::snapshot::direct;
 /// The `why` of the `owed` line a tick not made writes.
 pub const OWED: &str = "owed-tick";
 
-/// The open task ids of `text`, a feature's tasks as [`tasks::all_text_at`] reads them (its archive too), less each id the text also
-/// holds ticked (477 T450): an open box beside its archived tick is settled, owed no tick. WHY: on 2026-12-12 a merge (e95bfb4d15)
-/// put 477 T402's open box back beside its archived tick, already ticked twice, and every step asked a third tick the tick refused
-/// ("no `### T402 Approach` block in plan.md"; its section in the archive).
-pub(super) fn open_ids(text: &str) -> Vec<String> {
-    let ticked = tasks::ticked_ids(text);
+/// The open task ids of `text`, a feature's tasks as [`tasks::all_text_at`] reads them.
+fn open_ids(text: &str) -> Vec<String> {
     text.lines()
         .filter(|l| l.starts_with("- [ ] "))
         .filter_map(tasks::line_id)
-        .filter(|id| !ticked.contains(*id))
         .map(str::to_owned)
         .collect()
 }

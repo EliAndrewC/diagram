@@ -234,12 +234,3 @@ fn a_left_open_task_main_holds_is_ticked_once_its_rest_is_withdrawn() {
     );
     assert!(owed_ticks(&w).is_empty(), "{:?}", owed_ticks(&w));
 }
-
-/// RED FIRST (477 T450): the open ids of a feature's text as `origin/main` holds it leave out an id its archive holds ticked -
-/// 477 T402's box, put back open by a merge beside its tick, was owed a third tick the lane could not make on every step.
-#[test]
-fn an_open_box_beside_its_archived_tick_is_no_open_id() {
-    let text =
-        "- [ ] T401 open\n- [ ] T402 put back open\n- [x] T402 archived\n      verify: DONE. x\n";
-    assert_eq!(super::super::owed_tick::open_ids(text), ["T401"]);
-}
