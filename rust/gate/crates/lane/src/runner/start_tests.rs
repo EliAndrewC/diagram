@@ -673,6 +673,8 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
             "runner::start_tests::the_runner_of_the_test_below",
         ])
         .env("T153_RUNNER_COMMON", &w.common)
+        // its exec is a child's (486 T18)
+        .env(crate::runner::EXEC_CHILD, "1")
         .env("L7R_GATE_BUILD", OWN)
         .env_remove("L7R_LANE_LOCK_FD")
         .stdout(std::process::Stdio::null())
@@ -730,9 +732,7 @@ fn an_exec_that_fails_ends_the_runner_with_a_second_stop_line_saying_so_its_lock
     assert_eq!(lines[5]["event"], "stop");
     assert_eq!(lines[5]["why"], json!(format!("error: {said}")));
     assert!(!super::held(&w.common));
-    // the real exec of a launcher that is gone returns its error
-    let gone = super::exec_live(Path::new("/nowhere/l7r-gate.sh"), &w.common, 9);
-    assert_eq!(gone.kind(), std::io::ErrorKind::NotFound);
+    // the real exec of a launcher that is gone: `exec_tests`'s, run in a child (486 T18)
 }
 
 /// A stop asked while the runner built its tree's tool ends it there: the tree's build is not started for nothing.

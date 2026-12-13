@@ -120,6 +120,8 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
             "runner::check::moved::tests::the_tier_s_runner_of_the_test_below",
         ])
         .env("T184_RUNNER_COMMON", &w.common)
+        // its exec is a child's (486 T18)
+        .env(crate::runner::EXEC_CHILD, "1")
         .env("L7R_GATE_BUILD", OWN)
         .env("LANE_IDLE_S", "0")
         .env_remove("L7R_LANE_LOCK_FD")
@@ -291,9 +293,21 @@ fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_le
     assert_eq!(own.len(), 5);
     assert_eq!(own[4]["why"], json!(format!("error: {said}")));
     assert!(!crate::runner::held_at(&lock_path(&w.common)));
-    // the real exec of a launcher that is gone returns its error
-    let gone = super::exec_live(Path::new("/nowhere/l7r-gate.sh"), &w.common, 9);
-    assert_eq!(gone.kind(), std::io::ErrorKind::NotFound);
+}
+
+/// The tier's real exec of a launcher that is gone returns its error, run in a child of the test binary (486 T18,
+/// `runner::exec_tests`).
+#[test]
+fn the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
+    let test = "runner::check::moved::tests::the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error";
+    let kind = crate::runner::exec_tests::in_a_child(test, || {
+        super::exec_live(
+            Path::new("/nowhere/l7r-gate.sh"),
+            Path::new("/nowhere/.git"),
+            9,
+        )
+    });
+    assert!(kind.as_deref().is_none_or(|k| k == "NotFound"), "{kind:?}");
 }
 
 /// 470 T134: the ask that builds says so on the lane's log - a `rebuild` line of the tier's as the build starts and a `rebuilt` line

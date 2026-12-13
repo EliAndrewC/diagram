@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T18 (a flaky lane test: `review::own::tests::what_the_filing_s_archive_step_moved_is_committed_with_it`'s git refused \"nul byte found in provided data\", 1 of 3 whole-crate lane runs, 2026-12-13)": {
+   "sha256": "249cd90d4afe7d482a32dd127f630d49af309ecc2c83dba071b4c9bce8f7694c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "59e1630237fcf99280d879f256fe9eea319d8121572618da9157b26b65847b47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -309,6 +321,46 @@
      "summary": "Checklist part A: exits (green: world test green, both cases red when run, builder-checks clean; red: recorded and set down, a cannot-be-done claim through make arbiter-ask), order first per D11, one landing, no fix in this task.",
      "class": "within",
      "why": "Follows D11 (T01 first) and D1; leaving the shown defects to T05 and T06 is the plan's existing order, not a defect left unowned."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T18 (a flaky lane test: `review::own::tests::what_the_filing_s_archive_step_moved_is_committed_with_it`'s git refused \"nul byte found in provided data\", 1 of 3 whole-crate lane runs, 2026-12-13)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-cause",
+     "summary": "The cause is located not in a blob sha (the task line's guess) but in std's Command::exec freeing a swapped environ under the read lock while other test threads spawn with .env(); two tests ran a real failing exec_live in-process.",
+     "class": "within",
+     "why": "The task line asks to find why and pin it; replacing the line's guessed mechanism with the measured one (argv holds no nul; scratch race reproduction 701 nul refusals, 0 of 12,000 without execs) is doing exactly that, not narrowing it."
+    },
+    {
+     "id": "T18-fix",
+     "summary": "A real exec in a test runs only in a child run of the test binary (exec_tests.rs in_a_child, --exact --test-threads=1, EXEC_CHILD); the two old in-process exec tests are moved/trimmed accordingly.",
+     "class": "within",
+     "why": "Removes the race at its source for the whole crate; the exec behavior stays tested, in a child process. Fixes a wrong outcome (a gate red on green code), which constitution XIV and the GM's fix-known-bugs direction ask for."
+    },
+    {
+     "id": "T18-pin",
+     "summary": "exec_words under cfg(test) panics without EXEC_CHILD, with a refusal test red on the old code and green after.",
+     "class": "within",
+     "why": "Enforcement of the task's 'pin it': it only makes a return of the in-process exec fail deterministically instead of as a rare flake; test-only, no production behavior changes."
+    },
+    {
+     "id": "T18-left-T638-retry",
+     "summary": "462 T638's EFAULT-retry in l7r_shared::spawn is left in place, noted as likely the same race in exec_tests.rs's header.",
+     "class": "within",
+     "why": "Leaving a working, harmless retry is not leaving a defect (no wrong outcome remains); the race it likely papered over is the one this fix removes. Removing it was not asked."
+    },
+    {
+     "id": "T18-scope-search",
+     "summary": "Every .exec() under rust/ searched; measure's sampler changes no environment and no test calls it, so it is left as is.",
+     "class": "within",
+     "why": "The enumeration states its search space (every .exec() under rust/, each exec_live call); the excluded site is excluded for a stated factual reason (std swaps environ only for a changed env), not carved out."
     }
    ]
   }

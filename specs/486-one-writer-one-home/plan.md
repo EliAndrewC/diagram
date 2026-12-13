@@ -139,31 +139,32 @@ retiring the `rust/*/guide/` file tables, and builders' plans naming their reade
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T18 (<why: the finding or measurement that files it>)
+### T18 (a flaky lane test: `review::own::tests::what_the_filing_s_archive_step_moved_is_committed_with_it`'s git refused "nul byte found in provided data", 1 of 3 whole-crate lane runs, 2026-12-13)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the nul was never in the refused `git`'s own words (its argv, printed whole, holds none): std's spawn says "nul byte found in provided data" where the environment it copies for a `Command` with `.env()` holds one. Two tests (`runner::start_tests::an_exec_that_fails_ends_the_runner_...` and `runner::check::moved::tests::an_exec_that_fails_ends_the_tier_s_runner_...`) ran a REAL failing `exec_live` in the many-threaded test process (observed 2026-12-13, method: every `.exec()` under `rust/` searched, and each `exec_live` call); std's `Command::exec` with a changed environment points the process's `environ` at the command's own copy for the `execvp(3)` and, on failure, points it back and frees the copy - under the environment's READ lock, which every other thread's spawn shares, so a spawn beside it copied a freed environment. Measured 2026-12-13 (a 40-line program in the scratchpad, `486-t18-race.rs`, rustc 1.87.0 -O): 8 threads of 1,500 spawns with `.env()` beside one thread of failing execs - 701 refused "nul byte", 716 failed otherwise (ENOENT: PATH lost), one run of three a segfault; with no execs 12,000 of 12,000 clean. The fix: a real exec in a test runs only in a child run of the test binary (`runner/exec_tests.rs`'s `in_a_child`, `--exact <test> --test-threads=1`, `EXEC_CHILD` naming its note); `exec_words` under `cfg(test)` panics without `EXEC_CHILD`, so a later test's in-process exec fails at once rather than as a rare flake; the two child runs that exec already (the tool-moved runners) set it. Red first: `an_exec_in_the_test_process_itself_is_refused` on the old code, 1 failed of 2 (`Ok("No such file or directory")`, no panic); green after, and the whole lane crate 1130 passed.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the exec moved to a child, in-process exec refused under test | the refusal test pins it | runner.rs, runner/exec_tests.rs, the old exec tests trimmed | none (test tooling) | none |
 
 ### T18 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The lane crate's whole-crate runs are not red for a race the tests themselves make: no test exec frees the environment another thread's spawn reads.
+2. **The constraints.** The task line (find why and pin it); constitution XIII (no known regressions) and XIV (a wrong outcome: a red gate on green code); 100% line coverage of the new lines.
+3. **Where each comes from.** O: the red's own output (`/diagram/.git/l7r-events/rust-failed/1797200298-rust-gate-crates-lane-1701903.txt`: argv printed whole, no nul byte in the file), lane-115's attempt log (the same message on a build spawn with `.env()`), std 1.87's `sys/process/unix/unix.rs` (`exec`: the read lock, the `environ` swap and its `Reset`), and the scratch measurement above.
+4. **Do they describe the world here?** Yes: both reds were spawns with a changed environment (the private-index `git update-index`, `GIT_INDEX_FILE`; the launcher's build, `L7R_GATE_PRINT_FRESH`), the only place std can find a nul that argv does not show; the crate's only in-process `.exec()` with `.env()` were the two tests named (observed 2026-12-13, method: a search of every `.exec()` under `rust/`).
+5. **The order.** Standalone; lands before nothing.
+6. **The exits.** Green: the refusal test red on the old code and green after, `make builder-checks CRATE=rust/gate/crates/lane` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none: every `.exec()` under `rust/` searched - the other, `measure`'s sampler, changes no environment (std swaps `environ` only for a changed one) and no test calls it.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The refusal test green and the crate's 1130 tests green (measured 2026-12-13 (make builder-checks CRATE=rust/gate/crates/lane)); a whole-crate flake rate cannot be shown in one run, so the pin is the refusal, which makes any return of the in-process exec deterministic.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A gate red on green code (a batch ejected or halved for nothing) is gone; no map moves.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none - 462 T638's EFAULT starts (`l7r_shared::spawn`'s retry) are likely the same race (a spawn handed a freed `environ`), recorded in `exec_tests.rs`'s header; the retry stays, harmless.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 

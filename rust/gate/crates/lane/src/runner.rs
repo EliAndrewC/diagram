@@ -114,6 +114,11 @@ pub const TOOLS: &str = "L7R_GATE_TOOLS";
 /// [`run::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
 pub const LOCK_FD: &str = "L7R_LANE_LOCK_FD";
 
+/// A test's child run that may exec (486 T18, `exec_tests`): an exec in the many-threaded test process frees the environment under
+/// another thread's spawn.
+#[cfg(test)]
+pub(crate) const EXEC_CHILD: &str = "L7R_LANE_EXEC_CHILD";
+
 /// The lock's path under the git common directory `common`.
 #[must_use]
 pub fn lock_path(common: &Path) -> PathBuf {
@@ -279,6 +284,10 @@ fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
 /// the correctness tier's runner's words too, 461 T184): it returns only where that failed.
 fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     use std::os::unix::process::CommandExt as _;
+    #[cfg(test)]
+    let child = std::env::var_os(EXEC_CHILD).is_some();
+    #[cfg(test)]
+    assert!(child, "486 T18: a test's exec runs in a child (exec_tests)");
     std::process::Command::new(&words[0])
         .args(&words[1..])
         .env(LOCK_FD, fd.to_string())
@@ -979,3 +988,6 @@ mod on_lane_tests;
 
 #[cfg(test)]
 mod held_tests;
+
+#[cfg(test)]
+pub(crate) mod exec_tests;
