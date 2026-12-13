@@ -58,6 +58,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T447 [kind: local/tooling] specs/477-lane-builder-followups/archive holds 2 parts its index.json lists nowhere, plan-done/142-T397-T402.md and tasks-done/187-T402-T402.md, on staging 4b99c9c07e and main a7104f6867 alike (found by repair r481)
       research: rendering
+- [ ] T450 [kind: local/tooling] 477 T402 ticked twice - by the lane on main (2c16efbc98) and by the session's make tick on staging (38589fb764, archive plan-done/142-T397-T402.md) - and the lane now owes it a third tick it cannot make ('no ### T402 Approach block in plan.md'; the section is in archive plan-done on develop) and says so on every lane-wait wake (2026-12-13): a tick owed for a task whose box is already archived is settled, not owed; and make tick refuses a task the lane owes its tick (the session should not tick a landed task by hand)
+      research: rendering
+- [ ] T451 [kind: local/tooling] the coordinator guard (rust/guard/src/guards/coordinator_hooks.rs, COORDINATOR_ONLY_ORCHESTRATES) refuses a write under specs/*/archive/** while a merge is in progress in the coordinator's tree (MERGE_HEAD set), even with COORDINATOR_EDIT_OK, naming git merge --abort then make archive-split F=<feature>; and make file-staged's stop message (rust/gate/crates/land/src/land/file_staged.rs ~920) names that route, not 'merge it by hand', when an archive path conflicts (escalation-check EXTEND, 2026-12-13: the session's hand merges of 477's archive on 2026-12-12 renumbered parts, left a broken index.json in a merge base, and with a fast-forward filing stopped the correctness runner twice)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
