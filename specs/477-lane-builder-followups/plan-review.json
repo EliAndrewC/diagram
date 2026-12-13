@@ -4169,6 +4169,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T493 (the lane's fix-up r499 waited 4 h with no tree while run-list picks took every one, observed 2026-12-13, method: the lane's heartbeat line)": {
+   "sha256": "8deced474fb957cbc83394d9448e3b3b8983e9380eb55c414ba10966cc6bb1f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T493 Approach (checklist part A)": {
+   "sha256": "cb08a9a9206c9dcad9fdca582af6c06b63471d36f905a0ac8c133f319d2481ca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -15115,6 +15127,41 @@
      "summary": "Independent of T482; after 468 T201's grow; one landing; red-first tests rehand.rs and at_base.rs; done measured live by the next repair briefed onto a plain hold logging release and take with builds-on.",
      "class": "within",
      "why": "Sequencing and verification of the requested behavior only; the tests fail only when the requested behavior is absent."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T493 (the lane's fix-up r499 waited 4 h with no tree while run-list picks took every one, observed 2026-12-13, method: the lane's heartbeat line)",
+    "### T493 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T493-D1",
+     "summary": "A run list confines tasks, never a lane repair: set_aside's run-list rule removed and policy::run::ours true for every Source::Repair, so an owed lane repair or fix-up off the list is offered (ranked first by 461 T234) under a standing run.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the reach of 477 T344's confinement, so it is ruled. The GM's own words for the run list (2026-12-10) ask for the scheduler to be 'handed a set of tasks to schedule without just turning back on and scheduling every open task', and that what he asked for be 'actually done instead of only partially done'; no GM word confines lane repairs (grep of request.md for repair/fix-up/run list finds only session notes). A lane repair or fix-up is not an open task being scheduled but the thing that lets origin/main move; confining it held main 4 h (observed 2026-12-13) so no listed task could land - applying the confinement literally defeats the run list's own stated purpose, concretely. The task line asks for exactly this ('dispatched before any run-list pick'). Class seam: the block's mechanism reaches every Source::Repair, owed or not; the bundle shows only lane repairs (main repairs such as r430, batch fix-ups such as r499), all of which gate landing, and a not-yet-owed one is still ranked by the rules that already stood, so the wider mechanism does not reach a kind outside the purpose on what the bundle shows."
+    },
+    {
+     "id": "T493-D2",
+     "summary": "No second mechanism: no tree reserved by the run-list sweep; the owed repair gets its tree by ranking first (461 T234), the count's owed pass (470 T66, handout::owed) and the memory line's yield (470 T28).",
+     "class": "within",
+     "why": "The task line offers this branch itself: 'the run-list sweep leaves a tree for it (or the count lets it past, as 470 T66 says)'; rank-first meets 'dispatched before any run-list pick'. Choosing one of the offered alternatives narrows nothing."
+    },
+    {
+     "id": "T493-D3",
+     "summary": "set_aside's now-unread run field removed with its rule.",
+     "class": "within",
+     "why": "Dead code consequent to D1; no behavior beyond D1."
+    },
+    {
+     "id": "T493-D4",
+     "summary": "The four T344/T419 tests that used the world's r1 as a bystander mark it answered (settled); new test an_owed_lane_repair_off_the_list_is_offered_first pins the rule; exits and done-measure as in the checklist.",
+     "class": "within",
+     "why": "Keeps the existing tests testing what they tested now that an owed r1 would be offered first, and the new test enforces the requested behavior - enforcement of the request, not scope."
     }
    ]
   }

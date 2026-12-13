@@ -1,6 +1,7 @@
 //! THE RUN LIST IN THE RANKING (477 T344, [`crate::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only
-//! the tasks it lists, in the GM's order, and the lane repairs of a listed task (or a repair listed by its id); every other piece of
-//! work is passed over, said as off the list ([`confine`]). A listed task is put forward whatever its feature's form or class
+//! the tasks it lists, in the GM's order, and every lane repair owed (477 T493: once only a listed task's, or one listed by its id);
+//! every other piece of work is passed over, said as off the list ([`confine`]).
+// GUARD_EDIT_OK: feature 477 T493 - the module's account of the lane repairs a run list keeps A listed task is put forward whatever its feature's form or class
 //! ([`listed`], read by `unlisted_of`), every other check standing as before - a ruling, a parked stage, a wait, a held tree's
 //! paths, a hand-in already made. Its rank is its place in the list, an owed repair first as ever ([`order`]), so the brief's
 //! departure test ranks a task off the list, or later in it, below the pick. A listed task ticked or handed in is skipped; when every
@@ -73,13 +74,12 @@ pub(super) fn listed(g: &Ground) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Is the work `w` the run's: a listed task, or a repair listed by its id or of a listed task?
+// GUARD_EDIT_OK: feature 477 T493 - every lane repair is the run's: the lane's own work, never confined by the list
+/// Is the work `w` the run's: a listed task, or any lane repair (477 T493: 477 T344 kept only a repair listed by its id or of a
+/// listed task, and on 2026-12-13 the lane's fix-up r499, its tasks unlisted, waited 4 h with `origin/main` still - passed over
+/// here, no run-list pick of the runner's, and no owed repair to the count's pass, 470 T66).
 fn ours(run: &Run, w: &Work) -> bool {
-    let id = match &w.source {
-        Source::Repair(id) => Some(id.as_str()),
-        _ => None,
-    };
-    id.is_some_and(|id| run.place(id).is_some())
+    matches!(w.source, Source::Repair(_))
         || w.tasks
             .iter()
             .any(|t| run.place(&format!("{} {t}", w.key)).is_some())

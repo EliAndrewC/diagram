@@ -33,18 +33,14 @@ fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
     let r = ranked(&clone, "");
     assert!(r.run.is_none());
     assert!(names(&r.work).iter().all(|n| n != "461 T81"));
-    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533
+    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533 (the owed repair r1 answered: a lane
+    // repair is never off the list, 477 T493's test below)
+    answered(&clone);
     run(&clone, "461 T81 462 T533");
     let r = ranked(&clone, "");
     assert_eq!(names(&r.work), ["461 T81", "462 T533"]);
     assert_eq!(r.work[0].why, "place 1 of the run list, make pool-run");
     assert_eq!(why_of(&r, "461 T82").as_deref(), Some(run_mod::OFF));
-    // the owed repair r1 (of 462 T301, not listed) is passed over in the offer, so no handout yields to it
-    assert!(r
-        .offered
-        .passed
-        .iter()
-        .any(|(o, why)| o.id == "r1" && why == run_mod::OFF));
     // the GM's order, not the policy's: reversed, 462 T533 first
     run(&clone, "462 T533 461 T81");
     assert_eq!(names(&ranked(&clone, "").work), ["462 T533", "461 T81"]);
@@ -67,6 +63,25 @@ fn a_listed_task_s_own_repair_stays_offered_first() {
     assert_eq!(names(&ranked(&clone, "").work), ["462 T301", "461 T81"]);
 }
 
+/// 477 T493, red first: on 2026-12-13 the lane's fix-up r499 (batch lane-447, its tasks on no run list) was passed over as off the
+/// list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
+/// 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
+/// never the run list's to confine: offered first, as an owed repair is with no run.
+#[test]
+fn an_owed_lane_repair_off_the_list_is_offered_first() {
+    let (_dir, clone) = world("run-lane-repair", "");
+    run(&clone, "461 T81 462 T533");
+    let r = ranked(&clone, "");
+    // r1 repairs 462 T301, which the run does not list: offered all the same, ahead of the list's order
+    assert_eq!(names(&r.work), ["462 T301", "461 T81", "462 T533"]);
+    assert!(matches!(r.work[0].work.source, Source::Repair(_)));
+    assert!(r.offered.ready.iter().any(|o| o.id == "r1"));
+    assert!(!r.offered.passed.iter().any(|(o, _)| o.id == "r1"));
+    // and the handout's owed repairs, which pass the count and take the memory line's yield, name it
+    let owed = crate::handout::owed(&clone.join(".git"), &[]);
+    assert!(owed.iter().any(|o| o.id == "r1"), "{owed:?}");
+}
+
 #[test]
 fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
     let (_dir, clone) = world("run-departs", "");
@@ -82,6 +97,8 @@ fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
 #[test]
 fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
     let (_dir, clone) = world("run-done", "");
+    // the owed repair r1 answered: a lane repair is offered whatever the list (477 T493)
+    answered(&clone);
     // T09 is ticked; T83 is handed in (its done ref); nothing of the run is left, and nothing else is offered
     run(&clone, "461 T09 T83");
     let r = ranked(&clone, "");
@@ -108,6 +125,7 @@ fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
 #[test]
 fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
     let (_dir, clone) = world("run-capped", "");
+    answered(&clone);
     let common = clone.join(".git");
     let listed = pool_run::parse("461 T81").unwrap();
     pool_run::set(&common, &listed, ("a set", "t"), (true, 2, 0)).unwrap();
@@ -266,6 +284,7 @@ fn names_of(r: &[&Ranked]) -> Vec<String> {
 fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
     use crate::builder_queue::{idle_walk_in, runner_walk_in, Verdict};
     let (_dir, clone) = world("run-runner-walk", "");
+    answered(&clone);
     let common = clone.join(".git");
     std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();

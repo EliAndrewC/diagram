@@ -147,7 +147,7 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
 }
 
 /// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A LANE REPAIR the walk
-/// names (477 T482: the ranking keeps only the run's own, of a listed task or listed by its id) is taken too, by its name
+/// names (477 T482; the ranking keeps every one owed, listed or not, ahead of the list since 477 T493) is taken too, by its name
 /// `477 T455 (repair r492)` (`l7r_shared::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
 /// the session's offers pass it over as the runner's while it lives. WHY: on 2026-12-13 lane-446's per-task eject repairs
 /// r492-r498 were left to the session, which briefed them as builder subagents of its own, each waking it.
