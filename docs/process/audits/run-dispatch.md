@@ -3,7 +3,7 @@ kind: adopted
 title: the run list's builders started by the lane's runner
 for: at run-dispatch=runner the lane's runner briefs the run list's next task into a freed pool tree and starts its builder headless, waking the coordinating session only where the builder's report owes it something, its brief is refused, or the run list is ticked whole on develop and again on origin/main (477 T416, the GM's RN-191) - so the coordinator is not woken for routine builder ends
 measured: 2026-12-13
-measurement: 7.59 h into the trial (docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md, 477 T459): 1.5 coordinator wakes per task ticked on origin/main over the 5.25 h after 06:09Z, when every task ticked there was a run-list task (23 wakes, 15 tasks; 1.1 over the whole trial, 42 wakes and 37 tasks), against 3.6 on 2026-12-12 (151 wakes, 42 tasks; T416 counted 34, 4.4); no builder-report wake after 06:09Z; 27 run-list ends, 14 owing nothing and waking nobody; 15 of 20 lane-wait wakes run-list items; the run list of 04:52:52Z 17 of 19 settled on origin/main and never given its run-landed line (T468). Interim at 2.34 h (docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/results.md, 477 T421): 19 wakes, 8.1 an hour
+measurement: interim, 2.34 h into the trial (docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/results.md): 19 coordinator wakes, 8.1 an hour, against 151 over 15.23 h, 9.9 an hour, on 2026-12-12; 9 run-list dispatches, 6 ends of which 4 owed nothing and woke nobody, 1 refusal; no run-list task yet on origin/main, so wakes per task landed is T459's
 command: A=<ISO UTC> B=<ISO UTC> bash docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh (T458: make measure wakes)
 falsifier: once the run list lands, the coordinator's wakes per task ticked on origin/main are no fewer than 2026-12-12's 3.6 (42 tasks; T416's own count 34, 4.4), or a run-list builder's end owing the session something goes unwoken
 threshold: wakes per task on main not below 3.6 over the trial's run list (GUESS)
@@ -16,10 +16,8 @@ covers: RETRY_S
 
 477 T416 built the knob (default `session`); the GM set it to `runner` at 2026-12-13T03:48:44Z (RN-191: "is it just better to not
 have that stuff report to you unless you are specifically waiting ... notified when they have all landed on develop or when they
-have all landed on main", quoted in T416's plan section). 477 T421 measured it at 2.34 h; T459 at 7.59 h, with the run list
-of 2026-12-13T04:52:52Z 17 of 19 settled on origin/main: 1.5 wakes per task on main against 3.6, below the falsifier's line, so the
-knob stays `runner`. T460 mends the owed line's dropped report items; T468 the list set again before it lands, which never gets
-its `run-landed` line.
+have all landed on main", quoted in T416's plan section). 477 T421 measured it at 2.34 h; T459 measures the rest once the run list
+of 2026-12-13T04:52:52Z is on origin/main, T460 mends the owed line's dropped report items.
 
 477 T453 (2026-12-13): a refused run-list brief is held back `RETRY_S` (60 s, GUESS knob `LANE_RUN_RETRY_S`, unmeasured) or until
 `staging` or the coordinator's `HEAD` moves, then briefed again; only its first refusal under a list wakes. Its cost is one `make
