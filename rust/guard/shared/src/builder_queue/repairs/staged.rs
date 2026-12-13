@@ -6,7 +6,8 @@
 //!   `snapshot/red.rs`, `main_red`: a merge that took main is where a prefix turns red, `batch` `main-<the merge>`, no `take-main`
 //!   line). Neither names a task or a feature, and neither writes an `eject` line (nothing is ejected), so rule 1 of the module's
 //!   doc never offered one - [`main_open`] is its own rule: OPEN while no done line answers it and, for a conflict the taking filed,
-//!   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it). A red merge is already on
+//!   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it) and no later open taking names
+//!   every file it conflicts in ([`uncovered`], 477 T426; GUARD_EDIT_OK: the doc of the new rule). A red merge is already on
 //!   `staging`; it is open until answered. ITS HOLDER, a DECISION of T03 (the record silent): no task is its own, so the entry's id
 //!   is its task and [`MAIN_KEY`] its feature - `make builder-brief REPAIR=r<n>`, 477 T108 - which the pool holds as
 //!   any hold and frees at its hand-in (no tasks.md ticks it). A THIRD WRITER (464 T51), the lane's `unmerged` (develop's snapshot
@@ -262,6 +263,47 @@ pub(super) fn main_open(
         snapshot,
         ..Repair::default()
     })
+}
+
+// GUARD_EDIT_OK: feature 477 T426 - a taking a later open taking covers is closed, never offered or said unheld
+/// A taking's conflicting files, each unit's path: its words before ` (` (the conflict's wording, which a later merge may word
+/// otherwise for the same file).
+fn paths(r: &Repair) -> Vec<&str> {
+    r.units
+        .iter()
+        .map(|u| u.split_once(" (").map_or(u.as_str(), |(p, _)| p))
+        .collect()
+}
+
+/// Whether `r` is a taking of main's conflict ([`main_open`] with its `main` and no `snapshot`, `why` `main`).
+fn taking(r: &Repair) -> bool {
+    r.why == MAIN_KEY && !r.main.is_empty() && r.snapshot.is_empty()
+}
+
+/// THE OPEN ENTRIES `open` (in the order filed) LESS EACH TAKING A LATER OPEN TAKING COVERS (477 T426): an earlier taking of main
+/// whose every conflicting file a later open taking names is closed - the later's merge is of a later main, so its hand-in brings
+/// the earlier's tip onto `staging` too ([`main_open`]'s own rule then closes it for good). Once the later is answered or closed
+/// the earlier is read by its own rule again. A taking with no units is never covered. WHY: on 2026-12-12 r476 (21:40, main
+/// 3a105acb21: `segment/active.rs`) stood open beside r477 (21:44, main 2c16efbc98: the same file and more), whose builder the
+/// correctness tier's runner owned, so r476 was offered and said `owed with no builder` at 22:10 while r477's merge closed it.
+pub(super) fn uncovered(open: Vec<Repair>) -> Vec<Repair> {
+    let covered: Vec<bool> = open
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let own = paths(r);
+            taking(r)
+                && !own.is_empty()
+                && open[i + 1..].iter().any(|l| {
+                    let theirs = paths(l);
+                    taking(l) && own.iter().all(|p| theirs.contains(p))
+                })
+        })
+        .collect();
+    open.into_iter()
+        .zip(covered)
+        .filter_map(|(r, c)| (!c).then_some(r))
+        .collect()
 }
 
 /// The two ends of a `why` `main` entry the lane's `unmerged` filed (464 T51): its `snapshot` and `main` keys, else - an entry filed

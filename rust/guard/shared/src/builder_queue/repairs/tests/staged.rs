@@ -588,3 +588,71 @@ fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r339"]);
 }
+
+/// RED FIRST (477 T426): r476 (2026-12-12 21:40, taking origin/main 3a105acb21: rust/gate/crates/lane/src/segment/active.rs) stood
+/// open beside r477 (21:44, taking main 2c16efbc98: the same file and one more), whose builder the correctness tier's runner owned -
+/// so r476 was offered and said `owed with no builder` at 22:10 while r477's hand-in was the merge that closed it. A taking whose
+/// conflicting files a later open taking's cover is closed; one the later does not cover, or whose later taking is answered, is read
+/// by its own rule.
+#[test]
+fn a_taking_a_later_open_taking_covers_is_closed() {
+    let (_dir, common, _base, main) = clone("covered-taking");
+    let clone = common.parent().unwrap();
+    git(
+        clone,
+        &[
+            &WHO[..],
+            &["commit", "-q", "--allow-empty", "-m", "main moves on"],
+        ]
+        .concat(),
+    );
+    let later = sha(clone, "HEAD");
+    let entries = |second_units: &str| {
+        format!(
+            "{}\n{}\n",
+            main_entry(
+                "r476",
+                &format!("main-{main}"),
+                r#""a.rs (added or deleted by one side)""#,
+                "x"
+            ),
+            main_entry("r477", &format!("main-{later}"), second_units, "y")
+        )
+    };
+    let took = |m: &str, r: &str| {
+        format!(
+            r#"{{"utc": "2026-11-29T01:00:00Z", "event": "take-main", "main": "{m}", "conflict": ["a.rs"], "repair": "{r}"}}"#
+        )
+    };
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &format!("{}\n{}\n", took(&main, "r476"), took(&later, "r477")),
+    );
+    // the later taking names the same file (its conflict worded otherwise) and one more: the earlier is closed
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &entries(
+            r#""a.rs (both sides changed the same words: `x`)", "b.md (added or deleted by one side)""#,
+        ),
+    );
+    assert_eq!(ids(&open(&common)), ["r477"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r477"]);
+    // a later taking that does not name every file of the earlier's leaves both open
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &entries(r#""b.md (added or deleted by one side)""#),
+    );
+    assert_eq!(ids(&open(&common)), ["r476", "r477"]);
+    // the later answered while staging still lacks the earlier's tip of main: the earlier is read by its own rule, open
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &entries(r#""a.rs (added or deleted by one side)""#),
+    );
+    assert_eq!(ids(&open(&common)), ["r477"]);
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "main r477", "commit": "fff", "repair_of": "r477"}
+"#,
+    );
+    assert_eq!(ids(&open(&common)), ["r476"]);
+}

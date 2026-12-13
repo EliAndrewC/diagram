@@ -793,7 +793,8 @@ fn open_in(
         r.revert = staged::revert_of(&r, lane);
         out.push(r);
     }
-    out
+    // GUARD_EDIT_OK: feature 477 T426 - a taking of main a later open taking covers is closed
+    staged::uncovered(out)
 }
 
 /// Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule

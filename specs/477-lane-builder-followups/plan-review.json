@@ -3490,6 +3490,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T426 (r476 and r477, 2026-12-12: a taking of main superseded by a later one woke the session as `owed with no builder`)": {
+   "sha256": "e3d26348b60d3612b859f9eb9433d57f07b3e23d0df9a689a25c319aedaf7e40",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T426 Approach (checklist part A)": {
+   "sha256": "434370179bc8d24b8f05c57d0ea2a9b905ef9ee5f5ab790f1cf545548a86b0a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11545,6 +11557,47 @@
      "summary": "a second '### T413' heading and '### T413 Approach' carrying only unfilled template placeholders",
      "class": "within",
      "why": "Decide nothing - placeholders with no content; no ruling owed. (Housekeeping aside: they duplicate the filled sections' headings and read as stray boilerplate.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T426 (r476 and r477, 2026-12-12: a taking of main superseded by a later one woke the session as `owed with no builder`)",
+    "### T426 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T426 D1",
+     "summary": "'of the same kind' read as takings of main alone (integrate entries with why main, a take-main line's main and no snapshot); red merge, develop, spent, ended and hand-ins entries are not closed by a later covering one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line (the session's build, not the GM's words; the GM's request says nothing about this case) says 'an integrate repair ... a later open one of the same kind covers'. Restricting to takings of main narrows that. It is legitimate because applying the literal reading to the other kinds would defeat the task's own purpose: a later taking of main contains the earlier main, so answering the later answers the earlier; a later red merge naming the same red units is a different branch's failure, and answering it says nothing about the earlier one, so closing on cover would close repairs nobody answers. The reported defect (r476/r477) is fixed in full, and no defect is reported for any other kind, so none is left. The no-snapshot condition rides on the same argument (it keeps the reported form)."
+    },
+    {
+     "id": "T426 D2",
+     "summary": "'later' is the order filed in the repairs file; no ancestry check of the two mains",
+     "class": "within",
+     "why": "Implements 'later' as the task line asks; the earlier is closed only while the later is open and reopens under its own rule (staging holding its tip of main) once the later is answered, so nothing is dropped."
+    },
+    {
+     "id": "T426 D3",
+     "summary": "'covers' compares units by path (the words before ' ('), not whole unit strings; a taking with no units is never covered",
+     "class": "within",
+     "why": "Implements 'whose units a later one covers' for the reported case, where the later merge may word the same file's conflict differently; the no-units rule is conservative and closes nothing the task line asks to close."
+    },
+    {
+     "id": "T426 D4",
+     "summary": "every reader of the open repairs (builder-next's offer, the pool-idle Stop, the lane's unheld wake, make lane's repairs_open) takes the change at open_in; 'offer neither while the runner owns the later' met by the existing RUNNER_OWNS/RUNNER_DUE passing-over plus the earlier being closed",
+     "class": "within",
+     "why": "Carries both halves of the task line (close the earlier, offer neither) at the single point the readers share; the constraints left unchanged (464 T03 main_open, 468 T141/T153, 477 T104) are kept, not altered."
+    },
+    {
+     "id": "T426 D5",
+     "summary": "exits and done: the red-first unit test and make builder-checks on the shared crate; in the field no unheld line naming a covered taking",
+     "class": "within",
+     "why": "Verification that only fails when the requested behavior is absent - enforcement of the task, not new scope."
     }
    ]
   }
