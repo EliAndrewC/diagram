@@ -3661,6 +3661,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T443 (make file-staged stopped on 2026-12-12 on `docs/process/reviewer-notes/part-15.md`, \"both sides changed the same words: ``\" from `carry/words.rs`: staging had held RN-190 back (519ea0d37f) and the clone had appended RN-191 after it; the session merged it by hand (ebad2a52ac) and 477 T427's replay through `take_main::merge_as` still stopped, observed 2026-12-12, method: the session's log and T427's replay)": {
+   "sha256": "1d5fdbd15035440993c7653484d29b9c092c54ac703caadac572e84561540d1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T443 Approach (checklist part A)": {
+   "sha256": "761851828bd0adf04d960f1ea1455eb64749bd939586d3a9e20be24bea27f65b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12632,6 +12644,74 @@
      "summary": "Exits and done-measure: grep finds the row in 06-guards-more.md and wc -c keeps every part under 20,000 bytes; a claim it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "A check that only fails when the requested row is absent or the bar is passed - enforcement of what the task asks, not added behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T443 (make file-staged stopped on 2026-12-12 on `docs/process/reviewer-notes/part-15.md`, \"both sides changed the same words: ``\" from `carry/words.rs`: staging had held RN-190 back (519ea0d37f) and the clone had appended RN-191 after it; the session merged it by hand (ebad2a52ac) and 477 T427's replay through `take_main::merge_as` still stopped, observed 2026-12-12, method: the session's log and T427's replay)",
+    "### T443 Approach (checklist part A)",
+    "### T443 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T443 approach",
+     "summary": "A reviewer-notes part merges by item in a new carry/notes.rs, asked by carry.rs's ruled before the words merge for docs/process/reviewer-notes/part-<n>.md, using carry/sections.rs's set rule",
+     "class": "within",
+     "why": "The task line asks exactly this: merge a notes part by item (<!-- item: RN-<n> --> blocks) as a set. One path kind, routed before the words merge that stopped."
+    },
+    {
+     "id": "D1",
+     "summary": "An item's caption is the one-line paragraph just before its marker ending ':' or ')'; other lines before a marker belong to the item before; a '## ' heading stays put",
+     "class": "within",
+     "why": "How an item's extent is cut is a detail the task line leaves open; the rule is chosen so the real case (caption removed and appended with its item) merges as a set, which is the task's goal. It neither narrows the path kind nor adds a choice between sides."
+    },
+    {
+     "id": "D2",
+     "summary": "The set rule is sections.rs's, blank space ignored; stops naming the item on a true conflict (both changed differently, removed vs changed, same id added differently, duplicate id)",
+     "class": "within",
+     "why": "Reuses the existing three-way set rule and stops where it cannot merge without choosing, holding 451 T300 (the carry never chooses between sides)."
+    },
+    {
+     "id": "D3",
+     "summary": "Merged items joined with their own blank space; a moved/new item gets one blank line; file ends at one line end; round-trip of every current part pinned",
+     "class": "within",
+     "why": "A formatting detail of the merge's output, with a check (round-trip byte for byte) that the merge leaves an unchanged part unchanged. No difference from the request."
+    },
+    {
+     "id": "D4",
+     "summary": "The real case merges without RN-190, where the hand merge ebad2a52ac kept it",
+     "class": "within",
+     "why": "Staging removed RN-190 on purpose (held back until 485's request.md reaches staging) and the clone left it alone; a three-way set merge takes the removal, as sections.rs does for an archived section. This is the rule the task line asks for applied, not a choice between sides, and the note is not lost: the clone holds it and it files with 485. Differing from the hand merge's bytes is not a defect (constitution XIII)."
+    },
+    {
+     "id": "D5",
+     "summary": "The round-trip test reads docs/process/reviewer-notes/, declared in the land crate's reads",
+     "class": "within",
+     "why": "Enforcement of the requested merge (a test that the merge preserves every current part), with its input declared so the kept result moves when a part changes; serves the request, adds no behavior."
+    },
+    {
+     "id": "Approach #2 (template)",
+     "summary": "A second, unfilled copy of the checklist part A template under T443",
+     "class": "within",
+     "why": "Holds only placeholders and decides nothing; no fidelity question. (A stray duplicate the session may wish to remove; not a finding.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "(removed) ### T443 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "remove T443 Approach (checklist part A)#2",
+     "summary": "A second, duplicate '### T443 Approach (checklist part A)' heading is deleted; its text was the bare checklist template with every answer still a <placeholder>.",
+     "class": "within",
+     "why": "The removed block held no content: twelve unanswered placeholders and the template's trailing prompts, a duplicate of the heading (#2). It settled no goal, constraint, scope or deferral, so deleting it narrows nothing the GM asked for or the spec carries (FR-001..FR-010); T443's own Approach section stays as the one that answers the checklist."
     }
    ]
   }

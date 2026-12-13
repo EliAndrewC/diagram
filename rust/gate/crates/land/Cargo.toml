@@ -38,4 +38,4 @@ workspace = true
 
 # the take-tip tests run the script itself (461 T30, the take land-alone ran since 451 T88), and the bundle's the closing checks (451 T141)
 [package.metadata.l7r]
-reads = ["scripts/take-tip.sh", "scripts/gates/closing-checks.sh"]
+reads = ["scripts/take-tip.sh", "scripts/gates/closing-checks.sh", "docs/process/reviewer-notes/"]

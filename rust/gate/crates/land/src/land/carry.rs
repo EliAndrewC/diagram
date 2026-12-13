@@ -86,6 +86,7 @@ pub(super) mod overlap;
 mod paths;
 pub use paths::tasks_md;
 pub(super) use paths::{feature_dir, plan_file, spec_file};
+mod notes;
 pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;
 mod records;
@@ -515,6 +516,12 @@ fn ruled(
     if records {
         let text = records::merged(&sides[0], &sides[1], &sides[2])?;
         return Ok((text, "both sides' records"));
+    }
+    if notes::is_part(path) {
+        return Ok((
+            notes::merged(&sides[0], &sides[1], &sides[2])?,
+            notes::BY_ITEM,
+        ));
     }
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);
