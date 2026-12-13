@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T496 [kind: local/tooling] make builder-next says of repairs r501-r503 and r500 'the lane's runner takes it (run-dispatch=runner)' (477 T482's offer change, live) while the runner briefs none of them for 30+ minutes with trees free (2026-12-13 ~16:50Z, lane-447 frozen) - the session's offers and the runner's own walk disagree on who owns a lane repair; make them read one rule, with a test that a repair builder-next passes over is briefed by the runner within a sweep
       research: rendering
+- [ ] T498 [kind: local/tooling] the correctness tier is red twice (check-2527, check-2529) in hooks-changed: tests/hooks l7r-guard.sh case 'settings: each entry reaches the dispatcher by its event, or the setup (write it as "$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>)' fails - an entry of .claude/settings.json (likely 477 T488's new session-start watchdog hook) does not route through l7r-hook; route it through the dispatcher (or the setup) so the suite passes; whole log /diagram/.git/l7r-hooks-failed/20261213T170713.519683856Z-l7r-guard.sh-p963541.log
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
