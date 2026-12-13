@@ -488,6 +488,7 @@ mod held_out;
 mod red;
 mod review;
 mod spec_taken;
+mod stalled;
 mod unowned;
 
 /// 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a

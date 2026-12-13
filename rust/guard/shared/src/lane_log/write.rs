@@ -29,7 +29,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 48] = [
+pub const EVENTS: [&str; 49] = [
     "start",
     "stop",
     "batch",
@@ -149,6 +149,10 @@ pub const EVENTS: [&str; 48] = [
     // that hold ended on a red review (483 T55): `id`, `snapshot`, and `ejected` (the changes its findings named, ejected) or `spent`
     // and `repair` (a finding no ejection takes out, filed as one repair)
     "review-released",
+    // GUARD_EDIT_OK: feature 477 T476 - a new operation, a said stalled taking's repair found held
+    // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `runner/run/snapshot/stalled.rs`): `repair`
+    // - its unheld spell ended, so found unheld again it is said again
+    "stalled-held",
 ];
 
 /// The repairs' file, in the lane's directory.

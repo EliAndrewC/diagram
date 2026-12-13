@@ -2429,6 +2429,71 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T476": {
+   "section_sha256": "a126d16b0c4b113183f1d45848c5b4f83632c5993f48e757608021495c4464a6",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T476 bound",
+     "summary": "Nothing is filed or said until the decline has stood declines::OWED_S (15 min, GUESS, the 477 T314 bound), read by a new declines::since.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix asks that the decline not stand 'in silence' with nobody owning the taking; 468 T136/T150 make a taking in flight normally the correctness tier's, so filing at the first decline would file a repair on every ordinary taking and defeat that rule. A bound well under the observed 75+ minute stall keeps the purpose (no waiting forever) intact. Unchanged from rounds 1-4, all LEGITIMATE."
+    },
+    {
+     "id": "T476 (a) builder-held defined",
+     "summary": "Builder-held is a pool tree holding the repair, or the lane's runner owning it with its builder started (RUNNER_OWNS); a repair merely RUNNER_DUE has no builder and is NOT held. A held repair keeps the step silent.",
+     "class": "within",
+     "why": "This is the task line's and tooling_fix's own qualifier 'open, builder-held'. Round 4's NOT LEGITIMATE item (RUNNER_DUE counted as held) is fixed: a due-but-undispatched repair now falls to (b) and wakes the session, which is exactly the r489 state (no builder dispatched since 11:22Z)."
+    },
+    {
+     "id": "T476 (a) held taking of another tip",
+     "summary": "A builder-held open taking of a different tip of main (477 T136's rule) also keeps the step silent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A builder is at work on a taking of main that holds the step under 477 T136; the arbiter's complaint was that nothing would ever move develop, which a working holder answers. Unchanged; LEGITIMATE in rounds 3 and 4."
+    },
+    {
+     "id": "T476 (b) open but not held: no second entry, one owed wake",
+     "summary": "Open repair(s) naming this tip's taking (or any tip's), none builder-held: no second entry is filed, but one owed line main-stalled names it and wakes the session through the lane-wake path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix says 're-file'; where an open unheld entry for the same conflict already exists, re-filing would only create a duplicate builder for one conflict, and the queue already offers it. The missing piece in the ruling's purpose is an owner, which the wake (the session briefs it) supplies. Unchanged; LEGITIMATE in rounds 3 and 4."
+    },
+    {
+     "id": "T476 said once an unheld spell",
+     "summary": "The main-stalled owed line is said once per unheld spell: a said repair found held is marked by one stalled-held lane-log line (a new event in lane_log::write's list and 461's data-model.md), and if its builder releases the tree with the repair still open it is said again.",
+     "class": "within",
+     "why": "Round 4's NOT LEGITIMATE item (said once per repair, ever) is fixed: a repair released still open, the r489 failure shape, now wakes the session again, which is what the tooling_fix asks. Saying it once per spell rather than every step serves the GM's 2026-12-12 instruction that wakes come only when the condition is met, not repeatedly. The new log event is the mechanism this needs."
+    },
+    {
+     "id": "T476 (c) file one stalled entry, once per key",
+     "summary": "None open: file ONE integrate entry (why main, batch stalled-<develop>-<main>, its snapshot, main and units as red::unmerged files them), filed once by that key whether answered or not, with one owed line main-stalled naming it.",
+     "class": "within",
+     "why": "This is the re-file and wake the tooling_fix asks for; 'once by that key, answered or not' carries the arbiter's own 'does not re-file a third time', and the session is still woken on a continued decline by 477 T314's owed line."
+    },
+    {
+     "id": "T476 closes-develop key in main_open",
+     "summary": "The filed entry carries a third key closes=develop; the queue's main_open (staged.rs) closes such an entry only once develop holds the main (asked of develop), not once staging holds both ends.",
+     "class": "within",
+     "why": "The arbiter's record names the defect: r489 closed with develop unmoved, so a re-filed repair under the same closing rule would close unresolved again at once. The key is the mechanism that makes the re-filed repair stay open until the stall is actually resolved; it applies only to entries carrying it."
+    },
+    {
+     "id": "T476 order and done",
+     "summary": "After 477 T314 and T136; done is the stalled.rs cases (under bound, none open, open unheld, pool-held, filed entry held then released) and staged.rs pinning the closing rule.",
+     "class": "within",
+     "why": "Tests enforcing the requested behavior; ordering on the tasks whose code it extends."
+    },
+    {
+     "id": "T476 found and left: tier's lag filed as T495",
+     "summary": "Why the correctness tier left develop behind staging's taken main 1a64a0691d for 75+ minutes is not fixed here; filed as T495. A builder at staging may find nothing to merge, and only the tier's move of develop closes the entry.",
+     "class": "within",
+     "why": "The task line and tooling_fix ask for the lane's decline to re-file and wake, not for the correctness tier's promotion to be repaired; the known defect is not dropped but filed as its own task, and the said-again rule covers a builder releasing a handout with nothing to merge."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4246,6 +4311,18 @@
   },
   "### T489 Approach (checklist part A)": {
    "sha256": "dcf6d7289e5ac702077fa997bdf71c4d5c177f715d9fc673dea0ff3c62af2cfa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)": {
+   "sha256": "259b6ec6f77cb2a57d3534373c9fff857d2ecc6cb4816d6bcdbc96f5dde12afe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T476 Approach (checklist part A)": {
+   "sha256": "eff93d2476c0b79f74d88e520a86d242dc1c52a92336c230cf095c68953e57bc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
@@ -15395,6 +15472,523 @@
      "summary": "The T472 block and its Approach (remove T402's stray open line, a data fix, earlier verdict CLEAR) are removed from the plan.",
      "class": "within",
      "why": "The bundle gives no reason for the removal and holds no T472 task line or tick, and the review reads nothing in the repository, so I could not establish whether T472 landed and its sections moved to plan-done.md. The removed text decided nothing beyond a one-line data fix already judged CLEAR. Removing a plan section narrows no part of the request. Whether T472 is finished is the tick's question, not this review's."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)",
+    "### T487 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "the watchdog wakes the session rather than the runner re-dispatching",
+     "class": "within",
+     "why": "The task line allows either ('re-dispatches it ... or wakes the session once'). Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "every held builder tree is watched, not repair trees alone",
+     "class": "within",
+     "why": "It reaches every case the task names (a held repair tree with no live builder). The extra cases only add wakes the goal wants. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy left counting a held tree",
+     "class": "within",
+     "why": "The orphan finding names the tree itself, so the wake the task asks for is still given. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "the ceiling counts from the hold's since",
+     "class": "within",
+     "why": "The task asks only for 'past a ceiling'. The block names the anchor and gives its reason. Unchanged since the CLEAR round."
+    },
+    {
+     "id": "T487 found-and-left none",
+     "summary": "the earlier plan/58 stub fix was dropped from Found and left; it now reads none",
+     "class": "within",
+     "why": "This is the only change since the CLEAR round. The stub removal landed with T484 (its commit says so), so nothing is left."
+    },
+    {
+     "id": "T476 placement",
+     "summary": "new snapshot/stalled.rs, called at the main_in_flight decline in the snapshot step",
+     "class": "within",
+     "why": "This is the decline the tooling fix names."
+    },
+    {
+     "id": "T476 bound",
+     "summary": "nothing is filed until the decline has stood declines::OWED_S (15 min, GUESS, reused from T314)",
+     "class": "narrowing",
+     "why": "The tooling fix sets no delay. The arbiter's own word is RE-file, which presumes that the first filing, red::unmerged's (the one r489 was), has had its chance. Under 468 T136/T150 that filing is the correctness tier's. Filing at the first decline would not be a re-file: it would make the lane a second filer on every taking. The bound is finite (15 min against the 75+ min failure) and reuses an existing threshold, so the purpose (no indefinite silent decline) holds.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T476 open-not-held suppresses",
+     "summary": "an OPEN repair naming the taking suppresses both the filing and the wake, whether or not a builder holds it ('no open repair names the taking'); the same holds for an open taking of any tip",
+     "class": "narrowing",
+     "why": "The tooling fix (task line and rulings.md) says 'when no open, BUILDER-HELD integrate repair names that taking'. The plan drops 'builder-held' without saying so. Its own goal (item 1, 'with nobody holding its repair') is not reached by its mechanism. With a repair that is open but held by nobody past the bound, the step neither files nor wakes, and later steps also say nothing. That is the arbiter's exact failure: 'no builder has been dispatched ... so nothing would ever move develop'. The same path is reached after the stalled entry's own builder reports nothing to merge (Found and left says it may), because the entry stays open until develop moves. Not filing a DUPLICATE of an open repair is defensible. Staying SILENT is not. No GM or arbiter words imply it, and T487 covers a held tree with a dead builder, not an open repair nobody holds. Fix: the condition is 'no open repair HELD BY A BUILDER names the taking'. Where one is open and unheld past the bound, the step wakes the session once naming it (an owed line), whether or not it files a duplicate. A red-first case in tests/snapshot/stalled.rs pins it.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T476 held other-tip taking suppresses",
+     "summary": "a builder-held open taking of another tip (477 T136's rule) holds the step with nothing filed",
+     "class": "narrowing",
+     "why": "This is limited to a HELD taking: a builder is working the taking chain, so the fix's purpose (someone owns the stall) is met. 477 T136's existing rule holds the step on it either way. The unheld case falls under the decision above.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T476 one entry per key",
+     "summary": "ONE integrate entry, batch stalled-<develop>-<main>, filed once by that key whether answered or not; later steps say nothing more",
+     "class": "within",
+     "why": "This matches the arbiter's 'does not re-file a third time'. With closes=develop it cannot close unresolved, so a once-per-key filing loses nothing, provided the open-unheld wake above is added."
+    },
+    {
+     "id": "T476 closes key",
+     "summary": "a new closes=develop key; the queue's main_open closes such an entry once develop holds the main, not once staging holds both ends",
+     "class": "within",
+     "why": "Without it the re-filed repair closes at once, as r489 did, and the fix does nothing. It serves the request directly."
+    },
+    {
+     "id": "T476 red::unmerged rule kept",
+     "summary": "red::unmerged's own entries keep the staging-holds-both-ends closing rule",
+     "class": "within",
+     "why": "The fix does not ask to change that tier's entries. The premature close is now caught by the stalled filing after the bound, so no wrong outcome is left unreached."
+    },
+    {
+     "id": "T476 wake path",
+     "summary": "one owed line main-stalled naming the repair, on the lane-wake path",
+     "class": "within",
+     "why": "This is the 'wake the coordinator through the existing lane-wake path' the fix asks for."
+    },
+    {
+     "id": "T476 T495 left",
+     "summary": "the handout tree at staging may have nothing to merge, and why the tier left develop behind is not known; filed as T495",
+     "class": "within",
+     "why": "The fix is scoped to re-file plus wake. The root cause of the tier's lag is outside it, and it is filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-where",
+     "summary": "The new check runs in the snapshot step (snapshot.rs `step`) at the point where `main_in_flight` declines, in a new snapshot/stalled.rs.",
+     "class": "within",
+     "why": "The task line and the arbiter's tooling_fix name exactly that decline as the place the fix acts."
+    },
+    {
+     "id": "D2-bound",
+     "summary": "Nothing is filed until the decline has stood declines::OWED_S (15 minutes, GUESS, the 477 T314 bound), read by a new declines::since.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix says 're-file ... instead of declining in silence' with no delay, so a bound narrows it. It is legitimate on purpose. The fix targets an owner-less stall ('declined for 75+ minutes'), and the arbiter's own 'what' expects the ordinary path: 'the correctness tier then promotes develop'. A taking in flight is normally the tier's and files nothing (468 T136/T150). The GM on 2026-12-12 asked that a wake fire only when conditions are met and not 'for a thing that you had already begun to do'. Filing at once on every taking would hand a builder the tier's ordinary work. A 15-minute bound still catches the 75+ minute stall well inside its length. The plan labels the bound as a GUESS and names its source."
+    },
+    {
+     "id": "D3-hold-same-tip",
+     "summary": "The filing is held off by ANY open repair whose `main` is that tip of main. Approach item 2 restates the task line as 'only where no open repair names the taking'. The task line's and tooling_fix's qualifier 'builder-held' is dropped. The second red-first case pins that an open taking holds the step with nothing filed.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The arbiter's tooling_fix and the task line both say 'when no open, BUILDER-HELD integrate repair names that taking'. The plan keeps only 'open' and does not label or argue the change. The qualifier carries weight, as the incident itself shows. r489 was filed at 11:33Z, and the ruling records that 'no builder has been dispatched since 11:22 ... so nothing would ever move develop'. So r489 was open and never held by a builder, which is exactly the state 'builder-held' exists to catch. The GM's 2026-12-12 words name the same failure: 'nothing in the promotion queue, nor are there any active builders ... wouldn't you be waiting forever?' Under the plan, an open repair naming the taking that no builder holds, and that this path did not file, keeps the lane declining in silence with no re-file and no wake. No impossibility is shown, and the request does not imply this case. What the arbiter's words require: the step stays silent only while an open integrate repair naming the taking is HELD BY A BUILDER. Past the bound, an open repair nobody holds is treated as the tooling_fix says, by re-filing and waking the coordinator through the lane-wake path. A test case must pin it."
+    },
+    {
+     "id": "D4-hold-any-tip",
+     "summary": "The filing is also held off by any open taking of ANY tip of main (`main` set, no `snapshot`, 477 T136's rule), including takings that do not name this tip.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The tooling_fix holds off only for an open, builder-held repair that 'names that taking'. The plan holds the step for any open taking of any tip of main. That widens the hold in two ways: to takings that do not name this tip, and to takings that no builder holds. The second carries D3's defect: an open, unheld taking of another tip keeps the lane silent past the bound, the owner-less stall the ruling is about. What the arbiter's words require is the same as for D3: an open repair holds the step silently only while a builder holds it and it names the taking. Whether a builder-held taking of another tip can also hold the step is for the revised plan to state and argue. It is not ruled here."
+    },
+    {
+     "id": "D5-once-per-key",
+     "summary": "ONE integrate entry is filed per batch key stalled-<develop>-<main>, filed once by that key whether answered or not. A later step files nothing and says nothing more.",
+     "class": "within",
+     "why": "This matches the arbiter's 'what': the session does not re-file a third time and raises a new ask instead. One wake per stall is the lane-wake path the task names."
+    },
+    {
+     "id": "D6-entry-shape",
+     "summary": "The entry is `why` main, with its snapshot, main and units as red::unmerged files them, plus a third key `closes: develop`.",
+     "class": "within",
+     "why": "The arbiter's 'what' asks for the repair to be re-filed 'the same way r489 was filed'. The extra key serves D7."
+    },
+    {
+     "id": "D7-closing-rule",
+     "summary": "The queue's main_open (staged.rs) closes a `closes: develop` entry only once develop holds the taken main, not once staging holds both ends. Only entries carrying the key change, and red::unmerged's entries keep the old rule.",
+     "class": "within",
+     "why": "Under the old rule, a re-filed repair would close at once, as r489 did, and the re-file would do nothing. This is the change that makes the requested re-file stay open until it has done its job. It enforces the request and is not new scope. It also answers the arbiter's open question of why r489 closed unresolved. Leaving red::unmerged's rule as it is decides nothing the request asked about."
+    },
+    {
+     "id": "D8-wake",
+     "summary": "One `owed` line, `main-stalled`, names the repair. Any owed line past the read mark wakes the session, and the message text is as in item 12.",
+     "class": "within",
+     "why": "The task line and tooling_fix ask for a wake through the existing lane-wake path, and this is that path."
+    },
+    {
+     "id": "D9-left-T495",
+     "summary": "The plan leaves alone the fact that the handout tree is at staging (its builder may find nothing to merge, and only the tier's move of develop closes the entry), and the unknown cause of the tier's 75+ minute lag. It files these as T495.",
+     "class": "within",
+     "why": "The request asks for re-filing and waking, not for repairing the correctness tier. Filing the lag's cause as its own task keeps this one in scope. The entry, once filed, still names an owner for the coordinator to brief or rule moot, which is what the ruling asks."
+    }
+   ],
+   "tasks": [
+    "T476"
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "R3-bound",
+     "summary": "Nothing is filed or said until the decline has stood declines::OWED_S (15 min, GUESS, the 477 T314 bound), read by a new declines::since.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Re-read; the text has not changed since rounds 1 and 2. The tooling_fix's target is a decline that goes on in silence (75+ minutes), not a taking in flight that the correctness tier moves in the ordinary way (468 T136/T150). If the step fired at once it would file a repair for every ordinary taking. The GM (2026-12-12) asked for wakes 'when the proper conditions are met', not ones that wake 'for a thing that you had already begun to do'. A short bound keeps that purpose and does not gut it."
+    },
+    {
+     "id": "R3-closes-develop",
+     "summary": "The filed entry carries `closes develop`. staged.rs main_open closes such an entry only once develop holds the main, not once staging holds both ends.",
+     "class": "within",
+     "why": "This only makes the re-filed repair do its job. The arbiter recorded that r489 closed with develop unmoved, which is what produced the stall, and ruled that the session 'checks that the repair is open and held'. A re-filed repair that the old rule closes at once would implement nothing. The rule is scoped to entries that carry the key, so red::unmerged's entries keep their rule. This is enforcement of the request."
+    },
+    {
+     "id": "R3-c-file-once",
+     "summary": "(c) If no repair naming the taking is open, the step files ONE integrate entry with batch stalled-<develop>-<main>, filed once by that key whether answered or not, and writes one owed line main-stalled naming it.",
+     "class": "within",
+     "why": "This is the task line and the tooling_fix: re-file and wake through the lane-wake path. 'Filed once by that key, answered or not' carries the arbiter's own 'the session does not re-file a third time'."
+    },
+    {
+     "id": "R3-a-held-pool-or-runner-owns",
+     "summary": "(a) If an open repair naming the taking is held by a pool tree or is RUNNER_OWNS, the step stays silent.",
+     "class": "within",
+     "why": "This is the task line's and the tooling_fix's own qualifier: 'no open, builder-held integrate repair'. A pool tree holding the repair, or the runner's own builder owning it, is builder-held. Round 2's D3 (the qualifier 'builder-held' dropped) is answered: the plan restores it, and an open repair that no builder holds no longer silences the step."
+    },
+    {
+     "id": "R3-a-runner-due",
+     "summary": "(a) An open repair that is RUNNER_DUE (the queue's offer read) also counts as BUILDER-HELD and silences the step: nothing filed, nothing said.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This needs its own ruling, apart from the pool-tree and RUNNER_OWNS cases that share its justification. In the word itself, a repair that is DUE is not HELD: no builder holds it yet. The arbiter's 'what' asks the session to check that the repair is 'open and held'. The purpose test settles it. The tooling_fix exists because a repair sat open while 'no builder has been dispatched since 11:22' and nothing would ever move develop. A repair that is merely due for the same runner whose snapshot step is declining is that state, unless the runner in fact dispatches its builder while the step declines. The block never says that it does: 'its holder moves it' is asserted, not shown from the code or by a measurement. None of the Done cases pins a RUNNER_DUE repair. So an unmeasured premise decides the scope, and if it is false the plan is silent in the very incident it exists for. Fix: either drop RUNNER_DUE from BUILDER-HELD, so a due repair takes path (b) (one wake, nothing filed), or state from the code that the runner dispatches a RUNNER_DUE repair's builder while this step declines, and pin that in a test case."
+    },
+    {
+     "id": "R3-b-same-tip-no-refile",
+     "summary": "(b) If an open repair names this tip of main and no builder holds it, nothing is filed beside it, and one owed line main-stalled names it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix read literally says to re-file whenever no open builder-held repair names the taking. 'Re-file' in the arbiter's own words, though, answers a repair that CLOSED: 'after r489 closed unresolved', 'the same way r489 was filed'. The arbiter's remedy for a repair that is open but not held is that the session briefs it and 'checks that the repair is open and held', which the wake brings about. Filing an equal entry beside an open one only puts two builders on the same conflict, and makes no one hold either. The wake, which is the part of the fix aimed at the silence, is kept."
+    },
+    {
+     "id": "R3-b-other-tip-wake",
+     "summary": "(b) If an open taking of ANOTHER tip of main (main set, no snapshot, 477 T136) is open and no builder holds it, nothing is filed for this tip, and one owed line names that other repair.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the same-tip case, because the 'same conflict' argument does not cover it. Round 2's D4 was NOT LEGITIMATE because an unheld other-tip taking held the step in SILENCE. The new text wakes the coordinator, naming an open taking that moves develop toward main, which `make builder-next` already offers. Once that taking lands, a later step past the bound reaches (c) for the newer tip if develop still lacks it. The silence the fix targets is gone. Filing a second concurrent taking of develop beside an open one is the conflict that 477 T136's one-taking rule prevents, not something the fix needs."
+    },
+    {
+     "id": "R3-a-held-other-tip",
+     "summary": "(a) A builder-held open taking of ANOTHER tip silences the step: nothing filed or said.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Re-judged, not inherited from round 1. Such a repair does not literally 'name that taking'. Still, a builder is actively merging main into develop, which is the only move that ends the decline, and the condition for the fix ('nobody holding its repair', the plan's goal and the arbiter's 'nothing would ever move develop') does not hold. When that builder lands, a later step re-evaluates, and if develop still lacks this tip it reaches (b) or (c). This is limited to a pool tree or RUNNER_OWNS; the RUNNER_DUE seam is ruled above."
+    },
+    {
+     "id": "R3-said-once",
+     "summary": "The main-stalled owed line is said once per repair, so a repair that a builder held and then released while still open gets no second wake.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix asks that the coordinator be woken, and one wake does that. The GM (2026-12-12) asked that the wake checks not wake the session repeatedly, only 'when the proper conditions are met'. Walking the Found-and-left path: (c) files and wakes; the coordinator briefs a builder, so the repair is held, path (a); the builder finds nothing to merge. That builder is the coordinator's own dispatch, so its ending reaches the coordinator. The arbiter's route for a re-filed repair that does not resolve is the session raising a new ask, not the tool waking it again. The purpose survives."
+    },
+    {
+     "id": "R3-found-and-left-T495",
+     "summary": "Why the correctness tier left develop behind staging's taken main is not fixed here; it is filed as T495.",
+     "class": "within",
+     "why": "The task line and the tooling_fix ask for the lane runner's decline to re-file and wake, not for the correctness tier's cause to be found. It is filed rather than dropped."
+    }
+   ],
+   "tasks": [
+    "T476"
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)",
+    "### T487 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session once, naming the tree; the runner's re-dispatch of its own repairs stays T482's.",
+     "class": "within",
+     "why": "The task line offers either route ('re-dispatches it ... or wakes the session once, naming it'); choosing the wake takes one of the two named routes."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "Every held builder tree with no live builder past the ceiling is named, not repair trees alone.",
+     "class": "within",
+     "why": "Nothing the task asks for is dropped: every held repair tree is still caught. The extra trees are the same stuck state (a held tree, nothing alive in it), and the GM asked on 2026-12-12 for a wake 'if nothing is happening'. It is gated by the T398 idle rule the GM asked for."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy keeps counting a held tree; the orphan finding names that tree instead.",
+     "class": "within",
+     "why": "It leaves other wake rules as they are and adds the named wake the task asks for; it narrows nothing."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's `since`, because no record says when a builder ended.",
+     "class": "within",
+     "why": "The task says only 'past a ceiling'. A hold older than the ceiling with nothing alive is woken on no later than a builder-end clock would allow, so no case the task names goes unwoken."
+    },
+    {
+     "id": "T476 bound",
+     "summary": "Nothing is filed or said until the decline has stood declines::OWED_S (15 min, GUESS, the T314 bound, read by a new declines::since).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in rounds 1 and 2. A taking in flight is normally the correctness tier's (468 T136/T150) and clears on its own. Filing at the first decline would file a repair for every ordinary taking, against the arbiter's ruling that the target is a stall nobody owns. The bound is the one the session's decline-owed line already uses, and the case behind the ruling was 75+ minutes."
+    },
+    {
+     "id": "T476 (a) held by a pool tree or RUNNER_OWNS",
+     "summary": "An open repair naming the taking (this tip, or any taking of any tip) that a pool tree holds or the runner's builder works: nothing filed, nothing said.",
+     "class": "within",
+     "why": "This is the exact qualifier of the tooling_fix and the task line: 'when no open, builder-held integrate repair names that taking'. The round-2 finding (the word 'builder-held' dropped) is fixed."
+    },
+    {
+     "id": "T476 (a) held taking of another tip",
+     "summary": "A builder-held open taking of a different tip of main (477 T136's rule) also keeps the step silent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1. A held taking of another tip is being worked and moves develop toward main, so this is not the arbiter's 'single missing owner' stall. Filing beside it would put a second builder on the same develop-vs-main conflict. It is silenced only while a builder holds it."
+    },
+    {
+     "id": "T476 (a) RUNNER_DUE counted as held",
+     "summary": "A repair the queue's offer marks RUNNER_DUE (the lane's runner owns it, not yet dispatched) counts as builder-held: nothing filed or said.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The tooling_fix's qualifier is 'no open, builder-held integrate repair'. A repair that is only DUE to the runner has no builder holding it yet. That is the state the arbiter described ('no builder has been dispatched since 11:22 ... nothing would ever move develop'). The bundle does not show that a RUNNER_DUE repair is dispatched by the live runner within any bound: the block gives no source for it, no stalled.rs case pins RUNNER_OWNS or RUNNER_DUE, and the runner's re-dispatch of its own repairs is T482's, still open. The block also does not show what r489's offer state was during the stall. If r489 was RUNNER_DUE, (a) silences the very case behind the ruling. The block should count as held only a pool tree holding the repair or a live runner builder working it (RUNNER_OWNS), and drop RUNNER_DUE. Or it should state, from a measured source, that a RUNNER_DUE repair is dispatched by this live runner within a bound shorter than OWED_S, and pin that case in tests/snapshot/stalled.rs."
+    },
+    {
+     "id": "T476 (b) open but not held",
+     "summary": "Open repair(s) naming this tip's taking, none held: no second entry filed, but one owed line `main-stalled` names it, which wakes the session through the lane-wake path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the round-2 D3 finding fixed: an un-held open repair no longer silences the wake. The one departure from the literal 'must re-file' is not filing a duplicate of a repair that is already open. 'Re-file' means filing again something no longer filed, as the arbiter's 'what' uses it ('the same way r489 was filed', after r489 closed). The purpose (no silent decline; the coordinator woken to brief the missing owner) is met by the wake naming the open repair that builder-next already offers. How often it is said is ruled separately below."
+    },
+    {
+     "id": "T476 (b) un-held open taking of another tip",
+     "summary": "An open, un-held taking of a different tip of main (477 T136's rule) also stops the filing for this tip; only the owed line naming it is said.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This answers round 2's D4, where any open taking of any tip silenced both the filing and the wake. Now the wake fires, naming the open repair the session can brief. The filing for this tip waits only until that taking closes: 477 T136's one-taking-at-a-time rule keeps a second builder off an overlapping develop-vs-main conflict. With no open repair naming the taking left, case (c) then files. Nothing goes silent, and the purpose of the tooling_fix (wake the coordinator rather than decline in silence) is met."
+    },
+    {
+     "id": "T476 said once a repair",
+     "summary": "The `main-stalled` owed line is said once per repair, ever: (c) says it on filing, and (b) never says it again for that repair.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block's own Found-and-left predicts this sequence. (c) files and wakes once. The builder, on a tree at staging, finds nothing to merge and releases it. The repair stays open, because only develop moving closes it (`closes develop`), but it is now un-held and already said. From then on the decline is silent again with nothing moving develop, which is the condition the tooling_fix says 'must ... wake the coordinator ... instead of declining in silence'. T487's watchdog does not catch it (no held tree). The arbiter's fallback ('closes again ... raise a new ask') cannot fire on a repair that never closes. The GM's 2026-12-12 limit on repeat wakes covers 'a thing that you had already begun to do'. A repair whose builder has gone is not that. The block should say the line again each time the repair is found un-held after a builder held it: once per un-held spell, never twice in one spell. A stalled.rs case should pin it: filed, held, released un-merged, and the next step says it again."
+    },
+    {
+     "id": "T476 (c) none open",
+     "summary": "With no open repair naming the taking: one integrate entry filed once by key `stalled-<develop>-<main>` (answered or not), plus one owed line `main-stalled` naming it.",
+     "class": "within",
+     "why": "This is the tooling_fix itself (re-file and wake through the lane-wake path). Filing once per key carries out the arbiter's ruling against a third re-file."
+    },
+    {
+     "id": "T476 closes-develop key",
+     "summary": "The new entry carries `closes` `develop`; staged.rs main_open closes it once develop holds the main, not once staging holds both ends.",
+     "class": "within",
+     "why": "It keeps the re-filed repair from closing unresolved the way r489 did, which the arbiter named as the open question. It applies only to entries carrying the key, so red::unmerged's own entries keep their rule."
+    },
+    {
+     "id": "T476 found-and-left: staging handout and the correctness tier's lag",
+     "summary": "The handout tree at staging may hold nothing to merge, and why the tier left develop behind for 75+ minutes is not fixed here; it is filed as T495.",
+     "class": "within",
+     "why": "The task is the lane's re-file and wake. The tier's lag is a separate cause outside it. It is filed as a task, not dropped, and nothing the task line asks for is withheld."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T476 bound",
+     "summary": "Nothing is filed or said until the decline has stood declines::OWED_S (15 min, GUESS, the 477 T314 bound), read by a new declines::since.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix asks that the decline not stand 'in silence' with nobody owning the taking; 468 T136/T150 make a taking in flight normally the correctness tier's, so filing at the first decline would file a repair on every ordinary taking and defeat that rule. A bound well under the observed 75+ minute stall keeps the purpose (no waiting forever) intact. Unchanged from rounds 1-4, all LEGITIMATE."
+    },
+    {
+     "id": "T476 (a) builder-held defined",
+     "summary": "Builder-held is a pool tree holding the repair, or the lane's runner owning it with its builder started (RUNNER_OWNS); a repair merely RUNNER_DUE has no builder and is NOT held. A held repair keeps the step silent.",
+     "class": "within",
+     "why": "This is the task line's and tooling_fix's own qualifier 'open, builder-held'. Round 4's NOT LEGITIMATE item (RUNNER_DUE counted as held) is fixed: a due-but-undispatched repair now falls to (b) and wakes the session, which is exactly the r489 state (no builder dispatched since 11:22Z)."
+    },
+    {
+     "id": "T476 (a) held taking of another tip",
+     "summary": "A builder-held open taking of a different tip of main (477 T136's rule) also keeps the step silent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A builder is at work on a taking of main that holds the step under 477 T136; the arbiter's complaint was that nothing would ever move develop, which a working holder answers. Unchanged; LEGITIMATE in rounds 3 and 4."
+    },
+    {
+     "id": "T476 (b) open but not held: no second entry, one owed wake",
+     "summary": "Open repair(s) naming this tip's taking (or any tip's), none builder-held: no second entry is filed, but one owed line main-stalled names it and wakes the session through the lane-wake path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix says 're-file'; where an open unheld entry for the same conflict already exists, re-filing would only create a duplicate builder for one conflict, and the queue already offers it. The missing piece in the ruling's purpose is an owner, which the wake (the session briefs it) supplies. Unchanged; LEGITIMATE in rounds 3 and 4."
+    },
+    {
+     "id": "T476 said once an unheld spell",
+     "summary": "The main-stalled owed line is said once per unheld spell: a said repair found held is marked by one stalled-held lane-log line (a new event in lane_log::write's list and 461's data-model.md), and if its builder releases the tree with the repair still open it is said again.",
+     "class": "within",
+     "why": "Round 4's NOT LEGITIMATE item (said once per repair, ever) is fixed: a repair released still open, the r489 failure shape, now wakes the session again, which is what the tooling_fix asks. Saying it once per spell rather than every step serves the GM's 2026-12-12 instruction that wakes come only when the condition is met, not repeatedly. The new log event is the mechanism this needs."
+    },
+    {
+     "id": "T476 (c) file one stalled entry, once per key",
+     "summary": "None open: file ONE integrate entry (why main, batch stalled-<develop>-<main>, its snapshot, main and units as red::unmerged files them), filed once by that key whether answered or not, with one owed line main-stalled naming it.",
+     "class": "within",
+     "why": "This is the re-file and wake the tooling_fix asks for; 'once by that key, answered or not' carries the arbiter's own 'does not re-file a third time', and the session is still woken on a continued decline by 477 T314's owed line."
+    },
+    {
+     "id": "T476 closes-develop key in main_open",
+     "summary": "The filed entry carries a third key closes=develop; the queue's main_open (staged.rs) closes such an entry only once develop holds the main (asked of develop), not once staging holds both ends.",
+     "class": "within",
+     "why": "The arbiter's record names the defect: r489 closed with develop unmoved, so a re-filed repair under the same closing rule would close unresolved again at once. The key is the mechanism that makes the re-filed repair stay open until the stall is actually resolved; it applies only to entries carrying it."
+    },
+    {
+     "id": "T476 order and done",
+     "summary": "After 477 T314 and T136; done is the stalled.rs cases (under bound, none open, open unheld, pool-held, filed entry held then released) and staged.rs pinning the closing rule.",
+     "class": "within",
+     "why": "Tests enforcing the requested behavior; ordering on the tasks whose code it extends."
+    },
+    {
+     "id": "T476 found and left: tier's lag filed as T495",
+     "summary": "Why the correctness tier left develop behind staging's taken main 1a64a0691d for 75+ minutes is not fixed here; filed as T495. A builder at staging may find nothing to merge, and only the tier's move of develop closes the entry.",
+     "class": "within",
+     "why": "The task line and tooling_fix ask for the lane's decline to re-file and wake, not for the correctness tier's promotion to be repaired; the known defect is not dropped but filed as its own task, and the said-again rule covers a builder releasing a handout with nothing to merge."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T476 (the round arbiter's tooling fix on `ask:take-main-stall-1a64a0691d`, 2026-12-13: the lane declined 75+ minutes with 15 hand-ins waiting, r489 closed, nothing to brief)",
+    "### T476 Approach (checklist part A)",
+    "### T487 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T487 D1",
+     "summary": "The watchdog wakes the session, naming the held tree; the runner's re-dispatch of its own repairs is left to T482.",
+     "class": "within",
+     "why": "The task line offers either route ('re-dispatches it ... or wakes the session once, naming it'). A builder briefed by a session belongs to no runner, so the wake is the route that reaches every case."
+    },
+    {
+     "id": "T487 D2",
+     "summary": "Every held builder tree with no live builder past the ceiling counts, not repair trees alone.",
+     "class": "within",
+     "why": "It narrows nothing: every held repair tree the task line names is still caught. The task line's purpose is promotion frozen with nothing working it, and a gone task builder's held tree freezes its task the same way. It is still one wake per orphan, gated by the idle rule."
+    },
+    {
+     "id": "T487 D3",
+     "summary": "Live::busy still counts a held tree; the orphan finding names that tree instead.",
+     "class": "within",
+     "why": "It is a mechanism choice. The orphan wake the task asks for is delivered in full, and the other cases of the unwoken rule are left as they are."
+    },
+    {
+     "id": "T487 D4",
+     "summary": "The ceiling counts from the hold's `since` in the pool registry, not from the builder's end.",
+     "class": "within",
+     "why": "No record holds when a builder ended. A hold older than the ceiling with nothing alive in it is the 'held repair tree with no live builder past a ceiling' that the task line names, so the ceiling does not stop any such tree from waking the session."
+    },
+    {
+     "id": "T476 bound",
+     "summary": "Nothing is filed or said until the decline has stood declines::OWED_S (15 min, GUESS, the T314 bound), read by a new declines::since.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the same as rounds 1-4, which ruled it LEGITIMATE, and it is unchanged. A taking in flight is normally the correctness tier's to clear (468 T136/T150), and filing at the first decline would duplicate work the tier is already doing. The failure the fix exists for was a 75+ minute silent stall, and a 15-minute bound still catches it, so the purpose stands."
+    },
+    {
+     "id": "T476 (a) held = pool tree or RUNNER_OWNS with builder started; RUNNER_DUE not held",
+     "summary": "A repair counts as BUILDER-HELD, which silences the step, only when a pool tree holds it or the lane's runner owns it with its builder started (RUNNER_OWNS). A repair that is only RUNNER_DUE has no builder and is not held.",
+     "class": "within",
+     "why": "This fixes rounds 3-4's NOT LEGITIMATE finding. It now reads the tooling_fix's and the task line's word 'builder-held' literally: silence only where a builder is actually at work on the repair."
+    },
+    {
+     "id": "T476 (a) a pool tree's hold counts as builder-held, live builder or not",
+     "summary": "Case (a) treats 'a pool tree holds it' as BUILDER-HELD and keeps the step silent, without checking that a builder is alive in that tree.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Builder-held' is the task line's and the tooling_fix's own word, and a pool hold is the record that says a builder took the repair. The orphan case, a held tree whose builder is gone (r497), is not left silent: T487, in this same plan and reviewed in this bundle, wakes the session once for every held builder tree with no live builder past its ceiling (T487 D2 covers all held trees, not repair trees only). So the purpose of the fix, no silent decline with nobody at work, still holds across the two tasks, and T476 does not duplicate T487's liveness reading."
+    },
+    {
+     "id": "T476 (a) held taking of another tip",
+     "summary": "A builder-held open taking of a different tip of main (477 T136's rule) also keeps the step silent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is unchanged and was ruled LEGITIMATE in rounds 1, 3 and 4. A builder is at work on a taking that will move develop, which is the owner whose absence the ruling says caused the stall. The existing 477 T136 rule already has an open taking hold the step."
+    },
+    {
+     "id": "T476 (b) open, unheld, same tip: no second entry, one owed wake",
+     "summary": "If an open repair names this tip's taking and no builder holds it, nothing is filed beside it, and one owed line `main-stalled` names it, waking the session through the lane-wake path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is unchanged and was ruled LEGITIMATE in rounds 3-4. The ruling's re-file answers a repair that CLOSED unresolved. Re-filing a repair that is still open would put two builders on one conflict. The wake through the lane-wake path, which the tooling_fix also asks for, delivers the missing owner by having the session brief the repair the queue already offers."
+    },
+    {
+     "id": "T476 (b) unheld taking of another tip",
+     "summary": "An open, unheld taking of a different tip of main stops the filing for this tip; only the owed line naming it is said.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is unchanged and was ruled LEGITIMATE in rounds 3-4. It applies the same duplicate-builder reasoning across tips under 477 T136's rule, and the session is still woken, naming the open repair."
+    },
+    {
+     "id": "T476 (b) said once an unheld spell, via `stalled-held` log event",
+     "summary": "The `main-stalled` line is said once per unheld spell. A repair already reported that is found held is marked by one `stalled-held` lane-log line (a new event, added to lane_log::write and 461's data-model.md). If it is later found unheld again, still open, it is said again.",
+     "class": "narrowing",
+     "why": "Rounds 3-4 ruled said-once as a narrowing. This version fixes round 4's NOT LEGITIMATE 'once a repair, ever': a repair whose builder released it while it was still open, which is the way r489 stalled, wakes the session again. A repair the session never briefs gets one wake per unheld spell, and then the decline is quiet again. That is still legitimate. The tooling_fix asks for a wake, not repeated wakes, and the GM's 2026-12-12 words reject a check that wakes the session every time ('if it wakes you when the proper conditions are met, then that's great'). After that one wake, the session's T314 owed decline and the watchdog stand behind it. The new `stalled-held` log event exists only to carry this rule.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T476 (c) none open: file one integrate entry keyed stalled-<develop>-<main>, filed once by key",
+     "summary": "With no open repair, the step files ONE integrate entry (why main, batch stalled-<develop>-<main>, laid out as red::unmerged files it) with one owed wake. It is filed once by that key, answered or not.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing and the wake are what the tooling_fix asks for. The once-by-key limit is implied by the arbiter's own 'what': 'If the re-filed repair closes again while develop still does not hold 1a64a0691d, the session does not re-file a third time: it raises a new ask'. The key changes when develop or main moves, so a new stall is still filed."
+    },
+    {
+     "id": "T476 (c) `closes develop` key read by main_open",
+     "summary": "The filed entry carries `closes develop`. staged.rs's main_open closes it only once develop holds the main, not once staging holds both ends.",
+     "class": "within",
+     "why": "It is enforcement of the request. The ruling names r489 closing with develop unmoved as the reason the stall had no owner. The key applies only to the new entry, so other repairs close as before."
+    },
+    {
+     "id": "T476 found-and-left: why the tier left develop behind staging's taken main",
+     "summary": "The cause of the correctness tier leaving develop behind 1a64a0691d for 75+ minutes is not fixed here; it is filed as T495.",
+     "class": "within",
+     "why": "The tooling_fix asks for the decline's re-file and wake, not for the tier's root cause. The unknown cause is filed as its own task, not left unrecorded, and no step's port is being carried past it."
     }
    ]
   }

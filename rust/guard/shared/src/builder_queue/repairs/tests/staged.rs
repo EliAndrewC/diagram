@@ -500,6 +500,19 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     let one = main_entry("r41", &format!("main-{main}"), "", "/a.log");
     put(&common.join("l7r-lane/repairs.jsonl"), &format!("{one}\n"));
     assert!(open(&common)[0].snapshot.is_empty());
+    // GUARD_EDIT_OK: feature 477 T476 - the stalled taking's entry pinned: open while staging holds both ends, closed by develop
+    // 477 T476: a stalled taking's entry (`closes` `develop`) stays open while staging holds both ends, and closes once develop holds main
+    let stalled = now
+        .replace("r40", "r42")
+        .replace(r#""snapshot": "#, r#""closes": "develop", "snapshot": "#);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{stalled}\n"),
+    );
+    git(clone, &["branch", "-f", "develop", &snap]);
+    assert_eq!(ids(&open(&common)), ["r42"]);
+    git(clone, &["branch", "-f", "develop", &took]);
+    assert!(open(&common).is_empty());
 }
 
 /// 472 T13: `Ancestry` answers each commit as `git merge-base --is-ancestor` does - asked in one read a branch, or alone where it was

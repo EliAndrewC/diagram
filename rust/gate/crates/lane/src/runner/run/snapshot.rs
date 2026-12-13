@@ -78,6 +78,7 @@ mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
 pub(crate) mod spent;
+mod stalled;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
 
@@ -323,7 +324,13 @@ pub(super) fn step(
     if changes.is_empty() {
         return filings::step(l, &d, lane, asked.current);
     }
-    if let Some(why) = quiet(l, lane, &d).or_else(|| main_in_flight(l.common, &coordinator, &d)) {
+    if let Some(why) = quiet(l, lane, &d) {
+        asked.decline(why);
+        return Ok(false);
+    }
+    // 477 T476: a taking in flight past the bound with no open repair naming it is filed and said ([`stalled`])
+    if let Some(why) = main_in_flight(l.common, &coordinator, &d) {
+        stalled::step(l, &coordinator, &d, &why)?;
         asked.decline(why);
         return Ok(false);
     }

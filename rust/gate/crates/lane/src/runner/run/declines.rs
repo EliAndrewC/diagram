@@ -34,6 +34,25 @@ fn stretch(lane: &[Value]) -> &[Value] {
     &lane[from..]
 }
 
+/// The state `why`'s first line in the stretch `lines`, with its index: the earliest of the run of `declines` lines naming it, back
+/// to another state, a clearing or the batch.
+fn first<'a>(lines: &'a [Value], why: &str) -> Option<(usize, &'a Value)> {
+    lines
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, x)| x["event"] == EVENT)
+        .take_while(|(_, x)| x["cleared"] != true && x["why"] == why)
+        .last()
+}
+
+/// The runner's clock when the declining state `why` began, where it stands in `lane` (477 T476, `snapshot/stalled.rs`); none
+/// where no line of the stretch names it.
+#[must_use]
+pub fn since(lane: &[Value], why: &str) -> Option<f64> {
+    first(stretch(lane), why).and_then(|(_, x)| x["at"].as_f64())
+}
+
 /// The `declines` line standing in `lane`: the last of the stretch, where it is no `cleared` one.
 #[must_use]
 pub fn standing(lane: &[Value]) -> Option<&Value> {
@@ -63,14 +82,7 @@ pub(super) fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
     }
     let lane = log::read(l.common);
     let lines = stretch(&lane);
-    // the state's first line: the earliest of the run of `declines` lines naming it, back to another state, a clearing or the batch
-    let first = lines
-        .iter()
-        .enumerate()
-        .rev()
-        .filter(|(_, x)| x["event"] == EVENT)
-        .take_while(|(_, x)| x["cleared"] != true && x["why"] == why)
-        .last();
+    let first = first(lines, why);
     // none only were the line just written not read back: read as a state standing no time, owing nothing
     let (i, since, utc) = first.map_or((lines.len(), now, ""), |(i, x)| {
         (

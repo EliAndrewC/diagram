@@ -66,6 +66,15 @@ const STAGING: &str = "refs/heads/staging";
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
 /// The `why` of a hold's entry (the lane's `snapshot::WHY_HOLD`: a copy, since this crate cannot build on the lane's).
 pub const WHY_HOLD: &str = "hold";
+// GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry closed by develop
+/// The `closes` key of the lane's entry for a taking of main stalled (477 T476, the lane's `snapshot/stalled.rs`): its ends are
+/// `snapshot` and `main` as an unmerged snapshot's, but it is closed once `develop` holds that main, not once `staging` holds both.
+pub const CLOSES_ON_DEVELOP: &str = "develop";
+
+/// Whether `e` is closed by `develop` holding its main ([`CLOSES_ON_DEVELOP`]).
+fn on_develop(e: &Value) -> bool {
+    e["closes"] == CLOSES_ON_DEVELOP
+}
 
 /// Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
 fn holds(common: &Path, sha: &str, branch: &str) -> bool {
@@ -156,8 +165,13 @@ pub(super) fn asks(
             })
             .filter_map(|l| l["main"].as_str());
         out.extend(took.take(1).map(|m| (STAGING, m.to_owned())));
+        // GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry asks develop for main
         if let Some((d, m)) = unmerged_ends(e) {
-            out.extend([(STAGING, d), (STAGING, m)]);
+            if on_develop(e) {
+                out.push((DEVELOP, m));
+            } else {
+                out.extend([(STAGING, d), (STAGING, m)]);
+            }
         }
     }
 }
@@ -242,8 +256,14 @@ pub(super) fn main_open(
         return None;
     }
     // 464 T51: develop's snapshot that did not merge clean with main is closed once `staging` holds both ends (the taking merged them)
+    // GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry closed once develop holds its main
+    // 477 T476: the lane's entry for a taking of main stalled (`closes` `develop`) is closed once `develop` holds that main - `staging`
+    // held both ends when it was filed (r489 closed so while develop stood unmoved 75+ minutes on 2026-12-13)
     let (snapshot, main) = match unmerged_ends(e) {
-        Some((d, m)) if known.holds(&d, STAGING) && known.holds(&m, STAGING) => return None,
+        Some((_, m)) if on_develop(e) && known.holds(&m, DEVELOP) => return None,
+        Some((d, m)) if !on_develop(e) && known.holds(&d, STAGING) && known.holds(&m, STAGING) => {
+            return None
+        }
         Some((d, m)) => (d, m),
         None => (String::new(), main),
     };
