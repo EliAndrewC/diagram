@@ -3538,6 +3538,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T446 (RN-191: at run-dispatch=runner make lane-wait still woke the coordinator for every lane event)": {
+   "sha256": "31a37283465029a32a67f0e61c99126fed0249d601f2c081046ad51fcab9472e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T446 Approach (checklist part A)": {
+   "sha256": "5ab41c09276d4d56ba5668f841e36698ea6485ac239ec07f1a620f882590aac6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12026,6 +12038,191 @@
      "summary": "Whether make archive-split after git merge --abort clears a real archive stop is not measured here (no real stop reproduced); a filing could stop again. Filed as T456, landing before T452.",
      "class": "within",
      "why": "The task line asks the stop to NAME this route, and the plan names it; it does not ask T451 to prove the route clears every archive stop. No defect is established (no stop reproduced), and the open question is filed and ordered ahead of the work that would cause such merges, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T446 (RN-191: at run-dispatch=runner make lane-wait still woke the coordinator for every lane event)",
+    "### T446 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 quiet only while a run list stands",
+     "summary": "Quiet mode is on only at run-dispatch=runner AND with a run list standing; with no list every lane line wakes as today.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the task line's 'at run-dispatch=runner'. Implied by the GM's own words (2026-12-12 routine wakes): the wakes he keeps are 'when they have all landed on develop or ... on main' for 'a set of tasks in flight'. Wakes (b)/(c) have nothing to refer to when no list stands. With no list the session hands out the work itself, so an offer or a drain is owed to it. That is not the 'task starts or lands' status the GM called pointless."
+    },
+    {
+     "id": "D2 classify by why and runner locks; no-why lines held",
+     "summary": "Lines are sorted by their why field and by the runners' locks. A line with no why (a batch red, appended reds, a first pass's refusal) is held, on the premise that a runner unable to go on stops, and its stopped / error-stop / dead-runner line wakes.",
+     "class": "within",
+     "why": "A way of carrying out (a), 'owed the session'. A red that the runner's fix-up builder mends is exactly the wake the GM called wasteful. The premise is marked unmeasured. Measuring it is cheap and should be done: check that none of the 24 held lines of the 2026-12-13 sample was owed the session. If any was, the rule narrows (a) and must be re-judged."
+    },
+    {
+     "id": "D3 stalled is quiet while a runner holds its lock",
+     "summary": "A 'stalled' line (a live runner's batch silent past LANE_STALL_S) is held while either runner holds its lock. The plan admits 'a hung gate under a live runner is then said only at the prompt'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The 'stalled' line exists to say that nothing is happening past a ceiling. The GM's stated purpose for stall wakes (2026-12-12, what catches a stopped coordinator) is 'if nothing is happening, then it could wake you', set against 'I could have left and then been waiting for another 16 hours' and 'wouldn't that mean that you would be waiting forever?'. A batch hung under a runner that still holds its lock is that case. The plan says it is told 'only at the prompt', and the prompt runs only when someone else takes a turn, so the coordinator sleeps without limit. The justification is word-level: it reads the task line's 'nothing alive working it' as 'no lock held', and that line is the session's build, not the GM's words. Nothing makes this exception legitimate: waking is not physically impossible, the GM's words imply the opposite, and the literal rule does not defeat the purpose. Heartbeat lines held while a runner works are a different class (routine, the GM's wasteful wake) and are within; this ruling covers 'stalled' only. Fix: a 'stalled' line wakes whether or not a runner holds its lock. Alternatively, show from the code that the runner itself ends a batch silent past its ceiling (its stopped / error-stop line then wakes), so the case cannot arise, and say so in the block. Either way the stated gap cannot stand, and 'Found and left? none' is then also wrong."
+    },
+    {
+     "id": "D4 alive = the two runners' locks plus a run-list builder in flight",
+     "summary": "Whether anything is alive is read from the runner locks and the in-flight run-list builders. The fix-up and tier-review agents count as running under a live runner. It is re-read each poll.",
+     "class": "within",
+     "why": "A way of carrying out 'nothing alive working it' for heartbeat and frozen lines, so that routine stall lines during real work stay quiet as the GM asked. The case where a lock is held but nothing makes progress is the D3 seam, and D3's ruling carries it."
+    },
+    {
+     "id": "D5 offer, re-served handout and drain wake nothing",
+     "summary": "With a run list standing, a pick offered, a handout served again and the lane drained are 'outside' and wake nothing.",
+     "class": "within",
+     "why": "With a list standing the runner does the dispatching, so these are the start/land status lines the GM called pointless. A drain with the list unlanded and the runner dead wakes on the dead-runner or stopped line."
+    },
+    {
+     "id": "D6 wake set and held-line summary",
+     "summary": "The wait wakes on owed lines whose why is run, runner, hold, unheld or arbiter, the runner's stopped line, an owed item come due, an error stop, and run-landed on develop and on origin/main. Held lines are printed ahead of the line that wakes, and the prompt hook still shows every line.",
+     "class": "within",
+     "why": "This is the GM's 'when they have all landed on develop or ... on main', plus the things owed the session. 468 T129's held-line summary is kept, so nothing is lost to the reader."
+    },
+    {
+     "id": "D7 order, exits, done",
+     "summary": "Runs after 477 T416/T419/T420 and before T421, which takes the after-measurement. Green is the quiet tests plus the crate's tests; red goes through make arbiter-ask; done when builder-checks is clean.",
+     "class": "within",
+     "why": "Sequencing and exits only; the before/after wake measurement stays with T421 as the task line asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T446 (RN-191: at run-dispatch=runner make lane-wait still woke the coordinator for every lane event)",
+    "### T446 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 quiet only while a run list stands",
+     "summary": "Quiet mode is on only at run-dispatch=runner AND with a run list standing; with no list every lane line wakes as today.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This text is unchanged from round 1, which ruled it LEGITIMATE, and the ruling stands. The GM's own words tie the useful wakes to 'a set of tasks in flight' and to the session 'explicitly waiting'. With no run list, the session hands out work by hand, so the offer and drain lines are the work it owes."
+    },
+    {
+     "id": "D2 wake by default; hold only two named kinds",
+     "summary": "Every owed line wakes unless it is one of two kinds identified by its fields: a line naming the repair a builder takes, or a stall line while something works the lane.",
+     "class": "within",
+     "why": "The block states that every line still waking is one of the task's (a) to (c): a run-list builder's end that owes, a dead runner, a refused tick, a refusal that filed nothing, stalled, stopped, an item come due, an error stop, and run-landed. Those are what the GM asked to be woken for. Defaulting to wake means a line the session owes is never held for want of a field, which serves the 'waiting forever' purpose. The 25 of 38 lines that still wake are not broken down by kind in the block. T421's after-measurement is where routine wakes that remain will show, and that is not a fidelity finding."
+    },
+    {
+     "id": "D3 held: a fix-up started or appended to, appended reds",
+     "summary": "A line naming the one repair it filed or appended to, where a fix-up builder takes it, is held past the mark, with the backstops unheld and a fix-up unbuilt or awaited past its ceiling still waking.",
+     "class": "within",
+     "why": "The GM: a message on every task event 'is not information that you need unless you're explicitly waiting'. The task line names 'a red' and 'a fix-up owed and alive' among the routine wakes to stop. The named backstops wake when nobody takes the work, so the coordinator is not left waiting forever."
+    },
+    {
+     "id": "D4 held: the correctness tier's red or take of main filed as a repair",
+     "summary": "A repair filed from the correctness tier or main is held in the same way, as work a builder takes.",
+     "class": "within",
+     "why": "This is the same class as D3: work the runner's builders take, not a question for the session. It relies on the same named backstops, `unheld` and a repair unbuilt or awaited past its ceiling, to wake if no builder takes it. That case is the one behind the GM's 'waiting forever' message. The block's task tests should pin that an untaken main repair wakes."
+    },
+    {
+     "id": "D5 stalled wakes whether a runner lives or not",
+     "summary": "A `stalled` line (a live runner's batch silent past LANE_STALL_S) always wakes.",
+     "class": "within",
+     "why": "This reverses round 1's NOT LEGITIMATE D3. A silent batch under a live runner is nothing happening, which is the case the GM raised ('Doesn't that mean that you would be waiting forever?'). Waking on it is asked for."
+    },
+    {
+     "id": "D6 heartbeat and frozen held while alive; no progress under a live runner left to stalled",
+     "summary": "Alive means either runner holds its lock or a run-list builder is in flight. Heartbeat and frozen lines are held while that holds, re-read each poll, and a live runner that makes no progress is left to the `stalled` line.",
+     "class": "within",
+     "why": "Holding a stall line while something works the lane is the task's (d), and the 'every few minutes' wake the GM said not to send. Round 1's objection, a hung runner said only at the prompt, is answered by D5, since `stalled` now wakes. That this covers every no-progress case is marked DECISION and was not measured ('Decided by a measurement? no'). A builder that hangs while in flight is not named, but no evidence in the bundle shows it lasting without limit."
+    },
+    {
+     "id": "D7 declines held while alive",
+     "summary": "`declines` is newly listed among the stall kinds held while a runner holds its lock or a run-list builder is in flight.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task's (d) wakes on a stall with nothing alive WORKING the lane. A runner that holds its lock and declines every pick is alive but not working it, which is the same class as round 1's D3 (the thing that is stuck counts as alive). The only backstop named for a live runner with no progress is `stalled`, defined as 'a live runner's batch silent'. The block does not say it fires when no batch was started because every pick was declined, and no Decisions bullet mentions `declines` at all. As written, a runner that declines every pick, with no builder in flight, holds the session with no limit. That defeats the GM's 'waiting forever' purpose. Fix: either (i) wake on `declines` unless a run-list builder is in flight or a batch is making progress, or (ii) name the line that wakes when a live runner declines every pick past a ceiling and pin it in `wake/quiet/tests.rs`."
+    },
+    {
+     "id": "D8 offered pick, a handout served again and a drain wake nothing",
+     "summary": "These lines are outside the wait in quiet mode.",
+     "class": "within",
+     "why": "These are the routine 'task starts' lines the GM called pointless. Suppose the lane drains with the run list not whole. If nothing is then alive, the stall lines wake under (d). If something is alive, its end, a refusal or `stalled` wakes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T446 (RN-191: at run-dispatch=runner make lane-wait still woke the coordinator for every lane event)",
+    "### T446 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 quiet only while a run list stands",
+     "summary": "Quiet mode is on only at run-dispatch=runner AND with a run list standing; with no list every lane line wakes as today.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words (2026-12-12): the wakes are pointless 'unless you're explicitly waiting for ... all tasks to be done' and the landed-on-develop/main wakes apply 'if there's a set of tasks in flight'. With no run list the session hands work out by hand and the offer/drain lines are what it acts on; same ruling as rounds 1 and 2, the text unchanged."
+    },
+    {
+     "id": "D2 hold lines naming a repair a builder takes",
+     "summary": "A line naming the one repair it filed or appended to, or appended reds (fix-up started/appended, correctness-tier red or take of main filed as repair), is held; its backstops (unheld, fix-up unbuilt or awaited past ceiling) wake.",
+     "class": "within",
+     "why": "A red its fix-up builder mends is not owed the session - exactly the 'a red, a fix-up owed and alive' wake RN-191 names as wasteful; the backstops keep (a) and (d) for the case the builder never takes it."
+    },
+    {
+     "id": "D3 heartbeat/frozen held while something works the lane",
+     "summary": "Stall lines heartbeat and frozen are held while a runner holds its lock or a run-list builder is in flight, re-read each poll, waking once nothing does.",
+     "class": "within",
+     "why": "Is the task line's (d) - a stall wakes only with nothing alive working it - and answers the GM's 'waiting forever' by waking once nothing lives."
+    },
+    {
+     "id": "D4 stalled wakes whether a runner lives or not",
+     "summary": "A stalled line (a live runner's batch silent past LANE_STALL_S) always wakes.",
+     "class": "within",
+     "why": "Wakes more, not less; a live runner making no progress is not 'something working it' under (d), and holding it would reopen the GM's 'waiting forever'. Round 1's NOT LEGITIMATE finding, already reversed."
+    },
+    {
+     "id": "D5 declines wakes whether a runner lives or not",
+     "summary": "declines (the runner forming no batch past its bound with hand-ins waiting) is removed from the held stall kinds and always wakes.",
+     "class": "within",
+     "why": "Reverses round 2's NOT LEGITIMATE D7: a runner declining every pick is no progress, so the line is a (d) stall with nothing working it, or a question owed the session; it now wakes, and the measured split moved 25/9 to 27/7 accordingly."
+    },
+    {
+     "id": "D6 'alive' is the two runner locks and a run-list builder in flight",
+     "summary": "Fix-up and tier-review agents are not counted separately; they run under a live runner, and a live runner without progress is the stalled line's to say.",
+     "class": "within",
+     "why": "Defines (d)'s 'something alive working it' by the processes that do the lane's work; any gap a narrower definition leaves wakes (more waking), and the no-progress case is covered by D4/D5."
+    },
+    {
+     "id": "D7 wake by default",
+     "summary": "Every line not of the two held kinds wakes as ever: a run-list builder's end that owes, dead runner, refused tick, a first pass's refusal that filed nothing, stopped, owed item come due, runner stopped on error, run-landed on develop and on origin/main.",
+     "class": "within",
+     "why": "Carries (a), (b) and (c) of the GM's 'owed something' and 'all landed on develop ... all landed on main'; defaulting to wake means nothing the session owes is held."
+    },
+    {
+     "id": "D8 pick offered, handout served again and drained wake nothing",
+     "summary": "outside lines never wake in quiet mode.",
+     "class": "within",
+     "why": "These are the 'a task starts or lands ... print the state of the system' wakes the GM called pointless; with a run list standing the lane's end is said by run-landed, and a run-list task that cannot finish says so by an owed line that wakes."
+    },
+    {
+     "id": "D9 held lines printed ahead of the next waking line; prompt hook unchanged",
+     "summary": "Held lines are not dropped: printed ahead of the next wake (468 T129's summary), and the prompt hook still shows every line.",
+     "class": "within",
+     "why": "Keeps the information available without a turn of its own, matching the GM's 'I can ask about those things if they happen'."
+    },
+    {
+     "id": "D10 order and measurement",
+     "summary": "After 477 T416/T419/T420, before T421, which measures the coordinator's wakes per landed task before and after.",
+     "class": "within",
+     "why": "The task line asks for the before/after measurement and names T421 for it; the 38-line count is a one-shot labeled observation, not a substitute."
     }
    ]
   }

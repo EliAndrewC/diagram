@@ -82,6 +82,7 @@ fn run_on(
         offer: None,
         drained: None,
         promotion: None,
+        quiet: None,
     };
     (wait(&w), sleeps.get())
 }
@@ -360,6 +361,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         offer: None,
         drained: None,
         promotion: None,
+        quiet: None,
     };
     assert!(wait(&w).unwrap()[0].contains("batch 461-1 is open"));
     assert!((clock.get() - 60.0).abs() < 1e-9);

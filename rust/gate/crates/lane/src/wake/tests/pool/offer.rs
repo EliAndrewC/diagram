@@ -52,6 +52,7 @@ fn run(
         }),
         drained: None,
         promotion: None,
+        quiet: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

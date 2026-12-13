@@ -36,6 +36,7 @@ pub(super) fn run_live_at(
         offer: None,
         drained: None,
         promotion: None,
+        quiet: None,
     };
     wait(&w)
 }

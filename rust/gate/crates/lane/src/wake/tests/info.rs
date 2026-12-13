@@ -119,6 +119,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
         offer: None,
         drained: None,
         promotion: None,
+        quiet: None,
     };
     let got = wait(&wait_on).unwrap();
     let beats = log::read(&common)

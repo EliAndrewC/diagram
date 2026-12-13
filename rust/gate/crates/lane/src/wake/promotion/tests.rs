@@ -117,6 +117,7 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
             tier_alive: &tier_alive,
             unheld: &none,
         }),
+        quiet: None,
     };
     let first = wait(&w).unwrap();
     assert_eq!(first.len(), 1, "{first:?}");
@@ -201,6 +202,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
             tier_alive: &alive,
             unheld: &open,
         }),
+        quiet: None,
     };
     let first = wait(&w).unwrap();
     assert_eq!(

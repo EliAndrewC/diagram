@@ -76,6 +76,7 @@ fn run(common: &Path, idle: &dyn Fn() -> bool, at_sleep: &dyn Fn(usize)) -> (Vec
         offer: None,
         drained: None,
         promotion: None,
+        quiet: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

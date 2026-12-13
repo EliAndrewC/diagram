@@ -90,6 +90,7 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
         }),
         drained: Some(&idle),
         promotion: None,
+        quiet: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

@@ -66,6 +66,12 @@
 //! And (468 T275, [`drained`]) the lane gone IDLE - nothing held, open, waiting, ahead of `origin/main` or offered - over a main it
 //! was not idle over as the wait started: once a drain, so each batch landed that leaves the lane empty wakes it once.
 //!
+//! THE QUIET WAIT (477 T446, RN-191, [`quiet`]): at `run-dispatch=runner` with a run list standing, an `owed` line naming the
+//! repair a builder takes (a fix-up started or appended to, the correctness tier's repair) is held, and a stall line (heartbeat,
+//! frozen tier) is held while a runner or a run-list builder works the lane - each printed ahead of the next
+//! line that wakes, every other line waking as ever (the run list landed among them); a pick offered, a handout served again and
+//! the lane drained wake nothing.
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -88,6 +94,7 @@ pub mod drained;
 pub mod offer;
 mod pair;
 pub mod promotion;
+pub mod quiet;
 
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
 /// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
@@ -159,6 +166,9 @@ pub struct Wait<'a> {
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
     /// The correctness tier frozen and the repairs no builder holds (477 T104, [`promotion`]); none where the clone has no pool.
     pub promotion: Option<promotion::Watch<'a>>,
+    /// The quiet wait's own asking (477 T446, [`quiet`]): some where the run list is the runner's ([`quiet::on`]), and then only
+    /// what the session owes, the list's landing and a stall nothing alive works end the wait.
+    pub quiet: Option<quiet::Quiet<'a>>,
 }
 
 /// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
@@ -427,28 +437,7 @@ fn error_stops(lane: &[serde_json::Value]) -> Vec<&str> {
 /// here, the mark not moved) is a wake of reds appended to a fix-up (`appended`), the oldest written `settle` seconds or less before
 /// `now`. A line of any other kind, a time that does not parse and a clock behind the line hold nothing.
 fn settling(common: &Path, now: f64, settle: f64) -> bool {
-    let d = l7r_shared::lane_wake::dir(common);
-    let Ok(bytes) = std::fs::read(d.join(l7r_shared::lane_wake::FILE)) else {
-        return false;
-    };
-    let from = std::fs::read_to_string(d.join(l7r_shared::lane_wake::MARK))
-        .ok()
-        .and_then(|t| t.trim().parse::<usize>().ok())
-        .filter(|m| *m <= bytes.len())
-        .unwrap_or(0);
-    let rest = &bytes[from..];
-    let end = rest.iter().rposition(|b| *b == b'\n').map_or(0, |e| e + 1);
-    let owed: Vec<serde_json::Value> = String::from_utf8_lossy(&rest[..end])
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        // 468 T129: a line that owes nothing, or one the runner moved to its own agent (468 T78), holds no window open nor shut
-        .filter(|l| {
-            l["event"] == "owed"
-                && l[heartbeat::SHOWN] != true
-                && l[INFO] != true
-                && l[l7r_shared::lane_wake::agent::MOVED] != true
-        })
-        .collect();
+    let owed = unread_owed(common);
     let oldest = owed
         .iter()
         .map(|l| {
@@ -460,6 +449,33 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
         .collect::<Option<Vec<f64>>>()
         .and_then(|ts| ts.into_iter().reduce(f64::min));
     oldest.is_some_and(|t| (0.0..settle).contains(&(now - t)))
+}
+
+/// The unread `owed` lines past the read mark of `common` (`lane_wake`'s; read here, the mark not moved) that owe an action, as
+/// [`settling`] and the quiet wait ([`quiet::owes`], 477 T446) read them: none where the lane has no log.
+fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
+    let d = l7r_shared::lane_wake::dir(common);
+    let Ok(bytes) = std::fs::read(d.join(l7r_shared::lane_wake::FILE)) else {
+        return Vec::new();
+    };
+    let from = std::fs::read_to_string(d.join(l7r_shared::lane_wake::MARK))
+        .ok()
+        .and_then(|t| t.trim().parse::<usize>().ok())
+        .filter(|m| *m <= bytes.len())
+        .unwrap_or(0);
+    let rest = &bytes[from..];
+    let end = rest.iter().rposition(|b| *b == b'\n').map_or(0, |e| e + 1);
+    String::from_utf8_lossy(&rest[..end])
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        // 468 T129: a line that owes nothing, or one the runner moved to its own agent (468 T78), holds no window open nor shut
+        .filter(|l| {
+            l["event"] == "owed"
+                && l[heartbeat::SHOWN] != true
+                && l[INFO] != true
+                && l[l7r_shared::lane_wake::agent::MOVED] != true
+        })
+        .collect()
 }
 
 /// The lane's log's events that are a batch moving (468 T129, review f195): the landing runner's own steps - a batch formed, run,
@@ -542,6 +558,10 @@ fn outside(
             format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
         })
         .collect();
+    // 477 T446: a quiet wait's pick is the runner's and its drain the run list's landing ([`quiet`])
+    if w.quiet.is_some() {
+        return lines;
+    }
     let served = served(w, refused);
     // 468 T184: a pick offered with no builder in flight, no refusal standing ([`offer`]); a refusal's end is [`served`]'s wake
     let offered = match (&served, refused.is_none(), w.offer) {
@@ -622,7 +642,14 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     loop {
         // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
         // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
-        if !settling(w.common, (w.now)(), w.settle_s) && owes(w.common) {
+        // 477 T446: a quiet wait ends only on a line owed the session, the list's landing or a stall nothing alive works
+        // ([`quiet`]); the rest stay past the mark, printed ahead of the line that wakes it
+        let quiet_owes = || {
+            w.quiet
+                .as_ref()
+                .is_none_or(|q| quiet::owes(&unread_owed(w.common), q))
+        };
+        if !settling(w.common, (w.now)(), w.settle_s) && owes(w.common) && quiet_owes() {
             let taken = take_unread_split(w.common);
             // the prompt's reader may have taken the owing line between the two reads: nothing owed is no wake
             if taken.iter().any(|(_, info)| !info) {
@@ -846,6 +873,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
+    // 477 T446: the run list the runner's, only what the session owes ends the wait
+    let working = || quiet::alive(common, Path::new("/proc"));
     let w = Wait {
         common,
         poll_s,
@@ -871,6 +900,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             tier_alive: &tier_alive,
             unheld: &unheld,
         }),
+        quiet: quiet::on(common).then_some(quiet::Quiet { alive: &working }),
     };
     // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
     let mut stderr = String::new();
