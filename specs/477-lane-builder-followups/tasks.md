@@ -79,6 +79,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T507 [kind: local/tooling] an answered GM question still holds every task it names: make gm-reviewed records the GM's words and a reviewed date on a question row but leaves its status kept, and set_down_hooks/builders.rs asks_the_gm holds a task named by any question row owed or kept - so 477 T500 (the last fix landing waits on), T456, T458, T470, T490, T492 and T498, named in 477's answered rows 5-6, are passed over by builder-next ('a ruling, a parked stage or a wait holds it') though the GM answered 2026-12-13: a question row the GM has reviewed (its reviewed field) holds nothing; red-first on 477's gm-review.jsonl rows of 2026-12-13
       research: rendering
+- [ ] T508 [kind: local/tooling] spec-cycle stops for a session ruling on items its own reviewers could rule: on 2026-12-13 486's spec and plan cycles stopped six times (open items, a disputed fact, a figure's re-count, a hook notice) each needing a fresh dispatch of ~2-20 min, the session's every ruling a restatement of the record or 'carry on'; a drafter's open item that spec-fidelity or the plan review can rule goes to that reviewer the same round, and only an item no reviewer can rule (the GM's words silent, a genuine fork) stops the cycle
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
