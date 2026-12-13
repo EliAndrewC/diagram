@@ -4499,6 +4499,40 @@
      "why": "The ruling asks for the file and the pointer line to be deleted. Records of what was done are history, not a live pointer, and the ruling does not reach them."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T21 (483 T14's process-format agent, new in .claude/agents/, could not be dispatched by its type in the running coordinating session - Claude Code loads agent types at a session's start - so its first run went out as general-purpose reading its definition, 2026-12-12)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-D1 a notice in make builder-done",
+     "summary": "The restart notice is printed by make builder-done (the hand-in), not by the landing, and is a notice only - no restart or registration mechanism.",
+     "class": "within",
+     "why": "The GM's request and the accepted spec say nothing of agent-type loading; T21 is local tooling. Its task line offers 'make builder-done or the landing', and builder-done is one of the two named; a notice is what the line asks for, so no mechanism is cut."
+    },
+    {
+     "id": "T21-D2 the fallback printed in the hand-in notice",
+     "summary": "The general-purpose fallback ('Read .claude/agents/<name>.md and act as that agent.') is printed in the same builder-done line, relayed through the builder's FOR THE SESSION line, rather than in a brief or bundle line.",
+     "class": "within",
+     "why": "Nothing in request.md or the spec asks where the fallback is printed; the task line's 'the brief or bundle line' is the session's own build, and the plan's line still prints the fallback to the session at the moment the type becomes new, which is the task's purpose. A relocation inside a session-filed tooling task narrows nothing the GM asked."
+    },
+    {
+     "id": "T21-D3 detection by the commit's added files",
+     "summary": "The notice fires on agent definitions ADDED under .claude/agents/ by the commit builder-done just made (git diff-tree --diff-filter=A); a changed definition prints nothing.",
+     "class": "within",
+     "why": "The task line concerns a NEW agent definition; a modified one is already loaded by type, so limiting to added files is the task's own scope, not a narrowing."
+    },
+    {
+     "id": "T21-D4 exits, budget and done",
+     "summary": "Green on builder_done/tests/agents.rs and make builder-checks; red recorded and ruled through make arbiter-ask; one landing; live proof on 483 T18's hand-in naming its three types.",
+     "class": "within",
+     "why": "Verification of the requested notice only; nothing the GM did not ask for is swept or measured."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4960,6 +4994,18 @@
   },
   "### T20 Approach (checklist part A)": {
    "sha256": "323cb851d0854aa566dc4abeccb4337608eca260524a063ee4b27f16029c4dea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T21 (483 T14's process-format agent, new in .claude/agents/, could not be dispatched by its type in the running coordinating session - Claude Code loads agent types at a session's start - so its first run went out as general-purpose reading its definition, 2026-12-12)": {
+   "sha256": "96f91d7b58e43efc6c68406548b52079ef95a2f8c1724a1fbacfca77155221a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "ac81c510d4d34f0da2c32b70fd90d74eb88b7386a0251b7a11d9c8bc469407a7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
