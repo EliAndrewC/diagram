@@ -414,6 +414,7 @@ impl super::Clock for Stepped {
 
 mod bundle;
 mod fix;
+mod hand_in_door;
 pub(super) mod layout;
 mod mixed;
 mod rolled;

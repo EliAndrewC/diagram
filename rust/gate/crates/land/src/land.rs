@@ -869,6 +869,14 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
     finish(done, cwd)
 }
 
+/// `l7r-gate land --hand-in <tasks> <feature>` (`args` the two after `--hand-in`), its variables (`MSG`, `GUARD`, `ALSO`, ...) read
+/// from `var`, never the process's: the door the lane crate's flow test runs the real hand-in through, as `make builder-done` runs
+/// it (486 T01, plan D1; the `hand_in` module is private).
+#[must_use]
+pub fn hand_in_with(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
+    hand_in::cli_held(args, cwd, var, &NoHold)
+}
+
 /// `T=`'s task ids, split on commas and whitespace (feature 451 T18, D16: `T="T1,T2"` was one unknown task `T1,T2`), the one reading
 /// every use of the list takes - the ticks, the `end` line's `tasks` and `L7R_LAND_TICKS`.
 fn task_ids(t: &str) -> Vec<String> {

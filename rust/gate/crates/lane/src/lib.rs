@@ -30,4 +30,6 @@ pub mod watchdog;
 pub use lane::cli;
 
 #[cfg(test)]
+mod flow;
+#[cfg(test)]
 pub(crate) mod layout_world;

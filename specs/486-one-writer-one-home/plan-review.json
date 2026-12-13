@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T01 (the flow test, part 1: plan D1; spec US3 scenarios 1, 2 and 6, FR-009, SC-001)": {
+   "sha256": "0b3db9a7d7af7b713694de158e746ad6513820d43f2359ecbe1ca5fde01d9e39",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "9e3afa64935bf651c9599a7b56566e576a213b87e3312acc66b76da0d4865898",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -227,6 +239,76 @@
      "summary": "Crates and files touched; HELD files opened by make guard-edit; tests by rust-test/builder-checks/done",
      "class": "within",
      "why": "Implementation context; it decides nothing against the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T01 (the flow test, part 1: plan D1; spec US3 scenarios 1, 2 and 6, FR-009, SC-001)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-home",
+     "summary": "The flow test is a test-only module of the lane crate (flow.rs, flow/tests.rs as the world, one file per case: hand_in.rs, promotion.rs).",
+     "class": "within",
+     "why": "D1 places the test in the lane crate under src/flow/tests/, run by make rust-test CRATE=rust/gate/crates/lane and so where the gate's tests run (FR-009, US3 scenario 6)."
+    },
+    {
+     "id": "T01-world",
+     "summary": "Scratch checkout with a bare origin; main, staging and develop at one commit holding feature 900's tasks.md (T01, T02 open) and a bare plan.md; coordinator tree in the registry, hand-in-base knob set to staged; one pool tree held by 900 T01, detached at staging's tip.",
+     "class": "within",
+     "why": "Realizes FR-009's scratch repository with staging, develop and main and the GM's lane-simulation fixture (request 477#5 item 3); T02 open keeps T01's tick from closing the feature, which only shapes the fixture."
+    },
+    {
+     "id": "T01-door",
+     "summary": "A new public door l7r_gate_land::land::hand_in_with(args, cwd, var) runs land --hand-in with MSG and the rest read from a caller-supplied var instead of the process environment, with its own test hand_in_door.rs, in place of calling land::cli.",
+     "class": "within",
+     "why": "D1 left the door to T01 ('T01 reads which door each step has before it writes a case'); the door runs the real hand-in and only moves where the environment is read so parallel tests can supply it. It is a test seam serving FR-009's real hand-in, not a cut of what is exercised."
+    },
+    {
+     "id": "T01-promotion",
+     "summary": "Promotion is the correctness tier's snapshot::step with the Tier seams its own tests use: checks a passing stand-in, no wait, push to main refused.",
+     "class": "within",
+     "why": "D1: promotion through the lane crate's own door, long runs stubbed by the seam the crates' tests use. Refusing the push to main keeps part 1 to the hand-in and promotion; the landing is a later part of the flow test (US3 scenario 3, not this task's)."
+    },
+    {
+     "id": "T01-stubs",
+     "summary": "The only stubs are the checks' make and the world's scripts/gates/l7r-gate.sh (spec lint and audit register delta check the staged hand-in runs), a stand-in exiting 0.",
+     "class": "within",
+     "why": "D1 stubs 'the gate's long runs', each by its seam; l7r-gate.sh is the gate's own runner and its spec lint and audit check are not one of the flow's steps (hand-in, promotion, landing, merge back, ejection). Every git step and the hand-in and promotion code stay real, so the GM's 'make sure this works with other pieces' purpose is untouched."
+    },
+    {
+     "id": "T01-case1",
+     "summary": "Case 1: after the hand-in staging is one commit ahead, that commit changes the work's file, T01 is ticked and archived there, T02 open.",
+     "class": "within",
+     "why": "SC-001 and US3 scenario 1 as written; the GM's 'a builder's commit that lands its work should include landing the tick'."
+    },
+    {
+     "id": "T01-case2",
+     "summary": "Case 2: after the hand-in and one tier step develop holds the hand-in, git diff --name-only <hand-in> develop is empty, and T01 is ticked on develop and in the hand-in's own commit.",
+     "class": "within",
+     "why": "US3 scenario 2 and SC-002's develop half: promotion writes nothing of its own (request 477#5 item 1, FR-003)."
+    },
+    {
+     "id": "T01-world-test",
+     "summary": "A third test, the world's own, green today and unignored: the hand-in moves staging by one commit holding the work and the promotion moves develop over it.",
+     "class": "within",
+     "why": "Enforces that the fixture itself works; it only fails if the requested flow test's world is broken."
+    },
+    {
+     "id": "T01-red-form",
+     "summary": "Both red cases land #[ignore = \"red until 486 T05/T06: ...\"], T05 and T06 removing their lines; the red run recorded by make rust-test with the ignore lines lifted (the target takes no --ignored), and D1's probe of builder-checks over ignored cases recorded passing.",
+     "class": "within",
+     "why": "D1's form and its probe exactly; the red-run method differs from D1's cargo test -- --ignored only in how the ignored cases are reached, and is recorded dated with its method. T05 (the hand-in carries its tick) and T06 (promotion ticks nothing) are the tasks D11 gives those defects."
+    },
+    {
+     "id": "T01-checklist",
+     "summary": "Checklist part A: exits (green: world test green, both cases red when run, builder-checks clean; red: recorded and set down, a cannot-be-done claim through make arbiter-ask), order first per D11, one landing, no fix in this task.",
+     "class": "within",
+     "why": "Follows D11 (T01 first) and D1; leaving the shown defects to T05 and T06 is the plan's existing order, not a defect left unowned."
     }
    ]
   }
