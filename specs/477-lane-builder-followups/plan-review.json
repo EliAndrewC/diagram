@@ -3996,6 +3996,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T459 repair r494 (lane-446's eject of 58dc60cd88: the tick refused a task check-2518 had already ticked onto develop)": {
+   "sha256": "a174251a1b9609f50d79f6496e8de5edb5571ebcb0b28f80c43341bdbabf0622",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -14069,6 +14075,54 @@
      "summary": "the failure class (a stub beside a landed section, read twice) is left to 477 T479 and T465, not filed again",
      "class": "within",
      "why": "Declining a duplicate filing of a class already filed in this feature narrows nothing; the work is held by those tasks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T459 repair r494 (lane-446's eject of 58dc60cd88: the tick refused a task check-2518 had already ticked onto develop)",
+    "### T461 (<why: the finding or measurement that files it>)",
+    "### T461 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T459-r494-restore",
+     "summary": "r494 puts T459's 3 record files and its run-dispatch.md lines back on staging, byte-identical to develop's, so staging's next promotion does not take them off develop.",
+     "class": "within",
+     "why": "Restores work already ticked onto develop under the GM's 2026-12-08 decision that a task ticks when it reaches develop; it changes nothing T459 measured or decided and adds no scope."
+    },
+    {
+     "id": "T459-r494-drop-eject-plan-edits",
+     "summary": "The eject's two plan edits (a T468 stub appended to plan.md, a second T459 section in plan/53) are dropped; T468's filled section in plan/56 and T459's round-1-CLEAR section stand unchanged.",
+     "class": "within",
+     "why": "Removes duplicate/stub text the eject introduced; the sections that carry each task's decisions are kept as judged, so nothing asked is narrowed."
+    },
+    {
+     "id": "T459-r494-not-moot",
+     "summary": "The repair is made, not answered moot as r492 was for T455, because here the revert was applied on staging.",
+     "class": "within",
+     "why": "Doing the repair rather than declining it narrows nothing; it keeps develop's ticked work from being reverted."
+    },
+    {
+     "id": "T459-r494-defer-other-reverts",
+     "summary": "The same eject's reverts of T461, T440 and T464 (ticked onto develop, code reverted on staging) are not fixed in r494; filed as T481, landing before T480.",
+     "class": "narrowing",
+     "why": "A known defect left by this repair: the block states staging's next promotion would revert T461's, T440's and T464's landed code on develop. Ruled on purpose: r494 exists so a promotion does not strip ticked work from develop, and the block's own deferral keeps that purpose for the other three tasks by filing their repair (T481) ordered ahead of later work, the form the GM's fix-as-we-go rule takes here (known defects fixed before moving on, not necessarily inside the task that found them); each revert is another task's code and repair, and T459's line asks only for its measurement. Not verifiable from the bundle (no T480/T481 lines, no repository reads): that T481 lands before staging's next promotion rather than only before T480. If it does not, the purpose fails and this ruling does not hold.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T461-stub",
+     "summary": "T461's plan section heading and Approach are the unfilled make task-add template (placeholders, an empty table).",
+     "class": "within",
+     "why": "The block is the unfilled make task-add template (placeholders, an empty table) and decides nothing; it neither narrows nor departs from T461's task line."
+    },
+    {
+     "id": "T461-approach-stub",
+     "summary": "T461 Approach (checklist part A)#2 is the unanswered checklist template.",
+     "class": "within",
+     "why": "No answer is given to any item, so no decision is made; there is nothing to rule on."
     }
    ]
   }

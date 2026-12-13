@@ -78,6 +78,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T480 [kind: mechanism/tooling] the lane's first-pass tick refuses a task the correctness tier already ticked on develop (its filled section archived in plan-done) as 'section is the unfilled make task-add stub' and 'plan decisions have no current CLEAR review', then ejects it with a revert that cannot be made (lane-446, 2026-12-13: 485 T17 574902e7ce, 477 T453 470b606d50, 477 T455 c7f6f2149e - each with a CLEAR plan review in its report; three repairs r492-r494 and an integrate repair r496) - the lane's tick reads a task ticked at promotion as ticked, never as owed (477 T450's double-tick case, its promotion form)
       research: rendering
+- [ ] T481 [kind: mechanism/tooling] lane-446's ejects reverted on staging the code of tasks check-2518's 8ebde2da3a had already ticked onto develop - 477 T461 (63905205c0: rust/guard/src/guards/finished_run_hooks/runs.rs, tests/runner.rs), T440 (5b1c68dbb1: rust/guard/shared/src/wait_for.rs and its tests), T464 (517094d123: rust/gate/crates/task/src/task_add.rs, rust/guard/shared/src/pool_hold/run.rs and tests), T459's record (8e010b714c, put back by repair r494) - so staging's next promotion takes each off develop, and a repair answered moot as ALREADY_BUILT (r492's form) leaves it so: put each back on staging (its commit re-applied, the duplicate plan stubs dropped), and the promotion refuses a staging that reverts a develop-ticked task's files (477 T480 the tick's cause)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
