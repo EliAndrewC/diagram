@@ -142,3 +142,20 @@ Decisions the plan did not dictate, with why:
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-13 -->
+### T02 (spec US1 scenarios 1-3, FR-001, FR-003; plan D1, D2: the procedure tag and the one reader of a procedure file, which T03's brief and T04's gates read)
+
+- **Approach**: a new shared module `l7r_shared::procedure` (`rust/guard/shared/src/procedure.rs`) - `of` reads a line's
+  `[procedure: <name>]`, `tagged` writes it after the leading tags (over `change_kind::placed`, the kind tag's placing pulled out
+  of `change_kind::tagged`), `parse` reads a file into its three parts and `replaces:` line, `find` answers a name (`Some` its
+  file, `None` one of US3's `LISTED` names with no file, refused with neither), `check` every file under
+  `docs/process/procedures/`. `l7r-gate check procedures` (the checks crate) runs `check` and `make quick` runs it after
+  `check process-idents`. `make task-add PROCEDURE=` (`task_add/procedure.rs`, `TASK_PROCEDURE`) writes the tag after the kind
+  tag; `make queue-add PROCEDURE=` (`builder_queue/procedure.rs`, its 10th argument) copies the line's tag onto the entry as
+  `procedure=<name>`, a new named field of the shared queue entry. T01's file (a90bc7661a), extracted to a scratch root, passes
+  `check procedures` (2026-12-12, method: the gate run on it).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: tooling only, no engine step | - | - | - | - |
+
