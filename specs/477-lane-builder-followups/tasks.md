@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T480 [kind: mechanism/tooling] the lane's first-pass tick refuses a task the correctness tier already ticked on develop (its filled section archived in plan-done) as 'section is the unfilled make task-add stub' and 'plan decisions have no current CLEAR review', then ejects it with a revert that cannot be made (lane-446, 2026-12-13: 485 T17 574902e7ce, 477 T453 470b606d50, 477 T455 c7f6f2149e - each with a CLEAR plan review in its report; three repairs r492-r494 and an integrate repair r496) - the lane's tick reads a task ticked at promotion as ticked, never as owed (477 T450's double-tick case, its promotion form)
       research: rendering
+- [ ] T482 [kind: mechanism/tooling] the lane's per-task eject repairs (a repair of one ejected change, rNNN, e.g. r492-r498 of lane-446) are still offered to the session - make builder-next and the pool-idle Stop name them 'an owed repair first of all' - so the session briefs them as its own subagents, each waking it, though run-dispatch=runner and lane-dispatch=runner hand the run list and batch fix-ups to the runner (the GM saw five builder subagents in the session on 2026-12-13): the runner dispatches every lane repair it owns at run-dispatch=runner, and the session's offers pass them over as T419 does the run list's picks
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
