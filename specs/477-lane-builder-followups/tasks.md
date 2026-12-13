@@ -80,6 +80,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T491 [kind: local/tooling] a per-task revert repair's tree was handed out at develop's tip, not staging's, and without the eject applied as its brief said (r498, 477 T464, 2026-12-13): its builder re-based on staging by hand (NO_BRANCH_OK) and the hand-in then suggested make carry of a develop commit, which would have been wrong - a revert repair's tree starts at staging's tip with the eject applied, and the hand-in's carry ask names only staging commits
       research: rendering
+- [ ] T492 [kind: local/tooling] at run-dispatch=runner a run-list task whose line names a repair with a done commit on staging (477 T159's maybe-built check) is refused at the runner's brief and can only be briefed by the session's hand (BUILT_OK=), against the GM's rule that run-list builders are the runner's (477 T447, 2026-12-13: its defect still stands on develop - archive plan-done/142-T397-T402.md and tasks-done/187-T402-T402.md exist and index.json lists neither) - a make target records the session's ruling (built: withdraw; not built: BUILT_OK with its reason) that the runner's brief then reads
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
