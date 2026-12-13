@@ -3697,6 +3697,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T457 (2026-12-13: 483 T54's hand-in 2fd9ab81de committed its builder's empty `scratchpad/483-t54-done.log`, output redirected by a relative path into the tree)": {
+   "sha256": "bd02bf6b2bba98be833c799b2af5bf03f4803738d1c41250cc0adccbca286e16",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T457 Approach (checklist part A)": {
+   "sha256": "58f8d4227001d60d47dec3a99fd7c8e44d5bf7dbf713e1850e3a2f5213751411",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12854,6 +12866,70 @@
      "summary": "Both T451 blocks are the task-add template with every placeholder unfilled; tasks.md has no T451 line",
      "class": "within",
      "why": "A block of placeholders makes no decision, so it can narrow nothing. The loss of the earlier CLEAR'd content (including the T456-before-T452 deferral) is reported to the dispatcher as an anomaly. It is not a fidelity ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T457 (2026-12-13: 483 T54's hand-in 2fd9ab81de committed its builder's empty `scratchpad/483-t54-done.log`, output redirected by a relative path into the tree)",
+    "### T457 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T457-refuse",
+     "summary": "The hand-in refuses a scratch file (naming it and its rm) rather than silently leaving it out of the commit.",
+     "class": "within",
+     "why": "The task line offers 'refuse or leave out ... naming them'; refusal is one of the two named options and matches 468 T151's root check."
+    },
+    {
+     "id": "T457-by-directory",
+     "summary": "stray() also takes any new file under a root scratchpad/, scratch/ or tmp/ (SCRATCH_DIRS), whatever its name.",
+     "class": "within",
+     "why": "Carries the task line's 'new files under scratchpad/ and other untracked scratch paths'; the motivating log is under root scratchpad/ and is caught."
+    },
+    {
+     "id": "T457-root-anchored",
+     "summary": "Only the three directories at the repository root are taken; nested tmp/ or scratch/ (e.g. under rust/guard/src/) are not.",
+     "class": "within",
+     "why": "Neither the GM's request nor the task line defines which 'scratch paths' are meant; the plan's choice is grounded in a dated git ls-files census showing nested tmp/ and scratch/ paths are tracked test code, which a wider rule would refuse (a check refusing good work is itself a defect). It narrows nothing the GM asked; the observed defect is fully caught."
+    },
+    {
+     "id": "T457-not-by-name",
+     "summary": "Files are not matched by the <feature>-t<n>- name prefix; such files outside the three directories still pass.",
+     "class": "within",
+     "why": "Dated git ls-files census shows measurement records under docs/records/measurements/ carry that prefix as legitimate work; matching by name would refuse good work. The task line asks for scratch paths, not a name pattern."
+    },
+    {
+     "id": "T457-new-only",
+     "summary": "Only new (untracked or added) files are refused; a removal or a tracked file's change passes.",
+     "class": "within",
+     "why": "The task line says 'new files'; it also lets this very task's git rm of the log hand in, which the task line asks for."
+    },
+    {
+     "id": "T457-wording",
+     "summary": "The refusal says 'a scratch file in the tree' and names the session's scratchpad outside the tree.",
+     "class": "within",
+     "why": "Carries 'naming them' and serves the goal of the builder seeing its redirect was wrong."
+    },
+    {
+     "id": "T457-fixup",
+     "summary": "A fix-up's hand-in, asking the same unfit, is held by the same check.",
+     "class": "within",
+     "why": "Same hand-in path (461 T155); a fix-up hand-in is a hand-in, so the task line's 'at the hand-in' covers it."
+    },
+    {
+     "id": "T457-remove-log",
+     "summary": "scratchpad/483-t54-done.log is removed with git rm in this landing, pinned by the test.",
+     "class": "within",
+     "why": "The task line asks to remove it from the tree."
+    },
+    {
+     "id": "T457-done-exits",
+     "summary": "Done is the red-first test over the three directories, a removal, a nested rust/x/tmp/tests.rs passing and 468 T151's root cases; one landing; found-and-left none.",
+     "class": "within",
+     "why": "Verification of exactly what the task asks for; 'found and left: none' is consistent since the root-anchored and not-by-name exclusions are scope choices that avoid refusing good work, not defects left."
     }
    ]
   }

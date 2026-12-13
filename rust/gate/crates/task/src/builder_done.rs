@@ -11,7 +11,8 @@
 //!
 //! 1. REFUSES WITH NOTHING DONE where the tree holds an operation git left unfinished (a cherry-pick, merge, revert, rebase), an
 //!    unmerged path, a conflict's markers in a changed file (`conflict_marker_hooks::has_conflict`, its exemption kept), nothing
-//!    to commit, a scratch file at the repository's root or an item inserted under another's doc comment ([`delta`], 468 T151),
+//!    to commit, a scratch file in the tree (at its root, or under a root `scratchpad/`, `scratch/` or `tmp/`, 477 T457) or an item
+//!    inserted under another's doc comment ([`delta`], 468 T151),
 //!    a changed guard file with no `GUARD=` (the refusal prints the exact re-run), or a done commit of one of the tasks
 //!    that is not yet carried and that the tree's handout did not build on (the ref is never written over while its commit waits;
 //!    since 461 T09, plan D14, `make builder-tree` applies such a commit onto the task's next tree uncommitted, [`build_on`], logged
@@ -379,7 +380,7 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
             .iter()
             .map(|s| format!("{s} (rm {})", tree.join(s).display()))
             .collect();
-        return Some(format!("builder-done: refused - nothing done: a scratch file at the repository's root: {} - a builder's scratch goes in the scratchpad, never the tree (468 T151); remove each, then run this again\n", each.join("; ")));
+        return Some(format!("builder-done: refused - nothing done: a scratch file in the tree: {} - a builder's scratch goes in its session's scratchpad outside the tree, never the tree (468 T151, 477 T457); remove each, then run this again\n", each.join("; ")));
     }
     let (_, diff, _) = git(
         tree,

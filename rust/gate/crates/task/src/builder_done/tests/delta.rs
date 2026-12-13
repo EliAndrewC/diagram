@@ -1,5 +1,6 @@
 //! 468 T151: the hand-in reads its own delta for the two defects the lane's fix-ups carried that no check of theirs could see - an
-//! item inserted between another item's doc comment and that item (f176, f183), and a scratch file at the repository's root (f211).
+//! item inserted between another item's doc comment and that item (f176, f183), and a scratch file at the repository's root (f211)
+//! or under a root scratch directory (477 T457).
 
 use std::path::PathBuf;
 
@@ -85,7 +86,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
             &root,
             &said,
             &format!(
-                "a scratch file at the repository's root: {stray} (rm {})",
+                "a scratch file in the tree: {stray} (rm {})",
                 b1.join(stray).display()
             ),
         );
@@ -98,6 +99,32 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
         "docs/records/measurements/2026-12-04/468-t151-x/468-t151-run.log",
         "r\n",
     );
+    assert_eq!(done(&root, &e, "T01", "m", "").code, 0);
+}
+
+#[test]
+fn a_new_file_under_a_root_scratch_directory_is_refused() {
+    // RED FIRST (477 T457: 483 T54's hand-in 2fd9ab81de committed its builder's empty `scratchpad/483-t54-done.log`, a log
+    // redirected by a relative path into the tree) - the old hand-in committed each, its check reading root files alone
+    for stray in [
+        "scratchpad/483-t54-done.log",
+        "scratch/notes.txt",
+        "tmp/a/b.json",
+    ] {
+        let (_dir, root, e, b1) = held_on("delta-scratch-dir", "scripts/a.py", "a = 1\n");
+        put(&b1, "scripts/a.py", "a = 2\n");
+        put(&b1, stray, "");
+        let said = done(&root, &e, "T01", "m", "");
+        refused(
+            &root,
+            &said,
+            &format!("{stray} (rm {})", b1.join(stray).display()),
+        );
+    }
+    // a tracked scratch file's removal (this task's own cleanup of 483 T54's log) and a `tmp/` below the root are work
+    let (_dir, root, e, b1) = held_on("delta-scratch-gone", "scratchpad/483-t54-done.log", "");
+    std::fs::remove_file(b1.join("scratchpad/483-t54-done.log")).unwrap();
+    put(&b1, "rust/x/tmp/tests.rs", "\n");
     assert_eq!(done(&root, &e, "T01", "m", "").code, 0);
 }
 
