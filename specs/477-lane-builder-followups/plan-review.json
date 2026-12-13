@@ -3757,6 +3757,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T440 (2026-12-12, twice: `make wait-for COND=\"ref:refs/heads/develop <commit>\"` answered \"is no condition\" while its own usage names `ref:<ref> <commit>`)": {
+   "sha256": "80aad3f7323577c62880744695caa8ffcbf120892884d62ef75bfd18fdf274d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T440 Approach (checklist part A)": {
+   "sha256": "d5add16caa6a29829e95b10e75935587c01e223be9e392dd72aa21d13d8920f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -13164,6 +13176,40 @@
      "summary": "exits, done-measure and budget: red-first tests (0 passed, 2 failed on the old code, both pass on the fix), rust/guard first tier clean, one landing; Found and left: none",
      "class": "within",
      "why": "These tests only check that the requested fix happens and that the existing guard still refuses a session's own detached make. They enforce the task and add no scope. No known defect is carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T440 (2026-12-12, twice: `make wait-for COND=\"ref:refs/heads/develop <commit>\"` answered \"is no condition\" while its own usage names `ref:<ref> <commit>`)",
+    "### T440 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T440-D1",
+     "summary": "The ref: arm of wait_for::parse splits its words at whitespace alone, so a slashed ref (refs/heads/develop, origin/main) with a short or full sha parses; the task forms keep their whitespace/','/'/' separators and batch: is unchanged.",
+     "class": "within",
+     "why": "The task line asks that make wait-for parse the ref:<ref> <commit> form its own usage prints; this is that fix, scoped to the arm that refused. Leaving the task and batch forms as they are is not a narrowing: the defect is the ref: refusal, and the new test exercises every form FORMS names, so any other form that failed to parse would show red."
+    },
+    {
+     "id": "T440-D2",
+     "summary": "A new test parses a concrete case of each form FORMS (the refusal's own text) names and prints it back, the ref: cases being develop, refs/heads/develop and origin/main with short and full shas, each also held against a repository built in the test; red first on the old code.",
+     "class": "within",
+     "why": "Enforces the task line's own 'with a test on each form the message names' and the GM's conditional-waiter request (request.md, 'run a command that will automatically wake you when that thing happens'); its only effect is to make the requested waiter accept what it documents."
+    },
+    {
+     "id": "T440-D3",
+     "summary": "make owe WHEN= and the owed list's Stop read the same parse, so they take the slashed ref too; the goal (checklist 1) names make owe WHEN= alongside make wait-for.",
+     "class": "within",
+     "why": "A consequence of fixing the single shared parser (477 T397's one place), not new behavior: the same documented form is accepted wherever the same parser reads it."
+    },
+    {
+     "id": "T440-D4",
+     "summary": "Exits and done: green is the test passing and the shared crate's first tier clean; red records what failed and sets the task down, a cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Procedure for doing and measuring the asked fix; decides nothing about what is asked."
     }
    ]
   }

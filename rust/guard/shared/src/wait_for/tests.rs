@@ -313,3 +313,38 @@ fn the_knobs_default_and_are_overridden() {
     crate::env::set("L7R_WAIT_FOR_CEILING_S", "0");
     assert_eq!(knobs(), (2, 0));
 }
+
+/// 477 T440: every form [`super::FORMS`] names parses as it is printed - `ref:<ref> <commit>` with a ref that holds a slash
+/// (`refs/heads/develop`, `origin/main`) and a short or a full sha among them - and a slashed ref holds against its repository.
+#[test]
+fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_among_them() {
+    let t = TempDir::new("wait-for-forms");
+    let (tree, common) = repo(&t);
+    let a = commit(&tree, &[], "a");
+    set(&tree, "refs/heads/develop", &a);
+    set(&tree, "refs/remotes/origin/main", &a);
+    let short = &a[..10];
+    for form in super::FORMS.split(", ") {
+        let word = form.split(':').next().unwrap();
+        let concrete = match word {
+            "on-develop" | "landed" => vec![format!("{word}:483 T38,T39")],
+            "ref" => vec![
+                format!("ref:develop {short}"),
+                format!("ref:refs/heads/develop {short}"),
+                format!("ref:refs/heads/develop {a}"),
+                format!("ref:{MAIN} {a}"),
+            ],
+            "batch" => vec!["batch:lane-423".to_owned()],
+            other => panic!("a form with no case here: {other}"),
+        };
+        for text in concrete {
+            let cond = parse(&text)
+                .unwrap()
+                .unwrap_or_else(|e| panic!("{text}: {e}"));
+            assert_eq!(cond.to_string(), text);
+            if word == "ref" {
+                assert!(holds(&common, &cond).unwrap().is_some(), "{text}");
+            }
+        }
+    }
+}
