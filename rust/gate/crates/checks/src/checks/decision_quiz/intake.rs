@@ -58,6 +58,7 @@ pub(super) fn more(
             super::dispatch("question-writer", super::WRITER, &bundle)
         )));
     };
+    super::blind::check(s)?;
     let fail = |p: &[String]| {
         problems(
             &format!(
