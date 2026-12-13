@@ -34,7 +34,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/37-t411-to-t415.md`
 - `plan/38-t416-to-t413.md`
 - `plan/39-t423-to-t419.md`
-- `plan/40-t420.md`
 - `plan/41-t421-to-t425.md`
 - `plan/42-t426.md`
 - `plan/43-t427-to-t430.md`
