@@ -43,10 +43,8 @@ Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/
 
 Each decision the spec leaves to the plan, with its why. Where the simpler route was taken, the decision says so.
 
-D1, D3, D4, D7, D8 (T01-T04, finished): moved whole to plan-decisions-done.md (arbiter ruling ask:plan-483-size-deadlock; back into a plan/ part when 477 T384 lands)
-
 <!-- plan's decisions split into plan/ (477 T384): the oldest decisions that stood here are in the parts listed below, in order - read one by `make plan-section T=D<n>`, amend it in its part -->
-- `plan/decisions-01-d2-to-d10.md`
+- `plan/decisions-01-d1-to-d10.md`
 - `plan/decisions-02-d11.md`
 - `plan/decisions-03-d12-to-d16.md`
 - `plan/decisions-04-d17.md`

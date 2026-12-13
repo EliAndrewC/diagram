@@ -4452,6 +4452,53 @@
      "why": "An exit choice for this task; the quiz runs FR-028/FR-030/FR-035 require are still owed by their own tasks, which will dispatch these types."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "## Decisions",
+    "### T20 (the round arbiter's ruling ask:plan-483-size-deadlock: its temporary measure's only undo, once 477 T384 landed)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Decisions/D1,D3,D4,D7,D8 restored",
+     "summary": "The five finished decisions return to the Decisions part word for word, each in its original place (D1 before D2, D3 and D4 after D2, D7 and D8 after D6), and the pointer line is removed.",
+     "class": "within",
+     "why": "This is the undo the arbiter's ruling ask:plan-483-size-deadlock prescribed ('back into a plan/ part when 477 T384 lands') and that the T20 task line names. The blocks are byte-identical restorations (approach item 4) and change no decision."
+    },
+    {
+     "id": "T20-move-by-hand",
+     "summary": "The move is made directly into the first decisions part, plan/decisions-01, and plan-split is run afterwards only to confirm the plan stands. The ruling's wording was 'run plan-split so the five decisions move into T384's decisions part'.",
+     "class": "within",
+     "why": "The ruling's goal is the result: the five decisions sit in T384's decisions part, plan-decisions-done.md is deleted and so is the pointer line. The approach reaches exactly that result and checks it with plan-section and plan-split. Which tool makes the move is a means. It narrows nothing."
+    },
+    {
+     "id": "T20-rename-part",
+     "summary": "plan/decisions-01-d2-to-d10.md is renamed to decisions-01-d1-to-d10.md and its line in plan.md is updated.",
+     "class": "within",
+     "why": "The new name follows 477 T384's first-to-last naming for parts and describes the part's new content. It is bookkeeping that the move needs."
+    },
+    {
+     "id": "T20-one-part",
+     "summary": "One part holds D1 to D10 at 10,706 bytes. This is above the split's packing FILL of 10,000 (a GUESS) but within the 20,000-byte bar, and it avoids renumbering parts 02 to 04.",
+     "class": "within",
+     "why": "The bar that binds is 20,000 bytes, and FILL applies only when a split packs a new part. Keeping one part leaves the decisions in their order and drops nothing."
+    },
+    {
+     "id": "T20-refs",
+     "summary": "make process-refs regenerates the pilot's refs.json, which named both old paths.",
+     "class": "within",
+     "why": "refs.json is generated (FR-017), and the check refuses it when stale. Regenerating it keeps the tree passing after the rename and the deletion. Nothing in the pilot's decision changes."
+    },
+    {
+     "id": "T20-records-keep-name",
+     "summary": "After the move, mentions of plan-decisions-done remain only in records (plan-review.json, the archived T15 section, this section).",
+     "class": "within",
+     "why": "The ruling asks for the file and the pointer line to be deleted. Records of what was done are history, not a live pointer, and the ruling does not reach them."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4486,9 +4533,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "f7aa46e9f8b3e727efd98bb156df7a596f3815139269ad9af20ca709422c7d46",
+   "sha256": "5f5de39711c252e495e2515b37521f02883d57dbf37f9a669bde24916a490568",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -4901,6 +4948,18 @@
   },
   "### T18 Approach (checklist part A)": {
    "sha256": "4d3b33e607790b7c9c905089d9761ef23ea50455ee50315cb1b3b95312c28228",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (the round arbiter's ruling ask:plan-483-size-deadlock: its temporary measure's only undo, once 477 T384 landed)": {
+   "sha256": "0b9577f659739d5146b32fe6dca24c47139db34c8dfb8eea5e9fc0b07800c7a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "323cb851d0854aa566dc4abeccb4337608eca260524a063ee4b27f16029c4dea",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
