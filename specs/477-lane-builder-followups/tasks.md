@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T433 [kind: mechanism/tooling] the correctness tier's runner stopped after check-2435 went red (2026-12-12 ~23:20, pid 3927906) and nothing restarted it: staging sat 19 commits ahead of develop for 30+ minutes, main unmoved 2 h, until the session ran make lane-start by hand - find why it exited (its log), and have the lane's runner or the watchdog restart a dead correctness-tier runner as it does its own
       research: rendering
+- [ ] T435 [kind: local/tooling] a plan amendment run to FAITHFUL by spec-cycle leaves its changed plan blocks without a CLEAR in plan-review.json, so the landing's plan gate refuses every batch carrying the feature's ticked tasks (485, 2026-12-12: lane-435 refused, halved; the session ran make plan-delta F=485 and a MODE 4 review by hand, CLEAR for 3 blocks) - the spec-cycle records the changed blocks' plan review (or runs MODE 4 on them) before it returns FAITHFUL
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
