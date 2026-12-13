@@ -79,7 +79,9 @@ pub fn idle_walk_in<R>(
 
 // GUARD_EDIT_OK: feature 477 T419 - adding an operation: the lane's runner walks the run list's picks the session's walk passes over
 /// [`idle_walk_in`] as the lane's runner walks it to brief the run list's next task (477 T416, the lane crate's `dispatch::run`):
-/// the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419).
+/// the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419); and
+/// at a full builder count it walks on (477 T496), each pick asked of `refused`, whose count lets an owed repair past it.
+// GUARD_EDIT_OK: feature 477 T496 - the doc's line on the count
 pub fn runner_walk_in<R>(
     clone: &Path,
     builders: usize,
@@ -108,7 +110,10 @@ fn walk_as<R>(
     };
     // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
     // GUARD_EDIT_OK: 477 T323 - counted only where every held tree reaches the count: the runners' repairs read for nothing else
-    if held_at(read, &trees, builders).is_some() {
+    // GUARD_EDIT_OK: feature 477 T496 - the runner's walk asks the handout of each pick, never quiet at the count first: the handout
+    // lets an owed repair past the count (`handout::own`), as `make builder-next`'s walk reads it, so a repair the session's offers
+    // pass over as the runner's is the runner's to brief (lane-447's r500-r503, 2026-12-13, said the runner's, its walk quiet)
+    if !runner && held_at(read, &trees, builders).is_some() {
         return quiet();
     }
     // GUARD_EDIT_OK: feature 451 T313 - a queue.txt that cannot be read (features 269 and 280 hold a page session's file of that

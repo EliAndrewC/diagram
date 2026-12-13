@@ -4362,6 +4362,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T496 (lane-447's repairs r500-r503 said the runner's by `make builder-next` while the runner briefed none, 2026-12-13 16:21Z-16:51Z)": {
+   "sha256": "415ec0fd9d98d12d163292ae2c7692e8f9dfa4156aa60d298cc66af7ecf67631",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T496 Approach (checklist part A)": {
+   "sha256": "a4d6008179e373b920e2d653f4a47920cfb6b270b2b126578693f0df9c36d821",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16388,6 +16400,46 @@
      "summary": "Lands after T398, T486 and T488 and before T504. Exits by builder-checks, or by a red recorded and ruled through arbiter-ask. Done when watchdog-report shows lane-owed wakes and the coordinator's transcript starts no lane-wait beside a running watchdog over an open batch.",
      "class": "within",
      "why": "Sequencing and verification of the requested behavior. The done-measure enforces what was asked, which is the GM's own wish (2026-12-12) to measure whether the wakes were correct."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T496 (lane-447's repairs r500-r503 said the runner's by `make builder-next` while the runner briefed none, 2026-12-13 16:21Z-16:51Z)",
+    "### T496 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T496-D1 one rule in walk_as",
+     "summary": "The runner's walk (runner_walk_in) drops the held_at early exit at a full builder count and asks the handout pick by pick, as builder-next's walk does: a listed task is still refused for the count, an owed repair is served and briefed.",
+     "class": "within",
+     "why": "This is the task line's own ask: the session's offers and the runner's walk disagreed on who owns a lane repair, and the task says to make them read one rule. The rule chosen is the handout's own count, which builder-next already asks, so the runner now serves what builder-next names as the runner's. 470 T66 (an owed repair may take a tree past the count) is kept, and the count still refuses listed tasks."
+    },
+    {
+     "id": "T496-D2 the session's pool-idle Stop walk keeps its exit",
+     "summary": "The session's walk (the pool-idle Stop) keeps its held_at early exit unchanged.",
+     "class": "within",
+     "why": "The defect is that builder-next passed repairs to the runner and the runner then never reached them. The Stop walk was not part of that disagreement. With the runner now serving the repair, nothing is left owed that the Stop walk would have to raise. Leaving code that is not wrong as it is narrows nothing the GM or the task asked for, and no defect is shown to be left behind."
+    },
+    {
+     "id": "T496-D3 goal and done measure",
+     "summary": "Goal: a repair that builder-next names as the runner's is briefed by the runner within a sweep whenever the handout would give it a tree, whatever the count. Done: a red-first test (count 1, the repair passed over, and the runner's walk must name it), the crate green, and live a run-dispatch move within a poll of a tree freeing.",
+     "class": "within",
+     "why": "This restates the task's test ('a repair builder-next passes over is briefed by the runner within a sweep'). The 'whenever the handout would give it a tree' condition is the same condition under which builder-next passes the repair over, so it does not narrow the task. The test is enforcement of the request, not added scope."
+    },
+    {
+     "id": "T496-D4 order and constraints",
+     "summary": "Runs after 477 T482/T493 and leaves them as they are. Honors 477 T419/T482, 470 T66, 470 T160/T164 and 477 T416/T453.",
+     "class": "within",
+     "why": "This keeps the existing offer behavior that the task treats as correct (builder-next's naming) and fixes only the side that did not match it."
+    },
+    {
+     "id": "T496-D5 search smell: held_at exit is the one place",
+     "summary": "The block claims held_at's early exit in walk_as is the only place where the runner's walk goes quiet with a free tree before the handout is asked. free_walk's other exits (no free tree, the pool paused) are shared with the session's offers.",
+     "class": "within",
+     "why": "The census names its method (reading walk_as, free_walk, dispatch::run::{pick,listed,dispatch_all}, observed 2026-12-13). The other exits it names apply to both walks alike, so they cannot cause the disagreement the task names."
     }
    ]
   }
