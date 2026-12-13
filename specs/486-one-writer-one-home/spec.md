@@ -28,11 +28,12 @@ main.
 
 ## Why
 
-On 2026-12-13 the work kept getting stuck on its own bookkeeping. The tick and its archive move are written apart from the work
-they record - at promotion on `develop` (`TASK_TICK_BRANCH`, 477 T198) - so an ejection reverts the work and leaves its box
-ticked, and a merge of main back into `develop` met an archive move and an open line for the same task and kept both (T472's
-duplicate, 8d1f7e9c28). Other state - review-ledger rows, gm-review rows - is written onto main by the landing, beside the path
-everything else takes, so each merge back is a new place for the same conflict. The GM: "changes land on staging along with the
+On 2026-12-13 the work kept getting stuck on its own bookkeeping (the session's account). The tick and its archive move are
+written apart from the work they record - at promotion on `develop` (`TASK_TICK_BRANCH`, 477 T198), and by the lane's other
+routes on main (US1 scenario 3) - and an ejection's revert keeps the record (US1 scenario 4), so it reverts the work and leaves
+its box ticked. Lane-448's landing archived T472 on main, and the merge of main back kept T472's open line in its tasks part
+beside the archive, so check-2565 refused the second T472 line (8d1f7e9c28). The review-ledger rows `make land` writes go onto
+main beside the path everything else takes (the session's account), so each merge back is another place for the same conflict. The GM: "changes land on staging along with the
 ticks saying that they were done" need "to be fixed before our other work, since otherwise we'll keep getting stuck" (his words).
 The proposal's measurement: of 112 tooling tasks filed since 2026-12-12, 34 were a missing test, 31 a seam and 8 shared state.
 
@@ -48,15 +49,18 @@ ticks and writes (land ticks.rs, the landing's ledger rows), the ejection's reve
 reading of done boxes (rust/guard/shared builder_queue/facts.rs), the lane's and the correctness tier's runners (lane runner.rs,
 the tier's `check`), and the decision `docs/process/TASK_TICK_BRANCH`, whose mechanism this phase replaces.
 
-Out, each a LATER phase of this feature, not specified here and not to be specified until the GM has talked it through (the
-approval above): the proposal's item 2, one code home for each rule behind the fan-out, cited by its ident; the rewrite rollout
+Out, each a LATER phase of this feature, not specified here (the GM: the crucial fixes come "before starting **any** of
+this"): the proposal's item 2, one code home for each rule behind the fan-out, cited by its ident; the rewrite rollout
 gaining code citations for each named rule, trialed on the decisions already rewritten (`GATE_PREFLIGHT_FIRST`,
 `COORDINATOR_ONLY_ORCHESTRATES`), which his words make what "name and cite the remaining rules" consists of; deduplication of the
 same rule written across decisions ("part of our deduplication process we're on the hook for anyway", his words); the shared-fact
 library, over the session's rule inventory (not yet filed in this directory); and the proposal's item 3 half on builders' plans -
-naming the components that read what a change changes and adding one test through a real caller. Also out: the lane's own logs
-and records in the git directory (`l7r-lane/*.jsonl` and the like), which are no tracked file and no branch's state (this spec's
-choice).
+naming the components that read what a change changes and adding one test through a real caller.
+
+EXCEPTION, for `spec-fidelity` to rule on: the GM's "**all** of the state" is read as all the state the branches carry - every
+tracked file. The lane's own logs and records in the git directory (`l7r-lane/*.jsonl`, the pending entries, the kept results),
+which no branch carries and no merge meets, are left where they are (this spec's choice: they are no part of what is promoted,
+landed or merged back, so they cannot conflict there).
 
 ## User Scenarios & Testing
 
@@ -77,12 +81,13 @@ Promotion and landing write no task state of their own.
    answers a conflict today. This moves those checks from promotion (477 T198) to the hand-in; where the closing check's feature
    report is written when the builder hands in a feature's last task is the plan's.
 3. Promotion (`staging` to `develop`) and landing (`develop` to main) write no task state: no tick, no archive move, no `owed`
-   tick line. Every writer of a tick but the hand-in's and `make tick`'s (scenario 5) goes - found by every caller of `grep -rn
-   "tick::tick\|--landing\|L7R_LAND_TICKS\|lane_untick\|promotion-tick" rust scripts Makefile`; at e935ac6d06 that names, among
-   others, the promotion's ticks (`snapshot/promoted.rs`), the landing's (`land/ticks.rs`), the direct route's ticks of its blocking
-   hand-ins on main (461 T233), the lane's ticks of a hand-in main reached by another route (461 T235) and of a task owed its tick
-   (477 T24). Each of the last three ticks on main today; under this scenario each is either gone or a hand-in's own tick, and which
-   is the plan's.
+   tick line. Every writer of a tick but the hand-in's and `make tick`'s (scenario 5) goes - found by `grep -rln
+   "tick::tick\|tick_held_by\|--landing\|L7R_LAND_TICKS\|lane_untick\|promotion-tick" rust scripts Makefile`, run at
+   e935ac6d06: among the files it names, the promotion's ticks (`lane/src/snapshot/promoted.rs`), the direct route's ticks of
+   its blocking hand-ins on main (`snapshot/direct.rs`, 461 T233), the lane's ticks of a hand-in main reached by another route
+   (`runner/run/other_route.rs`, 461 T235) and of a task owed its tick (`runner/run/owed_tick.rs`, 477 T24), and the landing's
+   (`land/src/land/ticks.rs`, `snapshot_box.rs`, `hand_in/already_built.rs`). The direct route, the other route and the owed tick
+   tick on main today; under this scenario each is either gone or a hand-in's own tick, and which is the plan's (an open point).
 4. EXCEPTION, for `spec-fidelity` to rule on: an ejection's revert (`eject_revert.rs`) puts "the record" - everything under
    `specs/` and the review ledger's month files - back as the tip has it, so the revert covers the code alone (the round arbiter's
    ruling of 2026-11-28, 461 plan D21 step 3). That ruling is replaced in one part only: the ejected hand-in's own tick and archive
@@ -116,12 +121,14 @@ Every write of tracked state - review-ledger rows, gm-review rows and the rest -
 3. Promotion and landing write no tracked file of their own: the review-ledger rows the landing writes onto main today go onto
    `staging` instead, by scenario 2's route, and reach main with the next batch. The writers are found from the branches they
    move, by every code path that commits onto main, `develop` or `staging` other than the hand-in, the filing and the moves
-   themselves (the promotion's fast-forward or merge, the landing's merge, an ejection's revert): `grep -rn "sync-with-main.sh
-   done\|git commit\|commit_tree\|update-ref" rust/gate/crates/land rust/gate/crates/lane rust/gate/crates/reviews
-   rust/gate/crates/cohort scripts/sync-with-main.sh scripts/land-tooling.sh`, read at e935ac6d06; the plan lists each and its
-   new route.
-4. After a landing, main's tree is the landed snapshot's tree; after a promotion, `develop`'s tree is the promoted snapshot's.
-   So merging main back into `develop` and `staging` brings nothing they do not already hold.
+   themselves (the promotion's fast-forward or merge, the landing's merge, an ejection's revert): `grep -rln '"commit"\|"update-ref"\|"merge"\|sync-with-main.sh
+   done' rust/gate/crates/{land,lane,reviews,cohort,task}/src scripts/sync-with-main.sh scripts/land-tooling.sh`, tests and
+   fixtures left out. Run at e935ac6d06 it names 96 files, among them `land/src/land/ticks.rs`, `lane/src/runner/run/landed.rs`
+   and `reviews/src/reviews/ledger_passes/own_commit.rs`; the plan reads each and gives each writer it finds its new route.
+4. After a lane landing, main's tree is the landed snapshot's tree; after a promotion, `develop`'s tree is the promoted
+   snapshot's. So merging main back into `develop` and `staging` after a lane landing brings nothing they do not already hold
+   (this spec's inference from scenario 3; work main takes by another route - the direct route, 461 T233, `make land-tooling` -
+   still brings its own changes back).
 
 ### User Story 3 - A minimal flow test, built alongside (Priority: P1)
 
@@ -133,8 +140,8 @@ and ejection on it - the session's fixture of the proposal's item 3 and its list
 
 1. **Hand-in with tick**: a builder's hand-in in the scratch repository puts one commit on `staging` holding its work, its box
    ticked and its archive move.
-2. **Promotion**: the correctness tier's promotion moves `develop` to the hand-in and writes no commit of its own; the box is ticked
-   on `develop` because the hand-in's commit is there.
+2. **Promotion**: the correctness tier's promotion moves `develop` to the hand-in, and no commit of its own changes a tracked file
+   (a merge it makes adds no change of its own); the box is ticked on `develop` because the hand-in's commit is there.
 3. **Landing**: the lane's landing moves main to `develop`'s snapshot; main's tree is the snapshot's, and the landing writes no
    tick and no ledger row onto main.
 4. **Main merged back**: merging main into `develop` and `staging` leaves one line for each task id in each feature's tasks, open
@@ -156,8 +163,7 @@ The lane's runner and the correctness tier's runner restart without the session 
    filing on `staging` not promoted; for the lane, `develop` ahead of main, or an open batch), and its last log line is not a stop:
    not `make lane-stop` or the tier's stop, and not its idle exit (`LANE_IDLE_S`). A runner that stopped by design is not dead.
 2. A dead runner is started again within `RESTART_S` (a GUESS knob, five minutes) of its death, by something other than the session
-   and other than the next hand-in (which today starts both runners, `runner::on_hand_in`, and did not on 2026-12-13 because no
-   hand-in came). What watches for it is the plan's.
+   and other than the next hand-in (which today starts both runners, `runner::on_hand_in`). What watches for it is the plan's.
 3. Each restart is one line of the runner's log: when, which runner, the pid that died where known, and why it was judged dead.
 4. A runner restarted `RESTART_MAX` times within `RESTART_WINDOW_S` (GUESS knobs, three within an hour) is not restarted again;
    the session is woken once, naming the runner and its last restarts (this spec's choice: a runner that dies on start every time
@@ -188,13 +194,14 @@ The lane's runner and the correctness tier's runner restart without the session 
   mechanism (US1 scenario 7).
 - **FR-008**: Every write of tracked state reaches the branches through `staging`: inside a hand-in where a builder's task makes
   it, by the normal filing route otherwise; promotion and landing write no tracked file of their own, the landing's review-ledger
-  rows included; the writers are found by US2 scenario 3's search (US2).
+  rows included; the writers are found by US2 scenario 3's search; the lane's records in the git directory are left where they
+  are (Scope's EXCEPTION) (US2).
 - **FR-009**: A flow test over a scratch repository with `staging`, `develop` and main runs the real hand-in, promotion, landing,
   merge back and ejection, with the five cases of US3 scenarios 1 to 5, where the gate's tests run; a later change to those steps
   extends it (US3).
-- **FR-010**: A dead lane or tier runner, as US4 scenario 1 defines it, restarts within `RESTART_S` (a GUESS knob, five minutes) without the
-  session, each restart logged, and stops restarting past `RESTART_MAX` in `RESTART_WINDOW_S` (GUESS knobs, three in an hour), waking the
-  session once (US4).
+- **FR-010**: A dead lane or tier runner, as US4 scenario 1 defines it, restarts within `RESTART_S` without the session, each restart
+  logged, and stops restarting past `RESTART_MAX` restarts within `RESTART_WINDOW_S`, waking the session once; the three are
+  GUESS knobs, their values US4's (US4).
 
 ## Success Criteria
 
@@ -212,7 +219,8 @@ The lane's runner and the correctness tier's runner restart without the session 
   is promoted, it is.
 - **SC-007** (FR-010): a test runner killed while a hand-in waits is started again within `RESTART_S`, with its log line; one
   killed `RESTART_MAX` times within the window is not, and the session is woken once.
-- **SC-008** (FR-003, FR-008): after this phase lands, US1 scenario 3's and US2 scenario 3's searches name no writer onto
-  `develop` or main beside the hand-in, the filing and the moves.
+- **SC-008** (FR-003, FR-008): every writer the plan finds by US1 scenario 3's and US2 scenario 3's searches at e935ac6d06 is
+  named in the plan with its outcome - gone, or its new route (the hand-in or the filing onto `staging`) and the test that shows
+  it - and no writer the plan names still commits onto `develop` or main after this phase lands.
 
 ## Review history
