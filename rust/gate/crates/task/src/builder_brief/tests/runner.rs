@@ -104,3 +104,51 @@ fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_befor
     assert!(passed.stderr.contains("builder-brief: REPAIR=r213 is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: its builder is gone\n"), "{}", passed.stderr);
     drop(dir);
 }
+
+/// The lane's log under `root`'s clone with the run list's dispatch of `9001 T01` into `tree`, its builder pid 4242 under the test's
+/// `/proc` stand-in - never a real process - living (`stat` state S, its marker in `environ`) or not.
+fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::Path, live: bool) {
+    put(
+        &common_of(root),
+        "l7r-lane/lane.jsonl",
+        &format!("{{\"utc\": \"2026-12-13T14:03:00Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"run\": \"x\", \"pid\": 4242, \"agent_log\": \"/l/run-9001-T01.out\", \"builder\": \"{}\", \"marker\": \"run-9001-T01\"}}\n", tree.display()),
+    );
+    let state = if live { "S" } else { "Z" };
+    put(proc, "4242/stat", &format!("4242 (claude) {state} 1 1\n"));
+    put(
+        proc,
+        "4242/environ",
+        "HOME=/h\0L7R_LANE_AGENT=run-9001-T01\0",
+    );
+}
+
+/// 477 T484 (477 T480, 2026-12-13): the runner's run-list brief of T480 took b5 at ~14:03Z, an ordinary brief its pool log line
+/// marks as no runner's, and the session's hand brief at ~14:05Z was handed the same tree - two builders wrote two fixes into it.
+/// A hand brief of a task whose run-list builder still lives is refused, naming that builder; once it is gone, or its end is
+/// logged, the brief passes again.
+#[test]
+fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it() {
+    let (dir, root) = world("brief-run-held");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let first = run(&ask, &root, &e, "");
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    dispatched(&root, &e.proc, &tree, true);
+    let hand = run(&ask, &root, &e, "");
+    assert_eq!(hand.code, 2, "{}", hand.stdout);
+    assert_eq!(hand.stderr, format!("builder-brief: refused - 9001 T01 is the lane's runner's: its run-list builder run-9001-T01 (pid 4242, output /l/run-9001-T01.out) works it in {} since 2026-12-13T14:03:00Z, so a hand brief would start a second builder in its tree (477 T480, 2026-12-13). Its report, or its end with none, wakes the session\n", tree.display()));
+    // its builder gone: the brief passes
+    dispatched(&root, &e.proc, &tree, false);
+    let gone = run(&ask, &root, &e, "");
+    assert_eq!(gone.code, 0, "{}", gone.stderr);
+    // ...and a living one whose end is logged (by its output file) holds nothing either
+    dispatched(&root, &e.proc, &tree, true);
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let mut text = std::fs::read_to_string(&lane).unwrap();
+    text.push_str("{\"utc\": \"2026-12-13T14:30:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"agent_log\": \"/l/run-9001-T01.out\"}\n");
+    std::fs::write(&lane, text).unwrap();
+    let ended = run(&ask, &root, &e, "");
+    assert_eq!(ended.code, 0, "{}", ended.stderr);
+    drop(dir);
+}

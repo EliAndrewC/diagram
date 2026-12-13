@@ -722,6 +722,12 @@ pub(crate) fn hinted(
             Err(why) => return refused(why),
         }
     }
+    // 477 T484: a hand brief of a task the runner's run-list builder still works, refused before its tree is handed out again
+    if !env.lane_agent {
+        if let Some(why) = run_held::refusal(&common, &env.proc, &key, &bundle) {
+            return refused(why);
+        }
+    }
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
     let (name, all) = match spec_of(&clone, &key, main, env.staged) {
@@ -927,6 +933,8 @@ pub(crate) mod procedure;
 mod repair_lines;
 // 485 T03: moved out to keep this file under the bar
 mod repair_of;
+// 477 T484: a hand brief of a task the runner's run-list builder still works
+pub mod run_held;
 #[cfg(test)]
 mod tests;
 // 477 T396: a `main` repair's plan steps in the feature its reds trace to

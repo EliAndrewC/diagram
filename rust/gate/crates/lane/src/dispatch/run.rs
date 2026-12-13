@@ -50,10 +50,10 @@ use super::builder::{brief_as, command, FIELD};
 use super::{cache_flags, outputs, start_in};
 use crate::{log, moves};
 
-/// The move a run-list dispatch logs.
-pub const DISPATCHED: &str = "run-dispatch";
+/// The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
+pub const DISPATCHED: &str = l7r_gate_task::builder_brief::run_held::DISPATCHED;
 /// The move a run-list builder's end logs, once.
-pub const ENDED: &str = "run-ended";
+pub const ENDED: &str = l7r_gate_task::builder_brief::run_held::ENDED;
 /// The move a refused brief or a failed start logs: that task is not tried again under that run list.
 pub const REFUSED: &str = l7r_shared::builder_queue::policy::run::RUNNER_REFUSED;
 /// The move the run list's landing logs, once a branch.

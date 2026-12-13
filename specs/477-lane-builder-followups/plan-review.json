@@ -4133,6 +4133,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T484 (477 T480, 2026-12-13: the runner's builder of T480 in b5 since 14:03Z, the session's hand brief at ~14:05Z handed b5 too)": {
+   "sha256": "96aaf151a8e4ea26e429be225939a6c3d646a04a61b6c9546a389a808123ccac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T484 Approach (checklist part A)": {
+   "sha256": "db071dac4752bfc15fac63d10af64f40f2207e1321de6c65d33de128eee4103b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -14971,6 +14983,73 @@
      "summary": "T472's plan section and its Approach removed by hand.",
      "class": "within",
      "why": "Judged from the earlier text: T472 was a data fix with a CLEAR verdict (remove T402's stray open box). Taking its plan text out of the live plan narrows nothing the GM asked for, and the blocks give no sign that the fix itself was withdrawn."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T484 (477 T480, 2026-12-13: the runner's builder of T480 in b5 since 14:03Z, the session's hand brief at ~14:05Z handed b5 too)",
+    "### T484 Approach (checklist part A)",
+    "(removed) ### T472 (477 T450's find: T402's open box stands beside its archived tick)",
+    "(removed) ### T472 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T484-mechanism",
+     "summary": "A hand brief (lane_agent false) is refused before the take when lane.jsonl holds a run-dispatch move naming one of its tasks (repair tail read as its task) unanswered by a run-ended move and whose builder lives; the refusal names marker, pid, output, tree and start.",
+     "class": "within",
+     "why": "This is the task line's own remedy, 'a hand brief of a task the runner has already started is refused, naming the runner's builder', carried out on the record the runner already writes; it serves the request's standing instruction that follow-up bugs filed from the runs be done (GM 2026-12-10) and FR-006's filing of tooling findings here."
+    },
+    {
+     "id": "T484-started-means-live",
+     "summary": "'Already started' is read as a dispatch with no run-ended move whose builder still lives; a dead pid or a run-ended move lifts the refusal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The literal reading (any task the runner ever dispatched is refused forever) would defeat the rule's purpose, one builder per task/tree: a task whose runner builder died or ended could never be briefed again, trapping it. Purpose-level test: the carve-out excludes only cases where no second builder can write into the tree, so it does not gut the rule. Single class of case, no bundling."
+    },
+    {
+     "id": "T484-D1-no-escape",
+     "summary": "No escape variable for the refusal.",
+     "class": "within",
+     "why": "Adds no carve-out; stricter enforcement of the task line's refusal, safe because the hold ends with the builder."
+    },
+    {
+     "id": "T484-D2-runner-run-list-brief-held",
+     "summary": "The runner's own run-list brief (an ordinary brief) is subject to the rule and passes because its dispatch line is written after its brief.",
+     "class": "within",
+     "why": "Applies the rule uniformly; no case is excepted, and a second runner brief of a live-held task would be the same defect."
+    },
+    {
+     "id": "T484-D3-lane-agent-briefs-untouched",
+     "summary": "The runner's fix-up and tier briefs (lane_agent) keep 468 T153's rule and are not subject to the new refusal.",
+     "class": "within",
+     "why": "The task line names a hand brief; the runner's own lane_agent briefs are outside what T484 asked, and leaving them as they were adds no exception to the requested rule. No observed defect in those paths is left unfiled."
+    },
+    {
+     "id": "T484-D4-liveness-read",
+     "summary": "Liveness via the lane's own agent::lives (pid under /proc, run- marker in environment), tested on a /proc stand-in.",
+     "class": "within",
+     "why": "Implementation choice reusing the existing read; no scope change."
+    },
+    {
+     "id": "T484-constants-one-source",
+     "summary": "dispatch::run::DISPATCHED and ENDED read the task crate's constants.",
+     "class": "within",
+     "why": "Keeps the move names the new rule reads identical to those the runner writes; enforcement of the requested check, no new behavior."
+    },
+    {
+     "id": "T484-session-side-left",
+     "summary": "The session's own live background agent holding a tree (not in the lane log) is left to 477 T489, already filed.",
+     "class": "within",
+     "why": "T484's task line is about the runner's builder; the other side of the race is filed and ordered after, so no known defect is carried unfiled."
+    },
+    {
+     "id": "T472-removed",
+     "summary": "T472's plan section and its Approach removed from the live plan.",
+     "class": "within",
+     "why": "Removal of a finished data-fix task's plan text (previously CLEAR) decides nothing about what was asked and narrows no requirement; it serves the request's own purpose of keeping live plan files small."
     }
    ]
   }
