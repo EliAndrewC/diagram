@@ -138,3 +138,9 @@
 ## The GM on required fixes (2026-12-13, answering 477#3)
 
 > If there is a required fix that must be made before moving forward then why should I **ever** need to approve it?!
+
+## The GM on a root-cause pause (2026-12-13, answering 477#4)
+
+> I mean, wouldn't that kind of pause just leave a bunch of known bugs in place?
+>
+> The only reason to pause would be to do a RCA on why we're filing 3-6 defects after many of these tasks.  Which does seem good, so let's do that.  Stop assigning new tasks to builders and let's talk about why this is happening while the in-progress stuff promotes and validates its way to main.
