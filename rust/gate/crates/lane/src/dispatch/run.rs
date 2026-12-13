@@ -28,6 +28,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::Reply;
 use l7r_shared::builder_queue::{Idle, Verdict};
 use l7r_shared::lane_wake::{agent, INFO};
 use l7r_shared::pool_hold::run::Run;
@@ -354,6 +355,36 @@ pub fn sweep(
     made.extend(landed(common, now));
     made.extend(next(common, env, now, pick(common)));
     made
+}
+
+/// THE RUNNER STARTED BY `make pool-run` (477 T420, T416's follow-up): [`sweep`] runs only in the lane's runner, which a hand-in
+/// starts (`crate::runner::on_hand_in`) and [`crate::runner::LANE_IDLE_S`] ends an hour after the last - so a run list set over
+/// idle trees with no runner alive started nothing until the session briefed a task by hand. `verb` the task verb that answered
+/// `done` from `cwd`: a `pool-run` that succeeded and leaves a run list standing, where the `run-dispatch` knob is `runner` and the
+/// lane serves hand-ins (`origin` or `staged`, as the hand-in's start asks; at `clone` the coordinator lands by hand), starts the
+/// runner as a hand-in does, its line after the verb's; any other verb or case is `done` unchanged, and the start's failure (a
+/// hold, a build) is said without changing the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here: it is `l7r-gate
+/// land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: POOL_TREES_KEPT_BUSY
+#[must_use]
+pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply {
+    if verb != "pool-run" || done.code != 0 {
+        return done;
+    }
+    let Ok(Some(common)) = crate::runner::clone_of::of(cwd) else {
+        return done;
+    };
+    let serves = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(&common));
+    if !(serves
+        && l7r_shared::tiers::run_dispatches(&common)
+        && l7r_shared::pool_hold::run::read(&common).is_some())
+    {
+        return done;
+    }
+    let exe = crate::runner::runner_exe(&common, exe);
+    let started = crate::runner::start(&common, &exe, "setsid", crate::runner::START_WAIT_S);
+    done.stdout += &started.stdout;
+    done.stderr += &started.stderr;
+    done
 }
 
 #[cfg(test)]

@@ -3406,6 +3406,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T420 (477 T416's follow-up: a run list set with no lane runner alive starts nothing at run-dispatch=runner)": {
+   "sha256": "8fb70eb6e9ab78281df50da8d8a08e887236a9ffb1ce9c74e3f4581d5ff0cc42",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T420 Approach (checklist part A)": {
+   "sha256": "d1155457a86aacc4dd1eee1ff3161d0dbb9ee63229244e3ce4121b1a11f98bd9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10972,6 +10984,58 @@
      "summary": "Order after 477 T355 and 470 T39; exits green on the new red-first tests and both crates' builder-checks, red recorded and any cannot-be-done claim ruled through make arbiter-ask; budget one landing.",
      "class": "within",
      "why": "Sequencing and done criteria that enforce the asked fix; nothing narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T420 (477 T416's follow-up: a run list set with no lane runner alive starts nothing at run-dispatch=runner)",
+    "### T420 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T420-1",
+     "summary": "Start the lane runner from make pool-run's reply: new dispatch::run::after_verb called on every task verb's reply by the binary's task_verb, using the hand-in's own runner::start.",
+     "class": "within",
+     "why": "The task line's remedy is to start the runner from make pool-run where the knob is runner. The run list itself serves the GM's 2026-12-10 ask that the scheduler be handed a set of tasks to schedule; a run list nobody takes for up to an hour defeats that ask. Reusing the hand-in's start path is a means, not a scope change."
+    },
+    {
+     "id": "T420-2",
+     "summary": "The start fires only on a pool-run that exited 0 and leaves a run list standing, at run-dispatch=runner, on a lane that serves hand-ins (origin or staged base); any other verb, a refused verb, CLEAR=1, the default session knob or the clone base returns the reply unchanged.",
+     "class": "within",
+     "why": "The task line limits the start to where the knob is runner. The default session knob and the hand path stay as T416's accepted plan has them, and the GM asked to change neither. A runner exists only where the lane serves hand-ins (the earlier 461 rules), so at the clone base no runner sweep could take the list at all. Nothing the GM or the task asked for is excluded."
+    },
+    {
+     "id": "T420-3",
+     "summary": "If the start itself is refused (a lane hold, a failed build), the refusal is reported and the verb's exit is unchanged, as at a hand-in.",
+     "class": "within",
+     "why": "The pool-run verb works as before, and the existing rule that a hold starts no runner is kept. No requested behavior is withheld."
+    },
+    {
+     "id": "T420-4",
+     "summary": "make builder-done ALREADY_BUILT= needs no change: its recipe goes through land --hand-in, then land_or_hand_in, then on_hand_in, and a successful withdrawal exits 0 at the staged base, so the runner already starts. Observed 2026-12-12 by reading the code, because the lane log had no case where no runner was alive.",
+     "class": "within",
+     "why": "The task line asks that ALREADY_BUILT= start the runner. The plan's dated observation, with its method and the functions it read, says it already does, so the requested outcome holds without a change. This is not a narrowing. The review bundle does not let me check the premise against the code. The Done measure (T421) covers only the pool-run case, so the builder should confirm the ALREADY_BUILT= path when the trial runs."
+    },
+    {
+     "id": "T420-5",
+     "summary": "Found and left: a tree freed by hand with make builder-tree-release, with no hand-in, still does not start an idled-out runner under a standing run list. It is filed as T438, which lands before T421.",
+     "class": "within",
+     "why": "The task line names this case among the symptoms, but its remedy names only pool-run and ALREADY_BUILT=. Neither the GM's request nor the accepted spec puts this case in T420. The defect is not left unfixed: it is a filed sibling task that lands before T421, the trial that switches the knob on. So no known defect is carried into the next step, and what the GM asked for (2026-12-10: the follow-ups of the work he asked for are done) is still owed and scheduled. It is a split, not a carve-out."
+    },
+    {
+     "id": "T420-6",
+     "summary": "Order and exits: lands before the knob is switched on for T421's trial, beside T419. Green is a test that the runner starts when the list is set, reports 'already runs' on a second set, and does nothing in the five other cases; in the trial, a lane-log start line after a pool-run with no hand-in, followed by a run-dispatch move.",
+     "class": "within",
+     "why": "These are the sequencing and verification of the requested fix. The test only fails if the requested start is missing, so it enforces the request."
+    },
+    {
+     "id": "T420-7",
+     "summary": "Document the behavior as a row in the lane crate's run-list guide part and in make pool-run's help line.",
+     "class": "within",
+     "why": "This documents the fixed behavior where its users read it. It adds no behavior."
     }
    ]
   }
