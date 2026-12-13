@@ -121,7 +121,7 @@ pub(crate) fn ident(word: &str) -> bool {
 }
 
 /// Whether `text` has a `PROCESS:` line citing `id` as a whole ident (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
-fn cites(text: &str, id: &str) -> bool {
+pub(crate) fn cites(text: &str, id: &str) -> bool {
     text.lines()
         .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
         .any(|rest| {

@@ -341,6 +341,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T18 (483 T59's conversion brief was refused a second time, its queue entry declaring no `files=`, 2026-12-13)": {
+   "sha256": "aedd5ad1388838df73fd13e3c58750c9719c3399b48a072c54e65f52cede67ca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "6042b586e4e63d43bea7ee338113a3ebc773f6190da7b2c8d536eab1493d41a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1941,6 +1953,65 @@
      "summary": "Ordered after T03 and T10. Exits: the named test and the task crate's first tier green; on red, the failure is recorded and a cannot-be-done claim goes through make arbiter-ask.",
      "class": "within",
      "why": "Sequencing and process exits only. They change no requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T18 (483 T59's conversion brief was refused a second time, its queue entry declaring no `files=`, 2026-12-13)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-writer",
+     "summary": "the filing writes its queue entry through make queue-add's own code (builder_queue::run), not a second writer, so its box check, clone-only rule and procedure copy stand",
+     "class": "within",
+     "why": "how the asked-for write is done; reuses the queue's one writer and keeps its refusals"
+    },
+    {
+     "id": "T18-files",
+     "summary": "files= is docs/process/<IDENT> plus the git grep -l -F <IDENT> hits kept only where the brief's own cites finds a PROCESS: line naming the ident whole; files under the directory left to the directory's path",
+     "class": "within",
+     "why": "the task line asks for the ident's directory and the files citing it found by git grep; the filter is D4's opening-check rule read by the one reader (485 T07), so the entry passes the check it exists for"
+    },
+    {
+     "id": "T18-non-clone",
+     "summary": "a filing from a tree other than the clone keeps its box and prints the exact make queue-add command to run there instead of writing the entry or refusing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the task line says the filing writes the entry; but the queue every brief reads is the clone's (queue-add's clone-only rule), so an entry written from a pool tree would be read by no brief and could not unblock it - writing it there is impossible to do usefully, and a refusal after the box is written would leave a half-filing. The purpose (a conversion filed in the coordinator's tree briefed at once) is met in full where filings are made, and elsewhere the session is told the one command that meets it"
+    },
+    {
+     "id": "T18-crates",
+     "summary": "the entry declares crates=-",
+     "class": "within",
+     "why": "a conversion's code edits are comment lines only (D4/FR-006 scope); the citing crates' checks stay in the working checklist's make builder-checks, so nothing the request or spec asks is dropped"
+    },
+    {
+     "id": "T18-docs",
+     "summary": "the procedure file's opening check and make task-add's help say the filing writes the entry",
+     "class": "within",
+     "why": "the task line names exactly that gap: neither make task-add PROCEDURE= nor the procedure file says so"
+    },
+    {
+     "id": "T18-questions-md",
+     "summary": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md taken from staging's text so check process-idents over the tree's delta is clean; the hand-in carries no change to it",
+     "class": "within",
+     "why": "tree hygiene that makes the delta match staging; no change reaches staging, so nothing unrequested lands"
+    },
+    {
+     "id": "T18-room",
+     "summary": "task_add.rs at the 1,000-line bar: the call takes a line freed by rewording a doc comment, the code in task_add/procedure.rs",
+     "class": "within",
+     "why": "placement only"
+    },
+    {
+     "id": "T18-order",
+     "summary": "built after T17, not folded into it, since T17 landed first",
+     "class": "within",
+     "why": "the task line's fold-in was conditional on build order; T17 had already landed"
     }
    ]
   }
