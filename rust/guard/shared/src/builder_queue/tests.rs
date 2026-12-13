@@ -29,6 +29,7 @@ fn facts_of(
     Facts {
         key: "451".to_owned(),
         ticked: set(ticked),
+        promoted: set(ticked), // off `staged` a wait reads the one record (486 T04)
         held,
         dones: dones.iter().map(|(t, n)| ((*t).to_owned(), *n)).collect(),
         uncarried: set(uncarried),

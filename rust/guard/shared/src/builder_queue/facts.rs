@@ -373,16 +373,8 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read from where tasks.md is (staging's tasks.md beside the clone's lagging
     // tasks-done.md lost a box)
     let tasks = open_md.clone() + "\n" + &reads.done(dir);
-    let ticked = tasks
-        .lines()
-        .map(str::trim_start)
-        .filter_map(|l| {
-            l.strip_prefix("- [x] ")
-                .or_else(|| l.strip_prefix("- [X] "))
-        })
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_owned)
-        .collect();
+    // GUARD_EDIT_OK: feature 486 T04 - the ticked boxes' parse shared with `promoted`'s read of develop
+    let ticked = ticked_in(&tasks);
     let open = open_md
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
@@ -422,6 +414,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     let (ejected, filed) = ejections(clone, reads, dir, &key, &ticked);
     Facts {
         key,
+        promoted: ticked.clone(), // GUARD_EDIT_OK: feature 486 T04 - off `staged` the one record; the board reads develop at it
         ticked,
         held: trees.iter().filter(|t| !t.free()).cloned().collect(),
         dones,
@@ -438,6 +431,59 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         gm_asked: BTreeMap::new(), // GUARD_EDIT_OK: feature 468 T90 - the board fills it
         lane: BTreeMap::new(),     // GUARD_EDIT_OK: feature 468 T94 - the board fills it
     }
+}
+
+/// The task ids of `text`'s ticked boxes (`- [x] T<n>` or `- [X] T<n>`, indented or not).
+fn ticked_in(text: &str) -> BTreeSet<String> {
+    text.lines()
+        .map(str::trim_start)
+        .filter_map(|l| {
+            l.strip_prefix("- [x] ")
+                .or_else(|| l.strip_prefix("- [X] "))
+        })
+        .filter_map(|l| l.split_whitespace().next())
+        .map(str::to_owned)
+        .collect()
+}
+
+// GUARD_EDIT_OK: feature 486 T04 - a new operation: a wait's box read on develop, its tasks and archive
+/// A WAIT READS ITS TASK'S BOX ON `develop` (486 T04; plan D6, spec FR-006): the tasks of the feature at `dir` whose boxes
+/// [`super::policy::on_main::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
+/// `hand-in-base` `staged`, where the queue's other reads are `staging`'s ([`spec_text`]); elsewhere `ticked`, the clone's own
+/// files being the one record. Read only where `waits` (some entry of the queue names a `waits=`): ONE `git cat-file --batch` for
+/// `tasks.md`, the archive's index and its flat file, one more for the parts they name; none where nothing is waited on (then
+/// empty). A `develop` git cannot read holds no box: every wait on a task stays unmet (the safe side). WHY: once a hand-in ticks
+/// its box on `staging` (D2), a wait read there would be met before the correctness tier promoted the work, earlier than today;
+/// the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again.
+pub(super) fn promoted(
+    clone: &Path,
+    dir: &Path,
+    ticked: &BTreeSet<String>,
+    waits: bool,
+) -> BTreeSet<String> {
+    if !crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged") {
+        return ticked.clone();
+    }
+    if !waits {
+        return BTreeSet::new();
+    }
+    let open = crate::speckit::tasks::OPEN;
+    let (done, index) = (crate::speckit::tasks::DONE, crate::speckit::archive::INDEX);
+    let spec = format!(
+        "specs/{}",
+        dir.file_name().unwrap_or_default().to_string_lossy()
+    );
+    let develop = super::policy::on_main::DEVELOP;
+    let first = crate::speckit::tasks::blobs(clone, develop, &spec, &[open, index, done]);
+    let read = |rel: &str| first.get(rel).cloned().flatten();
+    let mut parts = crate::speckit::archive::part_paths(&read, done);
+    parts.extend(crate::speckit::archive::tasks_parts::listed(
+        &read(open).unwrap_or_default(),
+    ));
+    let more = crate::speckit::tasks::blobs(clone, develop, &spec, &parts);
+    let both = |rel: &str| read(rel).or_else(|| more.get(rel).cloned().flatten());
+    let open_md = crate::speckit::archive::tasks_parts::full_with(&both);
+    ticked_in(&(open_md + "\n" + &crate::speckit::archive::text(&both, done)))
 }
 
 /// A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST

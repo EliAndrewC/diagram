@@ -156,6 +156,8 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
     );
     git(&clone, &["commit", "-q", "-am", "T12 ticked (make land)"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    // promoted: develop holds the tick too, where a wait reads it (486 T04)
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
     // the clone's tree lags staging
     git(&clone, &["checkout", "-q", "HEAD~1", "--", "specs"]);
     put(
@@ -315,4 +317,65 @@ fn a_wait_a_staging_start_holds_is_met() {
     assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
     let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
     assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
+}
+
+/// 486 T04 (plan D6; spec US1 scenario 6, FR-006, SC-006): at `hand-in-base` `staged` a `waits=` reads its task's box on `develop`,
+/// its tasks and archive, not `staging`'s: a task handed in - its box ticked on `staging` - but not promoted leaves the line
+/// waiting, named so, and the task's own line is not offered again (`staging`'s box ticked); once the promotion brings the tick to
+/// `develop`, archived there, the wait is met.
+#[test]
+fn a_wait_on_a_task_ticked_on_staging_is_met_once_develop_holds_its_tick() {
+    let (_dir, clone) = world(
+        "promoted-wait",
+        "T3 fix files=a\nT8 fix files=c waits=T3\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    let spec = clone.join("specs/451-x");
+    put(&spec.join("tasks.md"), "- [ ] T3 open\n- [ ] T8 after T3\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "base"]);
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    // staging: T3 handed in, its box ticked there
+    put(
+        &spec.join("tasks.md"),
+        "- [x] T3 handed in\n- [ ] T8 after T3\n",
+    );
+    git(
+        &clone,
+        &["commit", "-q", "-am", "451 T3: the change, ticked"],
+    );
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    let trees = crate::builder_pool::read(&common);
+    let b = board(&clone, &common, &spec, &trees).unwrap();
+    assert_eq!(b.states[0], State::Landed, "{:?}", b.states);
+    let why = "T3 (ticked on staging, not yet promoted to develop)";
+    assert_eq!(
+        b.states[1],
+        State::Waiting(why.to_owned()),
+        "{:?}",
+        b.states
+    );
+    assert!(b.facts.unboxed.is_empty(), "{:?}", b.facts.unboxed);
+    // promoted: develop holds the tick, archived there - met
+    put(&spec.join("tasks.md"), "- [ ] T8 after T3\n");
+    put(
+        &spec.join("tasks-done.md"),
+        "- [x] T9 archived by its tick\n- [x] T3 promoted, archived\n",
+    );
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "451 T3 promoted"]);
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let b = board(&clone, &common, &spec, &trees).unwrap();
+    assert_eq!(b.states[0], State::Landed, "{:?}", b.states);
+    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+    assert!(b.facts.promoted.contains("T3"), "{:?}", b.facts.promoted);
+    // a queue that waits on nothing reads no develop
+    put(&spec.join("queue.txt"), "T8 fix files=c\n");
+    let b = board(&clone, &common, &spec, &trees).unwrap();
+    assert!(b.facts.promoted.is_empty(), "{:?}", b.facts.promoted);
 }

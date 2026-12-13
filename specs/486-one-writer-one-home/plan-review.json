@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T04 (`waits=` reads develop: plan D6; spec US1 scenario 6, FR-006, SC-006)": {
+   "sha256": "fa9c6a4c180e474a99b820c9edc3eb6cd2c393b8e2e0a882b3204f1035be0b83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "95fb13856cf792ddf5d43d3f36cdb07d685df347006fce47db84a4a418aff271",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -772,6 +784,77 @@
      "summary": "T09 Approach is the unfilled checklist template; Review history records round 1 FAITHFUL.",
      "class": "within",
      "why": "Neither block makes a decision; an unfilled template decides nothing the spec left open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T04 (`waits=` reads develop: plan D6; spec US1 scenario 6, FR-006, SC-006)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-a",
+     "summary": "promoted() reads the ticked ids from develop's tasks.md, its rolled-over parts and its archive (index, flat file, parts) by git cat-file --batch at hand-in-base staged; the board's waited set and state's wait test read it in place of ticked",
+     "class": "within",
+     "why": "This is D6/FR-006 as written: a waited-on task's box is read from develop's tasks and archive, not staging's. The batch read is implementation."
+    },
+    {
+     "id": "T04-b",
+     "summary": "Off hand-in-base staged, promoted is the clone's own ticked set",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 reads the box on develop, which only exists as a separate stage in the staged flow; off staged there is no develop between hand-in and the clone's record (the block: 'the one record'), so reading develop there is not possible and the clone's ticked is today's behavior, which FR-006 asks to keep ('the same moment as today'). It does not gut the purpose: the early-wait hazard D11 names arises only where a tick lands on staging before promotion."
+    },
+    {
+     "id": "T04-c",
+     "summary": "Facts::promoted is filled only when some queue entry names a waits=; a waitless queue starts no git for it",
+     "class": "within",
+     "why": "With no waits= there is nothing for the develop read to decide; an optimization that changes no outcome."
+    },
+    {
+     "id": "T04-d",
+     "summary": "Only the wait's read moves: staging's ticked still makes an entry Landed and the open boxes stay staging's; a task ticked on staging but not develop is never 'unboxed'",
+     "class": "within",
+     "why": "Stated verbatim in D6 ('the open-task list the queue offers ... stay at staging, so a task handed in is not offered again')."
+    },
+    {
+     "id": "T04-e",
+     "summary": "An unmet wait on a task ticked on staging only is named 'T<n> (ticked on staging, not yet promoted to develop)'",
+     "class": "within",
+     "why": "A message wording for the requested behavior; adds no behavior."
+    },
+    {
+     "id": "T04-f",
+     "summary": "A develop that git cannot read holds no box, so every wait stays unmet",
+     "class": "within",
+     "why": "Failure handling that errs toward not offering early, consistent with FR-006/SC-006's purpose; never meets a wait earlier than develop."
+    },
+    {
+     "id": "T04-g",
+     "summary": "The pre-existing waits on a done commit (unlanded, staging_met per 477 T61) stand unchanged",
+     "class": "within",
+     "why": "These are additional conditions on top of the tick read; with the tick read now on develop, the combined condition is met no earlier than develop. FR-006 asks for the same moment as today, and nothing asked to change these."
+    },
+    {
+     "id": "T04-h",
+     "summary": "The ticked-boxes parse is factored into ticked_in, shared by facts_in and promoted",
+     "class": "within",
+     "why": "Refactor to serve the requested read; no behavior change."
+    },
+    {
+     "id": "T04-i",
+     "summary": "Test changes: 477 T22's at_staged test also ticks T12 on develop; the states tests' facts_of sets promoted to ticked; a new test shows SC-006 (not offered at staging-only tick, offered once develop holds it archived, waitless queue reads no develop)",
+     "class": "within",
+     "why": "The new test enforces SC-006; the two edits adapt existing tests to the requested semantics without dropping what they test (clone lag; off-staged reading)."
+    },
+    {
+     "id": "T04-j",
+     "summary": "Order and exits: after T01, before T05 (D11); one landing; readers named by the task line left unchanged, by a stated grep",
+     "class": "within",
+     "why": "Order is D11's; the reader census states its search space and leaves nothing asked undone."
     }
    ]
   }

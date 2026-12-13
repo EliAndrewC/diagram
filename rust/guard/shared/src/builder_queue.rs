@@ -30,7 +30,7 @@
 //!    TASK IS LANDED - removing a line renames the entries after it - and a task that needs another builder gets another line;
 //! 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
 //! 4. `in flight` - a pool tree is held for one of its tasks;
-//! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
+//! 5. `waiting` on a task its `waits=` names that is neither ticked (its box read on `develop` at `staged`, 486 T04) nor carried, or whose last done commit is not yet on origin/main
 //!    (named with it; 470 T19 - the carry onto `staging` is no landing; at `start-base` `develop` a commit `develop` holds is met,
 //!    being in the tree a builder starts from, 477 T61, and one `staging` holds for an entry whose handout starts at `staging`'s tip,
 //!    [`staging_start`], lane-259 f329), or on the GM (`waits=GM`, ended by editing the
@@ -387,6 +387,12 @@ pub struct Facts {
     pub key: String,
     /// The tasks whose boxes are ticked.
     pub ticked: BTreeSet<String>,
+    // GUARD_EDIT_OK: feature 486 T04 - a wait's box read on develop (plan D6)
+    /// THE BOXES A WAIT READS (486 T04, plan D6): the tasks ticked on `develop` at `hand-in-base` `staged`, `ticked` elsewhere - a
+    /// `waits=` on a task ticked on `staging` alone (handed in, not promoted) is not met. Filled by [`board`] where an entry waits
+    /// ([`facts::promoted`]).
+    #[serde(default)]
+    pub promoted: BTreeSet<String>,
     /// Every held tree of the clone's pool, whatever feature holds it.
     pub held: Vec<Tree>,
     /// The done lines of the pool's log that name no entry (written before entries were named), counted for each task.
@@ -490,7 +496,7 @@ fn state(
     }
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
     let waits = |t: &&String| {
-        !f.ticked.contains(*t)
+        !f.promoted.contains(*t) // GUARD_EDIT_OK: feature 486 T04 - read on develop (plan D6)
             && (done(t) == 0
                 || f.uncarried.contains(*t)
                 || f.ejected.contains_key(*t)
@@ -506,6 +512,8 @@ fn state(
             "{t} (no box of {k}'s: a waits= task is its own feature's - file it with make task-add F={k}, or name the task meant)",
             k = f.key
         ),
+        // GUARD_EDIT_OK: feature 486 T04 - ticked on staging alone: handed in, its promotion owed (plan D6)
+        _ if f.ticked.contains(t) => format!("{t} (ticked on staging, not yet promoted to develop)"),
         Some(c) => format!(
             "{t} (its done commit {} not yet on {})",
             c.get(..10).unwrap_or(c),
@@ -721,10 +729,13 @@ pub fn board_in(
     let entries =
         parse(&text).map_err(|e| e.replace(&format!("{FILE} line "), &format!("{at} line ")))?;
     let mut facts = facts::facts_in(clone, dir, trees, reads);
+    // GUARD_EDIT_OK: feature 486 T04 - a wait reads its task's box on develop (plan D6); "no box" where staging holds none either
+    let any = entries.iter().any(|e| !e.waits.is_empty());
+    facts.promoted = facts::promoted(clone, dir, &facts.ticked, any);
     let waited: BTreeSet<String> = entries
         .iter()
         .flat_map(|e| &e.waits)
-        .filter(|t| !facts.ticked.contains(*t))
+        .filter(|t| !facts.promoted.contains(*t))
         .cloned()
         .collect();
     facts.develop = facts::develop_start(clone);
@@ -732,7 +743,7 @@ pub fn board_in(
     facts.staged = facts::staging_met(clone, &facts.key, &entries, &facts.unlanded, facts.develop);
     facts.unboxed = waited
         .into_iter()
-        .filter(|t| !facts.open.contains_key(t))
+        .filter(|t| !facts.open.contains_key(t) && !facts.ticked.contains(t)) // GUARD_EDIT_OK: feature 486 T04 - a staging box is a box
         .collect();
     facts.gm_asked = gm::all(clone, &facts.key, &entries);
     facts.lane = lane::all(reads, &entries); // GUARD_EDIT_OK: feature 477 T265 - the ranking's batches, formed once
