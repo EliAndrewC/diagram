@@ -3430,6 +3430,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T419 (477 T416's found-and-left: the session's offers still named the run list's pick the lane's runner takes)": {
+   "sha256": "46004ffcc9896f319b8a9f88469f6c4ed8aaa1049913716ef5b39a16dae4b414",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T419 Approach (checklist part A)": {
+   "sha256": "4460e9d5ddff51eb5930451af4603fea38499e48ba5f41939c74aef821048896",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11251,6 +11263,76 @@
      "summary": "done = the red-first tests green and, in the field, no make pool-run refusal of a name the standing run lists, a builder's tree holds, or that is ticked beside a name left to run; budget one landing; no order, no constant",
      "class": "within",
      "why": "the field measure is the task line's ask stated as an outcome"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T419 (477 T416's found-and-left: the session's offers still named the run list's pick the lane's runner takes)",
+    "### T419 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T419-D1 pass-over condition",
+     "summary": "One pass-over in the shared policy::run::runners, active only where a run list stands, run-dispatch is runner and the lane's runner lives (lane.lock held).",
+     "class": "within",
+     "why": "The task line asks to pass the pick over at run-dispatch=runner 'while a runner lives'. These three conditions are exactly that, and outside them every offer is unchanged."
+    },
+    {
+     "id": "T419-D2 what is passed over",
+     "summary": "Only ranked pieces the runner's sweep would brief itself: listed tasks whose command is make builder-brief, never a repair.",
+     "class": "within",
+     "why": "The task line names 'a run-list pick the lane's runner takes'. Repairs are already passed over by repairs::runner_owned, which the task line names as its model."
+    },
+    {
+     "id": "T419-D3 give-back kept",
+     "summary": "A task the runner logged run-refused for under this run list is offered to the session again; one refused under another list is not.",
+     "class": "within",
+     "why": "This is not a carve-out from the rule. A task the runner gave back is no longer a pick 'the lane's runner takes', so offering it creates no second builder in one tree, and it serves the purpose that the session still does what the runner will not. Scoping it to the current list keeps an old refusal from reopening the hazard."
+    },
+    {
+     "id": "T419-D4 runner's own walk",
+     "summary": "A new runner_walk_in, asked by free_verdict (dispatch::run::pick), so the runner still names its pick.",
+     "class": "within",
+     "why": "Without it the shared pass-over would hide the runner's picks from the runner itself. The task line asks to pass picks over for the session only, and the runner's pick stays as T416 built it."
+    },
+    {
+     "id": "T419-D5 walks covered",
+     "summary": "The session's walks: idle_walk_in (the pool-idle Stop, make lane-wait's offer and the watchdog's free_pick) and make builder-next, which says 'passed over: <name> - the lane's runner takes it'.",
+     "class": "within",
+     "why": "The task line names builder-next, the pool-idle Stop and lane-wait's offer. The watchdog's free_pick goes through the same shared walk and offers the same pick to the session, so passing it over carries out the same clause. Leaving it out would leave the hazard open."
+    },
+    {
+     "id": "T419-D6 reading run-refused",
+     "summary": "run-refused lines are read through their own kept index (lane_log::kept::lines_kept); the lane's REFUSED becomes the shared RUNNER_REFUSED with its value unchanged.",
+     "class": "within",
+     "why": "This is how D3 is implemented. It changes no behavior and asks for nothing beyond the task."
+    },
+    {
+     "id": "T419-D7 line bar",
+     "summary": "The wording and the reading move into the shared runners_said so the task crate's builder_queue.rs, at the 1,000-line bar, changes one line for one.",
+     "class": "within",
+     "why": "Fits the code inside a standing size bar and changes no behavior."
+    },
+    {
+     "id": "T419-D8 last resorts",
+     "summary": "Rollback by make tiers SET=run-dispatch=session, or make lane-stop (no runner living, every offer as before).",
+     "class": "within",
+     "why": "Each one switches off a condition in D1, so the pass-over really is undone."
+    },
+    {
+     "id": "T419-D9 order",
+     "summary": "After 477 T416; beside or before T420; before run-dispatch is switched to runner and before T421's measurement.",
+     "class": "within",
+     "why": "Puts the fix in before the setting it protects is switched on. It schedules the work and narrows nothing."
+    },
+    {
+     "id": "T419-D10 found-and-left: unoffered hand brief",
+     "summary": "A make builder-brief of a listed task that the session types itself (not offered) is not refused while the runner lives; nothing filed.",
+     "class": "within",
+     "why": "The task line's remedy is to pass the pick over in the session's offers ('pass such a pick over as the runner's'). It does not ask for hand briefs to be refused. Leaving brief-refusal alone leaves the request whole, and refusing would also block the runner's own ordinary brief."
     }
    ]
   }

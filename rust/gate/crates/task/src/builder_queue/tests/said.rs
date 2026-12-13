@@ -144,3 +144,41 @@ fn builder_next_says_the_run_list_left_and_done() {
     );
     assert!(said.contains("builder-next: no pick"), "{said}");
 }
+
+/// 477 T419: at `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs
+/// itself - it says it passed over, and names it again once no runner lives.
+#[test]
+fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
+    let (_dir, root, _e, _tree) = queued("queue-next-runner");
+    let common = common_of(&root);
+    put(&root, "specs/9001-x/queue.txt", FREE_T02);
+    let names = l7r_shared::pool_hold::run::parse("9001 T02").unwrap();
+    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = l7r_shared::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    l7r_shared::tiers::set(&root, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let lane = l7r_shared::lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
+    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();
+    let held = held.unwrap();
+    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    let line = format!(
+        "  passed over: 9001 T02 - {}",
+        l7r_shared::builder_queue::policy::run::RUNNER_TAKES
+    );
+    assert!(
+        said.contains(&line) && !said.contains("T=T02 F=9001"),
+        "{said}"
+    );
+    assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    drop(held);
+    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    assert!(
+        said.contains("T=T02 F=9001") && !said.contains(&line),
+        "{said}"
+    );
+}

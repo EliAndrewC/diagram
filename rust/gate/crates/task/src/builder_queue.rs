@@ -394,7 +394,7 @@ fn walked<'a>(
 }
 
 fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
-    let all: Vec<&policy::Ranked> = r.work.iter().collect();
+    let (all, taken) = policy::run::runners_said(&p.common, r); // 477 T419: the runner's picks passed over
     let walk = walked(p, &all, builders);
     // 477 T134: while every take is refused for the clone's own commits no pick is named, the refusal and its route said instead
     if let Some(queue::Served {
@@ -447,7 +447,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     for (o, why) in &offered.passed {
         let _ = writeln!(rest, "{pad}repair passed over: {} - {why}", o.name());
     }
-    for l in r.read.why.lines() {
+    for l in r.read.why.lines().chain(taken.iter().map(String::as_str)) {
         let _ = writeln!(rest, "{pad}{l}");
     }
     // 461 T200: a READY entry whose own brief the sizing refuses is never the pick; named here so its line is mended or split

@@ -72,6 +72,30 @@ pub fn idle_walk_in<R>(
     builders: usize,
     skip: &str,
     read: &crate::lane_wake::Reading,
+    refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+) -> Walk<R> {
+    walk_as(clone, (builders, skip), read, false, refused)
+}
+
+// GUARD_EDIT_OK: feature 477 T419 - adding an operation: the lane's runner walks the run list's picks the session's walk passes over
+/// [`idle_walk_in`] as the lane's runner walks it to brief the run list's next task (477 T416, the lane crate's `dispatch::run`):
+/// the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419).
+pub fn runner_walk_in<R>(
+    clone: &Path,
+    builders: usize,
+    read: &crate::lane_wake::Reading,
+    refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+) -> Walk<R> {
+    walk_as(clone, (builders, ""), read, true, refused)
+}
+
+/// The walk of [`idle_walk_in`] (the session's, `runner` false) or [`runner_walk_in`] (`runner` true), over the builder count and
+/// the `SCHED_OK` ground `skip` of `(builders, skip)`.
+fn walk_as<R>(
+    clone: &Path,
+    (builders, skip): (usize, &str),
+    read: &crate::lane_wake::Reading,
+    runner: bool,
     mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
     // GUARD_EDIT_OK: feature 477 T257 - one memo for the whole walk, so the ranking's reads (its Makefiles) serve the walk's own
@@ -110,6 +134,12 @@ pub fn idle_walk_in<R>(
         remember(&common, &r, skip, read);
     }
     let work = unpassed(&r.work, skip);
+    // GUARD_EDIT_OK: feature 477 T419 - the run list's picks the lane's runner takes passed over in the session's walk
+    let work = if runner {
+        work
+    } else {
+        policy::run::runners(read, r.run.as_ref(), work).0
+    };
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism

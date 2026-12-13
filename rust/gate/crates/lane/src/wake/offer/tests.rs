@@ -246,4 +246,28 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     std::fs::remove_file(common.join(l7r_shared::clone_refused::FILE)).unwrap();
     l7r_shared::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
+    // 477 T419: a run list the lane's runner takes (run-dispatch=runner, its lock held) - the watchdog's free tree is offered
+    // nothing, where the runner's own walk (free_verdict) names the pick it briefs
+    l7r_shared::pool_hold::resume(&common).unwrap();
+    let names = l7r_shared::pool_hold::run::parse("451 T3").unwrap();
+    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = l7r_shared::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    l7r_shared::tiers::set(&repo, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    assert_eq!(free_pick(&common), ["451 T3"]);
+    let lane = l7r_shared::lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
+    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();
+    let held = held.unwrap();
+    assert!(free_pick(&common).is_empty());
+    assert_eq!(
+        super::free_verdict(&common).map(named).unwrap_or_default(),
+        ["451 T3"]
+    );
+    assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    drop(held);
 }

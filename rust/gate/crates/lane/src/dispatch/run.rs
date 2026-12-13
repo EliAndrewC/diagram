@@ -19,7 +19,9 @@
 //! `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`). A withdrawn task counts as settled: `make
 //! task-withdraw` ticks its box, ` Withdrawn <date>: <why>` appended (the task crate's `task_withdraw.rs`).
 //! The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
-//! that task over as in flight (the window before the runner's poll is T419's).
+//! that task over as in flight. And the session is not offered the runner's picks (477 T419): while this runner lives, `make
+//! builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
+//! (`l7r_shared::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
 //!
 //! LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
 //! live run has measured); a refusal waking once and never retried under that run list is the easier route (a decision,
@@ -43,7 +45,7 @@ pub const DISPATCHED: &str = "run-dispatch";
 /// The move a run-list builder's end logs, once.
 pub const ENDED: &str = "run-ended";
 /// The move a refused brief or a failed start logs: that task is not tried again under that run list.
-pub const REFUSED: &str = "run-refused";
+pub const REFUSED: &str = l7r_shared::builder_queue::policy::run::RUNNER_REFUSED;
 /// The move the run list's landing logs, once a branch.
 pub const LANDED: &str = "run-landed";
 /// The `why` of the `owed` lines this module writes.

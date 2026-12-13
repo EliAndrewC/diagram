@@ -182,6 +182,71 @@ fn place(run: &Run, w: &Work) -> Option<usize> {
         .min()
 }
 
+// GUARD_EDIT_OK: feature 477 T419 - adding an operation, the run list's picks the lane's runner takes passed over for the session
+/// The `move` the lane's runner logs where its brief of a listed task was refused or its builder did not start (the lane crate's
+/// `dispatch::run::REFUSED`, 477 T416): that task is the session's again under that run list ([`runners`]).
+pub const RUNNER_REFUSED: &str = "run-refused";
+
+/// Why the session's offer passes over a run-list pick the lane's runner takes ([`runners`]).
+pub const RUNNER_TAKES: &str = "the lane's runner takes it (run-dispatch=runner), briefing the run list's next task as a tree frees";
+
+/// THE RUN LIST'S PICKS THE LANE'S RUNNER TAKES (477 T419): where the run list `run` stands, the `run-dispatch` knob is `runner`
+/// (`crate::tiers::run_dispatches`) and the lane's runner lives (`crate::lane_wake::runner_lives`), each piece of `work` the
+/// runner's sweep would brief itself - a listed task (no repair) whose command is a `make builder-brief`, as the lane crate's
+/// `dispatch::run::listed` takes it - is passed over, unless that runner logged a [`RUNNER_REFUSED`] move for it under this run
+/// list (it gave the task back). The work kept, and each piece passed over by name. Asked by the session's offers alone - `make
+/// builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's free tree - never by the runner's own walk
+/// (`super::super::runner_walk_in`). WHY: those offers named the pick the runner takes within its 5 s poll, so a session that
+/// briefed it in that window gave the task's held tree to a second builder - as `repairs::runner_owned` passes the runner's
+/// repairs over (468 T141). Where no runner lives (or the knob is `session`) the session's offer is as before.
+#[must_use]
+pub fn runners<'a>(
+    read: &crate::lane_wake::Reading,
+    run: Option<&State>,
+    work: Vec<&'a Ranked>,
+) -> (Vec<&'a Ranked>, Vec<String>) {
+    // GUARD_EDIT_OK: feature 477 T419 - adding an operation: the session's offers pass over the run list's picks the runner takes
+    let common = read.common();
+    let Some(run) = run
+        .map(|s| &s.run)
+        .filter(|_| crate::tiers::run_dispatches(common) && crate::lane_wake::runner_lives(common))
+    else {
+        return (work, Vec::new());
+    };
+    // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ` (GUARD_EDIT_OK: feature 477 T419)
+    let lane = crate::lane_wake::dir(common).join(crate::lane_wake::FILE);
+    let refused = crate::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
+    let given_back = |name: &str| {
+        refused.iter().any(|l| {
+            l["event"] == "move"
+                && l["move"] == RUNNER_REFUSED
+                && l["run"] == run.utc.as_str()
+                && l["task"] == name
+        })
+    };
+    let (taken, kept): (Vec<&Ranked>, Vec<&Ranked>) = work.into_iter().partition(|w| {
+        let name = w.work.name();
+        !matches!(w.work.source, Source::Repair(_))
+            && w.work.command.starts_with("make builder-brief ")
+            && run.place(&name).is_some()
+            && !given_back(&name)
+    });
+    (kept, taken.into_iter().map(|w| w.work.name()).collect())
+}
+
+// GUARD_EDIT_OK: feature 477 T419 - adding an operation, the runner's picks as make builder-next says them
+/// [`runners`] over the ranking `r`, as `make builder-next` asks it under the git common directory `common`: each piece passed over
+/// said as a line (`passed over: <name> - ` [`RUNNER_TAKES`]).
+#[must_use]
+pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
+    let read = crate::lane_wake::Reading::new(common.to_path_buf());
+    let (kept, taken) = runners(&read, r.run.as_ref(), r.work.iter().collect());
+    let said = taken
+        .iter()
+        .map(|n| format!("passed over: {n} - {RUNNER_TAKES}"));
+    (kept, said.collect())
+}
+
 /// THE GM'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the list's
 /// order (1 on), work off the list last - and sorted by it.
 pub fn order(ranked: &mut [Ranked], run: &Run) {

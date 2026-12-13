@@ -190,3 +190,112 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     assert_eq!(s.left, ["461 T95"]);
     assert!(s.done().is_none());
 }
+
+/// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
+/// picks the runner briefs itself within its poll - never a repair, and never a task that runner gave back (`run-refused` under
+/// this list); with the knob at `session`, or no runner living, every piece is kept as before.
+#[test]
+fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
+    let (_dir, clone) = world("run-runners", "");
+    let common = clone.join(".git");
+    run(&clone, "461 T81 462 T301");
+    let r = ranked(&clone, "");
+    let asked = || {
+        let read = crate::lane_wake::Reading::new(common.clone());
+        let (kept, passed) = run_mod::runners(&read, r.run.as_ref(), r.work.iter().collect());
+        (names_of(&kept), passed)
+    };
+    // the owed repair r1 (of the listed 462 T301) first, then the list's order
+    let all: Vec<String> = ["462 T301", "461 T81", "462 T301"].map(String::from).into();
+    // the knob's default (session), the runner living: all kept
+    let lane = common.join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let held = crate::tool::flock_within(&lane.join(crate::lane_wake::RUNNER_LOCK), 1.0).unwrap();
+    let held = held.unwrap();
+    assert_eq!(asked(), (all.clone(), Vec::new()));
+    // runner, the runner living: the two listed tasks passed over, the repair kept
+    let by = crate::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let (kept, passed) = asked();
+    assert_eq!(kept, ["462 T301"]);
+    assert_eq!(passed, ["461 T81", "462 T301"]);
+    // a task the runner gave back under this run list is the session's; one refused under another list is not
+    let utc = r.run.as_ref().unwrap().run.utc.clone();
+    put(
+        &lane.join("lane.jsonl"),
+        &format!(
+            "{}\n{}\n",
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "461 T81", "run": utc}),
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "462 T301", "run": "another"}),
+        ),
+    );
+    let (kept, passed) = asked();
+    assert_eq!(kept, ["462 T301", "461 T81"]);
+    assert_eq!(passed, ["462 T301"]);
+    // no runner living: all kept
+    // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
+    assert!(crate::tool::flock(&held, "-u"));
+    drop(held);
+    assert_eq!(asked(), (all, Vec::new()));
+    // no run list standing: nothing asked, all kept
+    let read = crate::lane_wake::Reading::new(common.clone());
+    let (kept, passed) = run_mod::runners(&read, None, r.work.iter().collect());
+    assert_eq!((kept.len(), passed.len()), (3, 0));
+}
+
+fn names_of(r: &[&Ranked]) -> Vec<String> {
+    r.iter().map(|r| r.work.name()).collect()
+}
+
+/// 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
+/// quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
+/// builder-next` says each one passed over.
+#[test]
+fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
+    use crate::builder_queue::{idle_walk_in, runner_walk_in, Verdict};
+    let (_dir, clone) = world("run-runner-walk", "");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
+    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    run(&clone, "461 T81");
+    let by = crate::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let walks = || {
+        let read = crate::lane_wake::Reading::new(common.clone());
+        let session = idle_walk_in(&clone, 3, "", &read, |_| None::<String>).verdict;
+        let read = crate::lane_wake::Reading::new(common.clone());
+        let runner = runner_walk_in(&clone, 3, &read, |_| None::<String>).verdict;
+        (session, runner)
+    };
+    let is_pick = |v: &Verdict| matches!(v, Verdict::Idle(i) if i.unlisted.first().is_some_and(|u| u.tasks == "461 T81"));
+    // no runner living: both walks name it
+    let (session, runner) = walks();
+    assert!(is_pick(&session) && is_pick(&runner), "{session:?}");
+    let held = crate::tool::flock_within(
+        &common.join("l7r-lane").join(crate::lane_wake::RUNNER_LOCK),
+        1.0,
+    )
+    .unwrap()
+    .unwrap();
+    let (session, runner) = walks();
+    assert_eq!(session, Verdict::Quiet);
+    assert!(is_pick(&runner), "{runner:?}");
+    let r = ranked(&clone, "");
+    let (kept, said) = run_mod::runners_said(&common, &r);
+    assert!(kept.is_empty());
+    assert_eq!(
+        said,
+        [format!("passed over: 461 T81 - {}", run_mod::RUNNER_TAKES)]
+    );
+    // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
+    assert!(crate::tool::flock(&held, "-u"));
+    drop(held);
+}
