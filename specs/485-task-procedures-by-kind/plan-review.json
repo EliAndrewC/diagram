@@ -329,6 +329,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T17 (483 T59's conversion was filed with its ident bare and its brief refused for it, 2026-12-13)": {
+   "sha256": "a2ddfb43d217336d14bb310e4be4513594ccc1962389b5c332ff87565bd859bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "3a2ed3240bb07981dbe8503b6bc9e65d67cfc6c938b5efbcc102f2819770713d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1895,6 +1907,40 @@
      "summary": "Done when the module is green with the update delayed past the old ceiling (1,500 ms probe) and make builder-checks CRATE=guard is clean; red-first shown by the same probe failing the old test.",
      "class": "within",
      "why": "Verification that the fix does what it says: the red reproduces the observed failure, the green shows it gone. Enforcement of the fix, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T17 (483 T59's conversion was filed with its ident bare and its brief refused for it, 2026-12-13)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-shared-reader",
+     "summary": "The filing-time ident rule is the brief's own reading: builder_brief/procedure.rs's ident walk moves into `backticked` (with `ident` and `CONVERSION` made pub(crate)) and task_add/procedure.rs's `written` calls it once the conversion tag is on the line.",
+     "class": "within",
+     "why": "How the check is built, not what it does. It keeps 485 T07's single reader of the tag and the rule instead of a second copy, and D4's rule is unchanged."
+    },
+    {
+     "id": "T17-both-remedies",
+     "summary": "At filing: one backticked ident with its docs/process/<IDENT>/ directory is written as given; no backticked ident and exactly one bare word that is an ident with a directory is wrapped in backticks (outside code spans only) and reported on stderr; anything else is refused with nothing written and words saying what the line needs.",
+     "class": "within",
+     "why": "The task line offers 'says what it needs, or wraps an ident it finds'. The plan does both, and wraps only where the result is exactly the line D4's opening check accepts. That serves FR-003/FR-005: a conversion task gets briefed under its procedure. It narrows nothing: every case the brief would refuse is either fixed to the accepted form or refused earlier with the same rule."
+    },
+    {
+     "id": "T17-files-left-to-brief",
+     "summary": "Only the ident part of the opening check runs at filing. The files= part stays at make builder-brief, because the queue entry is written after the filing, and writing files= at filing is T18.",
+     "class": "within",
+     "why": "Spec D4 places the whole opening check at make builder-brief, which still runs all of it, so nothing the spec or request asks for is dropped. A files= check at filing has nothing to read because the queue entry does not exist yet, and the filing-time files= work is kept as its own task (T18), not cut."
+    },
+    {
+     "id": "T17-order-exits",
+     "summary": "Ordered after T03 and T10. Exits: the named test and the task crate's first tier green; on red, the failure is recorded and a cannot-be-done claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and process exits only. They change no requested behavior."
     }
    ]
   }

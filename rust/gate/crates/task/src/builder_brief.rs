@@ -922,8 +922,8 @@ mod checks_line;
 mod handoffs;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
-// 485 T03: a task's procedure, its tag, file and opening check
-mod procedure;
+// 485 T03: a task's procedure, its tag, file and opening check; its ident rule read by task-add too (485 T17)
+pub(crate) mod procedure;
 mod repair_lines;
 // 485 T03: moved out to keep this file under the bar
 mod repair_of;

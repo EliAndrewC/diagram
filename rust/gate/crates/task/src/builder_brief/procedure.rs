@@ -27,7 +27,7 @@ use l7r_shared::{builder_queue, procedure};
 use super::STAGING;
 
 /// The conversion kind's name (485 T01's file).
-const CONVERSION: &str = "process-decision-conversion";
+pub(crate) const CONVERSION: &str = "process-decision-conversion";
 
 /// A task's procedure as its brief carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,8 +98,22 @@ fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
     })
 }
 
+/// The idents `line` names in backticks, sorted and once each: the conversion's opening check's reading, `make task-add`'s at
+/// filing too (485 T17).
+pub(crate) fn backticked(line: &str) -> Vec<&str> {
+    let mut ids: Vec<&str> = line
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|w| ident(w))
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
 /// An ident: a capital, then capitals, digits and underscores.
-fn ident(word: &str) -> bool {
+pub(crate) fn ident(word: &str) -> bool {
     let mut chars = word.chars();
     chars.next().is_some_and(|c| c.is_ascii_uppercase())
         && word.len() > 1
@@ -199,14 +213,7 @@ fn refiled(o: &Of, task: &str, why: &str) -> String {
 
 /// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses.
 fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
-    let mut ids: Vec<&str> = line
-        .split('`')
-        .skip(1)
-        .step_by(2)
-        .filter(|w| ident(w))
-        .collect();
-    ids.sort_unstable();
-    ids.dedup();
+    let ids = backticked(line);
     let [id] = ids[..] else {
         let named: Vec<String> = ids.iter().map(|i| format!("`{i}`")).collect();
         return Err(format!(

@@ -413,11 +413,12 @@ fn cli_into(
     let estimated = match regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
         .and_then(|m| procedure::written(&m, &root, env))
-        .and_then(|m| benefit(&m, performance, env))
+        .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
     {
         Ok(t) => t,
         Err(refused) => return refused,
     };
+    let (estimated, wrapped) = estimated;
     let title = estimated.as_str();
     // a finding of a batch already carried as a task (468 T117): that line named, nothing written
     if let Some(refused) = carried::refusal(&root, title, env) {
@@ -481,6 +482,8 @@ fn cli_into(
     let after = |mut said: Reply| {
         said.stdout.insert_str(0, &first);
         said.stderr.insert_str(0, &first_err);
+        // 485 T17: a conversion's bare ident put in backticks, said
+        said.stderr.insert_str(0, &wrapped);
         said
     };
     let at = (root.as_path(), d.as_path(), args[0].as_str());
