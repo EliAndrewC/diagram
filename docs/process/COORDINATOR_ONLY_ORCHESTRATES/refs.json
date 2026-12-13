@@ -34,6 +34,7 @@
     "docs/records/measurements/2026-12-12/483-t31/verdict-3.md",
     "docs/records/measurements/2026-12-12/483-t31/verdict-4.md",
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
+    "rust/gate/crates/checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
