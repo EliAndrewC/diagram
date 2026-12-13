@@ -58,3 +58,20 @@ each cluster converts, replaced by each decision's generated site list and a fil
 `04-writing-a-guard.md` is instructions, so it moves to the procedures (485). Conversion runs one cluster at a time - serial within
 a cluster, parallel across clusters sharing no code or rules - from a first-pass duplicate map; descriptive docs are excluded from
 a rule's sites, while instructing docs (agent files, builder rules, skills) count as sites.)
+
+> Okay, so it sounds like the next steps are:
+> -> land the fixes we've identified as being needed before we proceed with any part of this roll-out
+> -> apply fixes (by "fixes" I mean adding rule references where appropriate) of the first of the 5 converted items
+> -> see whether that process worked as expected and make any adjustments before trying it on the next one
+> -> repeat, continuing to add the rule references to the code and making sure the process is time and token efficient
+> -> after we get through all 5 and/or are satisfied, proceed with the rest of the rule writeup
+> -> eliminate the rust guard guides along the way and/or after this, whatever is appropriate
+>
+> Does that sound right?
+
+> Sounds good.  The triage of the 45 paused run-list tasks seems good, since as you say many of them can be closed but then a few of them might be things we want to do before all of this.
+
+(2026-12-13. The session's refinements he accepted: triage the paused run-list tasks against 486; GATE_PREFLIGHT_FIRST first,
+PLAN_REVIEWED_BEFORE_TICK after 486 lands, NO_POLLING before COORDINATOR_KEPT_AWAKE; the citation step written into the
+conversion procedure itself, each run recording minutes, tokens, missed sites and duplicates; a duplicate whose owner is unconverted
+cited to the owner's ident and noted there; guide rows retired per cluster, the module-header file index built first.)
