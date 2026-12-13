@@ -56,7 +56,19 @@ fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the
     ] {
         assert!(bundle.contains(word), "{word}: {bundle}");
     }
-    assert!(bundle.contains(&format!("Read no file of {DIR}/SOME_RULE/ but refs.json")));
+    // 483 T41: no read inside the decision's directory, whose CLAUDE.md the harness attaches; refs.json copied beside the bundle
+    assert!(
+        bundle.contains(&format!("Read no file of {DIR}/SOME_RULE/,")),
+        "{bundle}"
+    );
+    let copy = out.join("writer/refs.json");
+    assert!(bundle.contains(&copy.display().to_string()), "{bundle}");
+    assert!(
+        !bundle.contains(&format!("{DIR}/SOME_RULE/refs.json")),
+        "{bundle}"
+    );
+    let refs = std::fs::read_to_string(root.join(format!("{DIR}/SOME_RULE/refs.json"))).unwrap();
+    assert_eq!(std::fs::read_to_string(&copy).unwrap(), refs);
 
     let good = format!("{CODE}, the exit at its line 40; 461 T148's task line");
     for (text, why) in [

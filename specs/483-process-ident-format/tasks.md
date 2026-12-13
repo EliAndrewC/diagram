@@ -49,6 +49,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T56 [kind: local/tooling] make arbiter-nit reads no words for a plan review's unit: nit_answers' nit_body (rust/gate/crates/arbiter/src/arbiter/fixes.rs) reads a modal: page or a spec-fidelity spec's spec*.md, so a plan round's accepted nit (round:spec-fidelity|plan:<slug>#<T>@<n>) is refused 'must hold NEW' after its edit; the section sits in plan.md or a plan/<nn>-<t>.md part (found by 483 T34, 2026-12-12)
       research: rendering
+- [ ] T57 [kind: local/tooling] the pilot's stored decision-quiz questions (docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions*.md) may have been written by a question-writer that saw the pilot's CLAUDE.md card through the refs.json read 483 T41 closed (2026-12-12): decide whether its scenario questions are rewritten by a writer on the T41 bundle before a pass of them is read as evidence the card conveys the decision (raised by T41's plan review)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

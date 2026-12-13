@@ -4567,6 +4567,46 @@
      "why": "Verification that only fails when the requested fix is absent; figures carry dated one-shot labels with their method."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T41 (the decision quiz's blindness leak: the question-writer saw the pilot's CLAUDE.md card, 2026-12-12)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-1 writer reads a refs.json copy",
+     "summary": "The writer's bundle copies the ident's generated refs.json to <out>/writer/refs.json, names that copy, and forbids reading any file of docs/process/<IDENT>/, refs.json included; agent file standing order 2 and its audit covers: line say the same.",
+     "class": "within",
+     "why": "D15 gives the writer refs.json's citing lists and no other file of the directory; the copy gives the same content without the harness attaching the card, so the writer gets what D15 gives it and nothing D15 withholds. It serves the request's stated purpose (a quiz that tests whether the decision conveys its rules, the GM 2026-12-12) and US8's key from outside the decision. Removes nothing asked."
+    },
+    {
+     "id": "T41-2 full-source reader drops own-directory sources",
+     "summary": "The full-source reader's list of sources read in place drops any path inside the decision's directory, which its ident/ copy already holds.",
+     "class": "within",
+     "why": "The full-source control (D14, FR-028, pilot only) still sees every file of the decision through its ident/ copy; only the duplicate in-place read goes. Nothing it was given is withheld."
+    },
+    {
+     "id": "T41-3 readers' and grader's bundles unchanged",
+     "summary": "Readers and grader already read copies under the git common directory, never the ident's directory, and are left as they are.",
+     "class": "within",
+     "why": "Leaves unchanged bundles that, as stated, already meet the goal; no requested behavior is excepted."
+    },
+    {
+     "id": "T41-4 form.rs keyed still lets a source NAME the refs.json path",
+     "summary": "A scenario question's source may still be written as docs/process/<IDENT>/refs.json; naming is not a read and the stored key is read only by the grader.",
+     "class": "within",
+     "why": "D15 keys a scenario to a citing file refs.json lists; a recorded name loads nothing for the writer or readers, so the blindness the task restores is not reopened."
+    },
+    {
+     "id": "T41-5 order and exits",
+     "summary": "Lands before 483 T53, the next single-decision trial; green on the red-first tests and builder-checks; red recorded and any cannot-be-done claim to make arbiter-ask; done measured as the two assertions passing, no in-directory refs.json path in the writer bundle, and the copy equal to the tree's file.",
+     "class": "within",
+     "why": "Puts the fix ahead of the trial the GM asked to judge by one quiz (2026-12-12). The byte-equality check confirms the copy is faithful, which is an integrity check rather than an exactness standard on a port."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5052,6 +5092,18 @@
   },
   "### T34 Approach (checklist part A)": {
    "sha256": "a18ae3ecb6747979e155bf18920de9f5bc4bc83bf77d49ea2ad470a21ebb4472",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (the decision quiz's blindness leak: the question-writer saw the pilot's CLAUDE.md card, 2026-12-12)": {
+   "sha256": "df2231e6adca9311ddac8c7e18532e51b2a0db3d6133eea633f4bbfcddd1c821",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "e2686229692db4916f8d43f1d6001b15c1e2f5ec308d257c68ec7ef32ea85069",
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"

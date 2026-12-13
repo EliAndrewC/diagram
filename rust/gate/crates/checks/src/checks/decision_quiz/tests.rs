@@ -411,10 +411,15 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
     put(
         &out,
         "writer/questions.md",
-        &QUESTIONS.replace(
-            "source: 461 T129's task line",
-            "source: the transcript of 2026-12-01",
-        ),
+        &QUESTIONS
+            .replace(
+                "source: 461 T129's task line",
+                "source: the transcript of 2026-12-01",
+            )
+            .replace(
+                "- specs/461-x/request.md",
+                &format!("- specs/461-x/request.md\n- {dir}/why.md"),
+            ),
     );
     let said = step(&at(&root, PILOT, &out, "2026-12-11T10-00-00Z", None)).unwrap();
     assert!(
@@ -430,6 +435,8 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
     assert!(!control.contains("483 T06"), "{control}");
     let full = std::fs::read_to_string(out.join("full-source/bundle.md")).unwrap();
     assert!(full.contains("- specs/461-x/request.md") && full.contains("and those sources"));
+    // 483 T41: a source inside the decision's directory is read in ident/, never where it stands
+    assert!(!full.contains(&format!("- {dir}/why.md")), "{full}");
     for r in ["reader", "no-history", "full-source"] {
         put(
             &out,

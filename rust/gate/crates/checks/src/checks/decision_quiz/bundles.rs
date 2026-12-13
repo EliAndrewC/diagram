@@ -140,7 +140,20 @@ pub(super) fn writer(
     let dir = fresh(out, "writer");
     let [tasks, request, arbiter, other] = sources(root, ident);
     let traced = super::trace::traced(root, ident);
-    let code = citing(&root.join(DIR).join(ident));
+    let own = root.join(DIR).join(ident);
+    let code = citing(&own);
+    // 483 T41: a read inside the decision's directory attaches its CLAUDE.md, what the quiz tests - refs.json is read as a copy
+    let refs = match std::fs::read_to_string(own.join("refs.json")) {
+        Ok(text) => {
+            let copy = dir.join("refs.json");
+            write(&copy, &text)?;
+            format!(
+                " Its generated refs.json is copied beside this bundle, at {}.",
+                copy.display()
+            )
+        }
+        Err(_) => String::new(),
+    };
     let list = |l: &[String]| {
         if l.is_empty() {
             "- none found".to_owned()
@@ -158,9 +171,9 @@ pub(super) fn writer(
     let text = format!(
         "# {ident}: the question-writer's bundle\n\n\
          You write the decision quiz of {DIR}/{ident}/ (spec US7 scenario 6, US8 scenarios 1-2): does the decision's directory \
-         convey the decision and its rules well enough not to be misunderstood. Read no file of {DIR}/{ident}/ but refs.json, \
-         which is generated: its other files are what the quiz tests, and a key written from them measures them against \
-         themselves. Each question's answer must be one the source settles; write the questions and their key from the source alone.\n\n\
+         convey the decision and its rules well enough not to be misunderstood. Read no file of {DIR}/{ident}/, refs.json \
+         included: its files are what the quiz tests, a key written from them measures them against themselves, and reading \
+         any file there attaches the directory's CLAUDE.md to you.{refs} Each question's answer must be one the source settles; write the questions and their key from the source alone.\n\n\
          ## Scenario questions\n\n\
          About half test the rules themselves: given a situation, what the guard does, which escape applies, and what to do \
          instead. Key each to the rule's exit in the code - one of the files citing the decision, with the exit's line as you find \
@@ -253,7 +266,13 @@ pub(super) fn reader(
         Reader::FullSource => format!(
             "ident/ holds the decision's directory as it stands; you may also read the source it was decided from, each of these \
              where it stands:\n\n{}\n",
-            sources.iter().map(|s| format!("- {s}")).collect::<Vec<_>>().join("\n")
+            // 483 T41: a source inside the decision's directory is read in ident/, never where it stands (its CLAUDE.md attached)
+            sources
+                .iter()
+                .filter(|s| !s.starts_with(&format!("{DIR}/{ident}/")))
+                .map(|s| format!("- {s}"))
+                .collect::<Vec<_>>()
+                .join("\n")
         ),
     };
     let reads = if reader == Reader::FullSource {

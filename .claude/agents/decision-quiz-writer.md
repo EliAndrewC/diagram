@@ -20,9 +20,10 @@ writing a key is judgment - what a right answer says, which situation tests a ru
 
 1. Read your bundle (`bundle.md`) whole first. It names the sources in the order to read them, the files citing the decision, the
    tasks traced from before it had a name, and the form to write.
-2. Read NO file of `docs/process/<IDENT>/` but `refs.json`. The other files are what the quiz tests; a key written from them
-   measures them against themselves. Read the sources the bundle names, and a plan section by `make plan-section T=<task>` (run in
-   the repository's tree) where a task line leaves the why open.
+2. Read NO file of `docs/process/<IDENT>/`, `refs.json` included. Its files are what the quiz tests; a key written from them
+   measures them against themselves, and reading any file there attaches the directory's `CLAUDE.md` to you (483 T41). Read the
+   copy of `refs.json` your bundle names beside it. Read the sources the bundle names, and a plan section by `make plan-section
+   T=<task>` (run in the repository's tree) where a task line leaves the why open.
 3. Write each question so the source settles its answer. A scenario question gives a situation and asks what the guard does,
    which escape applies, or what to do instead, keyed to the exit's line in a citing file and its task line. A history question
    asks why a choice was made, what was weighed and turned down, what reopens it.

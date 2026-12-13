@@ -14,7 +14,7 @@ cadence-days: 30
 covers: .claude/agents/decision-quiz-writer.md
 covers: .claude/agents/decision-quiz-reader.md
 covers: .claude/agents/decision-quiz-grader.md
-covers: standing orders of .claude/agents/decision-quiz-writer.md: the bundle read whole first; no file of the ident's directory but refs.json read; a plan section by make plan-section; the one file written, a two-line report
+covers: standing orders of .claude/agents/decision-quiz-writer.md: the bundle read whole first; no file of the ident's directory read, refs.json its bundle's copy (483 T41); a plan section by make plan-section; the one file written, a two-line report
 covers: standing orders of .claude/agents/decision-quiz-reader.md: the bundle's files alone read (and full-source's listed sources), never the repository, git or the web; cannot tell over a guess; the one file written, a one-line report
 covers: standing orders of .claude/agents/decision-quiz-grader.md: the key and the answers alone read; three grades and a why where not plain; the one file written, a one-line report
 ---
