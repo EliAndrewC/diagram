@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T465 [kind: local/tooling] a plan part's boundary stub written twice: 477 T453's unfilled stub stood at the end of specs/477-lane-builder-followups/plan/50-t450-to-t453.md and the start of plan/51-t453-to-t442.md (found 2026-12-13 by 477 T453, which removed part 50's copy) - find the writer (make plan-split's roll, the stub writer of make task-add, or plan-archive's move into a part) and keep one copy
       research: rendering
+- [ ] T467 [kind: local/tooling] the lane's runner stops on an eject of a change the correctness tier already reverted ('error: 7237f27e26 changes nothing outside the record - nothing to revert', 2026-12-13 ~11:25Z; 483 T59 ejected from staging by db397c48e7 as r488, then met again in lane-444) and stays stopped until a hand make lane-start - an eject of an already-reverted change is settled, not an error: skip it and go on
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
