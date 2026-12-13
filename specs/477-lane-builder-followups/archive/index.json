@@ -2271,6 +2271,9 @@
       ],
       "T441": [
         "tasks-done/282-T441-T441.md"
+      ],
+      "T442": [
+        "tasks-done/283-T442-T442.md"
       ]
     }
   },
@@ -2683,7 +2686,8 @@
       "tasks-done/279-T429-T444.md",
       "tasks-done/280-T443-T443.md",
       "tasks-done/281-T463-T463.md",
-      "tasks-done/282-T441-T441.md"
+      "tasks-done/282-T441-T441.md",
+      "tasks-done/283-T442-T442.md"
     ]
   },
   "bound": 20000
