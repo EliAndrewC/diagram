@@ -16,7 +16,7 @@ A follow-up batch for each pass is owed before its write session: T01 (a), T04 (
    finds how `make research-search` starts `l7r-embed` and what sets its size; where nothing smaller can be set, it is not run as it
    was: the task records that and is set down, and the session asks the GM.
 2. **Alone.** No other embed run (another session's or agent's `make research-search` or `make semantic-find`, a page session's) at
-   the same time; the three run one at a time (observed 2026-12-14, method: the passes in `passes/` counted), each after the queue before it has landed (D9; the plan's choice: the dispatch asks only that each run before the write sessions, alone).
+   the same time; the three (observed 2026-12-14, method: the passes in `passes/` counted) run one at a time, each after the queue before it has landed (D9; the plan's choice: the dispatch asks only that each run before the write sessions, alone).
 3. **The search.** A read-only research-search agent continues each KEY (under `KEY=` the next call prints the next batch, never one
    shown) until a batch adds no bearing source or none is left, reading what bears as the passes read.
 4. **Where it goes.** A new file, `passes/a-horses-4-archive-followup.md` (likewise `b-arms-4-`, `c-street-food-4-`), never into the

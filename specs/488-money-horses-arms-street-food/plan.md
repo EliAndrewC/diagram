@@ -298,3 +298,4 @@ N/A: no generator change.
 ## Review history
 
 - 2026-12-14, round 3: FAITHFUL.
+- 2026-12-14, round 4: FAITHFUL.
