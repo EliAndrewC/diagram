@@ -27,6 +27,8 @@ The question task is `research: physical` with its five boxes; the rest are `res
       research: rendering
 - [ ] T08 [kind: local/tooling] the pages tree's 480 S2/C2 commits (d5e60e689a and four before it) never reach staging: make file-staged refuses them on md-size - the pages tree is 6 days behind develop and its S2 appended download entry 338 (Otsukawa's 諸品直段書上帳) to research/to-download.md, which develop rolled into research/to-download/part-NNN.md (477 T202) and which now reads 402,335 bytes: sync the pages tree onto develop, carry entry 338 into the list's last part, and file the five commits so 480 T02 (the implementation check and the reply on #25) can run
       research: rendering
+- [ ] T09 [kind: mechanism/tooling] planhold (rust/guard/shared/src/checks/planhold.rs) wrote a stale hold's text into a tree re-dispatched to another task: 477 T468 r507's held plan section (66 lines, +5,612 bytes, 56-t468-to-t470.md to 21,923 bytes, past md-size) was written back into pool tree b2 after every Bash call of 480 T08's builder on 2026-12-13, though r507 was answered moot and b2 freed - its review agent never returned; a hold should die with its tree's release (observed 2026-12-13, method: git status and wc -c across the pool trees)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=480) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
