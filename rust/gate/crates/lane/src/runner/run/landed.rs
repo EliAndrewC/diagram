@@ -50,7 +50,9 @@ pub(super) fn ended_batch(
     }
     // 468 T129: the landed line's own form owes the session nothing (an ejection's repair says itself); a `said` names an action
     // 468 T141: nor does a red merge's end whose repair was mooted as an open one's duplicate (`moot::duplicate`)
-    let info = crate::moot::duplicate::owes_nothing(said.as_deref());
+    let info = crate::moot::duplicate::owes_nothing(said.as_deref())
+        // 477 T511: a stale snapshot's end re-forms by itself (`unowned::past`)
+        || said.as_deref().is_some_and(|s| s.contains(super::unowned::past::PAST));
     // 468 T144: a red merge's repair whose builder the runner started (moved: no wake), or whose own line asks it (owes nothing)
     let has = |w: &str| said.as_deref().is_some_and(|s| s.contains(w));
     let (moved, apart) = (

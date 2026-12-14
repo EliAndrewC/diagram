@@ -49,7 +49,7 @@ fn check_of(unit: &str) -> &str {
 }
 
 /// Whether batch `id` is the one the snapshot batch before it re-formed ([`REFORMED`]): it is not re-formed again.
-fn rebuilt(lines: &[Value], id: &str) -> bool {
+pub(super) fn rebuilt(lines: &[Value], id: &str) -> bool {
     let snapshots: Vec<&str> = lines
         .iter()
         .filter(|x| x["event"] == "batch" && x["mode"] == super::super::snapshot::MODE)

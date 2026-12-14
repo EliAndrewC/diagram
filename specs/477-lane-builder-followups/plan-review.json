@@ -4470,6 +4470,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T511 (the round arbiter's ruling ask:lane-465-stale, 2026-12-14: lane-465 stopped all 3 attempts on a plan-gate row naming no change of the batch while develop had moved past its snapshot, ended by hand; lane-444 the same, 11.5 minutes observed 2026-12-13, method: its lane log's batch and landed lines)": {
+   "sha256": "cabfc8f755116f39cc030edcce4dc6260b68849244354c3d123349b16d1f41a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T511 Approach (checklist part A)": {
+   "sha256": "25951bd8f835d27fd28e6731be8a2198066391864a43a111bbfcb6976e263413",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16979,6 +16991,130 @@
      "summary": "segment::tests::kept's a_blank_redraw_logs_its_cause_beside_the_kept_line read through `aged` so a loaded run's wall clock does not fail it; filed and built here",
      "class": "within",
      "why": "A check that refused good work (605 s read for 600 s under load, observed 2026-12-13, with the method recorded) is a defect found during the task. The GM: fix known defects as found, and a required fix needs no approval (2026-12-13). The fix only makes an existing check stop failing correct work and adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T511 (the round arbiter's ruling ask:lane-465-stale, 2026-12-14: lane-465 stopped all 3 attempts on a plan-gate row naming no change of the batch while develop had moved past its snapshot, ended by hand; lane-444 the same, 11.5 minutes observed 2026-12-13, method: its lane log's batch and landed lines)",
+    "### T511 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "end-form",
+     "summary": "The stale stop ends the batch as make lane-end would: Attempt::Unowned with the end line, an empty landed line, one owed line marked info by its PAST words (no wake) naming the row and develop's newer commit, plus a reformed line (past: true) as the lane log's record.",
+     "class": "within",
+     "why": "The tooling_fix asks for exactly this: ended 'as make lane-end would end it, with one info line naming the row and the newer develop commit'. The reformed line is a lane-log record, not a second notice or wake, and the ONCE guard needs it."
+    },
+    {
+     "id": "moved-past",
+     "summary": "'Moved past' means develop's tip is a strict descendant of the snapshot (git merge-base --is-ancestor, tip != snapshot), so a develop reset elsewhere never ends a batch.",
+     "class": "within",
+     "why": "The plain reading of the tooling_fix's 'develop has moved past the batch's snapshot'."
+    },
+    {
+     "id": "beside-only",
+     "summary": "The end runs only on the stop that stays the session's (a row beside naming a change of the batch); a refusal with no row beside is still taken by 477 T151's wait on develop and re-check on its tip.",
+     "class": "within",
+     "why": "Per the block, the pathless stop the fix targets arises only where T151's wait does not take the refusal, which is where a row beside names a batch change. With no row beside, T151 already re-checks on develop's tip with no arbiter ask and no hand lane-end, so the case the tooling_fix names is not left stopping. If the row still stands on develop's tip, the snapshot's age was not the cause."
+    },
+    {
+     "id": "origin-batches",
+     "summary": "Origin batches (run.rs) are outside the rule: they carry no snapshot.",
+     "class": "within",
+     "why": "The tooling_fix's condition is 'develop has moved past the batch's snapshot'. A batch with no snapshot cannot meet it, so the rule cannot apply to it."
+    },
+    {
+     "id": "md-size-exclusion",
+     "summary": "A stop on a shared md-size row (468 T284) stays the session's stop and is not ended.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled by the row's class. A shared md-size row comes from the batch's own changes together growing a shared file past its cap. Its cause is the batch, not the age of the snapshot, and develop's newer tip carries the same file, so ending and re-forming would recreate the stop. Applying the end there would not serve the fix's purpose, which is that the next batch on develop's tip gets through. Caveat: 468 T284's text is not in this bundle (spec-cited.md is empty), and this ruling does not vouch for that decision's wording."
+    },
+    {
+     "id": "bisection-prefix-exclusion",
+     "summary": "A bisection prefix (a run of part of the batch) that stops on a row naming no change of the batch, with develop moved past the snapshot, is not ended. It stays the session's stop (arbiter ask, hand lane-end).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The tooling_fix covers 'a batch whose run stops on a row naming no change of the batch, when develop has moved past the batch's snapshot', and a prefix's run is that batch's run on the same frozen snapshot. The block gives no reason for the carve-out. Nothing shows the end is impossible for a prefix, and nothing in the ruling or the GM's words implies the exclusion. Nor does the block show that the rule would defeat the fix's purpose there, for example a measurement that a prefix's pathless stop is always caused by the split rather than by staleness. Left as it is, it keeps exactly the arbiter ask and hand lane-end the fix exists to remove. Either cover prefixes (ending the batch as lane-end would, mid-bisection) or state and support the concrete reason a prefix's stop cannot be a stale-snapshot stop."
+    },
+    {
+     "id": "once-after-past-end",
+     "summary": "ONCE: a batch that is the re-form of one ended by this rule (reformed line, past: true), and that stops the same way after develop moves again, is the session's stop as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix states no limit, but the ruling it comes from does: 'If the next batch also stops on a row naming no change of the batch, that needs a new make arbiter-ask, not another lane-end'. The limit is implied by the ruling's own words. It also stops an end-and-re-form loop with no one watching it."
+    },
+    {
+     "id": "once-after-t151-reform",
+     "summary": "ONCE through T151's own rebuilt guard also covers a batch that T151's wait re-formed (a reformed line without past) and was never ended as stale: its pathless stop with develop moved stays the session's.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the post-end case. A batch T151 re-formed has already had the remedy this fix provides, a fresh snapshot of develop's tip. A second pathless stop after that is the ruling's 'next batch also stops on a row naming no change of the batch', the case its 'what' sends to a new arbiter-ask, and the snapshot's age is no longer shown to explain it. Ending it again would add a second automated re-form that neither the ruling nor the fix asks for."
+    },
+    {
+     "id": "t151-test-tail",
+     "summary": "T151's pinned test (a row beside naming a batch change, develop moved) now has a tail that ends the batch instead of resuming into the same stop.",
+     "class": "within",
+     "why": "The test pinned the very behavior the ruling asks to change. Updating it to the new behavior is required by the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T511 (the round arbiter's ruling ask:lane-465-stale, 2026-12-14: lane-465 stopped all 3 attempts on a plan-gate row naming no change of the batch while develop had moved past its snapshot, ended by hand; lane-444 the same, 11.5 minutes observed 2026-12-13, method: its lane log's batch and landed lines)",
+    "### T511 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "end-as-lane-end",
+     "summary": "On the stale stop, the runner ends the snapshot batch as make lane-end would: nothing landed or ejected, a landed line, one info owed line (no wake) naming the row and develop's newer commit, plus a reformed line (past: true).",
+     "class": "within",
+     "why": "This is the ruling's tooling_fix as written: ended by the runner itself as make lane-end would, with one info line naming the row and the newer develop commit. The reformed record line is how the ONCE guard reads the end. It adds no behavior beyond the end."
+    },
+    {
+     "id": "beside-nonempty-only",
+     "summary": "The end runs only on the stop that stays the session's (a row beside naming a batch change); a refusal with no row beside stays with T151's wait and re-check on develop's tip.",
+     "class": "within",
+     "why": "The ruling covers a run that STOPS on such a row. A refusal T151's wait takes is re-checked on develop's tip with no stop, no arbiter ask and no hand lane-end, so the ruling's purpose already holds there. Unchanged from the text judged in round 1."
+    },
+    {
+     "id": "moved-past-strict-descendant",
+     "summary": "'Moved past' means develop's tip is a strict descendant of the snapshot (merge-base --is-ancestor, tip != snapshot); a develop reset elsewhere never ends a batch.",
+     "class": "within",
+     "why": "This is a literal reading of the ruling's 'develop has moved past the batch's snapshot'. The ruling's what also says that when develop does not hold the newer fix, the batch is not ended the same way."
+    },
+    {
+     "id": "md-size-exclusion",
+     "summary": "A stop on a shared md-size row (468 T284) stays the session's stop and is not ended.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which ruled it LEGITIMATE. A shared md-size row is a standing session stop from 468 T284 and is not caused by a stale snapshot, so ending the batch cannot clear it."
+    },
+    {
+     "id": "bisection-prefix-exclusion",
+     "summary": "A bisection prefix's stop on a row naming no change of the batch is left as it is and not ended, even with develop moved past the snapshot.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 ruled this NOT LEGITIMATE when it was stated as a bare carve-out. The block now gives the reason, and the reason is purpose-level. The ruling's own words base the end on staleness: 'its snapshot of develop is older than two fixes now on develop ... another run on the same snapshot can only stop the same way'. Its what forbids ending a batch the same way when develop does not hold the fix. Per the block's code reading, a snapshot batch is bisected only from Attempt::Red, after the WHOLE frozen snapshot, on the same base and of the same age, has passed its first pass. A prefix's refusal on a pathless row is therefore made by the cut (a later batch commit holds the answer), not by develop's newer work, and red::bisect already reads it as no red prefix. The ruling's premise is false in this case. Ending there would throw away a bisection that is finding a real red, which defeats the ruling's purpose rather than serving it. The carve-out does not touch the class the ruling was written for (lane-444 and lane-465: first-pass stops of the whole snapshot), and it covers a single class with no bundled second case. The premise is a reading of snapshot.rs and red::bisect, not something measured. If a bisection prefix is ever seen stopping the lane on such a row, that disproves it and reopens this ruling."
+    },
+    {
+     "id": "once-after-past-end",
+     "summary": "ONCE: a re-formed batch from a past end (reformed, past: true) that stops the same way after develop moves again is the session's stop as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which ruled it LEGITIMATE. It is the ruling's what verbatim: 'If the next batch also stops on a row naming no change of the batch, that needs a new make arbiter-ask, not another lane-end'."
+    },
+    {
+     "id": "once-after-t151-reform",
+     "summary": "ONCE through T151's rebuilt guard also covers a batch T151's wait re-formed (reformed without past): its pathless stop with develop moved stays the session's.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which ruled it LEGITIMATE. Such a batch has already been re-formed on develop's tip once, so a second stop is the 'next batch also stops' case the ruling sends to a new arbiter ask."
     }
    ]
   }
