@@ -4490,7 +4490,7 @@
    "declared": "spec-fidelity"
   },
   "### T512 Approach (checklist part A)": {
-   "sha256": "56157c85c42e9f7ab4a7802f0dca1e70759db2f6fb9d5963d539c0cadff8436c",
+   "sha256": "0d099e933ef83596f8fe0a4fb11c1cdb61468cd0704256ea32a9b729426f4bb4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -17180,6 +17180,52 @@
      "summary": "A red-first Rust test, 3 new cases in test-spec-commit-hooks.sh, the refusal message checked by message-check, and step 4 of spec-amend.md naming the check.",
      "class": "within",
      "why": "These tests only make sure the requested check exists and keeps working. The doc line tells the spec agent about the check it is now subject to."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T512 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T512-D1",
+     "summary": "A spec-cycle or spec-amend commit is refused where a line it adds holds a British spelling outside a quotation, naming each word.",
+     "class": "within",
+     "why": "The task line's own mechanism: the spec agent's commit runs the house-style check over what it wrote."
+    },
+    {
+     "id": "T512-D2",
+     "summary": "Only text inside quotation marks keeps another's spelling; the delta check's other two holds (a line the base already held, the middle of a proper name) are not taken - a name keeping its spelling is quoted or escaped with its reason.",
+     "class": "within",
+     "why": "The task line says exactly this ('only text inside quotation marks keeps another's spelling'); following it literally is not a narrowing."
+    },
+    {
+     "id": "T512-D3",
+     "summary": "The GM's request.md is never corrected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md is the GM's words verbatim, and the house style itself says a quotation keeps its own spelling; rewriting his words would contradict that rule rather than enforce it. Ruled LEGITIMATE in round 1; the block's text here is unchanged."
+    },
+    {
+     "id": "T512-D4",
+     "summary": "The check runs after 467 T32's own-paths check: a commit with a stray path is refused for that first.",
+     "class": "within",
+     "why": "An ordering between two refusals. Each commit is still checked, so nothing that was asked is dropped."
+    },
+    {
+     "id": "T512-D5",
+     "summary": "Done: builder-checks green on rust/guard and rust/guard/shared, the spec-commit-hooks guard-messages suite green; one landing.",
+     "class": "within",
+     "why": "Verification of the asked behavior only (the test's first case is the 488 pass note's line); figures carry an observed date and method."
+    },
+    {
+     "id": "T512-D6",
+     "summary": "Repair r513: each find_iter in british_outside_quotes takes its own .map_while(Result::ok) before the chain, so the regex_scans check passes; no other change.",
+     "class": "within",
+     "why": "This repairs the snapshot red (check-2612) named by that check, and the change is limited to the fix the check names. It changes behavior only when a regex scan errors, where it stops the first scan's error from cutting the second short. It narrows nothing that was asked."
     }
    ]
   }
