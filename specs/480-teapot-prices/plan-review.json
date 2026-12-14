@@ -1,0 +1,266 @@
+{
+ "feature": "480-teapot-prices",
+ "blocks": {
+  "preamble": {
+   "sha256": "190d02254defe553b94b309633d001b8d84b13a45fed351dc889339b1d343949",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "76a2739f23fd287f1ffbd1620c8a9a0fd8a7f478c5fbd824dce8ecd0953945fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "372083f3cd7a8c1f6a34df6b44e9eff1697ad280fc342765aa18ebf860026571",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "e116895cc6f388a0be1bb5b3c1e802485d2c37ed4af2f0cc5950eb3a1acc4c83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D1 - teapots, plain to fine (FR-001, FR-002, FR-005, FR-006, FR-007)": {
+   "sha256": "2f140b0b15e167bf42c8644672d263496744159f06d933d848800eb9a267a96c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D2 - the implementation check, the reply and the report (FR-001, FR-003, FR-004)": {
+   "sha256": "3b2773a4f55d7bd95cbe2880a7295ac9b29bc42284ca9baaf21875841550ed6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "83d1c74a6e4070a19b4f212ef5c72b79ead45de0d1da63e3382464ab4c094109",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "e4af11e70901c23c3f7620f1b8279edae22740ddd251f1ea94af8bbc28762c82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "8aeb5a28a384ec28966b9ec16b198b91bee7fa5d699f08a553d9f6cf94c3a426",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (<why: the finding or measurement that files it>)": {
+   "sha256": "54011ef793b7c46a6c9d5a7fe864be05b5b2da56ee0167e59505a2b146659fe9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "9e75ce979bb2942d9fba27747e5a4b819c3c2e3b40803e9d7f732f67290b7e8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T05 (<why: the finding or measurement that files it>)": {
+   "sha256": "e6e8cfe526f30f4b15004e8fa893f613e04c5984bb201d7ec5474963169d3f12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "f4eb42bf21afc43d52f4e5bdb110e69263a8df23e3e1029516f1ab2e7b69bb49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (<why: the finding or measurement that files it>)": {
+   "sha256": "2b0727f2d82b6348cb14456a23896ac85953fac7ea5ab295eea863bc0ac7612a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "c5c2050fc7eae44868f2037ac0f79f93cd2042957e7cd56d5ffc26abd2c8a7bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "## Constitution Check",
+    "## D1 - teapots, plain to fine (FR-001, FR-002, FR-005, FR-006, FR-007)",
+    "## D2 - the implementation check, the reply and the report (FR-001, FR-003, FR-004)",
+    "## Performance bookends",
+    "## Review history",
+    "## Summary",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T04 (<why: the finding or measurement that files it>)",
+    "### T04 Approach (checklist part A)",
+    "### T05 (<why: the finding or measurement that files it>)",
+    "### T05 Approach (checklist part A)",
+    "### T06 (<why: the finding or measurement that files it>)",
+    "### T06 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC-leads",
+     "summary": "The search pass is leads, not citations: the write session reads every passage on its page (archive-find, source-pages) and tests the pass's grade readings, pairings and arithmetic.",
+     "class": "within",
+     "why": "Citation discipline under FR-002 (research/CLAUDE.md); removes nothing the issue asks for."
+    },
+    {
+     "id": "TC-page-images",
+     "summary": "A passage is cited only once read on its page image and given to the checks with IMAGES= (Oishi table 17's dropped price column, Takabe's papers via pdftotext).",
+     "class": "within",
+     "why": "FR-002's citation rules; the Edo setomono prices stay in scope, read the way the source allows."
+    },
+    {
+     "id": "TC-extracts",
+     "summary": "Zhou Gaoqi and Zhang Dai, held only as a web extract, are not cited until their lines are read on a page.",
+     "class": "within",
+     "why": "FR-002's citation rules. A late-Ming Yixing figure not yet read on its page is not dropped: it is reported as SILENT with the lead named, and the write session may read the lines on a page and cite them. The request asks for Yixing at the three grades, and the plan keeps that open; it does not narrow it."
+    },
+    {
+     "id": "TC-silents",
+     "summary": "The pass's SILENTs (noted-workshop pot, ordinary and middle Qing Yixing, pieces per potter-day, kiln-gate vs Edo retail for one pot) stand unless the write session finds the source.",
+     "class": "within",
+     "why": "Each figure the issue asks for still gets its own verdict. The request itself expects silence ('Rice bowls and other small domestic ware are useful neighbors if teapots are silent'), and the plan does not forbid more search: the SILENTs stand only 'unless the write session finds the source', and 'its leads not followed may add more'. SILENT is one of the spec's four verdicts (FR-005), with the nearest and the leads not tried named as open. Reporting what the record holds answers the question; it does not carve out a case."
+    },
+    {
+     "id": "TC-write-cap",
+     "summary": "One new question; at most ten new registry keys per write session, the rest to a continuation session; no finding dropped for the cap. Four unregistered sources counted (observed 2026-12-06, grep of research/sources/).",
+     "class": "within",
+     "why": "Session-sizing only; 'no finding is dropped for the cap' keeps every part of the issue in scope. The count carries a one-shot label."
+    },
+    {
+     "id": "Summary",
+     "summary": "A research-record feature from one search pass; one write session (plus continuations) and one check-and-apply session, then the reply on #25; no code, map or canon change.",
+     "class": "within",
+     "why": "The issue asks for research findings and a reply only; nothing asked for is code, map or canon."
+    },
+    {
+     "id": "Perf-bookends",
+     "summary": "Performance bookends N/A: no generator change.",
+     "class": "within",
+     "why": "No engine work is asked for or planned."
+    },
+    {
+     "id": "Constitution",
+     "summary": "I-XI N/A; XII research: physical with five boxes; XIII record CHECK=1 green; XVI built as the spec's FRs.",
+     "class": "within",
+     "why": "Process conformance; narrows nothing."
+    },
+    {
+     "id": "D1-question",
+     "summary": "A new money question, subject=money first, titled on what a teapot cost in Edo Japan, plain to fine.",
+     "class": "within",
+     "why": "FR-002; the issue's single question."
+    },
+    {
+     "id": "D1-japan-grades",
+     "summary": "Japan first: each of the three grades its own verdict (plain and district grades from the pass, noted-workshop SILENT so far).",
+     "class": "within",
+     "why": "The issue's three grades and its region order, one verdict each (FR-001, FR-005)."
+    },
+    {
+     "id": "D1-ungraded",
+     "summary": "A price whose source does not state its grade or point of sale is recorded as that, under no grade (the spec's edge case).",
+     "class": "within",
+     "why": "The price is kept and reported, not dropped; refusing to force it into a grade the source does not give is FR-006's history-as-found, and narrows no grade's own search."
+    },
+    {
+     "id": "D1-throws",
+     "summary": "Pieces thrown per potter-day: SILENT in the pass, modern hearsay named as such with no verdict.",
+     "class": "within",
+     "why": "The figure itself keeps a verdict, SILENT ('SILENT in the pass'); only the modern hearsay gets no verdict and is named as hearsay. The request asks for the figure, not for hearsay passed off as one; silence is a result the request expects, and the leads stay open (FR-005)."
+    },
+    {
+     "id": "D1-ratio",
+     "summary": "Wholesale-to-retail ratio: a village dealer's buy-sell pair and undated Edo wholesale bills, with no kiln-gate vs Edo retail pair found.",
+     "class": "within",
+     "why": "This is the issue's third figure, answered with what was found. The missing kiln-gate vs Edo retail pair stays open, and the write session may still find it. The request expects silence where the sources hold none, and FR-005 asks for exactly this."
+    },
+    {
+     "id": "D1-neighbors",
+     "summary": "Neighbors (rice bowls, tea bowls, sake bottles, small dishes) each with its wage; Beijing 1736 clay boiling pot and bowls as China's neighbors.",
+     "class": "within",
+     "why": "The issue names rice bowls and other small domestic ware as neighbors where teapots are silent, and at least one grade in each region is silent in the pass."
+    },
+    {
+     "id": "D1-china",
+     "summary": "Then China: Yixing at the three grades (late-Ming named-master prices from extracts; ordinary and middle grades SILENT in the pass).",
+     "class": "within",
+     "why": "The issue's 'In China, Yixing teapots at the same grades', after Japan; Ming/Qing is the issue's own comparison window."
+    },
+    {
+     "id": "D1-nearest-wage",
+     "summary": "Each price in its source's units beside the same place and period's day wage, or, where none is found, the nearest wage named as of another place or decade with the missing wage left open (spec acceptance scenario 2).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The issue asks for each price beside the same place and period's day wages. Where the record holds no such wage the rule is physically impossible to meet, not merely awkward. The fallback does not pretend to meet it: the nearest is labeled as another place or decade and the same-place wage stays open, so the purpose (reading a price in labour-days of its own world) is served as far as the sources allow and the gap is visible. It is confined to the case where none is found, so it cannot become a way to skip looking."
+    },
+    {
+     "id": "D1-canon",
+     "summary": "The canon's two day wages (12.5 sen unskilled, 17-34 sen skilled) quoted beside the history, never applied; no Rokugani price.",
+     "class": "within",
+     "why": "The issue's 'Canon beside it' asks for the ledger's wages beside, not a conversion; FR-006."
+    },
+    {
+     "id": "D1-existing-record",
+     "summary": "0192, 0138, 0171, 0183 and 0283 named by file where they bear, not repeated; 0283's Jingdezhen searches not run again.",
+     "class": "within",
+     "why": "Existing findings still reach the reply by file (FR-001 asks for the fragment file); Jingdezhen is not a place the issue asks about (it asks for Yixing), so not rerunning it removes nothing requested."
+    },
+    {
+     "id": "D1-split",
+     "summary": "If the question passes the 20,000-byte cap, it splits along Japan and China (spec assumption).",
+     "class": "within",
+     "why": "Layout only; both regions keep every part."
+    },
+    {
+     "id": "D2",
+     "summary": "implementation-check.md carries the question's 'no code implements it' with FR-003's grep; the reply on #25 goes part by part and figure by figure, Japan then China, with fragment file, verdict, what is open and the canon line; anything for the GM through escalation-check.",
+     "class": "within",
+     "why": "FR-001, FR-003, FR-004 and the issue's region order and canon line."
+    },
+    {
+     "id": "T01-approach",
+     "summary": "S1 writes, then C1 checks and applies, before the reply; red exit sets the task down and rules a cannot-be-done claim through arbiter-ask.",
+     "class": "within",
+     "why": "Ordering and exits only; a claim that a part cannot be done goes to the arbiter rather than being silently dropped."
+    },
+    {
+     "id": "T02-approach",
+     "summary": "The implementation check, reply and report after the question task lands; same exits.",
+     "class": "within",
+     "why": "Ordering only; serves FR-001, FR-003, FR-004."
+    },
+    {
+     "id": "T04-T05-T06-blocks",
+     "summary": "The T04, T05 and T06 sections and their Approach checklists are the unfilled section template.",
+     "class": "within",
+     "why": "These blocks are the unfilled section template: every field is still a placeholder, so they decide nothing, and the CLEAR covers no decision of theirs. T06's deferral is in task-lines.md, not in any block, and it keeps the edit as an open task."
+    }
+   ]
+  }
+ ]
+}
