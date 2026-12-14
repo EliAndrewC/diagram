@@ -324,8 +324,12 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
     set(&tree, "refs/heads/develop", &a);
     set(&tree, "refs/remotes/origin/main", &a);
     let short = &a[..10];
-    for form in super::FORMS.split(", ") {
-        let word = form.split(':').next().unwrap();
+    let words: Vec<&str> = super::FORMS
+        .split(", ")
+        .map(|form| form.split(':').next().unwrap())
+        .collect();
+    assert_eq!(words, ["on-develop", "landed", "ref", "batch"]);
+    for word in words {
         let concrete = match word {
             "on-develop" | "landed" => vec![format!("{word}:483 T38,T39")],
             "ref" => vec![
@@ -334,13 +338,10 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
                 format!("ref:refs/heads/develop {a}"),
                 format!("ref:{MAIN} {a}"),
             ],
-            "batch" => vec!["batch:lane-423".to_owned()],
-            other => panic!("a form with no case here: {other}"),
+            _ => vec!["batch:lane-423".to_owned()],
         };
         for text in concrete {
-            let cond = parse(&text)
-                .unwrap()
-                .unwrap_or_else(|e| panic!("{text}: {e}"));
+            let cond = parse(&text).unwrap().expect(&text);
             assert_eq!(cond.to_string(), text);
             if word == "ref" {
                 assert!(holds(&common, &cond).unwrap().is_some(), "{text}");

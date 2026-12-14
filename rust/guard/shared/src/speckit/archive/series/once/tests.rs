@@ -24,7 +24,9 @@ fn world(tag: &str, parts: &[(&str, String)], tail: &str) -> (TempDir, PathBuf) 
     std::fs::create_dir_all(d.join("plan")).unwrap();
     let mut list = String::new();
     for (k, (name, body)) in parts.iter().enumerate() {
-        list += &format!("- `plan/{name}.md`\n");
+        list.push_str("- `plan/");
+        list.push_str(name);
+        list.push_str(".md`\n");
         let head = format!("<!-- Part {} of specs/999-scratch/plan.md -->\n\n", k + 1);
         std::fs::write(d.join(format!("plan/{name}.md")), format!("{head}{body}")).unwrap();
     }

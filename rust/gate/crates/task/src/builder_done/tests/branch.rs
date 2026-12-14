@@ -257,3 +257,53 @@ fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
     let said = "could NOT be checked out on its task branch task/9001-T01 (git checkout -B failed)";
     assert!(took.stderr.contains(said), "{}", took.stderr);
 }
+
+/// 477 T513: a batch's fix-up handout (`at=refs/l7r/batch/<id>`) stands on a branch named by its repair, `task/<repair>` - lane-468's
+/// r512 named its 43 tasks, `task/477-T468+485-T20+...+T511`, whose ref lock passed git's 255-byte name and could not be checked
+/// out - and its release drops that branch, still at its start; a fix-up with no open entry is named by its batch.
+#[test]
+fn a_fix_up_s_handout_stands_on_a_branch_named_by_its_repair_and_its_release_drops_it() {
+    let (dir, root) = layout_world("fixup-branch");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let at = "refs/l7r/batch/lane-9";
+    git(&root, &["update-ref", at, &base]);
+    let tasks: Vec<String> = (400..443).map(|n| format!("T{n}")).collect();
+    let tasks = tasks.join(",");
+    let common = common_of(&root);
+    put(&common, "l7r-lane/repairs.jsonl", &format!(
+        "{{\"repair\": \"r7\", \"feature\": \"9001\", \"tasks\": {:?}, \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"lane-9\", \"why\": \"fixup\", \"units\": [\"rust/a lint\"], \"attempt\": \"/l/lane-9-1.log\"}}\n",
+        tasks.split(',').collect::<Vec<_>>()
+    ));
+    put(&common, "l7r-lane/lane.jsonl", &format!(
+        "{{\"event\": \"batch\", \"batch\": \"lane-9\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"lane-9\", \"n\": 1, \"repair\": \"r7\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n"
+    ));
+    let took = builder_tree::run(
+        &words(&["take", &tasks, "9001", &format!("at={at}")]),
+        &root,
+        &e,
+    );
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&tree), "refs/heads/task/r7", "{}", took.stderr);
+    let said = took.stderr;
+    assert!(said.contains("on its task branch task/r7 "), "{said}");
+    let freed = builder_tree::run(&words(&["release", &tasks, "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
+    assert_eq!(on(&tree), "");
+    assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
+    // no open entry for the batch: the branch is named by the batch's id
+    std::fs::remove_file(common.join("l7r-lane/repairs.jsonl")).unwrap();
+    let took = builder_tree::run(
+        &words(&["take", "T01", "9001", &format!("at={at}")]),
+        &root,
+        &e,
+    );
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    assert_eq!(
+        on(&PathBuf::from(took.stdout.trim())),
+        "refs/heads/task/lane-9"
+    );
+}

@@ -80,8 +80,8 @@ fn ruled(
         ))
     } else {
         // the commit taken in stands as the rule's clone
-        let three = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
-        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, three)
+        let texts = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
+        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
     }
 }
 
@@ -126,12 +126,8 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    // the merge's own commits, for an archive whose index git merged clean (477 T462)
-    let commits = (base, ours, theirs);
-    Ok(
-        settled(tree, &written, &paths, commits)
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)),
-    )
+    Ok(settled(tree, &written, &paths, (ours, theirs))
+        .and_then(|of| laid_once(tree, [ours, theirs], &of)))
 }
 
 /// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
@@ -220,13 +216,13 @@ struct Conflicted {
 }
 
 /// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
-/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362), its sides read
-/// from `commits` (the merge base where given, `staging`'s tip, the commit taken in) where git merged the index clean (477 T462).
+/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
+/// `sides_at` is `staging`'s tip and the commit taken in, asked which side archived a plan section (477 T501).
 fn settled(
     tree: &Path,
     of: &str,
     paths: &[Conflicted],
-    commits: archive_index::Commits,
+    sides_at: (&str, &str),
 ) -> Result<String, String> {
     let mut files = Vec::new();
     let mut features: Vec<&str> = Vec::new();
@@ -239,13 +235,13 @@ fn settled(
             continue;
         }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
-        let (text, carried) = ruled(tree, path, blobs, (commits.1, commits.2))
-            .map_err(|why| format!("{path} ({why})"))?;
+        let (text, carried) =
+            ruled(tree, path, blobs, sides_at).map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
         archived.push((path, carried));
     }
     let of = written(tree, of, &files, &[])?;
-    let of = archive_index::settled(tree, &of, &features, paths, commits)?;
+    let of = archive_index::settled(tree, &of, &features, paths)?;
     // a section one side archived: the other's words into its part, now the parts are settled (477 T501)
     let mut parts = Vec::new();
     for (path, carried) in archived {

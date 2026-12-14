@@ -93,7 +93,8 @@ fn taken(w: &World, task: &str) -> (PathBuf, String) {
     };
     builder_pool::set_started(&w.common, &tree, &started).unwrap();
     let tasks = [task.to_owned()];
-    let said = l7r_gate_task::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461");
+    let said =
+        l7r_gate_task::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461", None);
     (tree, said)
 }
 

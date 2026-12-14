@@ -58,14 +58,15 @@ history. Anything for the GM goes through `escalation-check` first.
 - `plan/01-t01-to-t06.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T07 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
+### T09 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T07 Approach (checklist part A)
+### T09 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -86,15 +87,14 @@ history. Anything for the GM goes through `escalation-check` first.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
-### T09 (<why: the finding or measurement that files it>)
+### T10 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T09 Approach (checklist part A)
+### T10 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

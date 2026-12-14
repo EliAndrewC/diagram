@@ -19,13 +19,25 @@ use super::{git, tree_git_dir};
 /// `build_on`, until this hold's hand-in replaces it, as a done ref is (461 T09). WHY (463 T162, the tier review's f246): `-B`
 /// alone moved such a branch back to the base, its uncarried commit then on no ref. The knob is read from the clone whose git common
 /// directory is `common`; public so the lane's end-to-end world runs this step of its handout stand-in (463 T163).
+///
+/// A BATCH'S FIX-UP (`at`, its batch's ref `refs/l7r/batch/<id>`) stands on `task/<repair>` ([`of_fixup`]), never on its tasks'
+/// names. WHY (477 T513): lane-468's r512 held 43 tasks, `task/477-T468+485-T20+...+T511`, a name whose ref lock git could not
+/// write past the file system's 255 bytes; its hand-in moves the batch's ref, never this branch, so the name keeps nothing.
 #[must_use]
-pub fn made(common: &Path, tree: &Path, tasks: &[String], feature: &str) -> String {
+pub fn made(
+    common: &Path,
+    tree: &Path,
+    tasks: &[String],
+    feature: &str,
+    at: Option<&str>,
+) -> String {
     if !l7r_shared::tiers::hand_in_branch(common) {
         return String::new();
     }
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
-    let branch = task_refs::branch_of(feature, &names);
+    let branch = at
+        .and_then(|r| of_fixup(common, r))
+        .unwrap_or_else(|| task_refs::branch_of(feature, &names));
     let at = tree.display();
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
@@ -39,21 +51,33 @@ pub fn made(common: &Path, tree: &Path, tasks: &[String], feature: &str) -> Stri
     }
 }
 
+/// The task branch a fix-up handout at `at` stands on, `task/<repair>` - the open fix-up entry whose ref `at` is, else the batch's
+/// id the ref names (`task/<batch>`, as `prewarm::kept_by` names its log) - or none where `at` is no batch's ref (477 T513).
+fn of_fixup(common: &Path, at: &str) -> Option<String> {
+    let batch = at.strip_prefix(super::start::BATCH)?;
+    let id = l7r_shared::builder_queue::repairs::open(common)
+        .into_iter()
+        .find(|r| r.at == at)
+        .map_or_else(|| batch.replace('/', "-"), |r| r.id);
+    Some(format!("task/{id}"))
+}
+
 /// `tree` detached where it stands, its work kept, where its HEAD names a task branch - whatever the knob reads, so a branch in
-/// flight when it was set back to `done-ref` is left by its tree too. Its HEAD is read from the tree's own git directory: a
-/// release at `done-ref` starts no git for it.
-pub(super) fn detached(tree: &Path) {
+/// flight when it was set back to `done-ref` is left by its tree too: that branch's full name, which [`dropped`] drops (477 T513:
+/// a fix-up's is named by its repair, not its tasks). Its HEAD is read from the tree's own git directory: a release at `done-ref`
+/// starts no git for it.
+pub(super) fn detached(tree: &Path) -> Option<String> {
     let head = tree_git_dir(tree)
         .ok()
         .and_then(|dir| std::fs::read_to_string(dir.join("HEAD")).ok())
         .unwrap_or_default();
-    let on_branch = head
+    let on = head
         .trim()
         .strip_prefix("ref: ")
-        .is_some_and(|r| r.starts_with(task_refs::TASK_BRANCHES));
-    if on_branch {
-        git(tree, &["checkout", "-q", "--detach"]);
-    }
+        .filter(|r| r.starts_with(task_refs::TASK_BRANCHES))?
+        .to_owned();
+    git(tree, &["checkout", "-q", "--detach"]);
+    Some(on)
 }
 
 /// `feature`'s `tasks`' task branch deleted, in `clone`, where it still stands at the base the registry records for `tree`'s hold
@@ -62,12 +86,18 @@ pub(super) fn detached(tree: &Path) {
 /// left; `update-ref -d <ref> <base>` deletes only while it is still that commit. WHY (477 T13): on 2026-12-06 `make builder-brief
 /// T=T11,T12 F=477` refused with `git cherry-pick -n ... 74970b15a7 is a merge but no -m option was given` - released holds had left
 /// both tasks' branches at their start, a staging merge, which the handout tried to carry. Run after [`detached`], so the tree no
-/// longer stands on it.
-pub(super) fn dropped(common: &Path, clone: &Path, tree: &Path, tasks: &[String], feature: &str) {
+/// longer stands on it; `stood` the branch it detached the tree from, which names the branch where it did (477 T513).
+pub(super) fn dropped(
+    (common, clone): (&Path, &Path),
+    tree: &Path,
+    (tasks, feature): (&[String], &str),
+    stood: Option<String>,
+) {
     let Some(at) = l7r_shared::builder_pool::started(common, tree) else {
         return;
     };
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
-    let full = format!("refs/heads/{}", task_refs::branch_of(feature, &names));
+    let full =
+        stood.unwrap_or_else(|| format!("refs/heads/{}", task_refs::branch_of(feature, &names)));
     git(clone, &["update-ref", "-d", &full, &at.base]);
 }

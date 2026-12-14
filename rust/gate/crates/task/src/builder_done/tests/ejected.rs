@@ -16,12 +16,12 @@ fn briefed_for(root: &std::path::Path, tree: &std::path::Path, sha: &str) {
     let lane = common.join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T11:14:34Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"/c/.git/l7r-lane/attempts/check-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T11:14:34Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
-    let line = format!("{{\"utc\": \"2026-12-13T11:31:08Z\", \"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"kind\": \"fix\", \"repair\": \"r1\"}}\n", tree.display());
+    let brief = format!("{{\"utc\": \"2026-12-13T11:31:08Z\", \"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"kind\": \"fix\", \"repair\": \"r1\"}}\n", tree.display());
     let mut log = std::fs::OpenOptions::new()
         .append(true)
         .open(common.join("builder-pool.log"))
         .unwrap();
-    log.write_all(line.as_bytes()).unwrap();
+    log.write_all(brief.as_bytes()).unwrap();
 }
 
 /// An earlier hand-in of T01 standing on its done ref, off the clone's HEAD: its sha.

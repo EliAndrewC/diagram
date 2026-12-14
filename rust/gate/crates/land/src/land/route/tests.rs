@@ -249,6 +249,10 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     let lane = Asked::default();
     assert!(run(&[("L7R_LAND_ALONE", "1")], &lane).is_err());
     assert!(lane.0.borrow().is_empty());
+    // the landing's door (486 T02) runs the same landing, its tools the caller's
+    let tools = fx.dir.join("tree/scripts");
+    let door = super::super::land_with(&args, &fx.root, NOTE, &[("L7R_LAND_ALONE", "1")], &tools);
+    assert_ne!(door.code, 0, "{}", door.stdout);
     // the plain seam places nothing
     super::NoHold.place("x");
     super::NoHold.lift();

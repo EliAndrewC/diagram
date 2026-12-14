@@ -95,7 +95,7 @@ fn spell(
     let Some(first) = ids.first() else {
         return Ok(());
     };
-    let line = format!(
+    let text = format!(
         "lane: a taking of origin/main {} has held the batch {} minutes - develop {} does not hold it, and the open repair(s) naming it, {}, no builder holds: brief one (make builder-next), or rule it moot (477 T476)",
         short(main),
         (stood / 60.0).round(),
@@ -104,7 +104,7 @@ fn spell(
     );
     l.append(
         "owed",
-        &json!({"why": OWED, "repair": first, "repairs": ids, "snapshot": d, "main": main, "line": line}),
+        &json!({"why": OWED, "repair": first, "repairs": ids, "snapshot": d, "main": main, "line": text}),
     )
 }
 
@@ -179,13 +179,13 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
     ];
     let repair = repairs::file_with(l.common, &utc, &entry, &ends)?;
     let minutes = ((now - since) / 60.0).round();
-    let line = format!(
+    let text = format!(
         "lane: a taking of origin/main {} has held the batch {minutes} minutes - develop {} does not hold it, and no open repair names it - filed as integrate repair {repair} (merge main into develop; closed once develop holds it) (477 T476)",
         short(main),
         short(d)
     );
     l.append(
         "owed",
-        &json!({"why": OWED, "repair": repair, "repairs": [repair], "snapshot": d, "main": main, "line": line}),
+        &json!({"why": OWED, "repair": repair, "repairs": [repair], "snapshot": d, "main": main, "line": text}),
     )
 }

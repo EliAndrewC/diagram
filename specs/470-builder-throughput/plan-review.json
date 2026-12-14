@@ -1,0 +1,86 @@
+{
+ "feature": "470-builder-throughput",
+ "blocks": {
+  "preamble": {
+   "sha256": "7501c1e1d71f4b2ec4645ead82e26fd46e8c417dd575e55fcb8899a3d4c617e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "3536de5a1f0e1a384124ca4767521d80accf473c5499fcd78a5e32785dfeca44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "280490ade151197b3c7b1552909c6c412f4fb9b4efe993cb1ed0f3e295f2441c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T110 repair r516 (check-2620 red in hooks-changed: test-set-down-hooks.sh 15 of 46 under a headless entrypoint)": {
+   "sha256": "683f79d2504ec6d599ead67bd58009b34b4036f377d9126d0b0c8d72a5e5a45e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T110 Approach (checklist part A)": {
+   "sha256": "110db4f1cbc218ff055d65c25658d074b3c69bf6812381d7f4728dff4beaf948",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "## Summary",
+    "## Task sections",
+    "### T110 Approach (checklist part A)",
+    "### T110 repair r516 (check-2620 red in hooks-changed: test-set-down-hooks.sh 15 of 46 under a headless entrypoint)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble",
+     "summary": "Plan header: input is request.md and 462's plan sections.",
+     "class": "within",
+     "why": "States inputs only; decides nothing the spec (FR-001/FR-002) leaves open."
+    },
+    {
+     "id": "Summary",
+     "summary": "The feature is a container with no design of its own; each task's plan is its 462 section moved whole, renumbered; bare T-numbers in moved sections keep their 462/451 meaning; verdicts stay in their original records.",
+     "class": "within",
+     "why": "Restates FR-001/FR-002 (sections moved whole, no design of its own); the reference convention only preserves the moved text unchanged."
+    },
+    {
+     "id": "Task sections archive lines",
+     "summary": "Generated plan-archive lines for tasks moved to plan-done.md.",
+     "class": "within",
+     "why": "Generated lines under feature 375 FR-044, which owe no review; they remove nothing the GM asked for (the tasks are ticked and CLEAR)."
+    },
+    {
+     "id": "T110 r516 fix",
+     "summary": "hookrun.sh unsets CLAUDE_CODE_ENTRYPOINT beside L7R_LANE_AGENT so a hook suite run from a headless session does not read every fixture Stop as headless; cases that test the entrypoint set it themselves.",
+     "class": "within",
+     "why": "Repairs a defect in this feature's own task T110 (a suite red for every headless-run snapshot, ejecting correct work - check-2620), serving FR-004 'done'. T110's behavior (a headless Stop passes at once) is kept, not narrowed; only the test harness's environment is isolated, as it already is for T99's marker. Figures (31/15, 46/46) carry a dated, method-stated one-shot label."
+    },
+    {
+     "id": "T110 r516 carry",
+     "summary": "The reverted archive-merge code (f812d9e396, 477 T462 r509) is handed in unchanged beside the fix.",
+     "class": "within",
+     "why": "Carries another feature's already-made revert through the same landing without altering it; decides nothing about this feature's scope."
+    },
+    {
+     "id": "T110 Approach part A",
+     "summary": "Goal: a hook suite gives the same verdict whoever runs it; constraints T110 and T99 both stand; exits green/red with arbiter-ask on a cannot-be-done claim; budget one landing; done = suite green under sdk-cli.",
+     "class": "within",
+     "why": "Keeps both earlier tasks' behavior intact and defines completion as the defect gone; no case of the request is excluded."
+    }
+   ]
+  }
+ ]
+}

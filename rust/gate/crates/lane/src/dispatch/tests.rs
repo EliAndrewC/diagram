@@ -308,3 +308,22 @@ fn an_agents_stderr_is_kept_beside_its_output() {
         && std::fs::read_to_string(&err)
             .is_ok_and(|e| e == "started\n")));
 }
+
+/// 477 T513: a start that fails says why - an output file it cannot make (a name past the file system's 255 bytes, r512's), a
+/// program that does not start - where it read as none, the lane's line saying only that the builder did not start.
+#[test]
+fn a_failed_start_says_why() {
+    let (t, common) = clone("lane-dispatch-start-said");
+    let long = "x".repeat(300);
+    let made = super::start_said(&common, t.path(), &long, &["true".to_owned()]).unwrap_err();
+    assert!(made.starts_with("its output file "), "{made}");
+    assert!(made.contains("could not be made: "), "{made}");
+    let gone = super::start_said(&common, t.path(), "lane-1", &["/no/such/claude".to_owned()])
+        .unwrap_err();
+    let started = gone.starts_with("/no/such/claude could not start: ");
+    assert!(started, "{gone}");
+    assert_eq!(
+        super::start_said(&common, t.path(), "lane-1", &[]).unwrap_err(),
+        "no program to start"
+    );
+}

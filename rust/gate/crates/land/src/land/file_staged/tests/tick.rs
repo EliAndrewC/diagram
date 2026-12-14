@@ -187,3 +187,26 @@ fn the_archive_step_alone_is_filed_as_a_tick_is() {
     let changed = git(&w.root, &["show", "--name-only", "--format=", &tip]);
     assert!(changed.contains("specs/451-x/tasks-done.md"), "{changed}");
 }
+
+/// A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with
+/// nothing to archive: each the tick's own answer, nothing committed or filed.
+#[test]
+fn a_tick_that_writes_nothing_commits_and_files_nothing() {
+    let w = world("tick-nothing", STAGED);
+    let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
+    let none = tick_with(&words(&["999", "T9", "x"]), &w.root, &|_| None);
+    assert_eq!(none.code, 2, "{}", none.stderr);
+    let said = cli(
+        &words(&["451", "T10", "--note-from-env", "--landing"]),
+        &w.root,
+    );
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr.contains("--landing is `make land`'s"),
+        "{}",
+        said.stderr
+    );
+    let said = tick_with(&words(&["--archive", "451"]), &w.root, &|_| None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
+}

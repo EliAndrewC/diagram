@@ -179,7 +179,8 @@ fn record_named(tree: &Path, sha: &str, rows: &[String]) -> Vec<String> {
 /// dropped by an earlier ejection of the same reading, so a rebuild leaves it off ([`onto_candidate`]).
 #[expect(
     clippy::too_many_arguments,
-    reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own"
+    clippy::too_many_lines,
+    reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own; its two reverts made in place"
 )]
 fn eject_twice(
     l: &Lane,

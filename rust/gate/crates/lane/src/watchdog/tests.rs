@@ -343,3 +343,34 @@ fn the_lane_s_owed_lines_wake_it_as_taken_and_none_where_another_reader_took_the
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
     assert_eq!(takes.get(), 1);
 }
+
+/// The command's live lane reader and take: a stall the lane owes past the mark, the wait quiet (`run-dispatch=runner`, a run list
+/// standing) and nothing alive working it - `wake::quiet::alive` asked and false - so it wakes, its line taken and printed.
+#[test]
+fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
+    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-stall");
+    let common = t.path().join(".git");
+    let by = l7r_shared::tiers::By {
+        why: "the watchdog's stall case",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    l7r_shared::tiers::set(t.path(), l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let names = [("477 T1".to_owned(), None)];
+    l7r_shared::pool_hold::run::set(&common, &names, ("the GM's run", "u"), (false, 2, 10))
+        .unwrap();
+    let owed = json!({"why": l7r_shared::lane_wake::heartbeat::WHY, "line": "lane: the heartbeat stalled"});
+    crate::log::append(&common, "2026-11-28T03:00:00Z", "owed", &owed).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" => Some("0".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        _ => None,
+    };
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    assert!(
+        woke.stdout.contains("lane: the heartbeat stalled"),
+        "{}",
+        woke.stdout
+    );
+}

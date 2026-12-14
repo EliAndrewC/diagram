@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T08 (plan D4: once the hand-in carries its tick (T05), an eject must revert a tick inside the ejected commit)": {
+   "sha256": "a4f8e9ebd6dca8709f1d64ae39557102d54fc0b3c02d17547864f385ee3c5666",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "8fd081a2d5cdff8d43b6685d0719e430651310124acfc875a642f86093b9b23b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -855,6 +867,46 @@
      "summary": "Order and exits: after T01, before T05 (D11); one landing; readers named by the task line left unchanged, by a stated grep",
      "class": "within",
      "why": "Order is D11's; the reader census states its search space and leaves nothing asked undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T08 (plan D4: once the hand-in carries its tick (T05), an eject must revert a tick inside the ejected commit)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-1 tick_of searches the ejected change itself",
+     "summary": "untick.rs tick_of, which searched only <change>..<tip>, now also takes the ejected change itself, last after every later commit, and runs the same one (box back, archive take_out), plan::back and reopen on it in the one revert commit.",
+     "class": "within",
+     "why": "This is spec D4 and FR-004 as written, and the GM's request item 1 ('a task's tick travels inside its own hand-in, so an eject reverts work and tick together'). Searching the change last is a mechanism detail that narrows nothing."
+    },
+    {
+     "id": "T08-2 hand-in's own arbiter.jsonl done row reverted, other record kept",
+     "summary": "reopen takes the hand-in's own arbiter.jsonl done row out on an inside tick; kept still keeps every other record path as the tip has it.",
+     "class": "within",
+     "why": "Settled by the accepted spec (D4, FR-004, FR-011, SC-004 'its ledger rows stand'), so the plan adds no new carve-out. The arbiter-row revert follows from request item 1 (all state rides in the hand-in, so the eject reverts it)."
+    },
+    {
+     "id": "T08-3 tests: eject from staging and from develop",
+     "summary": "New eject_revert/tests/inside.rs builds a hand-in commit holding work and tick plus a later filing, and ejects it from staging and from develop. It was red on the old code and is green after the fix.",
+     "class": "within",
+     "why": "This tests the requested behavior, as the tasks.md line asks for an eject from develop and from staging before promotion (enforcement of what was asked)."
+    },
+    {
+     "id": "T08-4 flow case 5: no #[ignore] to remove",
+     "summary": "Flow case 5 is green with no #[ignore] on it, because its tick is still the promotion's own commit until T05 and T06, so nothing is removed.",
+     "class": "within",
+     "why": "The task line removes the #[ignore] only 'where it was red', and it is not red. This is a fact about the test, measured and recorded, not a narrowing of FR-009 or SC-004, which T05 and T06 still carry."
+    },
+    {
+     "id": "T08-5 order and exits",
+     "summary": "Runs after T02 and before T05. Green exit is the inside test, all eject_revert tests and builder-checks on the land crate. On red, the failure is recorded and a claim that it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "This follows tasks.md's order and the standard exits, and narrows nothing that was asked."
     }
    ]
   }

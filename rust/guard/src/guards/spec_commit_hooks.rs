@@ -10,7 +10,8 @@
 //! own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
 //! the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
 //! other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded). The other side, the
-//! main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33).
+//! main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33). A commit of its own paths is
+//! read for the house style `make quick` holds, a British spelling outside a quotation refused (`style.rs`, 477 T512).
 // GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
 
 use std::path::Path;
@@ -168,7 +169,7 @@ pub(crate) fn feature_of(message: &str) -> Option<String> {
 }
 
 /// The pathspec words of a commit: what is left once options and their values are dropped (everything after `--`).
-fn pathspecs(args: &[String]) -> Vec<String> {
+pub(crate) fn pathspecs(args: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     let mut skip = false;
     let mut after = false;
@@ -188,7 +189,7 @@ fn pathspecs(args: &[String]) -> Vec<String> {
     out
 }
 
-fn short_flag(args: &[String], long: &str, short: char) -> bool {
+pub(crate) fn short_flag(args: &[String], long: &str, short: char) -> bool {
     args.iter().take_while(|a| *a != "--").any(|a| {
         let cluster = a
             .strip_prefix('-')
@@ -369,7 +370,20 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         let feature = feature_for(&c, &paths);
         let bad = strays(&paths, feature.as_deref(), extra);
         if bad.is_empty() {
-            continue;
+            // 477 T512: its own paths, read for the house style `make quick` holds
+            let hits = style::hits(&c, &paths);
+            if hits.is_empty() {
+                continue;
+            }
+            log::fire(
+                "spec-commit",
+                "blocked",
+                agent,
+                "house-style",
+                &event.input,
+                session,
+            );
+            return vec![Answer::Refuse(style::refusal(agent, &hits))];
         }
         log::fire(
             "spec-commit",
@@ -460,6 +474,7 @@ fn quoted(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
 
+mod style;
 pub(crate) mod swept;
 #[cfg(test)]
 mod tests;

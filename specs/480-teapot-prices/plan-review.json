@@ -108,6 +108,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T07 (the round arbiter's accept of quote-check round 3 on 0359, 2026-12-13: its leftovers)": {
+   "sha256": "7b9300c79185ed29557c9c40cc879948038d9e685f41bae7d143d65c4f4df4c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "6005b78ef38eabb8cd5fc6b3f8a7c75c15d2187deb1ddf433f20621dff3d398d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -317,6 +329,40 @@
      "summary": "Checklist part A: goal = S2/C2 work on staging so 480 T02 can run; exits, budget, done-measured as above.",
      "class": "within",
      "why": "Restates the block above against the request's purpose; decides nothing further."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T07 (the round arbiter's accept of quote-check round 3 on 0359, 2026-12-13: its leftovers)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-king-year",
+     "summary": "Drop King's 1909 from 0359's page (the arbiter's second option), saying instead the book is of 1911 and the sen a Meiji sen, the reason in an HTML comment, because the archived Gutenberg text dates the Moji-Nagasaki ride nowhere.",
+     "class": "within",
+     "why": "The task line offers either a quoted place or dropping the year. The builder searched the archived text for both and found no dated passage for the ride, so dropping the year is the faithful option: FR-006 (history as found) and FR-002 (citation rules) forbid a year that no quote supports. The price is still tied to a Meiji sen and the book's date, so FR-007's place-and-period pairing is no weaker than the source allows."
+    },
+    {
+     "id": "T07-takabe-circle",
+     "summary": "Takabe p. 161: the archived PDF's text layer for the bill (PDF p. 11) prints the ○ (U+25CB) and 〇 (U+3007) exactly as the note quotes them, so the note records the character as verified, not unverified.",
+     "class": "within",
+     "why": "The task line holds the character as unverified only until a text layer is read. The text layer was read and matched, so recording it as verified carries out what the task line asks."
+    },
+    {
+     "id": "T07-oishi-comma-and-original",
+     "summary": "Oishi 2#5: the fullwidth comma is confirmed against the p. 70 text layer and the page image. The stored original's 「というものである」 is corrected to the page's 「というのである」, and the translation is unchanged in meaning.",
+     "class": "within",
+     "why": "The comma check is the task line itself. The corrected original is a misquote the same check found, and FR-002's citation rules (a reference quotes what it rests on, verbatim) require the fix. The project's fix-as-we-go rule says a known defect is fixed rather than carried, so this adds nothing beyond the request."
+    },
+    {
+     "id": "T07-order-exits-done",
+     "summary": "Order: archive, then text layer, then page image, then edits, then make record CHECK=1. Green is a clean record build. Done is a clean build and grep -c 1909 on the page returning 1 (the HTML comment). The budget is one landing.",
+     "class": "within",
+     "why": "Ordinary verification of the three fixes. It changes no scope, and the HTML comment that keeps the year only explains why the year was dropped."
     }
    ]
   }

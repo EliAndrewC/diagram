@@ -226,6 +226,32 @@ pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     out + &text[end..]
 }
 
+/// Every British spelling of the table in `text` with its byte offset and house form, outside the spans that keep another's
+/// spelling: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`, a `SOURCE: GM NOTES` block and, in a prose file (`prose`), a
+/// straight-quoted span on one line - the spans the push's delta check (`checks/house_style_delta.rs`) holds (477 T512: the spec
+/// agents' commits are read so, `spec_commit_hooks::style`).
+#[must_use]
+pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, String)> {
+    let held: Vec<(usize, usize)> = (if prose { &PROSE_SPAN } else { &SPAN })
+        .find_iter(text)
+        .map_while(Result::ok)
+        .chain(SOURCE_BLOCK.find_iter(text).map_while(Result::ok))
+        .map(|m| (m.start(), m.end()))
+        .collect();
+    let mut out: Vec<(usize, String, String)> = PAIR_PATTERNS
+        .iter()
+        .flat_map(|(p, _, amer)| {
+            p.find_iter(text)
+                .map_while(Result::ok)
+                .map(|m| (m.start(), m.as_str().to_owned(), cased(m.as_str(), amer)))
+        })
+        .filter(|(at, _, _)| !held.iter().any(|(a, b)| a <= at && at < b))
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// Text a recorder writes into a JSON record, in the house style (feature 449 T242): as [`americanize`], but a straight-quoted span is
 /// corrected too, because the push's delta check (`checks/house_style_delta.rs`) holds straight quotes only in a prose file - a
 /// reviewer's straight-quoted British word in `plan-review.json` would otherwise turn `make quick` red. A quotation keeps its words in

@@ -1,6 +1,8 @@
 //! 485 T04 (plan D6): `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing, and on
 //! clean evidence writes the task's close-out row, which the tick then reads as its plan review.
 
+use std::fmt::Write as _;
+
 use serde_json::{json, Value};
 
 use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
@@ -120,6 +122,10 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
 
 /// Each piece's refusal, one a piece, and each pass, in the forms the pieces' writers give them.
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "every piece of evidence refused in turn, then passed, in one world"
+)]
 fn each_piece_of_evidence_is_refused_on_its_own() {
     let root = repo();
     let put = |name: &str, text: &str| {
@@ -293,7 +299,7 @@ fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]
     let path = dir.join(format!("{ident}.md"));
     let mut md = format!("BUNDLE: {}\n\n## The ident's files\n", path.display());
     for (file, text) in files {
-        md.push_str(&format!("\n### {file}\n\n````text\n{text}````\n"));
+        write!(md, "\n### {file}\n\n````text\n{text}````\n").unwrap();
     }
     std::fs::write(&path, md).unwrap();
     path.display().to_string()
