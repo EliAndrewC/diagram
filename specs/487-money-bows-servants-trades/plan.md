@@ -4,7 +4,7 @@
 
 ## Summary
 
-A research-record feature answering three issues' nine questions from three search passes, copied whole into `passes/`: `a-bows.md`
+A research-record feature answering three issues' nine questions (observed 2026-12-14, method: the numbered questions of `request.md`'s three issue sections) from three search passes, copied whole into `passes/`: `a-bows.md`
 (#26); `b-servants-1-menservants-japan.md`, `-2-menservants-qing-and-women.md`, `-3-stewards-perquisites-and-leads.md` (#27); and
 `c-trades-1-carpenters.md`, `-2-grooms-cartwrights-and-teachers.md`, `-3-embroiderers-fletchers-and-leads.md` (#28). Passes b and c are
 cut at their own headings into parts under the 20,000-byte bar; the parts of each, joined in order, are the pass byte for byte. One
@@ -37,7 +37,8 @@ session; each issue's reply follows its own queue (FR-002). No code, map or cano
 
   Three write sessions, as FR-004 asks at the least; #27's keys pass ten, so S2's continuation S2b and its check C2b are expected, run as
   454 ran S1b and C1b. Each of the nine questions is its own (FR-003); one over 20,000 bytes splits along Japan and China, and a split's
-  extra question goes to the continuation session (S2 and S3 already hold four).
+  extra question goes to the continuation session (S2 and S3 already hold four; observed 2026-12-14, method: the questions D3 and D4 list,
+  against the 20,000-byte cap of `research/CLAUDE.md`).
 - **One queue for each issue** (the plan's choice): each issue's questions are written, checked and answered alone. The passes share sources
   (Doolittle 1865, the Saito paper, the BOJ IMES 2017 budget, the Huidian zeli's juan 130 and 122, Morioka's register), so the queues run one
   after another and each later brief names the keys the earlier handoffs wrote. Briefs S1 and C1 are written now; T04 and T06 write their
@@ -79,13 +80,15 @@ tips, perquisites and the rise with years (Q4). FR-009, in order:
 
 1. **Pass b was briefed without 0115 read first**: it was running as the spec was written. It cites 0115 for the wakato's wage and the
    changeover days.
-2. **0115 is read first** by S2, before any other neighbor is read or its #27 hits sorted; the S2 brief says so as its first step.
+2. **0115 is read first** by S2, before any other neighbor is read or its #27 hits sorted; the S2 brief says so as its first step (observed 2026-12-14, method: the
+   issue's own words, `request.md`, "Diagram 0115 ... is the neighbor to read first").
 3. **What 0115 holds for Q1 and Q4**: a wakato's yearly wage of about 2 ryo 2 bu, from the Japanese encyclopedia article 武家奉公人
    (`buke-hokonin-wiki`, which pass b's J4 read as flagged unsourced); terms of a year, a half-year or a day; the changeover days, moved by a
    decree one reference work dates to 1669 and another to 1668; hiring through placement brokers. S2 follows the sources behind these, or
    lists each as open.
 4. **0115 is named on #27 before any #27 question is written**: T04's first step is a comment on #27 naming 0115 and what it holds for Q1
-   and Q4, posted before queue 2 starts - the plan's reading of FR-009 beside FR-002's one reply, for `spec-fidelity` to rule on.
+   and Q4, posted before queue 2 starts - the plan's reading of FR-009 beside FR-002's one reply, for `spec-fidelity` to rule on (observed 2026-12-14,
+   method: FR-009's and FR-002's wording in `spec.md`).
 
 0307 holds Morisada's manservant, the Ooku ladder of the 13th shogun, the Mitsui clerks, Wang Huizu's secretaries and the 1828 contract
 (3 ryo 2 bu), named by file; pass b reads that contract as a komono's and quotes it for Q1: S2 tests the reading. The pass's SILENTs stand unless S2 finds the source: the groom's own wage, the upper maid, a dowry or placement, a hired
@@ -107,19 +110,22 @@ own wage. A samurai household's live-in groom found here goes to #27 Q1.
   citing it and records `cited:<key>`. 欽定軍器則例 juan 3 was recorded nothing-found for price and labor and is used for service life: cited,
   it is recorded again `cited:<key>`.
 - **Pass b**: five `make source-outcome` rows were stamped feature 488, in the attempts log (`research/source-attempts.jsonl`) and on the
-  host-wide sources-consulted ledger: edo-tokyo-museum.repo.nii.ac.jp `record/318/files/kiyo13_1(226)-23(204).pdf` (Tahara) and
+  host-wide sources-consulted ledger (observed 2026-12-14, method: `research/source-attempts.jsonl` read for rows of feature 488 whose
+  URL pass b names under "Pages read that did not bear"): edo-tokyo-museum.repo.nii.ac.jp `record/318/files/kiyo13_1(226)-23(204).pdf` (Tahara) and
   `record/2000141/files/kenkyu12_175-198.pdf`, kanazawa-u.repo.nii.ac.jp `record/31768/files/car-annualreport2010-10-37.pdf` and
   `record/2002334/files/aa12392821-17-1-56.pdf`, nichibun.repo.nii.ac.jp `record/516/files/nk40002.pdf`. A row's feature is
   `SPECIFY_FEATURE`, else `.specify/feature.json` (`rust/guard/shared/src/consulted.rs`), which pointed at 488 as pass b ran; no make
   target rewrites a row. So S2 records each again with `SPECIFY_FEATURE=487 make source-outcome URL=<u> OUTCOME=nothing-found
-  SOUGHT=<the pass's>`, and the 488 rows stand as written (the plan's choice).
+  SOUGHT=<the pass's>`, and the 488 rows stand as written (the plan's choice; observed 2026-12-14, method: the same read of the attempts
+  log, and `consulted.rs`'s `context`).
 - **Pass c**: Ishiyama 2003 was recorded `unreadable` though read and bearing; S3 records it again, `cited:<key>`, or `rejected:<why>` where read and not cited. Ishiyama
   2003 and Ueno 2022 were read from downloads and are not archived; S3 runs `make archive URL=<u> KEY=<k>` before citing either.
 
 ## D6 - the searches' hits
 
 The spec's acceptance scenario 5 leaves to the plan which neighbors give a figure asked and every hit of its searches (36, 136 and 174
-questions) classified held or a false hit, from the passes' reading. The passes read the neighbors D1, D3 and D4 name, not the hit lists.
+questions; observed 2026-12-14, method: the counts and lists the spec's `spec/01-user-scenarios.md` gives from its greps) classified held
+or a false hit, from the passes' reading. The passes read the neighbors D1, D3 and D4 name, not the hit lists.
 The plan's choice: each write session sorts its own issue's hits first, each held (it gives a figure the issue asks) or a false hit (the
 term matched, no figure asked), into its handoff, from the hit's matching lines; S2 sorts #27's after reading 0115. The reply names the held
 ones by file.
