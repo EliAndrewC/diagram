@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T510 [kind: local/tooling] segment::tests::kept's a_blank_redraw_logs_its_cause_beside_the_kept_line asserts the kept line's age as exactly 600 s by the wall clock, so a loaded run reads 605 s and fails (rust/gate/crates/lane/src/segment/tests/kept.rs:237; red in 477 T500's builder-checks 2026-12-13, 1130 passed 1 failed, green alone): pin the clock or assert the age at least 600 s
       research: rendering
+- [ ] T511 [kind: local/tooling] the round arbiter's tooling fix of ask:lane-465-stale: the lane runner ends by itself, as make lane-end would, a batch whose run stops on a row naming no change of the batch when develop has moved past the batch's snapshot, with one info line naming the row and the newer develop commit, so the next batch snapshots develop's tip without an arbiter ask or a hand lane-end (lane-444, 11.5 min measured, and lane-465 both waited on that step); red-first on a batch stopped by a stale gate; hand in with ARBITER_FIX=ask:lane-465-stale
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
