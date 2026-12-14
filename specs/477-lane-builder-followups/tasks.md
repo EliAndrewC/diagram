@@ -65,6 +65,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T513 [kind: local/tooling] a fix-up of a batch of many changes is never dispatched by the runner: lane-468's fix-up r512 (43 tasks) took tree b1 at 2026-12-14T02:03Z, but builder-tree could not check out its task branch (git checkout -B task/477-T468+485-T20+...+T511 failed - the name of 43 task ids) and no builder started; the lane sat 40+ min 'awaiting its fix-up' with no line saying why, and a runner restart did not help - name a fix-up's branch by its repair (task/r512) and say a failed dispatch in the lane's line
       research: rendering
+- [ ] T515 [kind: local/tooling] a network outage hangs every headless builder for hours: on 2026-12-14 from about 04:10Z DNS failed (issue watch: 'Temporary failure in name resolution'), and three runner builders (lane-469's fix-up r515, 477 T513, 487 T08) stayed alive 5+ hours with no transcript write after ~04:10Z, lane-469 owed its fix-up 320 min - the runner ends a builder whose transcript is silent past a bound (agent-stall's 600 s) and re-dispatches it, and the lane's stall line names the silent builder; and make watchdog, which exits after one report, is restarted by what starts the session's waits (it was down from 01:25Z, which is why nothing flagged the hang)
+      research: rendering
+- [ ] T518 [kind: local/tooling] an arbiter fix marked pending on its task's landing (make arbiter-fix-done LANDING=) never settles when that task's own tick is refused for the same open fix - a deadlock: on 2026-12-14 T476, T480 and T500 reached main in lane-469 with their ticks refused ('the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick'), so four fixes stayed open and refused every 477 tick until settled by hand: a fix pending on a task settles when that task's change reaches main, whatever its tick
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
