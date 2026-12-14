@@ -4518,6 +4518,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T462 repair r509 (lane-466 ejected T462's re-apply b014f72abd; its revert stopped on T501's spec_files.rs)": {
+   "sha256": "9b772d4441017d881109e6ed62380000ee50fcd0412562592f6c26f5ecda158e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T518 (lane-469, 2026-12-14: a fix pending on its task's landing deadlocked the ticks - 477 T476, T480 and T500 reached main with their ticks refused, four fixes open)": {
+   "sha256": "fc5b5e94c031a7ca9f979d64d9622ba2952a79103e2bde54047c0df0d21effcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T518 Approach (checklist part A)": {
+   "sha256": "cf4e140043e888e3a1e2fb490f7dde198a2ddb441846803e89abaebf3f1474ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17349,6 +17367,83 @@
      "summary": "Other marker and branch writers are left as they are: the fix-up's send_as and the tier builder (whose marker is the batch id or the repair), and builder_done's keep at branch_of(feature, tasks), which a fix-up never reaches.",
      "class": "within",
      "why": "None of these produces an over-long name on a fix-up, by the plan's account, so leaving them is leaving a difference, not a known defect (XIV). Like the marker premise, this enumeration states no search command, and it is not one this bundle can check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T462 repair r509 (lane-466 ejected T462's re-apply b014f72abd; its revert stopped on T501's spec_files.rs)",
+    "### T518 (lane-469, 2026-12-14: a fix pending on its task's landing deadlocked the ticks - 477 T476, T480 and T500 reached main with their ticks refused, four fixes open)",
+    "### T518 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T462-r509-revert-own-change-alone",
+     "summary": "The eject's revert of b014f72abd is resolved so T462's change alone is taken out and T501 (732b9bf50b), built on T462's commits argument, stands: spec_files.rs settled takes sides_at (staging's tip, the commit taken in) for T501's ruled, archive_index::settled called with no commits as before T462.",
+     "class": "within",
+     "why": "An eject reverts the ejected change; keeping a later landed task's own behavior (T501) intact is what a revert of T462 alone means. Nothing of T462's task line or the request is narrowed - T462 itself stays open to re-land."
+    },
+    {
+     "id": "T462-r509-sides_at-not-Commits",
+     "summary": "T501's commits passed as their own pair (sides_at), not by keeping T462's Commits type with its unused base.",
+     "class": "within",
+     "why": "Implementation choice inside the revert; keeping a type that names T462's base would keep part of the ejected change. No requested behavior is changed."
+    },
+    {
+     "id": "T462-r509-fixup-r512-goes-with-T462",
+     "summary": "The fix-up r512's lint and tests over T462's lines (e8cedfd28e) are reverted with T462's code, archive_index.rs and tests/archive.rs taken whole from the revert's side; the other files revert clean.",
+     "class": "within",
+     "why": "Those tests covered only T462's code; a test of removed code has nothing to check. They return with T462 when it re-lands."
+    },
+    {
+     "id": "T462-r509-no-red-first",
+     "summary": "No red-first test: the repair takes code out; T501's tests (fast_track::tests::archived_section, carry::sections::archived) are the check that T501 still stands, with make builder-checks over the two crates clean.",
+     "class": "within",
+     "why": "A revert adds no behavior to pin red-first; the check named is the one that would fail if the resolution broke T501. No requested check is dropped."
+    },
+    {
+     "id": "T462-r509-tick-reads-main-stub-filed-T516",
+     "summary": "The red was not T462's code: the tick read origin/main's plan.md, which still holds T462's make task-add stub. Not fixed in the repair; filed as T516, to land before T462 lands again.",
+     "class": "within",
+     "why": "The defect (a tick that refuses good work) is outside T462's task line and outside the eject's revert, and it is not left: it is filed as its own task and ordered ahead of the only landing it would refuse (T462's re-land). Nothing T462's line or the GM asked is narrowed."
+    },
+    {
+     "id": "T518-main-held-entry-settled-by-any-landing",
+     "summary": "A pending arbiter-fix entry whose commit origin/main holds (by builder_done::held_by, the landing's one rule of carried: author time and subject) is carried and settled by any landing (landing's filter, on_main) and by a hand tick (settle_ticked, noted '(landed with ...)'), whatever task that landing or tick ticks.",
+     "class": "within",
+     "why": "This is the task line's own words - 'a fix pending on a task settles when that task's change reaches main, whatever its tick' - and it ends the deadlock the line describes (T468's tick refused for T476's fix while T476 was on main). Using the commit the entry names (461 T151) is how 'that task's change' is identified."
+    },
+    {
+     "id": "T518-Held-takes-rev",
+     "summary": "Held takes the rev asked (HEAD or MAIN); builder_done::holds_at answers callers in land ticks.rs, lane direct.rs and snapshot/pending.rs, task tick.rs and tick/refusal.rs.",
+     "class": "within",
+     "why": "Mechanism for the requested rule, applied at every place a tick is refused or settled so the lane's other-route tick and the promotion tick are covered - which is where the deadlock arose."
+    },
+    {
+     "id": "T518-451-T182-kept-HEAD-only-waits",
+     "summary": "451 T182 (fix and tick in one commit where the landing ticks the task) is kept; an entry only HEAD holds (not yet on main) still waits for a landing that ticks another task.",
+     "class": "within",
+     "why": "The task line settles the fix when the task's change reaches main; an entry not yet on main has not met that condition, so it waiting is the line as written, not a carve-out. Existing behavior for a landing that ticks its own task is untouched."
+    },
+    {
+     "id": "T518-468-T167-test-changed",
+     "summary": "Lane's 468 T167 test (f235), which pinned that a carrier's refused tick leaves no row and the fix pending, is changed to the new contract: a carrier's refused tick still settles its fix on main and ticks the home.",
+     "class": "within",
+     "why": "The old test pinned the deadlock the task line asks to end (the home held after the push put the fix on main); changing it is enforcing the requested behavior, not new scope."
+    },
+    {
+     "id": "T518-red-first-test",
+     "summary": "Red-first test a_fix_whose_commit_main_holds_is_carried_and_settled_whatever_the_landing_ticks (old code 1 failed, 10 passed), asserting a main-held entry lifts the hold of a landing ticking another task, its row written '(landed with 200-a T476)', a hand tick settles it, and a HEAD-only entry still waits.",
+     "class": "within",
+     "why": "A test whose only effect is to make the requested settling happen and keep happening serves the request."
+    },
+    {
+     "id": "T518-no-order-four-fixes-settled-by-hand",
+     "summary": "Nothing waits on T518; the four fixes open on 2026-12-14 were already settled by hand. Budget one landing; exits green on make builder-checks, red recorded and any cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Scheduling and exit conditions; nothing of the task line is narrowed and the hand-settled fixes leave no defect open."
     }
    ]
   }

@@ -514,7 +514,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         {
             use l7r_gate_reviews::reviews::closing::landing;
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
-            landing::fix_hold_landing(dir, root, &all, &crate::builder_done::holds)
+            landing::fix_hold_landing(dir, root, &all, &crate::builder_done::holds_at)
         },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {

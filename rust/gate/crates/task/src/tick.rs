@@ -216,7 +216,7 @@ fn close_owed(
     let own: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
     let landing = [landing::of(dir, &own), batch.to_vec()].concat();
     let carried =
-        landing::fix_hold_landing(dir, root, &landing, &crate::builder_done::holds).is_empty();
+        landing::fix_hold_landing(dir, root, &landing, &crate::builder_done::holds_at).is_empty();
     reasons.retain(|r| !(carried && r.contains("tooling fix is open")));
     if let Some(last) = rows
         .iter_mut()
@@ -529,7 +529,11 @@ fn settled_here(root: &Path, landing: bool, out: &mut String, err: &mut String) 
     if landing {
         return;
     }
-    match landing::settle_ticked(root, &l7r_gate_core::record::repo::utc_now()) {
+    match landing::settle_ticked(
+        root,
+        &l7r_gate_core::record::repo::utc_now(),
+        &crate::builder_done::holds_at,
+    ) {
         Ok(said) => out.push_str(&said),
         Err(why) => {
             let _ = writeln!(

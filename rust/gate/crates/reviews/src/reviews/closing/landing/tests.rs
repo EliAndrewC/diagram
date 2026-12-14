@@ -9,7 +9,7 @@ use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
 use super::{
     add, built_on, fix_hold_landing, forget, kept, of, pending, refiled, released, settle_landing,
-    settle_ticked, waiting, Ticked, PENDING,
+    settle_ticked, waiting, Ticked, MAIN, PENDING,
 };
 
 /// `t` of 200-a, as a landing of it ticks them.
@@ -24,7 +24,7 @@ fn tasks(t: &[&str]) -> Vec<String> {
 }
 
 /// A landing whose HEAD holds no commit asked of it.
-fn none(_: &Path, _: &str) -> bool {
+fn none(_: &Path, _: &str, _: &str) -> bool {
     false
 }
 
@@ -143,7 +143,10 @@ fn of_tree(trigger: &str, task: &str, tree: &Path) -> Value {
 
 fn rows(root: &Path, at: &Path, held: &str) -> Vec<(String, String)> {
     let a = root.join("specs/200-a");
-    let settled = settle_landing(at, &a, &mine(&["T1"]), "now", &|_, c| c == held).unwrap();
+    let settled = settle_landing(at, &a, &mine(&["T1"]), "now", &|_, r, c| {
+        r == "HEAD" && c == held
+    })
+    .unwrap();
     settled.undo().unwrap();
     settled.rows
 }
@@ -156,7 +159,9 @@ fn a_hand_in_s_entry_is_carried_by_its_own_tree_then_by_the_landing_that_holds_i
     let (b1, b2) = (tree_of(&root, "b1"), tree_of(&root, "b2"));
     add(&root, of_tree("t1", "T1", &b1)).unwrap();
     // unended: its own tree's first pass is excused, no other landing is, and none settles it
-    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &mine(&["T1"]), &|_, c| c == held);
+    let hold = |at: &Path, held: &str| {
+        fix_hold_landing(&a, at, &mine(&["T1"]), &|_, r, c| r == "HEAD" && c == held)
+    };
     assert!(!hold(&b1, "").contains("t1:"));
     assert!(hold(&root, "").contains("    t1: one\n"));
     assert!(hold(&b2, "c1").contains("    t1: one\n"));
@@ -233,7 +238,9 @@ fn an_entry_follows_its_commit_into_the_tree_built_on_it() {
     built_on(&root, &b2, "c0").unwrap();
     assert!(pending(&root)[0].get("tree").is_none());
     built_on(&root, &b2, "c1").unwrap();
-    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &mine(&["T1"]), &|_, c| c == held);
+    let hold = |at: &Path, held: &str| {
+        fix_hold_landing(&a, at, &mine(&["T1"]), &|_, r, c| r == "HEAD" && c == held)
+    };
     assert!(!hold(&b2, "").contains("t1:"));
     assert!(!hold(&root, "c1").contains("t1:"));
     // released with no commit of its own: the first commit's entry stands, the tree named no longer
@@ -265,7 +272,7 @@ fn a_fix_made_in_another_feature_s_task_is_carried_for_its_home_by_the_landing_t
         "note": "built in 468 T156", "test": "tests/t.rs", "commit": "c1"}),
     )
     .unwrap();
-    let held = |_: &Path, c: &str| c == "c1";
+    let held = |_: &Path, r: &str, c: &str| r == "HEAD" && c == "c1";
     let both = [of(&a, &tasks(&["T154"])), of(&b, &tasks(&["T156"]))].concat();
     let alone = of(&a, &tasks(&["T154"]));
     // 463:T154 alone: refused, and nothing settles - nor where the commit is not held
@@ -360,7 +367,7 @@ fn a_fix_pending_on_a_task_the_landing_lacks_is_named_with_that_task_and_nothing
         vec![("477-z".to_owned(), "T187".to_owned())],
     ]
     .concat();
-    let carried_by = |_: &Path, c: &str| c == "f90e39e56b0123";
+    let carried_by = |_: &Path, r: &str, c: &str| r == "HEAD" && c == "f90e39e56b0123";
     assert_eq!(fix_hold_landing(&a, &root, &with, &carried_by), "");
     assert!(waiting(&a, &root, &with, &carried_by).is_empty());
 }
@@ -397,17 +404,17 @@ fn a_fix_pending_on_a_task_ticked_here_is_carried_and_settled_where_its_tick_is_
     assert_eq!(s.rows, [("t1".to_owned(), "T187".to_owned())]);
     s.undo().unwrap();
     // a hand tick settles t1 and forgets the stale t0 with no row; t2 stays pending on its open box
-    let said = settle_ticked(&root, "now").unwrap();
+    let said = settle_ticked(&root, "now", &none).unwrap();
     assert_eq!(said, "arbiter-fix: t1 settled - 477-z T187 is ticked here (its done row written to specs/200-a/arbiter.jsonl)\narbiter-fix: t0 settled - 477-z T57 is ticked here (its home already held it settled)\n");
     let last: Value = serde_json::from_str(log(&root).lines().last().unwrap()).unwrap();
     assert_eq!(last["note"], json!("t1 built (ticked with 477-z T187)"));
     let left: Vec<Value> = pending(&root);
     assert_eq!(left.len(), 1);
     assert_eq!(left[0]["trigger"], json!("t2"));
-    assert_eq!(settle_ticked(&root, "now").unwrap(), "");
+    assert_eq!(settle_ticked(&root, "now", &none).unwrap(), "");
     // T175 ticks: settled the same way, and nothing is left pending
     put(&root, "specs/477-z/tasks.md", "- [x] T175 the chain\n");
-    assert!(settle_ticked(&root, "now")
+    assert!(settle_ticked(&root, "now", &none)
         .unwrap()
         .starts_with("arbiter-fix: t2 settled"));
     assert!(pending(&root).is_empty() && open_fixes(&a).is_empty());
@@ -422,7 +429,7 @@ fn a_fix_pending_on_a_task_ticked_here_is_carried_and_settled_where_its_tick_is_
     let mut perms = std::fs::metadata(&log_path).unwrap().permissions();
     perms.set_readonly(true);
     std::fs::set_permissions(&log_path, perms).unwrap();
-    assert!(settle_ticked(&root, "now").is_err());
+    assert!(settle_ticked(&root, "now", &none).is_err());
     assert_eq!(pending(&root).len(), 1);
 }
 
@@ -458,4 +465,38 @@ fn a_home_held_back_from_the_landing_s_tree_gets_its_row_in_the_clone() {
     let settled = settle_landing(&lane, &b, &ours, "now", &none).unwrap();
     assert_eq!(settled.homes.len(), 1);
     assert_eq!(log(&root), before);
+}
+
+/// RED FIRST (477 T518; lane-469, 2026-12-14): 477 T476, T480 and T500 reached main with their ticks refused, each tick held by the
+/// fixes pending on the OTHER tasks ("made, and pending on a task this landing does not tick"), so the fixes stayed open and
+/// refused every tick of 477. A fix whose commit `origin/main` holds has reached main: any landing carries it and settles it
+/// (no hold, its row written), whatever task it ticks, and a hand tick settles it too. One only HEAD holds still waits.
+#[test]
+fn a_fix_whose_commit_main_holds_is_carried_and_settled_whatever_the_landing_ticks() {
+    let root = clone("landing-on-main");
+    let a = root.join("specs/200-a");
+    let on = |trigger: &str, task: &str, commit: &str| {
+        let mut e = entry(trigger, task, "200-a");
+        e["commit"] = json!(commit);
+        e
+    };
+    add(&root, on("t1", "T476", "d3b226eaab")).unwrap();
+    add(&root, on("t2", "T480", "17a200e1f9")).unwrap();
+    // on staging's HEAD alone, not main: t1 still waits for the landing that ticks T476
+    let head = |_: &Path, r: &str, c: &str| r == "HEAD" && c == "d3b226eaab";
+    let hold = fix_hold_landing(&a, &root, &mine(&["T468"]), &head);
+    let waits = hold.contains("made, pending on 200-a T476 (d3b226eaab)");
+    assert!(waits, "{hold}");
+    // both on main: carried by T468's landing, which writes both rows
+    let main = |_: &Path, r: &str, c: &str| r == MAIN && (c == "d3b226eaab" || c == "17a200e1f9");
+    assert_eq!(fix_hold_landing(&a, &root, &mine(&["T468"]), &main), "");
+    assert!(waiting(&a, &root, &mine(&["T468"]), &main).is_empty());
+    let s = settle_landing(&root, &a, &mine(&["T468"]), "now", &main).unwrap();
+    assert_eq!(s.triggers, ["t1", "t2"]);
+    assert!(log(&root).contains("t1 built (landed with 200-a T476)"));
+    s.undo().unwrap();
+    // a hand tick of any task settles them, a line each; t1's main alone holds nothing more
+    let said = settle_ticked(&root, "now", &main).unwrap();
+    assert_eq!(said, "arbiter-fix: t1 settled - 200-a T476 reached origin/main (d3b226eaab) (its done row written to specs/200-a/arbiter.jsonl)\narbiter-fix: t2 settled - 200-a T480 reached origin/main (17a200e1f9) (its done row written to specs/200-a/arbiter.jsonl)\n");
+    assert!(pending(&root).is_empty() && open_fixes(&a).is_empty());
 }

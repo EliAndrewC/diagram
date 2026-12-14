@@ -47,7 +47,7 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         dirs.dedup();
         let waits: Vec<Value> = dirs
             .iter()
-            .flat_map(|d| landing::waiting(d, tree, &batch, &l7r_gate_task::builder_done::holds))
+            .flat_map(|d| landing::waiting(d, tree, &batch, &l7r_gate_task::builder_done::holds_at))
             .collect();
         if waits.is_empty() {
             continue;

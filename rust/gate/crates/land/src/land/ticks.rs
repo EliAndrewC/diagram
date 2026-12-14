@@ -56,7 +56,7 @@ impl Land {
         let mut settled = Vec::new();
         for g in groups {
             // ...where this landing carries the work the entry was written for (461 T151: a hand-in's entry names its commit)
-            let held = &l7r_gate_task::builder_done::holds;
+            let held = &l7r_gate_task::builder_done::holds_at;
             settled.push(landing::settle_landing(
                 &self.root, &g.d, &batch, &now, held,
             )?);

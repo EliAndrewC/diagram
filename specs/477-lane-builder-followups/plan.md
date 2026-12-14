@@ -174,31 +174,33 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T518 (<why: the finding or measurement that files it>)
+### T518 (lane-469, 2026-12-14: a fix pending on its task's landing deadlocked the ticks - 477 T476, T480 and T500 reached main with their ticks refused, four fixes open)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `reviews`' `closing/landing.rs` carries a pending entry only where the landing ticks its task (or the task's box is ticked in the tree). The lane's other-route tick (`lane`'s `snapshot/direct.rs`) and the promotion tick each hand-in apart, so T468's tick was refused for T476's fix, T476's for T480's and T500's, and so on: no tick went, so no fix settled (lane log lines 25582, 25583, 25589 of 2026-12-14, read by grep). New: an entry whose commit `origin/main` holds - the landing's one rule of "carried", `builder_done::held_by`, the author's time and subject - is carried and settled by any landing (`landing`'s filter, `on_main`), and by a hand tick (`settle_ticked`, its note `(landed with ...)`), whatever task it ticks. `Held` takes the rev asked (`HEAD` or `MAIN`), `builder_done::holds_at` the callers' answer (`land`'s `ticks.rs`, `lane`'s `direct.rs` and `snapshot/pending.rs`, `task`'s `tick.rs` and `tick/refusal.rs`).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| main-held entry carried and settled | red-first `a_fix_whose_commit_main_holds_is_carried_and_settled_whatever_the_landing_ticks` (old code: 1 failed, 10 passed; observed 2026-12-14, method: make rust-test ONLY=) | n/a: gate tooling | none: no engine code | n/a |
+| lane's 468 T167 test (f235) changed to the new contract | `a_carrier_s_refused_tick_still_settles_its_fix_on_main_and_ticks_the_home` (was `..._leaves_no_row_..._and_the_fix_pending`, red on the new code: it pinned the deadlock itself - the home held after the push put the fix on main; observed 2026-12-14, method: make builder-checks, 1 failed of 1145) | n/a | none | n/a |
 
 ### T518 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A fix made in a task's change is settled once that change is on main; no tick is refused for it after.
+2. **The constraints.** The task line ("a fix pending on a task settles when that task's change reaches main, whatever its tick"); 451 T182 (fix and tick in one commit where the landing ticks the task, kept); 461 T151 (an entry is tied to the commit its hand-in made - main must hold THAT commit, by the same rule).
+3. **Where each comes from.** G: the task line, filed from lane-469; O: the lane's log of 2026-12-14 and `arbiter-fix-landing.json` (the four entries naming d3b226eaab, 17a200e1f9, 083dd281d4; observed 2026-12-14, method: cat of the pending file and grep of lane.jsonl).
+4. **Do they describe the world here?** Yes: the refusals quoted name each fix "made, pending on 477-lane-builder-followups T476 (d3b226eaab)" while T476 was on main.
+5. **The order.** None waits on it; the four fixes are already settled by hand.
+6. **The exits.** Green: the red-first test passes with the crates' tests (`make builder-checks`). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The test: an entry main holds lifts the hold of a landing ticking another task, its row written `(landed with 200-a T476)`, a hand tick settles it; one only `HEAD` holds still waits.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The lane's ticks of tasks on main go through instead of being refused, and no fix stays open to be settled by hand.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 

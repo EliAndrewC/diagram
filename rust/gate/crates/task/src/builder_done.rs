@@ -284,7 +284,14 @@ pub fn held_and_subjects(
 /// names (461 T151, `reviews::closing::landing`'s `Held`).
 #[must_use]
 pub fn holds(tree: &Path, commit: &str) -> bool {
-    !held_by(tree, "HEAD", &[commit.to_owned()]).is_empty()
+    holds_at(tree, "HEAD", commit)
+}
+
+/// Does `rev` of `tree` hold `commit` by that rule ([`held_by`])? The landing's `Held` (`HEAD`, or `origin/main` for a pending fix
+/// whose change reached main, 477 T518).
+#[must_use]
+pub fn holds_at(tree: &Path, rev: &str, commit: &str) -> bool {
+    !held_by(tree, rev, &[commit.to_owned()]).is_empty()
 }
 
 /// What a caller asks: the tasks, the feature's key, the commit's subject, MSG's body (the Decisions list, "" where none) and the

@@ -685,7 +685,7 @@ fn settle(
     homes: &mut Vec<PathBuf>,
 ) -> Result<landing::Settled, String> {
     let now = l7r_gate_core::record::repo::utc_now();
-    let held = &l7r_gate_task::builder_done::holds;
+    let held = &l7r_gate_task::builder_done::holds_at;
     let s = landing::settle_landing(tree, dir, own, &now, held)?;
     for (log, _) in &s.homes {
         if !homes.contains(log) {

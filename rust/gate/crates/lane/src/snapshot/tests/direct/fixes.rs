@@ -208,11 +208,13 @@ fn a_hand_in_owning_home_and_carrier_ticks_the_home_after_the_carrier() {
     assert!(landing::pending(&w.root).is_empty());
 }
 
-/// 468 T167 (f235): one hand-in owning both features whose carrier's tick is refused (no box) - the home's hold is not excused, so
-/// no row for the fix is written into the home's log, on main or in the tree, and the fix stays pending; the home is held with it
-/// (379: a fix carried by no tick that goes holds the others).
+/// 468 T167 (f235), AS 477 T518 CHANGED IT: one hand-in owning both features whose carrier's tick is refused (no box). Before T518
+/// the home was held with it and the fix stayed pending - the deadlock of lane-469 (2026-12-14), where each task on main had its
+/// tick refused for another's fix. The push put the fix's commit on `origin/main`, so the fix has landed whatever its tick: the
+/// home ticks, its row (`landed with 77-x T09`) is written once into the home's log on main, and nothing stays pending; the
+/// carrier's own tick is still refused for its missing box.
 #[test]
-fn a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending() {
+fn a_carrier_s_refused_tick_still_settles_its_fix_on_main_and_ticks_the_home() {
     use l7r_gate_reviews::reviews::closing::landing;
     let (w, origin) = world("direct-home-carrier-refused");
     let side = home_and_carrier(&w);
@@ -220,19 +222,18 @@ fn a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending(
     pend_home_fix(&w, "T09", &both);
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!([]), "{l}");
+    assert_eq!(l["ticked"], serde_json::json!(["78 T01"]), "{l}");
     let why: Vec<&str> = l["tick_why"]
         .as_array()
         .unwrap()
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    assert!(why.iter().any(|w| w.starts_with("78 T01: ")), "{why:?}");
-    assert!(why.iter().any(|w| w.starts_with("77 T09: ")), "{why:?}");
-    assert!(!home_log_on_main(&origin).contains("fix_of"));
-    let here = std::fs::read_to_string(w.check_tree().join("specs/78-y/arbiter.jsonl")).unwrap();
-    assert!(!here.contains("fix_of"), "{here}");
-    assert_eq!(landing::pending(&w.root).len(), 1);
+    assert!(why.iter().all(|w| w.starts_with("77 T09: ")), "{why:?}");
+    let log = home_log_on_main(&origin);
+    assert_eq!(log.matches("\"fix_of\":\"ask:home\"").count(), 1, "{log}");
+    assert!(log.contains("landed with 77-x T09"), "{log}");
+    assert!(landing::pending(&w.root).is_empty());
 }
 
 /// 468 T171 (f236): a carrier whose box is already ticked at the tree's HEAD (ticked in an earlier step, archived, so never ticked

@@ -90,10 +90,14 @@ pub fn add(root: &Path, entry: Value) -> Result<(), String> {
     save(root, &all)
 }
 
-/// Does the HEAD of the landing's tree (its root, the first word) hold the commit named - the one rule of "carried", the author's
-/// time and the subject, which a cherry-pick keeps (`l7r_gate_task::builder_done::holds`, which each caller hands in)? `task`
-/// builds on this crate, so the rule cannot be asked from here, and a second copy of it would drift.
-pub type Held<'a> = &'a dyn Fn(&Path, &str) -> bool;
+/// Does the rev named (the second word: `HEAD`, or [`MAIN`]) of the landing's tree (its root, the first word) hold the commit named
+/// (the third) - the one rule of "carried", the author's time and the subject, which a cherry-pick keeps
+/// (`l7r_gate_task::builder_done::holds_at`, which each caller hands in)? `task` builds on this crate, so the rule cannot be asked
+/// from here, and a second copy of it would drift.
+pub type Held<'a> = &'a dyn Fn(&Path, &str, &str) -> bool;
+
+/// The rev whose holding an entry's commit settles it whatever the landing ticks (477 T518, [`on_main`]).
+pub const MAIN: &str = "origin/main";
 
 /// Does a landing rooted at `root` carry the work `e` was written for (461 T151, the module's table)? An entry naming neither a
 /// tree nor a commit was written before 461 T151 and is carried as it always was.
@@ -101,7 +105,16 @@ fn carries(e: &Value, root: &Path, held: Held) -> bool {
     let (tree, commit) = (text(e, "tree"), text(e, "commit"));
     (tree.is_empty() && commit.is_empty())
         || (!tree.is_empty() && same_tree(Path::new(&tree), root))
-        || (!commit.is_empty() && held(root, &commit))
+        || (!commit.is_empty() && held(root, "HEAD", &commit))
+}
+
+/// Has the commit `e` names reached main - does [`MAIN`] hold it by the landing's one rule (477 T518)? WHY: a fix pending on a task
+/// was settled only by a landing that ticks that task, and each task's tick was refused for the fixes pending on the others - in
+/// lane-469 (2026-12-14) 477 T476, T480 and T500 reached main with their ticks refused, so four fixes stayed open and refused every
+/// tick of 477 until settled by hand. The fix's change on main is the fix landed, whatever its tick.
+fn on_main(e: &Value, root: &Path, held: Held) -> bool {
+    let commit = text(e, "commit");
+    !commit.is_empty() && held(root, MAIN, &commit)
 }
 
 /// One task a landing ticks: its feature's directory name and its plain id (468 T167).
@@ -121,7 +134,8 @@ pub fn of(d: &Path, tasks: &[String]) -> Vec<Ticked> {
 /// land (ask:468-tick-guard-deadlock: lane-170 and lane-171 landed nothing, 63.2 min, four ejection repairs).
 ///
 /// AN ENTRY WHOSE TASK IS TICKED IN `root` IS CARRIED BY ANY LANDING THERE (477 T204, [`ticked_here`]): the box is the record that
-/// its work landed, whatever commit the entry names.
+/// its work landed, whatever commit the entry names. AND ONE WHOSE COMMIT MAIN HOLDS (477 T518, [`on_main`]): its change landed,
+/// whatever task the landing ticks.
 fn landing<'a>(
     all: &'a [Value],
     feature: &str,
@@ -132,7 +146,9 @@ fn landing<'a>(
         .filter(|e| feature == text(e, "feature") || feature == text(e, "home"))
         .filter(|e| {
             let on = (text(e, "feature"), text(e, "task"));
-            (tasks.contains(&on) && carries(e, root, held)) || ticked_here(e, root)
+            (tasks.contains(&on) && carries(e, root, held))
+                || ticked_here(e, root)
+                || on_main(e, root, held)
         })
         .collect()
 }
@@ -462,11 +478,12 @@ fn row_of(
 /// before its refusals, so a fix whose task was ticked by hand holds no later tick, and after its own write, so the task's own tick
 /// settles the fix pending on it. Rows and ticks both stand in the tree for its filing, as the tick's box does; a landing's tick
 /// commit settles its own through [`settle_landing`] instead. An entry whose fix its home already holds settled - a stale one - is
-/// forgotten with no row.
+/// forgotten with no row. AND EVERY ONE WHOSE COMMIT MAIN HOLDS (477 T518, [`on_main`], `held` the landing's rule), its task ticked
+/// or not, its note `(landed with ...)`.
 ///
 /// # Errors
 /// A log or the pending file cannot be written; rows written before it stand, and their entries stay pending, each written once.
-pub fn settle_ticked(root: &Path, when: &str) -> Result<String, String> {
+pub fn settle_ticked(root: &Path, when: &str, held: Held) -> Result<String, String> {
     let mut out = Settled {
         triggers: Vec::new(),
         rows: Vec::new(),
@@ -474,15 +491,22 @@ pub fn settle_ticked(root: &Path, when: &str) -> Result<String, String> {
         in_clone: Vec::new(),
     };
     let all = pending(root);
-    let ticked: Vec<&Value> = all.iter().filter(|e| ticked_here(e, root)).collect();
-    for e in &ticked {
-        row_of(root, e, (when, "ticked"), &mut out)?;
+    let ticked: Vec<(&Value, bool)> = all
+        .iter()
+        .filter_map(|e| {
+            let here = ticked_here(e, root);
+            (here || on_main(e, root, held)).then_some((e, here))
+        })
+        .collect();
+    for (e, here) in &ticked {
+        let how = if *here { "ticked" } else { "landed" };
+        row_of(root, e, (when, how), &mut out)?;
     }
     if ticked.is_empty() {
         return Ok(String::new());
     }
     forget(root, &out.triggers)?;
-    Ok(ticked.iter().fold(String::new(), |mut said, e| {
+    Ok(ticked.iter().fold(String::new(), |mut said, (e, here)| {
         let (t, of, task) = (text(e, "trigger"), text(e, "feature"), text(e, "task"));
         let row = out.rows.iter().any(|(r, _)| *r == t);
         let what = if row {
@@ -493,9 +517,15 @@ pub fn settle_ticked(root: &Path, when: &str) -> Result<String, String> {
         } else {
             "its home already held it settled".to_owned()
         };
+        let why = if *here {
+            "is ticked here".to_owned()
+        } else {
+            let commit: String = text(e, "commit").chars().take(10).collect();
+            format!("reached {MAIN} ({commit})")
+        };
         let _ = writeln!(
             said,
-            "arbiter-fix: {t} settled - {of} {task} is ticked here ({what})"
+            "arbiter-fix: {t} settled - {of} {task} {why} ({what})"
         );
         said
     }))
