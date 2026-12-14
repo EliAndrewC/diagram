@@ -132,3 +132,14 @@
 - Fallback: [Google: 角館 武家屋敷 調査報告書 台所](https://www.google.com/search?q=%E8%A7%92%E9%A4%A8+%E6%AD%A6%E5%AE%B6%E5%B1%8B%E6%95%B7+%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8+%E5%8F%B0%E6%89%80)
 - **Rests on it:** `research/questions/0107-kitchens-daidokoro.html` (what a samurai kitchen's walls were made of, recorded today as an absence)
 - Blocked by: the site answers the container with HTTP 429
+
+### 338. [money] 半田市誌 資料編Ⅴ (the Handa city history, source volume V), Otsukawa village's 「諸品直段書上帳」 (a report of the prices of goods), the printed volume
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[CiNii Books: 半田市誌 資料編](https://ci.nii.ac.jp/books/search?q=%E5%8D%8A%E7%94%B0%E5%B8%82%E8%AA%8C+%E8%B3%87%E6%96%99%E7%B7%A8)** - a printed city history, not online. Wanted: the pages printing Otsukawa village's 「諸品直段書上帳」, with their date and whether they hold the dealer Genjiro's kyusu (「常滑焼きびしやふ」, bought from 常滑作右衛門 at five for 100 mon, sold at 26 mon). Takabe 2012 (note 40) cites the kyusu from this volume and dates it 1843, 8th month; the Handa city museum shows a list of the same title dated 天保十三年寅四月 (1842, 4th month) with food only. The pages say whether these are one document or two.
+- Fallback: [Google: 半田市誌 資料編 諸品直段書上帳 乙川村](https://www.google.com/search?q=%E5%8D%8A%E7%94%B0%E5%B8%82%E8%AA%8C+%E8%B3%87%E6%96%99%E7%B7%A8+%E8%AB%B8%E5%93%81%E7%9B%B4%E6%AE%B5%E6%9B%B8%E4%B8%8A%E5%B8%B3+%E4%B9%99%E5%B7%9D%E6%9D%91)
+- **Rests on it:** `research/questions/0359-what-did-a-teapot-cost-in-edo-japan-plain-to-fine.html` (whether the Otsukawa kyusu of 1843 and the museum's 1842 list are one document; also `research/questions/0273-what-did-salt-cost.html`, which cites the list as of 1842)
+- Blocked by: a printed volume with no public text online

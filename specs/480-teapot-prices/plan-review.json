@@ -96,6 +96,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T08 (the pages tree's 480 S2/C2 commits refused by make file-staged on md-size)": {
+   "sha256": "4d8893930ccf4df6d163cd1302c1b3ba9e98deba27574c78c702508e4190363c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "58b5ab36f7559b595f7a3b5f473eb13e92ca2c0e275bbb7f1756a0c7345ddc67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -259,6 +271,52 @@
      "summary": "The T04, T05 and T06 sections and their Approach checklists are the unfilled section template.",
      "class": "within",
      "why": "These blocks are the unfilled section template: every field is still a placeholder, so they decide nothing, and the CLEAR covers no decision of theirs. T06's deferral is in task-lines.md, not in any block, and it keeps the edit as an open task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T08 (the pages tree's 480 S2/C2 commits refused by make file-staged on md-size)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-route",
+     "summary": "The pages tree's five 480 commits are cherry-picked uncommitted onto staging's tip in b2 and handed in as this task's one commit, rather than filed through the pages tree's own file-staged.",
+     "class": "within",
+     "why": "The request (FR-001/FR-004 via 480 T02) needs the S2/C2 research on staging so the reply on #25 can be made; this route lands the same five commits' content whole. How it reaches staging is mechanics the GM's request and the spec leave open; nothing of the research is dropped."
+    },
+    {
+     "id": "T08-entry-338",
+     "summary": "Download entry 338 (Otsukawa's Handa city history) is carried whole to the end of the last part, part-026.md, numbered 338 as the next after 337; research/to-download.md stays deleted.",
+     "class": "within",
+     "why": "Does what the task line asks (carry entry 338 into the list's last part) and keeps the entry; nothing of the research record is narrowed. Number continuity measured (part-026 last heading 337, observed 2026-12-13)."
+    },
+    {
+     "id": "T08-handoff-line",
+     "summary": "The handoff brief's line 'added to research/to-download.md as 338' is rewritten to name part-026.",
+     "class": "within",
+     "why": "Keeps the brief true to where the entry now stands; a consequence of the previous decision, no scope change."
+    },
+    {
+     "id": "T08-no-pages-sync",
+     "summary": "The pages tree itself is not synced onto develop here (the brief confines the builder to b2); its five commits stand on staging through this hand-in, so its next sync drops them as already present.",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) names a sync of the pages tree, but the request and the spec ask only that the research land so 480 T02 can run, which this achieves. A pages tree behind develop is not a wrong outcome for any reader or check, and it resolves on its next sync; no defect is left."
+    },
+    {
+     "id": "T08-checks",
+     "summary": "Green is md-size naming no file of the change, make record CHECK=1 building, house-style-delta passing; no builder-checks because no crate changed.",
+     "class": "within",
+     "why": "Verification of the requested landing only; the figures (402,335 / 15,928 / 14,265 bytes, 4,471 pages) each carry a one-shot observed-date-and-method label."
+    },
+    {
+     "id": "T08-checklist",
+     "summary": "Checklist part A: goal = S2/C2 work on staging so 480 T02 can run; exits, budget, done-measured as above.",
+     "class": "within",
+     "why": "Restates the block above against the request's purpose; decides nothing further."
     }
    ]
   }
