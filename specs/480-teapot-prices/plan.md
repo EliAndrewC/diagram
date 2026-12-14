@@ -100,6 +100,7 @@ history. Anything for the GM goes through `escalation-check` first.
 ## Review history
 
 - 2026-12-06, round 1: FAITHFUL.
+- 2026-12-13, round 1: FAITHFUL.
 
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T04 (<why: the finding or measurement that files it>)
