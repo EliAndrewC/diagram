@@ -221,6 +221,7 @@ banshu's	Banshu
 bansui	bansui
 banta	banta
 banto	banto
+bantō	banto
 banyuechi	banyuechi
 banyuetang	banyuechi
 baoqing siming	Siming
@@ -5525,6 +5526,7 @@ yamen god	yamen-god
 yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
+yamun	yamen
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
 yangtze delta	Lower Yangzi
