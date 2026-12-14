@@ -58,6 +58,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T536 [kind: local/tooling] make file-pages (a stopped page-session queue's end run again by hand, rust/gate/crates/land/src/land/file_staged/pages.rs) does not run T534's rulings answer (record record-owed --ruled-since, rust/gate/crates/owed/src/record/owed/ruled.rs), so a queue stopped before its end leaves the units its round-arbiter ACCEPTs closed owed and the lane's RECORD GATE refuses on them until answered by hand
       research: rendering
+- [ ] T535 [kind: local/tooling] the lane runner, behind the lane tree's tool, forms no batch until it restarts, and it waits for its run-list builder child to end before restarting: from 19:25Z 2026-12-14 no batch formed for 45+ min while 477 T534's builder ran, main unmoved 9 h - the runner restarts onto the new build without ending its builder children (hand them to the new process), or forms the batch on its current build
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
