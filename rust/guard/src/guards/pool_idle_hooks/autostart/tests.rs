@@ -93,7 +93,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(said.stderr, want);
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
-    // one runs already (its lock held): none started
+    // one runs already (its lock held): none started, though the stand-in would wake
     let lock = coord.join(".git").join(crate::shared::lane_wake::DIR);
     let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
     let held = crate::shared::tool::flock_within(&lock, 5.0)
@@ -101,7 +101,14 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
         .unwrap();
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
     drop(held);
-    // a gate that cannot be run wakes nothing
+}
+
+/// A gate that cannot be run, or none named and the tree's own missing, wakes nothing. Its own world, no lock file ever taken:
+/// after a lock was held, another test thread's forked child can keep a copy of its descriptor, so `lock_held` would answer first
+/// and these paths go unrun (lane-469's cover run, r515: `autostart.rs` lines 72 and 81 unreached).
+#[test]
+fn a_gate_that_cannot_run_wakes_nothing() {
+    let (dir, coord, _builder) = world("missing");
     crate::shared::env::set(GATE_VAR, dir.path().join("missing"));
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
     crate::shared::env::unset(GATE_VAR);

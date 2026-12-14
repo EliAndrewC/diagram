@@ -232,7 +232,7 @@ pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
 /// agents' commits are read so, `spec_commit_hooks::style`).
 #[must_use]
 pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, String)> {
-    let held: Vec<(usize, usize)> = (if prose { &*PROSE_SPAN } else { &*SPAN })
+    let held: Vec<(usize, usize)> = (if prose { &PROSE_SPAN } else { &SPAN })
         .find_iter(text)
         .map_while(Result::ok)
         .chain(SOURCE_BLOCK.find_iter(text).map_while(Result::ok))

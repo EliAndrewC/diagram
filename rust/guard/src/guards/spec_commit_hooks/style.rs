@@ -25,7 +25,9 @@ fn verbatim(path: &str) -> bool {
         && parts.next().is_some()
         && match (parts.next(), parts.next(), parts.next()) {
             (Some("request.md"), None, _) => true,
-            (Some("request"), Some(part), None) => part.ends_with(".md"),
+            (Some("request"), Some(part), None) => Path::new(part)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("md")),
             _ => false,
         }
 }
