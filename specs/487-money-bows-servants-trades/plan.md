@@ -104,7 +104,7 @@ Held and named by file: 0275, 0262, 0259 and 0255 (carpenters' days), 0268 (Hina
 fares, not a driver's share), 0263 (the Board of War's arrowsmiths, no pay), 0306 (small masters' crews, a lead not re-searched). The
 pass's SILENTs stand unless S3 finds the source: the master's own day and income, the years between grades, the groom and the cartwright as
 asked (the carter of 1818 and the Qing carter of 1677 are neighbors), the Japanese household tutor, a Kyoto nuihaku's day, an arrow-maker's
-own wage. A samurai household's live-in groom found here goes to #27 Q1.
+own wage. A samurai household's live-in groom found here goes to #27 Q1: S3's handoff names it, and T09 writes it into #27 Q1's question and checks it.
 
 ## D5 - the passes' own ledger notes
 
@@ -147,10 +147,10 @@ impl-check F=487`.
 ### T07 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
-2. **The constraints.** D7; FR-001, FR-002, FR-005, FR-006.
+2. **The constraints.** D7; FR-001, FR-002, FR-005, FR-006; the reply names any change T09 made to #27 Q1.
 3. **Where each comes from.** The FRs above, from `request.md`.
 4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 3 lands; the feature's last task before the GM review.
+5. **The order.** After queue 3 lands and T09; the feature's last task before the GM review.
 6. **The exits.** Green: the reply posted on #28 and `make impl-check F=487` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
@@ -168,5 +168,35 @@ impl-check F=487`.
 ## Review history
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
+- 2026-12-14, round 1 (the queue 2 and 3 briefs): CHANGES REQUIRED, 1 item (live-in groom carried into #27 Q1), applied.
 
 <!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
+
+### T09 (spec-fidelity, round 1 of the queue 2 and 3 briefs, 2026-12-14: a live-in groom S3 finds had no step carrying it into #27 Q1, which the spec's edge case and D4 send it to)
+
+- **Approach**: S3's brief routes a samurai household's live-in groom to its handoff under "For #27 Q1" and leaves #27 Q1's question alone (S3 holds four questions, FR-004's cap). After C3, the coordinating session reads that section: where it names one, it writes `briefs/s3c-write.md` (one item: the groom's figure added to #27 Q1's question, Japan then China, its verdict by the same rules) and `briefs/c3c-check.md`, in the shape of `s1-write.md` and `c1-check.md`, and runs them in the pages tree before T07; where it names none, T09 is ticked saying so. T07's reply on #28 names the change to #27 Q1, as D2's change to 0263 is named on #26.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D4; FR-001, FR-003, FR-004; the spec's edge case on the live-in groom.
+3. **Where each comes from.** The FRs and the edge case, from `request.md` (#28 Q2: "asked separately").
+4. **Do they describe the world here?** Yes.
+5. **The order.** After C3; before T07.
+6. **The exits.** Green: landed, or ticked with S3's handoff naming no live-in groom. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of #27 Q1's question; `make record CHECK=1` passes.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
