@@ -264,17 +264,15 @@ fn a_push_that_merged_is_a_landing_whatever_its_code() {
     );
 }
 
-/// Two tasks landed at once: the `end` names both (T13 and T14 read a landing of a task from it); here the second's tick refuses.
+/// Two tasks landed at once: the `end` names both (T13 and T14 read a landing of a task from it); here the push fails (a refused
+/// tick until 486 T07: a landing ticks nothing).
 #[test]
 fn a_landing_of_two_tasks_names_both_in_its_end() {
     let fx = fx("phase-two");
-    super::super::tests::after_first_pass(
-        &fx,
-        "git rm -q specs/449-x/report.md; git commit -qm 'the report gone'\n",
-    );
-    assert_eq!(landing(&fx, &["T1", "T2"]), Ok(2));
-    assert_eq!(steps(&fx.root).last(), Some(&s("end", 2)));
-    assert_eq!(steps(&fx.root)[3], s("push", 2));
+    fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
+    assert_eq!(landing(&fx, &["T1", "T2"]), Ok(1));
+    assert_eq!(steps(&fx.root).last(), Some(&s("end", 1)));
+    assert_eq!(steps(&fx.root)[3], s("push", 1));
     assert_eq!(end_of(&fx.root)["tasks"], serde_json::json!(["T1", "T2"]));
 }
 
@@ -459,7 +457,7 @@ fn a_comma_list_names_every_task_it_lists() {
     );
 }
 
-/// A landing of `T="T1,T2"` ticks both, hands both to the push's `L7R_LAND_TICKS` (which `sync-with-main.sh` reads) and names both in
+/// A landing of `T="T1,T2"` lands both, hands both to the push's `L7R_LAND_TICKS` (which `sync-with-main.sh` reads) and names both in
 /// its `end` (feature 451 T18).
 #[test]
 fn a_comma_list_lands_every_task_it_lists() {
@@ -486,7 +484,7 @@ fn a_comma_list_lands_every_task_it_lists() {
         std::fs::read_to_string(fx.stub.join("ticks")).unwrap(),
         "T1 T2"
     );
-    let done = std::fs::read_to_string(d.join("tasks-done.md")).unwrap();
-    assert!(done.contains("- [x] T1 one") && done.contains("- [x] T2 two"));
+    // ...neither ticked (486 T07: a landing ticks nothing)
+    assert!(!d.join("tasks-done.md").exists());
     assert_eq!(end_of(&fx.root)["tasks"], serde_json::json!(["T1", "T2"]));
 }

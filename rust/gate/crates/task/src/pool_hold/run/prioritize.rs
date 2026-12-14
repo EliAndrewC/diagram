@@ -17,6 +17,7 @@
 //! the pool's priority (`l7r_shared::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
 //! ranks it first after an owed repair and everything else behind in its own order, passing nothing over (`policy::run::prioritized`);
 //! a run list set later takes the names it lists as its own prioritized head. `CLEAR=1` ends the priority with no run standing.
+//! EITHER WAY the priority is the go on its block (477 T519, [`lift`]): each name `make pool-hold` holds is lifted, said.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -136,6 +137,7 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
             return reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
         }
         let head = format!("prioritize: {name} put first in the scheduling policy's order, {pulled} pulled with it - {all}; no run list stands, so nothing is passed over: an owed repair first, then the priority ({}), then the policy's order (make builder-next names the pick); make prioritize CLEAR=1 ends it\n", list.join(", "));
+        lift(&p.common, &ids, &mut out);
         return reply(format!("{head}{out}"), String::new(), 0);
     }
     let (given, kinds) = super::kinded(&p.clone, &names, (depth, cap));
@@ -149,7 +151,23 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
     let head = format!(
         "prioritize: {name} put first on the run list, {pulled} pulled with it - {all}; the rest keep their order, its follow-ups filed under FOLLOW=1 join beside it and make pool-run TASKS= keeps it at the head (make pool-run lists it)\n"
     );
+    lift(&p.common, &ids, &mut out);
     reply(format!("{head}{out}"), String::new(), 0)
+}
+
+// GUARD_EDIT_OK: feature 477 T519 - the priority lifts its block's make pool-hold holds, as make pool-run does its list's
+/// THE PRIORITY IS THE GO (477 T519): each of `ids` that `make pool-hold`'s hold under `common` holds - a filing held as it was filed
+/// under a run list or a pause, or one held by hand - lifted, each said on `out` with the reason it was held for. WHY: a task put
+/// first but still held was passed over as held for the GM's go - 480 T10 sat 77 minutes first on the run list, unbuilt, 2026-12-14.
+fn lift(common: &Path, ids: &[String], out: &mut String) {
+    let held = pool_hold::read(common);
+    for name in pool_hold::clear(common, ids) {
+        let why = pool_hold::holding(&held, &name).map_or("", |h| h.reason.as_str());
+        let _ = writeln!(
+            out,
+            "prioritize: {name} lifted from make pool-hold's hold ({why}) - prioritized, its go given"
+        );
+    }
 }
 
 /// A feature's open boxes (id, the rest of the line) and its queue's entries (their tasks, the tasks their `waits=` names).

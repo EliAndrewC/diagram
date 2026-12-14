@@ -154,28 +154,8 @@ impl Said {
     }
 }
 
-/// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
-/// list line either side added kept by block, a task's block one side removed or ticked winning over the other's edit of its open
-/// box ([`settled`]), a bare box given back its lines ([`boxes`]), a block both sides hold and git laid twice laid once ([`once`],
-/// 477 T231) - or why it is left to a hand: two edits of one box, a line that is no list line, two different copies of one block.
-/// `root` is the repository git's `merge-file` runs in. The lane's carry of an ended batch's fix-up onto `staging` takes it from
-/// here, so its tasks.md conflicts settle as a hand-in's do.
-///
-/// # Errors
-///
-/// Why the three sides are not merged so.
-pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<String, String> {
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-tasks-union");
-    let mut files = Vec::new();
-    for (name, text) in [("1", base), ("2", ours), ("3", theirs)] {
-        let file = dir.path().join(name);
-        std::fs::write(&file, text).map_err(super::io)?;
-        files.push(file.to_string_lossy().into_owned());
-    }
-    let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
-    // a block both sides hold that git laid twice, laid once (477 T231)
-    once::laid(&boxes::restored(&kept, [ours, theirs]), [ours, theirs])
-}
+mod union;
+pub use union::tasks_union;
 
 /// A line both sides may add at one place of a tasks.md and keep: a list line (an Occasions line, a task's line), its continuation,
 /// or a blank.
@@ -452,6 +432,12 @@ fn resolved(
         }
         sides.push(text);
     }
+    // 486 T05: two hand-ins' first ticks each lay tasks.md's pointer - laid on all three, the sides differ in their boxes alone
+    let sides = if tasks_md(path) {
+        union::pointed_sides(sides)
+    } else {
+        sides
+    };
     let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, &sides);
     // a merge of two merge bases, whose stage 1 is git's virtual base, asked of each real base (477 T147)
     match crossed::by_real_bases(root, path, &sides, &rule)? {

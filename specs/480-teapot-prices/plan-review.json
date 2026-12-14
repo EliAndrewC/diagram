@@ -120,6 +120,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T10 (lane-470's record gate on 0359, 2026-12-14: quote-check's and source-reader's EDITs owed)": {
+   "sha256": "e01d95f6250aa7fb8c3d48f9bafe4202c6d5aee745f1d4df37ca14313f888518",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "f6bf9a733530079fde1c59fbf4e97851270bbc9aadf552ed976a1864cc279dc3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -363,6 +375,46 @@
      "summary": "Order: archive, then text layer, then page image, then edits, then make record CHECK=1. Green is a clean record build. Done is a clean build and grep -c 1909 on the page returning 1 (the HTML comment). The budget is one landing.",
      "class": "within",
      "why": "Ordinary verification of the three fixes. It changes no scope, and the HTML comment that keeps the year only explains why the year was dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T10 (lane-470's record gate on 0359, 2026-12-14: quote-check's and source-reader's EDITs owed)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-D1",
+     "summary": "Apply quote-check's EDIT word for word: 'The soil scientist F. H. King (' becomes 'F. H. King (' on 0359, since no quoted source gives King's profession.",
+     "class": "within",
+     "why": "FR-002 requires the findings be written under research/CLAUDE.md's citation rules and pass the record checks; removing a statement no quote supports carries that out. It does not narrow any part of #25's question."
+    },
+    {
+     "id": "T10-D2",
+     "summary": "Apply source-reader's EDIT word for word: 'were not to be surveyed' becomes 'did not need to be surveyed', reading Oishi's 不及 as an exemption, as the note's own translation already does.",
+     "class": "within",
+     "why": "FR-002/FR-006 (history as found, checked by the record checks): this aligns the page's prose with what the quoted source says. Nothing the GM asked for is removed."
+    },
+    {
+     "id": "T10-D3",
+     "summary": "Record both checks with make record-checked on the bundles they read (quote-check 2 VERBATIM 2 SUPPORTS; source-reader 5 READ), answering the three units the block names.",
+     "class": "within",
+     "why": "FR-002 and SC-002 require the record checks make record-owed names to be answered; recording them is that requirement."
+    },
+    {
+     "id": "T10-D4",
+     "summary": "Leave quote-check:0359#oishi-1966-tenpo13-bukka-kakiage (re-opened by the edit) and record-format:0359 to the session's record round, not this task.",
+     "class": "within",
+     "why": "This splits the work between tasks and does not waive anything: the block names both units as still owed, and SC-002 still requires no unanswered unit at landing. No requirement is narrowed."
+    },
+    {
+     "id": "T10-D5",
+     "summary": "Exits and done: make record CHECK=1 builds clean and make record-owed Q=0359 shows the three named units answered; a failure is recorded and a claim that the task cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "This is verification of FR-002/SC-002 and only enforces what was asked. The page count carries a one-shot label (2026-12-14, its own output line)."
     }
    ]
   }

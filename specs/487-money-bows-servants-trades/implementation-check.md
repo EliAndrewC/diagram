@@ -1,0 +1,2 @@
+- 0360: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'bowstring|bowyer|yumishi|\byumi\b|弓弦|弓師' l7r pool rust (0 hits, 2026-12-14)
+- 0263: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'bowstring|bowyer|yumishi|\byumi\b|弓弦|弓師' l7r pool rust (0 hits, 2026-12-14); its change is the 1736 wages in silver

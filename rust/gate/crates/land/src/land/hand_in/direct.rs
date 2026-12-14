@@ -86,17 +86,22 @@ pub(super) fn route(coordinator: &Path, files: &[String], sha: &str) -> Said {
 }
 
 /// The hand-in's commit `sha`, `staging` moved to it, landed on main by the route where it is [blocking] tooling: the line the
-/// reply adds, `None` where the route is not asked.
+/// reply adds, `None` where the route is not asked. The paths its own tick alone wrote (`tick_only`: the box, its note and archive
+/// move, 486 T05) are not the work's: left out of what is judged tooling and of what the route lands, the tick reaching main with
+/// the commit itself.
 pub(super) fn landed(
     f: &Found,
     tree: &Path,
-    sha: &str,
+    (sha, tick_only): (&str, &[String]),
     run: Route,
 ) -> Result<Option<String>, String> {
-    let files = super::lines(&must(
+    let files: Vec<String> = super::lines(&must(
         tree,
         &["diff", "--name-only", &format!("{sha}^"), sha],
-    )?);
+    )?)
+    .into_iter()
+    .filter(|p| !tick_only.contains(p))
+    .collect();
     if !tooling(&files) || !blocking(tree, sha, f) {
         return Ok(None);
     }
@@ -109,12 +114,17 @@ pub(super) fn landed(
 }
 
 /// [`landed`] by the production route - or, in a test, by the route its seam holds.
-pub(super) fn at_hand_in(f: &Found, tree: &Path, sha: &str) -> Result<Option<String>, String> {
+pub(super) fn at_hand_in(
+    f: &Found,
+    tree: &Path,
+    sha: &str,
+    tick_only: &[String],
+) -> Result<Option<String>, String> {
     #[cfg(test)]
     if let Some(seam) = SEAM.with(|s| s.borrow().clone()) {
-        return landed(f, tree, sha, &*seam);
+        return landed(f, tree, (sha, tick_only), &*seam);
     }
-    landed(f, tree, sha, &route)
+    landed(f, tree, (sha, tick_only), &route)
 }
 
 /// A route a hand-in runs: the tree, the script's arguments and the sha, to what the route said.

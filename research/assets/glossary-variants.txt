@@ -368,6 +368,8 @@ bottomry	bottomry
 boubana	bobana
 boundary post	bojikui
 boundary posts	bojikui
+bowyer	bowyer
+bowyers	bowyer
 box coat	box coat
 box coats	box coat
 boxer rebellion	Boxer upheaval
@@ -3467,6 +3469,7 @@ odoko	odoko
 oei	Oei
 offering hall	offering hall
 office for national statistics	Office for National Statistics
+office of the commandant	Commandant
 official convoy	official convoy
 official convoys	official convoy
 official salt	official salt
@@ -3630,6 +3633,8 @@ peer-reviewed flora	flora
 pekin	Peking
 peking	Peking
 pelliot	Pelliot
+penning	penning
+penningen	penning
 pent roof	pent roof
 pent roofs	pent roof
 penthouse	penthouse
@@ -3681,6 +3686,7 @@ pingjiang tu	Pingjiang tu
 pingnan	Pingnan prince
 pingnan prince	Pingnan prince
 pingyao	Pingyao
+pipa	pipa
 pit privies	pit privy
 pit privy	pit privy
 pit rank	pit rank
@@ -4618,6 +4624,8 @@ strip footing	strip footing
 strip footings	strip footing
 stroke	stroke
 strokes	stroke
+stuiver	stuiver
+stuivers	stuiver
 stupa	stupa
 stupas	stupa
 sub-branch hall	branch hall
@@ -5275,6 +5283,7 @@ wakan sansai zue	Wakan sansai zue
 wakasa	Wakasa
 wakato	wakato
 waki-honjin	waki-honjin
+wakizashi	wakizashi
 waku	waku
 walled ward	lifang
 walled wards	lifang
@@ -5387,6 +5396,7 @@ wen	wen
 weng cheng	wengcheng
 wengcheng	wengcheng
 wenmiao	wenmiao
+wenxian	wenxian
 western han	Han dynasty
 western regions	Western Regions
 western route	western route

@@ -36,6 +36,7 @@ mod relocated;
 mod since_base;
 mod staged;
 mod stray;
+mod ticks;
 mod tools;
 mod wording;
 

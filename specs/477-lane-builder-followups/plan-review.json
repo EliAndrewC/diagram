@@ -4536,6 +4536,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T519 (480 T10 sat 77 min first on the run list, unbuilt, observed 2026-12-14, method: the filer's task line: prioritized but still held as it was filed)": {
+   "sha256": "c0264190abe8cdb8dd946f4d030375f09e1596800f18a3f4394b3c0fcee935f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T519 Approach (checklist part A)": {
+   "sha256": "690b5a365d138f82bdf935813886d7fb912f186d45c24fe458ef0a1e7ca3f84d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17444,6 +17456,34 @@
      "summary": "Nothing waits on T518; the four fixes open on 2026-12-14 were already settled by hand. Budget one landing; exits green on make builder-checks, red recorded and any cannot-be-done claim ruled through make arbiter-ask.",
      "class": "within",
      "why": "Scheduling and exit conditions; nothing of the task line is narrowed and the hand-settled fixes leave no defect open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T519 (480 T10 sat 77 min first on the run list, unbuilt, observed 2026-12-14, method: the filer's task line: prioritized but still held as it was filed)",
+    "### T519 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T519-lift",
+     "summary": "make prioritize clears each block name's pool-hold through pool_hold::clear after writing the run list head or priority file, in both branches (run list standing, none)",
+     "class": "within",
+     "why": "The GM's 2026-12-12 ask (477 T436) is that a priority be carried by the tooling rather than remembered; a prioritized task passed over as 'held for the GM's go' is a priority the tools do not carry. Covering both branches is the whole of the ask, not a narrowing."
+    },
+    {
+     "id": "T519-every-hold",
+     "summary": "Lift every hold on a prioritized name, not only the filing hold, saying each lifted hold's reason",
+     "class": "within",
+     "why": "Wider than the task line's 'lifts that filing hold, or names it', not narrower: it narrows nothing the GM asked. A prioritize is the session's explicit order on that task, and the plan matches it to make pool-run's existing lift of any hold on a listed name, so no new kind of power is added. A lifted hold's reason is printed, not dropped silently, so a hand hold that is lifted is still visible."
+    },
+    {
+     "id": "T519-done",
+     "summary": "Done when a red-first test (a_prioritized_task_s_hold_is_lifted_and_said) is green and builder-checks is clean; the red exit is recorded and any can't-be-done claim goes to make arbiter-ask",
+     "class": "within",
+     "why": "The test fails only when the requested behavior (a prioritized task not held) is missing, so it enforces the ask. The exits follow the ordinary procedure."
     }
    ]
   }

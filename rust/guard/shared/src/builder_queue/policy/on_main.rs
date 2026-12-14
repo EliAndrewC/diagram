@@ -25,19 +25,20 @@
 //! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too ([`At`]). Each branch's walk is asked only of the
 //! hand-ins the branches before it lack, so a log all on main walks once.
 //!
-//! ON DEVELOP, OWED ITS TICK (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop` - the correctness
-//! tier's promotion ticks it there, and a lane batch's landing on main ticks nothing. So a hand-in [`DEVELOP`] holds, its box open,
-//! is owed its TICK (the promotion's tick was refused, said by the lane's `promotion-tick` owed line), as one on [`MAIN`] is; only
-//! one on [`STAGING`] alone is owed its PROMOTION ([`Owed::promotion`]). `develop` is asked before `staging`, which holds it: asked
+//! ON DEVELOP, OWED ITS TICK (477 T203; `TASK_TICK_BRANCH`): since 486 T05 (plan D2) a box ticks inside the hand-in that carries
+//! its work, onto `staging`, and reaches `develop` with it; since 486 T06 and T07 (plan D3) neither the correctness tier's promotion
+//! nor a lane batch's landing ticks anything. So a box still open under its hand-in is one handed in before 486 T05 (made by
+//! `make tick`, 486 T13): one [`DEVELOP`] holds is owed its TICK, as one on [`MAIN`] is; one on [`STAGING`] alone is owed its
+//! PROMOTION ([`Owed::promotion`]), as `waits=` reads a box on `develop` (486 T04). `develop` is asked before `staging`, which holds it: asked
 //! after, every hand-in on `develop` read as on `staging`, and `make builder-next` said a refused tick's task waited on its landing.
 //!
 //! ONLY WHAT THAT HAND-IN COMPLETES (477 T27): a task whose last hand-in's message does not complete it - a measurement's task on a
 //! `Leaves open:` line, or on no `Completes:` line where the message has one ([`super::completes::ticked`], 461 T247) - is owed
-//! nothing and offered as before: no landing ticks it, and the lane's owed tick (477 T24) reads it by the same function, so
-//! `make builder-next` no longer names it owed its tick with a `make tick` line the lane never makes.
+//! nothing and offered as before: no landing ticks it, and the lane's owed tick (477 T24, removed by 486 T06) read it by the same
+//! function, so `make builder-next` no longer names it owed its tick with a `make tick` line the lane never makes.
 //!
 //! UNTIL ITS REST CLOSES (477 T298): a task left open by `Leaves open: X -> Y` is owed as a completed one is once every rest `Y` is
-//! closed - ticked, or withdrawn (its box ticked) - so the lane's owed tick makes it ([`super::completes::closed_rests`]). Found
+//! closed - ticked, or withdrawn (its box ticked) - so `make tick` makes it ([`super::completes::closed_rests`]). Found
 //! 2026-12-09: 477 T01 (33f5675903, on main) left open to T270; T270 was withdrawn moot and T01 stayed open, offered by the pool,
 //! until the session ticked it by hand. A rest left open in turn holds its task until the rest itself ticks, one step later.
 // GUARD_EDIT_OK: feature 477 T298 - a left-open task owed its tick once its rests are closed; no guard loosened
@@ -56,8 +57,8 @@ use crate::lane_log::HandIn;
 pub const MAIN: &str = "refs/remotes/origin/main";
 /// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17), promoted to [`DEVELOP`] by the correctness tier.
 pub const STAGING: &str = "refs/heads/staging";
-/// The branch the correctness tier moves to `staging`'s snapshot, ticking each promoted hand-in's box (477 T198); the lane lands its
-/// batch on main.
+/// The branch the correctness tier moves to `staging`'s snapshot, ticking nothing since 486 T06 (each hand-in carries its own tick,
+/// 486 T05); the lane lands its batch on main.
 pub const DEVELOP: &str = "refs/heads/develop";
 
 /// Where a task's last hand-in stands (464 T80): on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its
@@ -102,7 +103,8 @@ pub struct Owed {
 }
 
 impl Owed {
-    /// Handed in and owed its promotion to [`DEVELOP`], where its box ticks (on [`STAGING`] alone), not its tick (477 T203).
+    /// Handed in and owed its promotion to [`DEVELOP`] (on [`STAGING`] alone), not its tick (477 T203; its tick owed there once it
+    /// stands on [`DEVELOP`], 486 T13).
     #[must_use]
     pub fn promotion(&self) -> bool {
         self.at == At::Staging

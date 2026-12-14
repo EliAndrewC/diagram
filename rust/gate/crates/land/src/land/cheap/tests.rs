@@ -14,7 +14,7 @@ fn tasks(t: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
-    // an open arbiter tooling fix refuses every task alike; T3 is ticked already; T2's box is open, kept for the tick's `--boxes`
+    // an open arbiter tooling fix refuses every task alike; T3 is ticked already; T2's box is open
     let mut fx = fx("cheap-shared");
     let d = fx.root.join("specs/449-x");
     put(&d, "tasks.md", "- [ ] T1 one\n- [ ] T2 two\n      research: physical\n      - [ ] research pass\n- [x] T3 three\n- [ ] T4 four\n");
@@ -41,8 +41,6 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     assert!(stops[0].starts_with("T1, T2: tick: refused - the round arbiter's tooling fix is open"));
     assert_eq!(stops[1], "T3: T3 is already ticked");
     assert!(later.is_empty());
-    // the open box is kept for the tick's `--boxes` choice (feature 449 T121)
-    assert_eq!(*fx.land.box_open.borrow(), vec!["449-x T2".to_owned()]);
 }
 
 #[test]

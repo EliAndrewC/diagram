@@ -53,10 +53,10 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
     assert!(!err.contains("already ticked"), "{err}");
     has(&out, "land: 450:T3 is already ticked - dropped from this landing's tick, its change landed with the rest (461 T254)\n");
     has(&out, "land: 450:T4 is already ticked - dropped");
-    has(&out, "land: 449:T1 450:T1 landed and ticked\n");
+    has(&out, "land: 449:T1 450:T1 landed, nothing ticked\n");
     let done = std::fs::read_to_string(fx.root.join("specs/450-y/tasks-done.md")).unwrap();
-    // T1 ticked by this landing, T4's earlier tick left as it was and not ticked again
-    has(&done, "- [x] T1 one\n");
+    // T1 not ticked by this landing (486 T07), T4's earlier tick left as it was and not ticked again
+    assert!(!done.contains("T1 one"), "{done}");
     assert_eq!(done.matches("T4 four").count(), 1, "{done}");
     assert_eq!(*fx.land.landing_tasks.borrow(), tasks(&["T1", "450:T1"]));
 }
@@ -65,24 +65,29 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
 fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() {
     let fx = lane_43("ticked-group");
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T3"])]);
-    let (kept, notes) = drop_ticked(&both, false, None);
+    let (kept, notes) = drop_ticked(&both, None);
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0].tasks, tasks(&["T1"]));
     assert_eq!(notes.len(), 1, "{notes:?}");
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(0), "{:?}", fx.said());
 }
 
+/// RED FIRST (486 T07): a hand landing whose every task is ticked lands tickless as a lane batch does - since 486 T05 a hand-in ticks
+/// its own box, so every landing of handed-in work finds its boxes ticked; the old landing refused `T3 is already ticked` (exit 2).
 #[test]
-fn a_landing_whose_every_task_is_ticked_is_refused_as_before() {
+fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
     let fx = lane_43("ticked-all");
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, false, None);
-    assert_eq!(kept, one);
-    assert!(notes.is_empty());
-    assert_eq!(fx.land.land_groups(&one, NOTE), Ok(2));
-    let err = fx.said().1;
-    has(&err, "T3: T3 is already ticked");
-    has(&err, "T4: T4 is already ticked");
+    let (kept, notes) = drop_ticked(&one, None);
+    assert!(kept[0].tasks.is_empty(), "{kept:?}");
+    assert_eq!(notes.len(), 2, "{notes:?}");
+    assert_eq!(fx.land.land_groups(&one, NOTE), Ok(0), "{:?}", fx.said());
+    let (out, err) = fx.said();
+    assert!(!err.contains("already ticked"), "{err}");
+    assert!(
+        out.ends_with("land: the work landed - no task ticked\n"),
+        "{out}"
+    );
 }
 
 /// 477 f398: a lane batch whose every task its promotion onto `develop` ticked (477 T198) - the normal case since, the candidate
@@ -92,7 +97,7 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, true, None);
+    let (kept, notes) = drop_ticked(&one, None);
     assert_eq!(kept.len(), 1);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
     assert_eq!(notes.len(), 2, "{notes:?}");
@@ -140,7 +145,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     assert!(!fx.root.join("specs/450-y/tasks-done.md").exists());
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one, true, None);
+    let (kept, notes) = drop_ticked(&one, None);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
     assert_eq!(notes.len(), 2, "{notes:?}");
     assert_eq!(fx.land.land_groups(&one, NOTE), Ok(0), "{:?}", fx.said());
@@ -196,7 +201,7 @@ fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
         "# 450-y tasks-done.md, part 1\n\n- [x] T4 four\n      verify: DONE. the auto-tick\n",
     );
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T1", "T4"])]);
-    let (kept, notes) = drop_ticked(&both, false, None);
+    let (kept, notes) = drop_ticked(&both, None);
     assert_eq!(kept.len(), 2, "{kept:?}");
     assert_eq!(kept[1].tasks, tasks(&["T1"]));
     assert_eq!(notes.len(), 1, "{notes:?}");

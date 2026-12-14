@@ -1,14 +1,13 @@
-//! A LANDING OF SEVERAL FEATURES (461 T101, `groups.rs`): one gate, one claims wait and one push, each feature's rows, hold and ticks
-//! its own - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose ticks, commits and
-//! put-backs are real.
+//! A LANDING OF SEVERAL FEATURES (461 T101, `groups.rs`): one gate, one claims wait and one push, each feature's rows and hold its
+//! own, none ticked (486 T07) - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose
+//! commits are real.
 
 use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::write_executable;
 
-use super::{fx, has, push_call, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
+use super::{fx, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
 
 /// The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
 fn several(tag: &str, names: &[&str]) -> Fx {
@@ -52,7 +51,7 @@ fn count(hay: &str, needle: &str) -> usize {
 const PUSH: &str = "sync-with-main.sh done";
 
 #[test]
-fn two_features_land_from_one_gate_and_one_push_each_ticked_in_its_own_commit() {
+fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     let fx = several("mixed-clean", &["450-y"]);
     // the push's environment, as the stub met it
     fx.answer(
@@ -64,24 +63,22 @@ fn two_features_land_from_one_gate_and_one_push_each_ticked_in_its_own_commit() 
     assert_eq!(fx.land.landing_of(&both, NOTE, SystemTime::now()), Ok(0));
     let (out, err) = fx.said();
     assert_eq!(err, "");
-    has(&out, "land: 449:T1 450:T1 landed and ticked\n");
+    has(
+        &out,
+        "land: 449:T1, 450:T1 not ticked - a landing ticks nothing",
+    );
+    has(&out, "land: 449:T1 450:T1 landed, nothing ticked\n");
     // ONE gate, ONE table of the push's checks, ONE push
     let log = fx.log();
     assert_eq!(count(&log, "stamp --check origin/main"), 1, "{log}");
     assert_eq!(count(&log, "push-checks"), 1, "{log}");
     assert_eq!(count(&log, PUSH), 1, "{log}");
-    // each feature's T1 ticked in its own tasks file, its T2 left open, by a commit of its own in the subject its readers parse
+    // 486 T07: neither feature's T1 ticked, no tick commit made
     for name in ["449-x", "450-y"] {
-        has(
-            &read(&fx, &format!("specs/{name}/tasks-done.md")),
-            "- [x] T1 one\n      verify: DONE. landed in batch 449:T1+450:T1: checked\n",
-        );
-        let open = read(&fx, &format!("specs/{name}/tasks.md"));
-        assert!(open.ends_with("\n- [ ] T2 two\n") && !open.contains("T1 one"));
-        has(&fx.subjects(), &format!("{name}: T1 ticked (make land)"));
+        assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
+        assert!(!fx.root.join(format!("specs/{name}/tasks-done.md")).exists());
     }
-    let files = git(&fx.root, &["show", "--format=", "--name-only", "HEAD"]);
-    assert!(!files.contains("449-x"), "{files}");
+    assert!(!fx.subjects().contains("ticked (make land)"));
     // the push names the first feature where no group rests on the ready ruling
     assert_eq!(
         std::fs::read_to_string(fx.stub.join("pushed")).unwrap(),
@@ -185,95 +182,6 @@ fn the_push_names_the_group_ruled_ready_and_is_told_every_ready_group_s_ruling()
 }
 
 #[test]
-fn an_open_research_box_is_its_own_feature_s_task_s() {
-    let mut fx = several("mixed-boxes", &["450-y"]);
-    put(
-        &fx.root,
-        "specs/450-y/tasks.md",
-        "- [ ] T1 one\n      research: physical\n      - [ ] research pass\n- [ ] T2 two\n",
-    );
-    git(&fx.root, &["commit", "-qam", "a physical task"]);
-    git(&fx.root, &["push", "-q", "origin", "main"]);
-    git(&fx.root, &["fetch", "-q", "origin"]);
-    fx.land.boxes = true;
-    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
-    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(0));
-    assert_eq!(*fx.land.box_open.borrow(), vec!["450-y T1".to_owned()]);
-    has(
-        &read(&fx, "specs/450-y/tasks-done.md"),
-        "      - [x] research pass\n",
-    );
-}
-
-#[test]
-fn a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back() {
-    let fx = several("mixed-tick", &["450-y"]);
-    // 450's plan moves after the first pass asked it, in T1's own section (477 T311: the tick asks no block outside it): its tick's
-    // plan gate refuses, 449's T1 already ticked
-    fx.answer(
-        &push_call(&fx),
-        "sh",
-        "printf '\\n## T1 one\\n\\nmore\\n' >> specs/450-y/plan.md; git commit -qam 'the plan moved'\n",
-    );
-    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
-    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));
-    let (out, err) = fx.said();
-    has(&out, "ticked - [x] T1 one");
-    has(
-        &err,
-        "land: 450:T1 refused its tick (above) - nothing landed, nothing ticked",
-    );
-    for name in ["449-x", "450-y"] {
-        assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
-        assert!(!fx.root.join(format!("specs/{name}/tasks-done.md")).exists());
-    }
-    assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
-    assert!(!fx.log().contains(PUSH));
-}
-
-/// A pre-commit hook refusing any commit that stages `dir`'s tasks file.
-fn refuse_the_commit_of(fx: &Fx, dir: &str) {
-    std::fs::create_dir_all(fx.root.join(".git/hooks")).unwrap();
-    let hook = format!("#!/bin/sh\ngit diff --cached --name-only | grep -q {dir}/tasks.md || exit 0\necho 'the hook refuses' >&2\nexit 1\n");
-    write_executable(&fx.root.join(".git/hooks/pre-commit"), &hook);
-}
-
-#[test]
-fn a_tick_commit_that_fails_puts_back_the_later_ticks_and_reverts_the_earlier_commit() {
-    let fx = several("mixed-commit", &["450-y", "451-z"]);
-    refuse_the_commit_of(&fx, "specs/450-y");
-    let three = groups(&fx, &[("449", &["T1"]), ("450", &["T1"]), ("451", &["T1"])]);
-    assert_eq!(fx.land.land_groups(&three, NOTE), Ok(2));
-    let err = fx.said().1;
-    has(&err, "land: the tick's commit failed (git commit: the hook refuses) - its ticks put back, nothing staged, nothing landed; the tick commit ");
-    has(&err, " before it: its ticks reverted, nothing landed; fix it and run make land again; land again");
-    for name in ["449-x", "450-y", "451-z"] {
-        assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
-        assert!(!fx.root.join(format!("specs/{name}/tasks-done.md")).exists());
-    }
-    assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
-    let subjects = fx.subjects();
-    has(&subjects, "Revert \"449-x: T1 ticked (make land)\"");
-    assert!(!subjects.contains("451-z"), "{subjects}");
-    assert!(!fx.log().contains(PUSH));
-}
-
-#[test]
-fn a_failed_push_reverts_every_feature_s_tick_commit() {
-    let fx = several("mixed-push", &["450-y"]);
-    fx.answer(PUSH, "rc", "1");
-    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
-    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(1));
-    has(&fx.said().1, "land: the push failed (exit 1) - its ticks reverted, nothing landed; fix it and run make land again\n");
-    let subjects = fx.subjects();
-    has(&subjects, "Revert \"449-x: T1 ticked (make land)\"");
-    has(&subjects, "Revert \"450-y: T1 ticked (make land)\"");
-    for name in ["449-x", "450-y"] {
-        assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
-    }
-}
-
-#[test]
 fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot_find() {
     let fx = several("mixed-main", &["450-y"]);
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
@@ -291,36 +199,4 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     std::fs::write(fx.root.join("specs/450-y/tasks.md"), [0xff]).unwrap();
     let raised = main(&["449 450", "449:T1 450:T1"]).unwrap_err();
     has(&raised, "450-y");
-}
-
-/// 468 T198: lane-205's batch (470 T128, 463 T193) was green, but each feature's tick took the one note of every subject, so 470's
-/// tasks-done.md quoted 463 T193's requirement id and spec-lint refused the push twice; each feature's note now carries its own
-/// subjects, the lane's batch tail on every one, and text no feature prefix owns on each.
-#[test]
-fn a_two_feature_batch_note_gives_each_feature_only_its_own_subjects() {
-    let fx = several("mixed-note", &["450-y"]);
-    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
-    let note = "449 T1: the first thing; 450 T1: cites FR-007's counts; and more - landed by the lane, batch lane-9";
-    assert_eq!(fx.land.landing_of(&both, note, SystemTime::now()), Ok(0));
-    let x = read(&fx, "specs/449-x/tasks-done.md");
-    has(&x, "verify: DONE. landed in batch 449:T1+450:T1: 449 T1: the first thing - landed by the lane, batch lane-9\n");
-    assert!(!x.contains("FR-007"), "{x}");
-    let y = read(&fx, "specs/450-y/tasks-done.md");
-    has(&y, "landed in batch 449:T1+450:T1: 450 T1: cites FR-007's counts; and more - landed by the lane, batch lane-9\n");
-}
-
-#[test]
-fn a_note_is_split_only_at_a_feature_prefix_and_kept_whole_where_none_is_found() {
-    use super::super::ticks::note_for;
-    let lane = " - landed by the lane, batch lane-1";
-    let note = format!("lead; 449 T1, T2: a; b; 450 T3: c{lane}");
-    assert_eq!(
-        note_for(&note, "449-x"),
-        format!("lead; 449 T1, T2: a; b{lane}")
-    );
-    assert_eq!(note_for(&note, "450-y"), format!("lead; 450 T3: c{lane}"));
-    assert_eq!(note_for(&note, "451-z"), format!("lead{lane}"));
-    // a hand note of no feature prefix, or no lane tail, is every feature's whole
-    assert_eq!(note_for("checked", "449-x"), "checked");
-    assert_eq!(note_for("449 T1: a; 450 T2: b", "450-y"), "450 T2: b");
 }

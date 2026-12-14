@@ -413,7 +413,7 @@ impl super::Clock for Stepped {
 }
 
 mod bundle;
-mod fix;
+pub(super) mod fix;
 mod hand_in_door;
 pub(super) mod layout;
 mod mixed;
@@ -421,6 +421,7 @@ mod rolled;
 mod snapshot_box;
 mod ticked;
 mod tickless;
+mod untick;
 
 /// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
 #[test]
@@ -443,33 +444,23 @@ fn land(fx: &Fx) -> Result<i32, String> {
         .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE)
 }
 
+/// The line a landing of `T1` says of its open box (486 T07).
+pub(super) const OWED_T1: &str = "land: T1 not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)\n";
+
+/// RED FIRST (486 T07, plan D3; FR-003): a landing ticks nothing - T1's box stays open, said as owed, and no tick commit is made;
+/// the old landing ticked T1, archived it and committed `449-x: T1 ticked (make land)`.
 #[test]
-fn a_clean_landing_ticks_pushes_once_and_says_so() {
+fn a_clean_landing_pushes_once_and_ticks_nothing() {
     let fx = fx("land-clean");
     assert_eq!(land(&fx), Ok(0));
     let (out, err) = fx.said();
-    assert!(out.contains("ticked - [x] T1 one\n1 task(s) still open in specs/449-x/tasks.md\n"));
-    assert!(out.ends_with("land: T1 landed and ticked\n"));
-    // the ticked task is archived at its tick, and the tick's commit carries the new file (feature 449 T142)
-    let tasks = std::fs::read_to_string(fx.root.join("specs/449-x/tasks-done.md")).unwrap();
-    assert!(tasks.contains("- [x] T1 one\n      verify: DONE. landed: checked\n"));
-    // the log read once for both checks of it, nothing moving between them (feature 449 T167: a git process fewer)
-    let subjects = fx.subjects();
-    assert!(subjects.contains("449-x: T1 ticked (make land)"));
-    let shown = std::process::Command::new("git")
-        .args([
-            "-C",
-            &fx.root.to_string_lossy(),
-            "log",
-            "--format=%s",
-            "--",
-            "specs/449-x/tasks-done.md",
-        ])
-        .output()
-        .unwrap();
-    assert!(String::from_utf8_lossy(&shown.stdout).contains("449-x: T1 ticked (make land)"));
-    assert!(err.is_empty());
-    assert!(subjects.contains("449-x: T1 ticked (make land)"));
+    has(&out, OWED_T1);
+    assert!(out.ends_with("land: T1 landed, nothing ticked\n"), "{out}");
+    let open = std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap();
+    assert_eq!(open, TASKS);
+    assert!(!fx.root.join("specs/449-x/tasks-done.md").exists());
+    assert!(!fx.subjects().contains("ticked (make land)"));
+    assert!(err.is_empty(), "{err}");
     let log = fx.log();
     assert!(log.contains("sync-with-main.sh done"));
     assert!(log.contains("stamp --check origin/main"));
@@ -621,45 +612,26 @@ fn the_landing_gate_lints_only_its_own_crates() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "origin/main");
 }
 
+/// RED FIRST (486 T07): a change the tick would have refused, made after the first pass asked everything - T2's closing tick, its
+/// report gone - meets no tick: the landing ticks nothing, so it lands, both boxes open. The old landing refused T2's tick (exit 2).
 #[test]
-fn a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing() {
-    // T2's tick would close the feature, and the closing check refuses it at the tick: its report gone since the first pass asked
+fn a_change_after_the_first_pass_meets_no_tick() {
     let fx = fx("land-tick");
     after_first_pass(
         &fx,
         "git rm -q specs/449-x/report.md; git commit -qm 'the report gone'\n",
     );
-    let two = tasks(&["T1", "T2"]);
     let d = fx.root.join("specs/449-x");
-    assert_eq!(fx.land.land(&d, &two, NOTE), Ok(2));
-    let (out, err) = fx.said();
-    assert!(out.contains("ticked - [x] T1 one"));
-    assert!(err.contains("this tick would close the feature, and:\n  449-x has no report.md"));
-    assert!(err.contains("land: T2 refused its tick (above)"));
+    let rc = fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE);
+    let said = fx.said();
+    assert_eq!(rc, Ok(0), "{said:?}");
+    has(&said.0, "land: T1, T2 not ticked - a landing ticks nothing");
     assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), TASKS);
-    // ...and T1's archive, which its tick created, is gone with it (feature 449 T142)
-    assert!(out.contains("tick: archived the ticked task(s) T1 to tasks-done.md"));
     assert!(!d.join("tasks-done.md").exists());
 }
 
-/// The second half of [`a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing`], on a landing of its own (feature 449 T167:
-/// two landings in one test ran over FR-008's tenth of a second).
 #[test]
-fn a_closing_check_that_raises_ends_the_landing() {
-    let fx = fx("land-tick-raise");
-    let two = tasks(&["T1", "T2"]);
-    let d = fx.root.join("specs/449-x");
-    // a closing check that raises at the tick ends the landing: a record it cannot read, committed since the first pass asked
-    after_first_pass(
-        &fx,
-        "echo 5 > specs/449-x/measurements.json; git add -A; git commit -qm 'a record the closing check cannot read'\n",
-    );
-    let raised = fx.land.land(&d, &two, NOTE).unwrap_err();
-    assert!(raised.contains("the tick raised on T2"));
-}
-
-#[test]
-fn a_push_that_merged_keeps_its_ticks_and_one_that_failed_reverts_them() {
+fn a_push_that_merged_says_so() {
     let fx = fx("land-push");
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "3");
     assert_eq!(land(&fx), Ok(3));
@@ -669,17 +641,15 @@ fn a_push_that_merged_keeps_its_ticks_and_one_that_failed_reverts_them() {
         .contains("the pull merged other sessions' edits"));
 }
 
-/// The second half of [`a_push_that_merged_keeps_its_ticks_and_one_that_failed_reverts_them`], on a landing of its own, T1 open as a
-/// fresh landing finds it (feature 449 T167: two landings in one test ran over FR-008's tenth of a second).
+/// A failed push with no commit of the landing's own to revert (486 T07: a landing ticks nothing): nothing landed.
 #[test]
-fn a_push_that_failed_reverts_its_ticks() {
+fn a_push_that_failed_lands_nothing() {
     let fx = fx("land-push-failed");
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
     assert_eq!(land(&fx), Ok(1));
-    assert!(fx
-        .said()
-        .1
-        .contains("land: the push failed (exit 1) - its ticks reverted"));
+    assert!(fx.said().1.contains(
+        "land: the push failed (exit 1) - nothing landed; fix it and run make land again"
+    ));
 }
 
 #[test]
@@ -777,9 +747,9 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::head("abcdef", 3), "abc");
     assert_eq!(super::rel_of(Path::new("/a"), Path::new("/a/b/c")), "b/c");
     assert_eq!(super::name_of(Path::new("/")), "");
-    assert!(super::reverted(0, "", "abc").starts_with("its ticks reverted"));
+    assert!(super::reverted(0, "", "abc").starts_with("its fix rows' commit reverted"));
     assert!(super::reverted(1, "", "0123456789ab")
-        .contains("(git revert exited 1): the tick commit 012345678 "));
+        .contains("(git revert exited 1): the commit 012345678 "));
     assert!(super::reverted(1, "error: x\nmore\n", "abc").contains("(error: x)"));
     assert!(super::decode(&[0xff]).is_err());
     assert!(super::spawn_error("p", &std::io::Error::other("x")).contains("'p'"));
@@ -906,27 +876,6 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     assert!(fx.land.run(&["printf", "\\377"], &[]).is_err());
     assert_eq!(fx.land.run(&["sh", "-c", "kill -9 $$"], &[]).unwrap().0, -9);
     assert_eq!(fx.land.dirty(&[]).unwrap(), "");
-    // `--boxes` only where the first pass found the box open, as `_box_flag` asked
-    let d = fx.root.join("specs/449-x");
-    put(&d, "tasks.md", "- [ ] T1 one\n      research: physical\n      - [ ] research pass\n- [ ] T2 two\n- [ ] T3 three\n");
-    let mut boxed = fx;
-    let g: (&Group, &[_]) = (&Group::one(&d, &[]), &[]);
-    // without BOXES=1 the open box refuses, nor does BOXES=1 tick a box the first pass did not find open
-    assert_eq!(boxed.land.tick(g, "T1", "n"), Ok(2));
-    boxed.land.boxes = true;
-    assert_eq!(boxed.land.tick(g, "T1", "n"), Ok(2));
-    boxed.land.box_open.borrow_mut().push("449-x T1".to_owned());
-    assert_eq!(boxed.land.tick(g, "T1", "n"), Ok(0));
-    assert!(std::fs::read_to_string(d.join("tasks-done.md"))
-        .unwrap()
-        .contains("      - [x] research pass\n"));
-    // a raise in the tick is the landing's
-    std::fs::write(d.join("tasks.md"), b"- [ ] T2 two\n\xff").unwrap();
-    assert!(boxed
-        .land
-        .tick(g, "T2", "n")
-        .unwrap_err()
-        .contains("the tick raised on T2"));
 }
 
 /// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).
@@ -950,7 +899,7 @@ fn census_holding(needle: &str) -> usize {
 }
 
 /// 451 T94: a landing's escapes are its root's environment, never the process's - a test's own map, so a session's exported
-/// `PLAN_REVIEW_OK`, `ARBITER_OK` or `BOXES=1` reaches no test - and its tick's firings go to the census, never `~/.claude/guard-log`.
+/// `PLAN_REVIEW_OK`, `ARBITER_OK` or `BOXES=1` reaches no test - and its tick checks' firings go to the census, never `~/.claude/guard-log`.
 #[test]
 fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");
@@ -961,21 +910,23 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
         "plan.md",
         "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n\n## T1 one\n\nT1's own section, written since its review.\n",
     );
-    let g: (&Group, &[_]) = (&Group::one(&d, &[]), &[]);
-    let refused = fx.land.tick(g, "T1", NOTE).unwrap();
-    let (_, err) = fx.said();
-    assert_ne!(refused, 0, "{err}");
-    has(&err, "plan decisions have no current CLEAR review");
-    // read before this test names the census itself: the fixture's own build set it, or the tick wrote the live log
+    let pass = |fx: &Fx| {
+        fx.land
+            .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &super::Pass::Landing, None)
+            .unwrap()
+            .join("\n")
+    };
+    // the first pass asks the tick's checks of a hand landing (486 T07: no landing ticks, so they are asked here alone)
+    let refused = pass(&fx);
+    has(&refused, "plan decisions have no current CLEAR review");
+    // read before this test names the census itself: the fixture's own build set it, or the check wrote the live log
     let logged = l7r_shared::log::dir();
     let census = quiet_census();
     assert_eq!(logged, census);
     let why = "a test's own escape, 451 T94 pin";
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
-    let ticked = fx.land.tick(g, "T1", NOTE).unwrap();
-    let (out, _) = fx.said();
-    assert_eq!(ticked, 0, "{out}");
-    has(&out, &format!("plan gate BYPASSED - {why}"));
+    let passed = pass(&fx);
+    assert!(!passed.contains("no current CLEAR review"), "{passed}");
     let escaped = census_holding(why);
     assert_eq!(escaped, 1);
     let named = [("LAND_BOXES", "1"), ("ARBITER_OK", "a test's own")];

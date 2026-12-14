@@ -446,46 +446,50 @@ impl Land {
         // each task's tick refusal and `refusal(..., landed=False)`, in process (feature 449 T131, where this ran `tick-task.py
         // --land-check` by path): a raise there is the landing's, as the import's was; the plan section owed but at a build half's or a
         // measurement's hand-in (461 T44)
-        let env = self.tick_env();
-        let landing = (tasks, batch);
-        for checked in
-            l7r_gate_task::tick::checks_of(&self.root, d, note, landing, self.boxes, &env, section)?
-        {
-            if checked.box_open {
-                self.box_open
-                    .borrow_mut()
-                    .push(super::box_key(d, &checked.task));
-            }
-            let task = checked.task.as_str();
-            // 477 T187: no box here, but open in the lane batch's snapshot - filed after main - lands unticked; its line is the
-            // snapshot's alone, so the checks below read the snapshot's tasks.md (477 T192: a `continue` here skipped them all)
-            let snapped = self.snapshot_box(d, task, &checked.tick);
+        // ...BUT NONE OF A LANE BATCH (486 T07, plan D3): a landing ticks nothing - a box ticks inside its hand-in, whose first pass
+        // asks these checks - so they guard no tick here; they held 26 of 477's hand-ins on 2026-12-13 for three open round-arbiter
+        // fixes ("tick: refused - the round arbiter's tooling fix is open", lane-448 and lane-449)
+        let lane =
+            self.hand_in.borrow().is_none() && !strip(&self.root.var("L7R_LANE_BATCH")).is_empty();
+        let rows: Vec<(String, String, String)> = if lane {
+            tasks
+                .iter()
+                .map(|t| (t.clone(), String::new(), String::new()))
+                .collect()
+        } else {
+            let env = self.tick_env();
+            l7r_gate_task::tick::checks_of(
+                &self.root,
+                d,
+                note,
+                (tasks, batch),
+                self.boxes,
+                &env,
+                section,
+            )?
+            .into_iter()
+            .map(|c| (c.task, c.tick, c.refusal))
+            .collect()
+        };
+        for (task, tick, refusal) in rows {
+            let task = task.as_str();
+            // 477 T187: no box here, but open in the lane batch's snapshot - filed after main; its line is the snapshot's alone, so
+            // the checks below read the snapshot's tasks.md (477 T192: a `continue` here skipped them all)
+            let snapped = if lane {
+                self.snapshot_text(d, &text, task)
+            } else {
+                None
+            };
             let read = match &snapped {
-                Some((snap, text)) => {
-                    self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: a box ticks when it reaches develop (477 T198), so its promotion's tick is owed to the session (make tick F= T= NOTE=) (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(snap, 10), super::rel_of(&self.root, d)));
-                    self.off_tree.borrow_mut().push(super::box_key(d, task));
-                    // 477 T200: `checks_of` asked it no tick refusal (its tick refused here), so it is asked of the snapshot's line
-                    let mut ask = l7r_gate_task::tick::pass_ask(
-                        (&self.root, d, task, note),
-                        &env,
-                        landing,
-                        section,
-                    );
-                    ask.tasks_text = Some(text.clone());
-                    let off = l7r_gate_task::tick::refusal::refusal(&ask, false, self.boxes)?.0;
-                    if !off.is_empty() {
-                        add(off, task);
-                    }
-                    text
-                }
-                None if !checked.tick.is_empty() => {
-                    add(checked.tick, task);
+                Some(snap) => snap,
+                None if !tick.is_empty() => {
+                    add(tick, task);
                     continue;
                 }
                 None => &text,
             };
-            if !checked.refusal.is_empty() {
-                add(checked.refusal, task);
+            if !refusal.is_empty() {
+                add(refusal, task);
             }
             // each said, as T20 D2 has it - and a file its own words name that HEAD lacks, its code not carried (451 T294)
             for why in [

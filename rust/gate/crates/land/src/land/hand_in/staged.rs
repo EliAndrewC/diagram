@@ -34,7 +34,7 @@ pub const HAND_IN_TRIES: usize = 3;
 /// The kind a build half's brief names (`builder_brief.rs`).
 const BUILD_HALF: &str = "build-half";
 
-fn build_half(f: &Found) -> bool {
+pub(super) fn build_half(f: &Found) -> bool {
     f.kind().as_deref() == Some(BUILD_HALF)
 }
 

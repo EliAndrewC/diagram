@@ -1,7 +1,7 @@
 //! A BUNDLE END TO END (451 T141): three small tasks started as one (`make task-start T=T1,T2,T3`), their files judged as one task's by
 //! the closing checks (`scripts/gates/closing-checks.sh`, its make a stub), their one section decided in one MODE 4 dispatch, its one
-//! verdict recorded, and the three landed and ticked by one landing into the fixture's scratch origin - a landing before the verdict
-//! refused on the bundle's blocks.
+//! verdict recorded, and the three landed by one landing into the fixture's scratch origin (none ticked: 486 T07) - a landing before
+//! the verdict refused on the bundle's blocks.
 
 use std::path::Path;
 use std::process::Command;
@@ -88,21 +88,24 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
     decides_as_one(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the bundle's verdict"]);
-    // LAND: the three ticked by one landing, pushed to the scratch origin
+    // LAND: the three landed by one landing, pushed to the scratch origin - none ticked (486 T07: a box ticks in its hand-in)
     fx.land.said = Some(std::cell::RefCell::default());
     let landed = fx
         .land
         .land(&root.join("specs/449-x"), &tasks(&["T1", "T2", "T3"]), NOTE);
     let (out, err) = fx.said();
     assert_eq!(landed, Ok(0), "{out}{err}");
-    let done = std::fs::read_to_string(root.join("specs/449-x/tasks-done.md")).unwrap();
-    for t in ["- [x] T1 one", "- [x] T2 two", "- [x] T3 three"] {
-        assert!(done.contains(t), "{t}: {done}");
-    }
-    let left = std::fs::read_to_string(root.join("specs/449-x/tasks.md")).unwrap();
-    assert!(left.contains("- [ ] T4 four"), "{left}");
     assert!(
-        fx.subjects().contains("449-x: T1 T2 T3 ticked (make land)"),
+        out.contains("land: T1 T2 T3 landed, nothing ticked"),
+        "{out}"
+    );
+    let left = std::fs::read_to_string(root.join("specs/449-x/tasks.md")).unwrap();
+    assert!(
+        left.contains("- [ ] T2 two") && left.contains("- [ ] T4 four"),
+        "{left}"
+    );
+    assert!(
+        !fx.subjects().contains("ticked (make land)"),
         "{}",
         fx.subjects()
     );
