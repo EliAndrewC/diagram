@@ -138,131 +138,9 @@ landed: part by part and figure by figure, Japan then China, the fragment file, 
 beside the history; a contradiction of the canon goes to the GM through `escalation-check` first. The last reply's task runs `make
 impl-check F=487`.
 
-### T01 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1, D5, D6; FR-001 to FR-008.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** Queue 1 in the pages tree (`make page-session BRIEF="<s1-write.md> <c1-check.md>"`): S1 writes, then C1 checks and applies; before the reply on #26.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the new question; `make record CHECK=1` passes.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T02 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D2; FR-007, FR-008.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** S1's second item, in queue 1, after S1 reads 0263's `units-decision` note; C1 checks 0263's owed units.
-6. **The exits.** Green: landed, or 0263 left with the handoff's reason. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record-owed` names no unit of 0263; the handoff says what changed in 0263 or why nothing did.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** 0263's readers see its 1736 wages beside the bow and arrow prices in one unit, where Gao's page bears the rate; nothing else of 0263 moves.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T03 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D7; FR-001, FR-002, FR-006.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 1 lands.
-6. **The exits.** Green: the reply posted on #26. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #26: every part and figure of US1 with a fragment file, a verdict and what is still open.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T04 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D3, D5, D6; FR-001 to FR-009.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** First the comment on #27 naming 0115 and what it holds for Q1 and Q4; then briefs s2-write.md and c2-check.md, in the shape of s1-write.md and c1-check.md, naming queue 1's new keys; then queue 2 in the pages tree: S2 (S2b and C2b where the key cap sends them), then C2.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; no session over four questions or ten new keys.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T05 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D7; FR-001, FR-002, FR-006, FR-009.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 2 lands.
-6. **The exits.** Green: the reply posted on #27. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #27: every part and figure of Q1-Q4 with a fragment file, a verdict and what is still open; 0115 named.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T06 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D4, D5, D6; FR-001 to FR-008.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** Briefs s3-write.md and c3-check.md, in the shape of s1-write.md and c1-check.md, naming queues 1 and 2's new keys; then queue 3 in the pages tree: S3, then C3.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
+- `plan/01-t01-to-t06.md`
+<!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T07 Approach (checklist part A)
 
@@ -288,3 +166,32 @@ impl-check F=487`.
 ## Review history
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
+
+### T08 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
