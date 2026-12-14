@@ -154,9 +154,37 @@ Decisions:
 - The re-briefed end's line is `info`: the runner took the task on; its successor's end wakes where it owes.
 
 **Found and left?**
-- the spec lint's check 9 (`rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs`, 477 T479) read 477's `### T488 repair r514` section, rolled into `plan/80-t488-repair-r514.md`, as T488's section standing twice and refused this task's `make decide` (and every 477 task's): fixed here - a `T<n> repair r<m>` heading opens no section of its task (fix.md, 477 T342), red first `check_9_a_repair_s_own_section_is_not_its_task_s_again` 0 passed, 1 failed on the old code, passing after; observed 2026-12-14, method: `make decide F=477 T=T522`'s spec lint over the feature's every plan file.
+- the spec lint's check 9 (`rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs`, 477 T479) read 477's `### T488 repair r514` section, rolled into `plan/80-t488-repair-r514.md`, as T488's section standing twice and refused this task's `make decide` (and every 477 task's): not fixed here - a `T<n> repair r<m>` heading opens no section of its task (fix.md, 477 T342) - built first by 477 T520 (d178a907c6, its `addendum` reading a `repair r<m>` pair), so this task carries none of it: repair r519 (snapshot check-2651) found this task's second `repair` beside T520's, `rust/gate/crates/checks` and `rust/gate/crates/lane` failing to compile (E0428, E0308), and dropped this task's `plan_twice.rs` change, its test and its `checks/CLAUDE.md` row, T520's `check_9_a_task_s_plan_section_standing_twice` covering the case; `make builder-checks CRATE="rust/gate/crates/checks rust/gate/crates/lane"` clean after; observed 2026-12-14, method: `make decide F=477 T=T522`'s spec lint over the feature's every plan file.
 
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T525 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T525 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 

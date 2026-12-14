@@ -4568,7 +4568,7 @@
    "declared": "spec-fidelity"
   },
   "### T522 Approach (checklist part A)": {
-   "sha256": "d96932b259e60781c9ac59c66bf6e12882ee45a6bf73f03c1125e2209664c57e",
+   "sha256": "6f9e0db322b46aa1ae928782a28bc319a1ede2805a9a894005faf4e1938c6c7a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -17621,6 +17621,59 @@
      "summary": "Spec lint check 9 no longer reads a 'T<n> repair r<m>' heading as a second section of task T<n>; it refused make decide for every 477 task.",
      "class": "within",
      "why": "Widens, does not narrow: a check refusing correct work is a defect (constitution XIV), fixed as found with a red test first, and it blocked this task's make decide - a required fix to go forward, which the GM (2026-12-13) said needs no approval."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T522 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T522-resume-held-tree",
+     "summary": "The runner re-briefs a run-list task whose builder stopped in its held tree (BLOCKED review, context cap) from its report and handoffs, with no wake; the re-brief passes run_held.rs since the ended builder is gone (477 T484).",
+     "class": "within",
+     "why": "This is the task line's ask itself (the runner re-briefs a held tree's task from its handoff) and serves the GM's 2026-12-12 words on routine coordinator wakes and RN-191."
+    },
+    {
+     "id": "T522-resumes-cap",
+     "summary": "RESUMES = 2 (GUESS knob, PROCESS: GUESS): after two re-briefs the end wakes the session as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. An unbounded re-brief loop on a task that keeps stopping would spend builder turns and tokens with no one reading why, which defeats the purpose of the GM's request (stop wasting turns on pointless work, wake the coordinator for what it owes); a task that stops a third time is one the session owes a reading of. The cap is labeled a GUESS knob, open to measurement."
+    },
+    {
+     "id": "T522-not-refused",
+     "summary": "A report whose STATE holds refused is not re-briefed; its end wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. A refusal the builder could not answer (an owed claims round) is by common.md the session's to act on; re-briefing a fresh builder into the same refusal would not resolve it, so waking the session is the 'what it owes' case RN-191 keeps, not a carve-out against the request."
+    },
+    {
+     "id": "T522-report-moved-aside",
+     "summary": "The old report is moved aside because the new builder writes to the same REPORT path that ended and T509's outlived read.",
+     "class": "within",
+     "why": "A mechanism to make the resume work without the old report being read as the new builder's end; decides nothing the request or task line left open in scope."
+    },
+    {
+     "id": "T522-handoffs-since-dispatch",
+     "summary": "Handoffs named on the RESUME line are those for the task's ids written since its dispatch (DECISION, unmeasured).",
+     "class": "within",
+     "why": "Selects which handoff the task line's 'from its handoff' means; an older handoff of the same id belongs to an earlier run. No narrowing of what is resumed."
+    },
+    {
+     "id": "T522-info-line",
+     "summary": "The re-briefed end's line is info (no wake); the successor's end wakes where it owes.",
+     "class": "within",
+     "why": "Directly the 'no wake' the task line and the GM's routine-wakes message ask for."
+    },
+    {
+     "id": "T522-plan-twice-left-to-T520",
+     "summary": "Changed since round 1: the spec lint check 9 fix (a T<n> repair r<m> heading is not its task's section again) is no longer carried here; 477 T520 (d178a907c6) built it first, and repair r519 dropped this task's duplicate plan_twice.rs change, test and CLAUDE.md row after both compiled into a collision (E0428, E0308); T520's own test covers the case.",
+     "class": "within",
+     "why": "The defect is not left: it is fixed, by T520, in the tree this task builds on, and the check-9 fix was never part of this task's ask (fix-as-we-go). Dropping a duplicate of a landed fix narrows nothing the GM asked for."
     }
    ]
   }

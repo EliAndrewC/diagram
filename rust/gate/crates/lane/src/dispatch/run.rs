@@ -34,6 +34,11 @@
 //! started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
 //! 05:15, 05:17); and 483 T59's list was set again three times (10:43Z, 10:46Z, 10:51Z) to retry its refused brief.
 //!
+//! BRIEFED AGAIN IN ITS HELD TREE (477 T522, [`resume`]): a run builder that ends owing the session, its task still holding its
+//! tree - stopped with the work uncommitted at a BLOCKED review or its context cap - is briefed again there on a RESUME line, its
+//! end then waking no one, up to [`RESUMES`] times; the walk never offers a held tree's task, so 486 T09 and T16 waited on the
+//! session's hand brief (2026-12-14).
+//!
 //! LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
 //! live run has measured); [`RETRY_S`] is a GUESS knob, and the heads that release a back-off at once are a decision (unmeasured):
 //! a memory refusal clears with no commit, so it waits the minute.
@@ -69,6 +74,12 @@ pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
 /// and a memory refusal (07:42:51Z, 477 T450) is asked again well inside a builder's minutes.
 /// PROCESS: GUESS
 pub const RETRY_S: f64 = 60.0;
+
+/// GUESS knob (477 T522, [`resume`]): how many times the runner briefs a run-list task again in the tree it still holds after
+/// its builder stopped there with the work uncommitted; past it the builder's end wakes the session as ever. Two: 486 T09 and
+/// 486 T16 each needed one fresh builder (2026-12-14), and a task stopping a third time is the session's to read.
+/// PROCESS: GUESS
+pub const RESUMES: usize = 2;
 
 /// The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
 /// where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
@@ -259,24 +270,43 @@ pub fn next(
         let owed = json!({"why": WHY, "task": name, "line": line, INFO: true});
         said(common, now, &owed, &mv)
     };
-    let (block, tree) = match brief_as(common, env, &cmd, None) {
-        Ok(b) => b,
-        Err(why) => return refused(format!("refused: {why}")),
+    let mv = match started(common, env, &program, (&name, &cmd), "") {
+        Ok(mv) => mv,
+        Err(why) => return refused(why),
     };
-    let mark = marker(&name);
-    let mut argv = command(&program, &prompt(&block, &name));
+    dispatched(common, now, mv, &run.utc)
+}
+
+/// The brief `cmd` of the run list's `name` run ([`brief_as`]) and its builder started in the block's tree as `program` on
+/// [`prompt`], `then` (a RESUME line, [`resume`]) after it: the [`DISPATCHED`] move's fields but its `run` - its brief command kept
+/// (`cmd`, 477 T522: the runner's brief of it again) - or why none started.
+fn started(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    program: &str,
+    (name, cmd): (&str, &str),
+    then: &str,
+) -> Result<Value, String> {
+    let (block, tree) =
+        brief_as(common, env, cmd, None).map_err(|why| format!("refused: {why}"))?;
+    let mark = marker(name);
+    let mut argv = command(program, &format!("{}{then}", prompt(&block, name)));
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
-    let sent = match start_said(common, &tree, &mark, &argv) {
-        Ok(sent) => sent,
-        Err(why) => {
-            return refused(format!(
-                "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",
-                tree.display()
-            ))
-        }
-    };
+    let sent = start_said(common, &tree, &mark, &argv).map_err(|why| {
+        format!(
+            "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",
+            tree.display()
+        )
+    })?;
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
-    let mv = json!({"move": DISPATCHED, "task": name, "run": run.utc, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report});
+    Ok(
+        json!({"move": DISPATCHED, "task": name, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report, "cmd": cmd}),
+    )
+}
+
+/// The [`DISPATCHED`] move `mv` under the run list set at `run` written at `now`; the line written.
+fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> {
+    mv["run"] = json!(run);
     log::append(common, now, moves::MOVE, &mv)
         .map(|()| log::read(common).pop().into_iter().collect())
         .unwrap_or_default()
@@ -365,19 +395,36 @@ fn session_of(text: &str) -> Option<String> {
 }
 
 /// THE END (the module's doc): each run-list builder the runner started whose process no longer lives (`proc`), read from its
-/// report at `now` - one `owed` line, waking only where [`owes`] says so, and one [`ENDED`] move. The lines written.
+/// report at `now` - one `owed` line, waking only where [`owes`] says so, and one [`ENDED`] move. One that owes and stopped in the
+/// tree its task still holds is BRIEFED AGAIN there ([`resume::again`], 477 T522; `env` names the program), its line then waking
+/// no one. The lines written.
 #[must_use]
-pub fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
+pub fn ended(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    proc: &Path,
+) -> Vec<Value> {
     let lines = log::read(common);
     let mut made = Vec::new();
     for d in open(&lines).into_iter().filter(|d| !lives(proc, d)) {
         let name = d["task"].as_str().unwrap_or_default();
         let out = d["agent_log"].as_str().unwrap_or_default();
-        let report = d["report"].as_str().unwrap_or_default();
+        let mut report = d["report"].as_str().unwrap_or_default().to_owned();
         let text = (!report.is_empty())
-            .then(|| std::fs::read_to_string(report).ok())
+            .then(|| std::fs::read_to_string(&report).ok())
             .flatten();
-        let owed = owes(text.as_deref());
+        let mut owed = owes(text.as_deref());
+        let again = match owed {
+            Some(_) => resume::again(common, env, now, (&lines, d), text.as_deref()),
+            None => resume::Again::No,
+        };
+        let (rebriefed, note) = again.said();
+        if let resume::Again::Started(_, kept) = &again {
+            report = kept.clone();
+        }
+        owed = owed.map(|o| format!("{o}{note}"));
+        let report = report.as_str();
         // 477 T509: a builder the runner ended past its report ([`outlived`]) - said in its line
         let by_runner = lines.iter().any(|l| {
             l["event"] == moves::MOVE && l["move"] == super::reap::REAP && l["agent_log"] == out
@@ -396,7 +443,7 @@ pub fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
             ),
         };
         let mut fields = json!({"why": WHY, "task": name, "line": line});
-        if owed.is_none() {
+        if owed.is_none() || rebriefed {
             fields[INFO] = json!(true);
         }
         let mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
@@ -604,7 +651,7 @@ pub fn sweep(
         return Vec::new();
     }
     let mut made = outlived(common, now, proc, super::reap::grace(env));
-    made.extend(ended(common, now, proc));
+    made.extend(ended(common, env, now, proc));
     made.extend(landed(common, now));
     let retry_s = crate::runner::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     let most = l7r_shared::builder_pool::read(common).len();
@@ -706,6 +753,9 @@ pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply 
     done.stderr += &started.stderr;
     done
 }
+
+// 477 T522: a run-list task briefed again in the tree its stopped builder left it
+pub mod resume;
 
 #[cfg(test)]
 mod tests;
