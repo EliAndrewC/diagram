@@ -413,6 +413,10 @@ impl Land {
     /// (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
     /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
     /// their number, and for each group its own rows, records, hold and ticks.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the landing's passes in their order, each phase line written in place (451 T06, 461 T101)"
+    )]
     fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
         self.landing_tasks.replace(groups::asked(groups));
         self.landing_feature.replace(name_of(&groups[0].d));
@@ -441,7 +445,7 @@ impl Land {
         let batch = strip(&var);
         let lane = !batch.is_empty();
         // ...a box its promotion ticked read in the batch's snapshot too, the candidate maybe built on another base (477 T480)
-        let snap = ticked::snapshot_of(&self.root, &batch);
+        let snap = ticked::snapshot_of(&self.root, batch);
         let at = snap.as_deref().map(|s| (&*self.root, s));
         let (kept, dropped) = ticked::drop_ticked(groups, lane, at);
         for line in &dropped {

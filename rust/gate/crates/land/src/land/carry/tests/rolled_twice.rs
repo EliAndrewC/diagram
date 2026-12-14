@@ -13,7 +13,9 @@ const PLAN: &str = "specs/451-x/plan.md";
 
 /// A plan.md split into the parts `parts` names, with `tail`'s sections after the list's end.
 fn plan(parts: &[&str], tail: &str) -> String {
-    let list: String = parts.iter().map(|p| format!("- `plan/{p}.md`\n")).collect();
+    let list: String = parts
+        .iter()
+        .fold(String::new(), |l, p| l + "- `plan/" + p + ".md`\n");
     format!("# Plan\n\n## Task sections\n\n{MARK}\n{list}{END}\n\n{tail}")
 }
 
@@ -64,14 +66,14 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
             ],
         ),
     ] {
-        let tree = dir.join(name);
+        let at = dir.join(name);
         git(
             &root,
-            &["worktree", "add", "-q", "-b", name, &tree.to_string_lossy()],
+            &["worktree", "add", "-q", "-b", name, &at.to_string_lossy()],
         );
         let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
-        commit(&tree, &format!("{name}'s roll-over"), &files);
-        trees.push(tree);
+        commit(&at, &format!("{name}'s roll-over"), &files);
+        trees.push(at);
     }
     let (code, out, err) = carried(&root, &trees[0]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");

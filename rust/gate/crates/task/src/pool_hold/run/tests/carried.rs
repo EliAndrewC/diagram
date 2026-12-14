@@ -4,6 +4,8 @@
 //! tasks still open onto its end, said; one ticked since, one refused under another list, or one the new list names stays as it is,
 //! and a list set again without a carried task drops it (its refusal was under the list before).
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::put;
 use l7r_shared::pool_hold;
 
@@ -19,12 +21,12 @@ fn words(tasks: &str) -> Words {
 
 /// The lane's log holding a `run-refused` move for each `(task, run)`.
 fn refused(common: &std::path::Path, moves: &[(&str, &str)]) {
-    let lines: String = moves
+    let lines = moves
         .iter()
-        .map(|(task, run)| {
-            format!("{{\"utc\": \"2026-12-13T07:42:51Z\", \"event\": \"move\", \"move\": \"run-refused\", \"task\": \"{task}\", \"run\": \"{run}\", \"said\": \"refused: memory\", \"heads\": \"a b\"}}\n")
-        })
-        .collect();
+        .fold(String::new(), |mut out, (task, run)| {
+            let _ = writeln!(out, "{{\"utc\": \"2026-12-13T07:42:51Z\", \"event\": \"move\", \"move\": \"run-refused\", \"task\": \"{task}\", \"run\": \"{run}\", \"said\": \"refused: memory\", \"heads\": \"a b\"}}");
+            out
+        });
     put(common, "l7r-lane/lane.jsonl", &lines);
 }
 

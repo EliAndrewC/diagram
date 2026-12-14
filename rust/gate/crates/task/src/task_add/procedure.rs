@@ -11,6 +11,7 @@
 //! stderr (outside code spans alone, whose text is a command's); anything else refused with nothing written, what it needs said. The
 //! rest of the opening check (the queue entry's `files=`) is the brief's; the entry it reads is written at filing by [`queued`] (485 T18).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::procedure::{find, of, tagged, OPEN};
@@ -178,11 +179,10 @@ pub(super) fn queued(
     .into();
     let r = crate::builder_queue::run("queue-add", &args, root, "", 0);
     if r.code == 0 {
-        said.stdout
-            .push_str(&format!("task-add: {tid} queued - {}", r.stdout));
+        let _ = write!(said.stdout, "task-add: {tid} queued - {}", r.stdout);
     } else {
         let why = r.stderr.lines().next().unwrap_or_default();
-        said.stderr.push_str(&format!("task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{}\"\n", files.join(" ")));
+        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{}\"", files.join(" "));
     }
     said
 }

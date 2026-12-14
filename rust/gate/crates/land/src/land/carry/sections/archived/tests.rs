@@ -154,3 +154,37 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
         )
     );
 }
+
+/// The tree route's own walk (477 T501): two sections carried into one part, the second read from the first's change; one the part
+/// already says left; and an archive file holding the heading only as a longer heading's start passed over for the part that holds it.
+#[test]
+fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let (_dir, root) = crate::land::unfinished::tests::repo("sections-in-tree");
+    let part = "specs/451-x/archive/plan-done/001-T2-T3.md";
+    let later = "specs/451-x/archive/plan-done/002-T9-T9.md";
+    let text = format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n\n{MARK}### T3 (c)\n\nthree\n");
+    put(&root, part, &text);
+    put(
+        &root,
+        later,
+        &format!("# part\n\n{MARK}### T2 (b) longer\n\nnine\n"),
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T2 and T3 archived"]);
+    let of = git(&root, &["rev-parse", "HEAD"]);
+    let carry = [
+        carried("### T2 (b)", None, "### T2 (b)\n\ntwo, edited\n"),
+        carried("### T3 (c)", None, "### T3 (c)\n\nthree\n"),
+        carried(
+            "### T3 (c)",
+            Some("### T3 (c)\n\nthree\n"),
+            "### T3 (c)\n\nthree, edited\n",
+        ),
+    ];
+    let changed = super::in_tree(&root, &of, "specs/451-x/plan.md", &carry).unwrap();
+    let want = text
+        .replace("two\n", "two, edited\n")
+        .replace("three\n", "three, edited\n");
+    assert_eq!(changed, [("100644".to_owned(), part.to_owned(), want)]);
+}

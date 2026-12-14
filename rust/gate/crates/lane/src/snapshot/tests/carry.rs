@@ -235,7 +235,14 @@ fn make_tier_carry_refuses_without_a_ruling_naming_the_commit_and_then_carries_t
         r.stderr
     );
     assert!(step_once(&w));
-    assert_eq!(snapshots(&w), [r18, tip]);
+    assert_eq!(snapshots(&w), [r18.clone(), tip]);
+    // the tier's line unwritten (the lane's log a directory here, so none reads as carried): refused, the error said
+    let log = crate::log::path(&w.common);
+    std::fs::remove_file(&log).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    let r = carry(&w, &r18, &reason);
+    assert_eq!(r.code, 1, "{}", r.stdout);
+    assert!(!r.stderr.is_empty());
 }
 
 #[test]

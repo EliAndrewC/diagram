@@ -3,7 +3,7 @@
 //!
 //! A HOLD-OUT'S CHANGES ARE NOT RUN AGAIN (477 T485): a `held-out` line's `held` and `built_on` (`run/snapshot/out.rs`'s
 //! [`held_all`], a picked copy read as its change) left the batch's candidate as an `eject` line's change did, so a resume of the batch
-//! - its fix-up taken (`fixup::poll`), its review's reply, a killed runner's - leaves them out of its `set`. WHY: lane-446's attempt 1
+//! (its fix-up taken, `fixup::poll`; its review's reply; a killed runner's) leaves them out of its `set`. WHY: lane-446's attempt 1
 //! held 83e1cadc4a out and 7 changes with it as built on it; its fix-up's resume ran attempt 3 with 10 changes on the ref
 //! dd6bb566bc holding 3, the 7's ticks refused and each ejected (r492-r498), and where the run had landed, `Attempt::Pushed` would
 //! have named changes whose work main lacks as landed.

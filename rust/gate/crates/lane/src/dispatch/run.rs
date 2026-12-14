@@ -607,6 +607,9 @@ pub fn sweep(
     made
 }
 
+/// A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
+pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
+
 /// EVERY FREE TREE BRIEFED (477 T453): [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and
 /// again while it dispatches, at most `most` times (the pool's trees); a refusal, or no pick, ends it, the next sweep going on.
 #[must_use]
@@ -614,7 +617,7 @@ pub fn dispatch_all(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     (now, retry_s): (&str, f64),
-    pick: &dyn Fn(&[String]) -> Option<(String, String)>,
+    pick: Picker<'_>,
     most: usize,
 ) -> Vec<Value> {
     let Some(run) = l7r_shared::pool_hold::run::read(common) else {

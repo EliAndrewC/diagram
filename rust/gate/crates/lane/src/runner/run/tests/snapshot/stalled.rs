@@ -90,6 +90,15 @@ fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_an
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
     assert_eq!(w.owed().len(), n + 1);
     assert_eq!(repairs::read(&w.common).len(), 1);
+    // the entry answered moot while the decline stands: never filed again, nothing said (the arbiter's ruling: no re-file)
+    let moot = json!({"utc": "2026-12-13T13:00:00Z", "event": "moot", "repair_of": "r1", "moot": "the GM's word"});
+    let pool = w.common.join(l7r_shared::builder_queue::LOG);
+    let kept = std::fs::read_to_string(&pool).unwrap_or_default();
+    std::fs::write(&pool, format!("{kept}{moot}\n")).unwrap();
+    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    assert_eq!(step(&lane_at(&w, &later)), Ok(false));
+    assert_eq!(repairs::read(&w.common).len(), 1);
+    assert_eq!(w.owed().len(), n + 1);
     // develop moves past the taken main: the entry closes, the batch forms and lands
     git(&w.clone, &["update-ref", "refs/heads/develop", &taken]);
     assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());

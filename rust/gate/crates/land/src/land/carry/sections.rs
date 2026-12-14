@@ -275,6 +275,10 @@ pub(in crate::land) struct Carried {
 /// ([`archived::into_part`]). WHY: on 2026-12-13 `develop` ticked 477 T457 and 483 T58 at promotion, `origin/main` held their
 /// sections open with a builder's change, and every handout's merge of main onto develop stopped here ("the builder changed the
 /// section ..., which the clone removed") and froze landing; the GM: an archived section wins, and the merge never stops for a person.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one walk of the three sides' sections, each section's rule and the archived one's carry read in place (477 T501)"
+)]
 pub(in crate::land) fn merged_with(
     base: &str,
     ours: &str,

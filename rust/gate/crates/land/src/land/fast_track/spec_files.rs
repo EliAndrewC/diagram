@@ -80,8 +80,8 @@ fn ruled(
         ))
     } else {
         // the commit taken in stands as the rule's clone
-        let three = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
-        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, three)
+        let texts = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
+        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
     }
 }
 

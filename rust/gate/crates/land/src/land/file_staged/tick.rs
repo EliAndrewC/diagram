@@ -79,13 +79,14 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
             2,
         ));
     }
+    // no feature directory: nothing to file, and the tick's own refusal says so
+    let Some(dir) = tick::spec_dir(&root, feature) else {
+        return Ok(tick::cli_with(words, cwd, env));
+    };
     let ticked = tick::cli_with(words, cwd, env);
     if ticked.code != 0 {
         return Ok(ticked);
     }
-    // the tick found it, so it stands
-    let dir =
-        tick::spec_dir(&root, feature).ok_or_else(|| format!("no specs/{feature}* directory"))?;
     let note = env("TICK_NOTE")
         .filter(|_| words.iter().any(|w| w == "--note-from-env"))
         .or_else(|| args.get(2).map(|n| (*n).to_owned()))

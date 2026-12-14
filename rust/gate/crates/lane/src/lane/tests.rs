@@ -105,6 +105,14 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
     assert_eq!(ask(&["watchdog", "report"], dir.path()).code, 0);
+    // `make tier-carry` (477 T500), asked of the clone: with no C= or REASON= its usage
+    let carry = ask(&["tier-carry"], dir.path());
+    assert_eq!(carry.code, 2);
+    assert!(
+        carry.stderr.contains("make tier-carry C="),
+        "{}",
+        carry.stderr
+    );
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-verbs-norepo");
     let lost = ask(&["stop"], nowhere.path());
     assert_eq!(lost.code, 1);
