@@ -3,7 +3,7 @@
 
 You are a FRESH session for one feature's record checks. This brief is the whole of what you need. Work in this tree (`/diagram/.worktrees/pages`, the pages tree); the research record's `CLAUDE.md` applies to you above all.
 
-**What moved.** Session S2 wrote the four household-servant questions (diagram#27), in commits opening `487: `; where the key cap sent it on, its continuation S2b ran before you. Its handoff is `specs/487-money-bows-servants-trades/briefs/handoff.md`: its `## Session S2` section and, if present, its `## Session S2b` section (read each with `make lines`), which name the questions, the sections and the keys. Both are yours: no separate check brief is written for S2b.
+**What moved.** Session S2 wrote the four household-servant questions (diagram#27), in commits opening `487: `; where the key cap sent it on, its continuation S2b ran before you. Its handoff is `specs/487-money-bows-servants-trades/briefs/handoff.md`: its `## Session S2` section, and its `## Session S2b` section where one is there when you start (the runner starts a continuation before the session queued after it; a continuation section written after you is C2b's), read each with `make lines`; they name the questions, the sections, the keys and the checks S2 ran.
 
 **Not yours:** any unit outside those handoff sections (queue 1's `## Session S1` units, or another feature's, may be owed in this tree; leave them alone).
 
