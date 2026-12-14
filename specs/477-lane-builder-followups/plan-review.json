@@ -4709,6 +4709,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T532 Approach (checklist part A)": {
+   "sha256": "6bdb12efc914edc6bd6287d764e72137ddfca9c0c78918aa3657d1a838aacff5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18101,6 +18107,140 @@
      "summary": "A quotation's place is its question's stem (unit_of), not its notes file's name, so renaming a question page does not owe its every quotation again; a notes file outside any question keeps its file name.",
      "class": "within",
      "why": "A rename adds no quotation, so not owing one on rename is the task's own scope ('every translated quotation the delta adds'); it uses the translation-check unit's own identity, the unit the check is owed in."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T532 (the round arbiter's ruling ask:r521-moot, 2026-12-14: r521 closed \"by hand as moot on this ruling\", and no command carried a ruling out)",
+    "### T532 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T532-D1 RULING= on repair-moot",
+     "summary": "make repair-moot takes RULING=ask:<trigger> and closes an open repair on the arbiter's ruling alone, with no patch-id match",
+     "class": "within",
+     "why": "Exactly what ask:r521-moot's what asks (the repair closed by hand on the ruling, and the tool to cover a repair the ruling closes so it is never re-briefed) and what the T532 line states; a ruling binds (375 FR-011)."
+    },
+    {
+     "id": "T532-D2 where the ruling is read",
+     "summary": "The ruling row is read as make lane-end reads one: the verb's own tree, then the coordinator's tree (end.rs roots/ruling made pub(crate))",
+     "class": "within",
+     "why": "Implementation of reading the ruling; reuses the existing reader, changes no behavior the GM or the ruling settled."
+    },
+    {
+     "id": "T532-D3 verdicts that close",
+     "summary": "Only a continue or accept ruling closes a repair; a process-fault ruling closes nothing",
+     "class": "within",
+     "why": "The task is a repair the arbiter ruled moot. FR-011 defines process fault as stopping the unit and filing a tooling row, not as settling that a repair's work is carried; both measured moot rulings are continue. No case asked for is refused."
+    },
+    {
+     "id": "T532-D4 the word test",
+     "summary": "The ruling's why and what (never its asked question) must name the repair as a whole name and the word moot, else refused",
+     "class": "within",
+     "why": "Checks that the ruling cited is in fact a ruling that this repair is moot - enforcement of 'a repair the round arbiter ruled moot', so a ruling about another repair cannot close it. Both by-hand closing rulings to date pass (one-shot measured 2026-12-14)."
+    },
+    {
+     "id": "T532-D5 the line written",
+     "summary": "Writes repair-moot's existing moot line, on_main empty and ruling set to the trigger, so the queue's rule 2 reads the repair answered and the reaper frees its builder",
+     "class": "within",
+     "why": "The ruling's purpose: r521 stops being re-briefed and tree b2 is freed."
+    },
+    {
+     "id": "T532-D6 refusals",
+     "summary": "Every refusal names what is missing and writes nothing",
+     "class": "within",
+     "why": "Error handling of the new verb; decides nothing the request or ruling left open."
+    },
+    {
+     "id": "T532-D7 beside T531",
+     "summary": "Built as its own task beside T531, which stays open for an unruled repair (a REASON naming carrying commits)",
+     "class": "within",
+     "why": "The ruled-close capability the ruling asks T531 to cover is delivered in full; T531's own scope is left open, not dropped. Task organization, not a narrowing."
+    },
+    {
+     "id": "T532-D8 r521 closed with the command",
+     "summary": "Before any fix: the session closes r521 with make repair-moot R=r521 REASON=... RULING=ask:r521-moot rather than a hand-written line, freeing b2",
+     "class": "within",
+     "why": "The ruling's what: close r521 as moot on this ruling, citing the carrying commits (REASON), and free tree b2."
+    },
+    {
+     "id": "T532-D9 docs",
+     "summary": "The Makefile's repair-moot help and the lane crate's CLAUDE.md row name RULING=",
+     "class": "within",
+     "why": "Documents the verb the ruling asked for; no new behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T532 (the round arbiter's ruling ask:r521-moot, 2026-12-14: r521 closed \"by hand as moot on this ruling\", and no command carried a ruling out)",
+    "### T532 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T532-D1",
+     "summary": "make repair-moot takes RULING=ask:<trigger> and closes an open repair on the ruling alone, writing repair-moot's existing moot line (on_main empty, ruling = trigger) so the queue's rule 2 stops re-briefing it and the reaper frees the builder",
+     "class": "within",
+     "why": "The task line and ask:r521-moot's what ('T531 ... should cover a repair the ruling closes by hand, so such a repair is never re-briefed again') ask exactly this; reusing the existing moot line is mechanism."
+    },
+    {
+     "id": "T532-D2",
+     "summary": "The ruling's row is read as make lane-end reads one: the tree the verb runs in, then the coordinator's tree (end.rs roots/ruling made pub(crate))",
+     "class": "within",
+     "why": "Where the ruling is found is mechanism; it does not change which repairs are closed."
+    },
+    {
+     "id": "T532-D3",
+     "summary": "Only a continue or accept verdict closes; a process-fault ruling closes nothing",
+     "class": "within",
+     "why": "A process-fault (FR-011) stops a unit and files a tooling row; it does not rule a repair moot, so excluding it is reading 'ruled moot' as written, not narrowing it."
+    },
+    {
+     "id": "T532-D4",
+     "summary": "Word test (changed this round): the ruling's why and what (never asked) must name the repair as a whole name and carry the word moot standing alone, a hyphen counting as part of a word so repair-moot and ask:r521-moot do not count",
+     "class": "within",
+     "why": "The request is to close a repair the arbiter RULED moot; a ruling whose own words never say moot has not ruled it so, and a ruling that only quotes the command name repair-moot is exactly that case. The tightening makes the check do what it is for (it previously passed on the command name). It is enforcement of the request, not a carve-out: ask:r521-moot, the ruling that motivated the task, passes (2 standalone moots: 'Close r521 as moot.' in why, 'closes r521 by hand as moot' in what - checked against rulings.md verbatim), and every refusal names what is missing."
+    },
+    {
+     "id": "T532-D5",
+     "summary": "Restated measurement: ask:r359-unbriefable (closed by BY=) no longer passes the word test, its moot only inside repair-moot and mooted",
+     "class": "within",
+     "why": "Not a narrowing of what was asked: r359's ruling (rulings.md verbatim) closes it 'as carried out by 477 T165 (1d5aef458b)' through 477 T166's BY= door, never as moot; it was closed by BY= and stays closable by BY=. The task line asks for repairs ruled moot; r359 was not one. The corrected figure carries its date and method."
+    },
+    {
+     "id": "T532-D6",
+     "summary": "Every refusal names what is missing and writes nothing",
+     "class": "within",
+     "why": "Behavior of a refusal; changes nothing about which repairs are closed."
+    },
+    {
+     "id": "T532-D7",
+     "summary": "r521's own shape (integrate, why 'ended', ejected ae4f3b8b1c on no base) is the test world; red-first test on old code, 5 tests green on new",
+     "class": "within",
+     "why": "Tests that enforce the requested behavior on the very repair the ruling names; they serve the request (GM 2026-09-20)."
+    },
+    {
+     "id": "T532-D8",
+     "summary": "Built as T532 beside T531, which stays open for an unruled repair whose change staging carries in different code",
+     "class": "within",
+     "why": "The ruling filed the unruled-repair gap as T531 and asked that it also cover a ruled repair; splitting the ruled part into its own task leaves both halves owed and drops nothing."
+    },
+    {
+     "id": "T532-D9",
+     "summary": "The session closes r521 with make repair-moot R=r521 REASON=\"...\" RULING=ask:r521-moot rather than a hand-written moot line, and b2 stops being re-briefed",
+     "class": "within",
+     "why": "ask:r521-moot's what has the session close r521 as moot on that ruling, its record citing ae4f3b8b1c as carried by 8440a9c43b and 191877e39e, and free b2; the command does that through the record the queue reads, and REASON carries the citation."
+    },
+    {
+     "id": "T532-D10",
+     "summary": "Makefile repair-moot help and the lane crate's CLAUDE.md row name RULING=",
+     "class": "within",
+     "why": "Documentation of the requested option."
     }
    ]
   }

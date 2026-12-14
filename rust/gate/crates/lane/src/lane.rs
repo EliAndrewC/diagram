@@ -111,7 +111,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::end::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
         }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
-        ["moot"] => in_clone(&|c| moot(c, env)),
+        ["moot"] => in_clone(&|c| moot(c, cwd, env)),
         ["tiers"] => in_clone(&crate::tiers::show),
         // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {
@@ -133,8 +133,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     }
 }
 
-/// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=` and `BY=` read from `env`.
-fn moot(c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+/// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=`, `BY=` and `RULING=` read from `env`, a ruling read from `cwd`'s tree and the coordinator's.
+fn moot(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let (id, reason) = (env("R"), env("REASON"));
     let now = l7r_gate_core::record::repo::utc_now();
     // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
@@ -144,6 +144,17 @@ fn moot(c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
     if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
         return crate::moot::carried::moot_by(c, id.as_deref(), reason.as_deref(), &by, &now);
+    }
+    // 477 T532: `RULING=ask:<trigger>`, a repair the round arbiter ruled moot, closed on that ruling
+    if let Some(ruling) = env("RULING").filter(|r| !r.trim().is_empty()) {
+        return crate::moot::ruled::moot_ruled(
+            c,
+            cwd,
+            id.as_deref(),
+            reason.as_deref(),
+            &ruling,
+            &now,
+        );
     }
     crate::moot::moot(c, id.as_deref(), reason.as_deref(), &now)
 }
