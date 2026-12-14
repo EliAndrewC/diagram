@@ -105,6 +105,11 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                 reason.as_deref(),
             )
         }),
+        // 477 T500: the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
+        ["tier-carry"] => in_clone(&|c| {
+            let (change, reason) = (env("C"), env("REASON"));
+            crate::end::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
+        }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot(c, env)),
         ["tiers"] => in_clone(&crate::tiers::show),

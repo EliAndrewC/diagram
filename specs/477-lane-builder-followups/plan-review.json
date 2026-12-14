@@ -4458,6 +4458,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T500 (the correctness tier re-snapshotted `staging` cut at the eject revert dcd61d460b, check-2527 to check-2536, 2026-12-13, and no command carried it past on the round arbiter's ruling)": {
+   "sha256": "6a9d07962f0f35402dc37fedabef0238c621094146ade409ea089acd0c999823",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
+  },
+  "### T500 Approach (checklist part A)": {
+   "sha256": "594cadb428d0e75f5a7e6dddc03fdb40715def84a6afe7c2be091bdb803bfa40",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-13",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16913,6 +16925,60 @@
      "summary": "Two independent halves, each red first; one landing; done = the two red-first tests and builder-checks over both crates; a cannot-be-done claim goes to make arbiter-ask.",
      "class": "within",
      "why": "Process and verification of exactly what is asked; tests enforce the requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-13",
+   "blocks": [
+    "### T500 (the correctness tier re-snapshotted `staging` cut at the eject revert dcd61d460b, check-2527 to check-2536, 2026-12-13, and no command carried it past on the round arbiter's ruling)",
+    "### T500 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T500-1 carry through repairs",
+     "summary": "snapshot/carry.rs `past`: where the cut prefix holds an eject revert, each eject revert whose repair (a hand-in answering its repair entry or sharing the reverted hand-in's tasks, not ejected) is on the chain after the cut carries the cut through that repair, repeated over the longer prefix",
+     "class": "within",
+     "why": "This is the task line's 'snapshots through that repair' and the second alternative of ask:tier-cut-1e9f056751's tooling_fix (skip forward past a refused cut when a later staging commit restores the reverted code). ask:tier-dcd61d460b-stuck's 'carry the tier on that head' names r500's 3c6e616e31, a repair, as the head. The arbiter's test (an eject-revert cut that a later repair undid, next snapshot at or after the repair) is the plan's red-first case."
+    },
+    {
+     "id": "T500-1a gated on a stuck commit",
+     "summary": "the carry applies only when the prefix holds a commit an earlier bisection was stuck on (red/stuck.rs `standing`)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The arbiter's condition is a cut the reverts-develop check refuses; the plan's condition is a stuck bisection. The block reports, from the lane log on 2026-12-13, that the refusal shows up as exactly that: the prefix is red by construction on the lane's own eject revert, and check-2527's bisection was stuck on dcd61d460b. So the condition is met after the first red run, and the arbiter's test asks for the NEXT snapshot. The gate is also what keeps 470 T36 (a waiting dependent is held, never ejected): carrying the cut past a wait is safe only because a chain holding a stuck commit is never bisected or ejected from (468 T76). Without the gate, a dependent run without its dependency could be ejected. The task line itself also names 'stuck commit'. 468 T76 and 470 T36 are not quoted in this bundle (spec-cited.md is empty), so that premise is the block's own and was not verified here. A refused cut that fails to record a stuck commit would be a defect in the fix, which the ruling already assigns to the session ('that is a defect in the fix: the session fixes it'), not a ruled-out case."
+    },
+    {
+     "id": "T500-2 red cut not re-run",
+     "summary": "snapshot.rs `step` asks `ran_red` of the cut as well as of staging's tip; a cut already run red is not run again",
+     "class": "within",
+     "why": "This is ask:tier-dcd61d460b-no-carry's tooling_fix ('instead of re-running the same cut') and ends the ten repeated runs. A red cut with no repair after it waits for one (or for a ruling) rather than idling on something the repair would clear. That matches the arbiter's own condition, 'when a later staging commit restores the reverted code', and the plan's done criterion (red on T50's revert, then green to the tip once T50's repair lands)."
+    },
+    {
+     "id": "T500-3 make tier-carry",
+     "summary": "make tier-carry C= REASON= (end/tier_carry.rs) writes a carried-past line once the REASON names an ask: ruling row that names the commit's short sha, the commit is on staging over develop, and it is not already carried; a cut at or before that commit then runs whole, to staging's tip",
+     "class": "within",
+     "why": "This is the task line's 'a make target carries the tier past a commit on the arbiter's ruling, as make lane-end does a batch', and fills the gap ask:tier-dcd61d460b-no-carry named ('an outcome, carrying the tier, that no command performs'). The refusals keep the command bound to a ruling, as the task line asks. That they match lane-end's is the block's claim and was not verified here (bundle only)."
+    },
+    {
+     "id": "T500-4 carried-past event",
+     "summary": "a new carried-past event in l7r_shared::lane_log::EVENTS and in 461's data-model.md",
+     "class": "within",
+     "why": "This is how the requested command records the carry. It adds no behavior beyond T500-3."
+    },
+    {
+     "id": "T500-5 repairs only, never the tip (the labeled DECISION)",
+     "summary": "in the stuck case the cut is carried only through the repairs, never to the whole tip; the whole tip comes only from make tier-carry, on a ruling",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The block labels the record silent, but it is not. ask:tier-dcd61d460b-no-carry's tooling_fix says 'the next run snapshots the tip', and ask:tier-cut-1e9f056751's what step 4 says 'still cuts behind staging's tip ... is a defect in the fix'. Against those this is a narrowing. It is implied by the arbiter's own later words: the same ruling's tooling_fix gives the alternative 'or ... skips forward past a cut ... when a later staging commit restores the reverted code'. That ruling is the later and fuller statement on the same jam, and its acceptance test asks only 'cut at or after that repair'. Its step 4 asks to confirm a snapshot at or after r502, a repair. Cutting at the tip automatically would also defeat the purpose of unfreezing main: a stuck chain is never bisected, so a later red hand-in caught in a tip cut could be neither ejected nor bisected out, and the tier would freeze again on a commit unrelated to the stuck one. The tip itself stays reachable through T500-3 on a ruling, which covers 'carry the tier on that head'."
+    },
+    {
+     "id": "T510 kept-test age fix",
+     "summary": "segment::tests::kept's a_blank_redraw_logs_its_cause_beside_the_kept_line read through `aged` so a loaded run's wall clock does not fail it; filed and built here",
+     "class": "within",
+     "why": "A check that refused good work (605 s read for 600 s under load, observed 2026-12-13, with the method recorded) is a defect found during the task. The GM: fix known defects as found, and a required fix needs no approval (2026-12-13). The fix only makes an existing check stop failing correct work and adds no behavior."
     }
    ]
   }

@@ -60,6 +60,7 @@ use serde_json::{json, Value};
 
 use crate::log;
 
+mod carry;
 pub mod direct;
 mod first;
 pub mod promoted;
@@ -68,6 +69,7 @@ mod reverts;
 mod review;
 pub mod waits;
 
+pub use carry::EVENT as CARRIED;
 pub(crate) use red::DEVELOP_RED;
 pub use reverts::REVERTS;
 
@@ -226,9 +228,12 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         let first = first::blocking(t.common, &tree, &own, &d, &s);
         let whole = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
         // 470 T36: a hand-in built on a change ejected since, its repair not yet on staging, holds the snapshot short of it
-        let (at, first) = match waits::cut(t.common, &tree, &own, &d, whole)? {
-            Some(cut) if cut == d && !ran => return Ok(false),
-            Some(cut) if cut == d => break,
+        // 477 T500: a cut carried through a stuck revert's repairs or past a commit `make tier-carry` names, and never run again red
+        let cut = waits::cut(t.common, &tree, &own, &d, whole)?
+            .map(|c| carry::past(t.common, &tree, &own, &d, whole, &c));
+        let (at, first) = match cut {
+            Some(cut) if (cut == d || ran_red(&own, &cut)) && !ran => return Ok(false),
+            Some(cut) if cut == d || ran_red(&own, &cut) => break,
             Some(cut) => (cut, None),
             None => (whole.to_owned(), first.map(|(_, x)| x)),
         };

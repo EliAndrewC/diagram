@@ -29,7 +29,8 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 49] = [
+// GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
+pub const EVENTS: [&str; 50] = [
     "start",
     "stop",
     "batch",
@@ -153,6 +154,10 @@ pub const EVENTS: [&str; 49] = [
     // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `runner/run/snapshot/stalled.rs`): `repair`
     // - its unheld spell ended, so found unheld again it is said again
     "stalled-held",
+    // GUARD_EDIT_OK: feature 477 T500 - a new operation, the correctness tier carried past a commit on the arbiter's ruling
+    // the correctness tier carried past a commit on the round arbiter's ruling (477 T500, the lane's `end/tier_carry.rs`, `make
+    // tier-carry`): `change`, `reason`, `ruling` - a snapshot a waiting hand-in would cut at or before it runs whole
+    "carried-past",
 ];
 
 /// The repairs' file, in the lane's directory.

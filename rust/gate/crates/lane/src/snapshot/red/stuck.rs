@@ -31,7 +31,7 @@ const MOST: usize = 8;
 
 /// The stuck change `chain` still holds: the newest owed line of the tier whose `stuck` names one of its commits (its id, change,
 /// trigger).
-pub(super) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, String, String)> {
+pub(crate) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, String, String)> {
     lane.iter()
         .rev()
         .filter(|l| l["event"] == "owed" && l["tier"] == super::super::TIER)
