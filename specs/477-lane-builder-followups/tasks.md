@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T518 [kind: local/tooling] an arbiter fix marked pending on its task's landing (make arbiter-fix-done LANDING=) never settles when that task's own tick is refused for the same open fix - a deadlock: on 2026-12-14 T476, T480 and T500 reached main in lane-469 with their ticks refused ('the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick'), so four fixes stayed open and refused every 477 tick until settled by hand: a fix pending on a task settles when that task's change reaches main, whatever its tick
       research: rendering
+- [ ] T520 [kind: local/tooling] make record-owed BETWEEN= lists every unit a delta owes, answered or not (owed.rs:672-674 sets done empty, :644 skips the unanswered filter), and reads as '48 unit(s) owed' - the session took that for unanswered and chased answers already in the store (2026-12-14); and the source-reader round-cap guard refused a recording the round arbiter's continue ruling allowed (487 q:0360@6, cap 3 printed) because the ruling sat in the coordinator's untracked arbiter.jsonl - BETWEEN says which are answered; the cap guard reads rulings wherever the feature's arbiter.jsonl stands
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
