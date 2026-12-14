@@ -1,6 +1,7 @@
 //! `l7r-gate land <feature> "<T1 [T2 ...]>"` (`make land F=<feature> T="<T1 [T2 ...]>" NOTE="<what was verified>"`) - one command lands
-//! one task or several and ticks them, of one feature or of several (`make land F="461 462" T="461:T01 462:T01"`, 461 T101, [`groups`]:
-//! one gate and one push, each feature's rows, hold and ticks its own) (feature 405 T33, D5; it grew from 385 T117's `land-batch`, which `make land-batch` still names).
+//! one task or several, of one feature or of several (`make land F="461 462" T="461:T01 462:T01"`, 461 T101, [`groups`]: one gate and
+//! one push, each feature's rows and hold its own) (feature 405 T33, D5; it grew from 385 T117's `land-batch`, which `make land-batch`
+//! still names). IT TICKS NOTHING (486 T07, plan D3): a box ticks inside the hand-in that carries its work (486 T05), [`ticks`].
 //! Ported from `scripts/land.py` by feature 449 T121 (`ask:449-T83-scope`, T83's fifth slice), every refusal, check and line as the Python
 //! had them; `land.py` landed its own deletion, the commit that put this behind `make land`.
 //!
@@ -11,19 +12,20 @@
 //!
 //! First the done commits of the tasks it lands that HEAD lacks are carried ([`carry_done`], 451 T397), before the first pass. Its tree is
 //! clean or refused (the first pass's uncommitted-work refusal, [`writers`]): the dirty-clone route, `land-alone.sh`, retired with 461 T30.
-//! Pass 1 runs nothing long and prints EVERY refusal together ([`cheap`]): each task's tick refusals but "not landed yet", uncommitted
-//! work, owed ledger rows, the claims gate, what holds the landing (with the tasks named, `L7R_LAND_TICKS`), the review gate and the plan
-//! gate. Pass 2 ([`long_runs`]): `make done` when the green-gate stamp does not cover this content; `make cohort-landing` when the delta
-//! carries engine code and the cohort gate would refuse - BESIDE the gate when both are owed (405 T48, D21); what those runs regenerate
-//! under `pool/` is committed; then the claims gate, waited on ([`claims_wait`]) - its round runs beside the gate (405 T50); then each
-//! tick, committed, and ONE `scripts/sync-with-main.sh done` with `L7R_LAND_TICKS` set carries work and ticks (405 T51). A failed landing
-//! ticks nothing (a failed push reverts its ticks), and leaves no tick staged: another writer's changes in the clone are refused in the
-//! first pass and again before the ticks, and a tick whose commit fails is put back ([`writers`], 451 T242).
+//! Pass 1 runs nothing long and prints EVERY refusal together ([`cheap`]): each task's tick refusals but "not landed yet" (none under a
+//! lane batch, 486 T07), uncommitted work, owed ledger rows, the claims gate, what holds the landing (with the tasks named,
+//! `L7R_LAND_TICKS`), the review gate and the plan gate. Pass 2 ([`long_runs`]): `make done` when the green-gate stamp does not cover
+//! this content; `make cohort-landing` when the delta carries engine code and the cohort gate would refuse - BESIDE the gate when both
+//! are owed (405 T48, D21); what those runs regenerate under `pool/` is committed; then the claims gate, waited on ([`claims_wait`]) -
+//! its round runs beside the gate (405 T50); then the round arbiter's fixes it settles, committed, and ONE `scripts/sync-with-main.sh
+//! done` with `L7R_LAND_TICKS` set carries the work (405 T51). A failed push reverts that commit, and nothing is left staged: another
+//! writer's changes in the clone are refused in the first pass and again before the push, and a commit that fails is put back
+//! ([`writers`], 451 T242).
 //!
 //! What the port asks in process, by the ruling: the review ledger's owed rows (`reviews ledger-owed`, T117), the holding box
 //! (`speckit-todo --holding`, T118) and the claims (`claims carry|known|rekey|report`, the scope split and the claims in flight, T82),
-//! each through the same function its command runs, so its reply and its usage line are the command's; and the tick, the first pass's
-//! check of every task and each task's tick at the end (`l7r_gate_task::tick`, feature 449 T131, `ask:449-phase3-remainder`, where this
+//! each through the same function its command runs, so its reply and its usage line are the command's; and the tick's checks,
+//! the first pass's of every task (`l7r_gate_task::tick`, feature 449 T131, `ask:449-phase3-remainder`, where this
 //! ran `scripts/tick-task.py` by path). The make-targets page's check and write are asked in process too (`l7r_gate_cohort::make_docs`, feature 449 T135). What stays a process, as `land.py` ran it: `make`, `scripts/sync-with-main.sh`, the three `*-gate.sh`, and the gate's
 //! other subcommands through `l7r-gate.sh` (the stamp, `coverage-exempt stale`, `arbiter gate-held`, `cohort counter-only|port|check|
 //! rust-owed`); `python3 -m ruff`, which committed the gate's own lint, left with ruff (feature 449 T158, its step deleted by T247). `codeid.py` is no longer started: the engine paths are the cohort's one copy of `codeid.ENGINE`
@@ -150,17 +152,9 @@ pub struct Land {
     meminfo: PathBuf,
     /// The processors online (`os.cpu_count()`), or `None` where they cannot be read.
     cpus: Option<i64>,
-    /// `make land ... BOXES=1` (`LAND_BOXES`): the landing ticks a physical task's research boxes, as `make tick BOXES=1` does (410 T01
-    /// was refused with a pointer to BOXES=1, which `make land` did not pass on).
+    /// `make land ... BOXES=1` (`LAND_BOXES`): the first pass asks a physical task's tick check with `--boxes`, as `make tick BOXES=1`
+    /// does (410 T01 was refused with a pointer to BOXES=1, which `make land` did not pass on).
     boxes: bool,
-    /// The tasks with a research box still open, each keyed by its feature ([`box_key`]: two features of one landing may each hold a
-    /// `T01`, 461 T101), as the first pass's tick check read them (`box_open`): the tick's `--boxes` choice under
-    /// `BOXES=1`, `land.py`'s `_box_flag`, made here in the land (feature 449 T121, its plan review: the choice is the land's, the reading
-    /// of the boxes the tick's one `boxes_refusal`, in process since T131).
-    box_open: RefCell<Vec<String>>,
-    /// The tasks the first pass let through on their box in the lane batch's snapshot alone, keyed as [`box_key`] keys them: landed
-    /// unticked (477 T187, `snapshot_box`).
-    off_tree: RefCell<Vec<String>>,
     /// `ARBITER_OK` set: the red-gate tripwire's hold not asked.
     arbiter_ok: bool,
     /// `L7R_LAND_FIRST_PASS` set (464 T67): the landing ends after its first pass - clean, exit 0 with nothing gated, ticked or
@@ -237,8 +231,6 @@ impl Land {
             meminfo: PathBuf::from("/proc/meminfo"),
             cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
             boxes: set(root, "LAND_BOXES"),
-            box_open: RefCell::new(Vec::new()),
-            off_tree: RefCell::new(Vec::new()),
             arbiter_ok: !root.var("ARBITER_OK").is_empty(),
             first_pass_only: set(root, FIRST_PASS),
             inproc: Box::new(inproc::Real),
@@ -409,10 +401,10 @@ impl Land {
         self.land_groups(&[Group::one(d, tasks)], note)
     }
 
-    /// The landing, after its arguments: every pass, the ticks and the push; the exit code. Each step writes its phase line at its end
+    /// The landing, after its arguments: every pass and the push; the exit code. Each step writes its phase line at its end
     /// (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
     /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
-    /// their number, and for each group its own rows, records, hold and ticks.
+    /// their number, and for each group its own rows, records, hold and fixes.
     #[expect(
         clippy::too_many_lines,
         reason = "the landing's passes in their order, each phase line written in place (451 T06, 461 T101)"
@@ -440,14 +432,13 @@ impl Land {
         }
         // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
         // commit too, so its change lands with the rest
-        // ...and under a lane batch every task, its boxes ticked at their promotion onto `develop` (477 T198, f398)
+        // ...and where every task is ticked, as a hand-in ticks its own box (486 T05), the landing goes on tickless (477 f398, 486 T07)
         let var = self.root.var("L7R_LANE_BATCH");
         let batch = strip(&var);
-        let lane = !batch.is_empty();
         // ...a box its promotion ticked read in the batch's snapshot too, the candidate maybe built on another base (477 T480)
         let snap = ticked::snapshot_of(&self.root, batch);
         let at = snap.as_deref().map(|s| (&*self.root, s));
-        let (kept, dropped) = ticked::drop_ticked(groups, lane, at);
+        let (kept, dropped) = ticked::drop_ticked(groups, at);
         for line in &dropped {
             self.say(line);
         }
@@ -526,7 +517,7 @@ impl Land {
         if rc != 0 {
             return Ok(rc);
         }
-        let rc = self.phase("push", || self.tick_and_push(groups, note))?;
+        let rc = self.phase("push", || self.push(groups))?;
         // THE PUSH IS THE LANDING (T06's plan review, T06-stop-after-push): its `end` written the moment the push went out, so no
         // later stop - `make land-stop` in the tail below - leaves a pushed landing reading unlanded
         if self.pushed.get() {
@@ -553,35 +544,6 @@ impl Land {
             self.say(&view.join("\n"));
         }
         Ok(())
-    }
-
-    /// One task ticked, in process (`l7r_gate_task::tick::tick`, feature 449 T131, where `land.py` and then this land ran `tick-task.py`
-    /// by path), its output passed through; its exit code. Under `BOXES=1`, `--boxes` where the first pass found the task's research box
-    /// open ([`Land::box_open`]), as `land.py`'s `_box_flag` chose (410 T01 was refused with a pointer to BOXES=1, which `make land` did not
-    /// pass on). A raise in the tick (exit 1) ends the landing there, as the import's raise ended `land.py`, nothing put back. The tick is
-    /// `--landing`'s: the landed check left out, the task one this landing names.
-    fn tick(
-        &self,
-        (g, batch): (&Group, &[landing::Ticked]),
-        task: &str,
-        note: &str,
-    ) -> Result<i32, String> {
-        let d = g.d.as_path();
-        let key = box_key(d, task);
-        let boxes = self.boxes && self.box_open.borrow().contains(&key);
-        let env = self.tick_env();
-        let mut ask = l7r_gate_task::tick::Ask::with_env(&self.root, d, task, note, &env);
-        // the landing's tasks of this feature, as the first pass told `tick::checks` them: a task built inside another (451 T307
-        // part 2) ticks first in `T="B A"` with its host still open in this landing
-        ask.landing.clone_from(&g.tasks);
-        // ...and every group's, qualified: a fix pending on another group's task for this one's ruling holds none of its ticks (468 T167)
-        ask.batch = batch.to_vec();
-        let said = l7r_gate_task::tick::tick(&ask, boxes, true);
-        self.pass_through(&said);
-        match said.code {
-            1 => Err(format!("the tick raised on {task} (above)")),
-            rc => Ok(rc),
-        }
     }
 
     /// What the tick reads of the process: the root's environment (a real run's the process's, a test's its own map, so no test takes a
@@ -613,14 +575,6 @@ impl Land {
             let _ = std::io::stdout().flush();
             eprint!("{}", said.stderr);
         }
-    }
-
-    /// Put a failed push's ticks back with a new commit (nothing rewritten), and say what happened. A push whose pull stopped on a merge
-    /// conflict leaves the merge in progress, and git refuses the revert then (2026-10-25, 422 T02: the message said "its ticks reverted"
-    /// while the tick commit stood, and the retry found T02 already ticked) - so the revert's own exit code decides the message.
-    fn revert_ticks(&self, tick_sha: &str) -> Result<String, String> {
-        let (rc, out) = self.run(&["git", "revert", "--no-edit", tick_sha], &[])?;
-        Ok(reverted(rc, &out, tick_sha))
     }
 
     /// Does the delta against the merge base with origin/main only add counter blocks (`l7r-gate cohort counter-only`, feature 446)?
@@ -678,11 +632,6 @@ impl Land {
     }
 }
 
-/// A task's key among the open research boxes: its feature's directory name and its id.
-fn box_key(d: &Path, task: &str) -> String {
-    format!("{} {task}", name_of(d))
-}
-
 /// What `git rev-parse --absolute-git-dir` said (stdout and stderr), stripped, where it answered - else the git common directory the
 /// layout resolver reads from the files (463 T047): never `<root>/.git`, a FILE in every worktree and every tree of the develop branch
 /// layout, and never a failed ask's words taken for a path.
@@ -695,10 +644,11 @@ fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
-/// What the revert of a failed push's ticks says, by its exit code and output.
-fn reverted(rc: i32, out: &str, tick_sha: &str) -> String {
+/// What the revert of a failed push's fix rows' commit says, by its exit code and output (486 T07: no tick commit is made).
+fn reverted(rc: i32, out: &str, sha: &str) -> String {
     if rc == 0 {
-        return "its ticks reverted, nothing landed; fix it and run make land again".to_owned();
+        return "its fix rows' commit reverted, nothing landed; fix it and run make land again"
+            .to_owned();
     }
     let out = strip(out);
     let why = if out.is_empty() {
@@ -706,8 +656,8 @@ fn reverted(rc: i32, out: &str, tick_sha: &str) -> String {
     } else {
         l7r_shared::speckit::splitlines(out)[0].to_owned()
     };
-    let short = head(tick_sha, 9);
-    format!("its ticks could NOT be reverted ({why}): the tick commit {short} stands in the clone. Resolve what the push left (a merge in progress: fix the conflicts and commit), then push it with scripts/sync-with-main.sh done - the tick goes with it - or drop it with git revert --no-edit {short}")
+    let short = head(sha, 9);
+    format!("its fix rows' commit could NOT be reverted ({why}): the commit {short} stands in the clone. Resolve what the push left (a merge in progress: fix the conflicts and commit), then push it with scripts/sync-with-main.sh done - the rows go with it - or drop it with git revert --no-edit {short}")
 }
 
 /// A variable of the root's environment set to something but blanks (`LAND_BOXES`, as `_boxes()` read it; 451 T94: never the
@@ -876,7 +826,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
 }
 
 /// `T=`'s task ids, split on commas and whitespace (feature 451 T18, D16: `T="T1,T2"` was one unknown task `T1,T2`), the one reading
-/// every use of the list takes - the ticks, the `end` line's `tasks` and `L7R_LAND_TICKS`.
+/// every use of the list takes - the first pass, the `end` line's `tasks` and `L7R_LAND_TICKS`.
 fn task_ids(t: &str) -> Vec<String> {
     l7r_shared::py_text::split(&t.replace(',', " "))
         .into_iter()

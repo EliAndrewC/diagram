@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T07 (plan D3: make land ticks nothing - spec US1 scenario 3, FR-003, SC-008)": {
+   "sha256": "5dd39e49f0030699dd1c5b5698723d0ac2c2ddc77cb0135ae101bba5e97e66dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "ecefec173f93fecd31c52b6b48b994fe616fcb3a0c1c1809cdc296b357491c52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1198,6 +1210,70 @@
      "summary": "Lands after 486 T06's hand-in; before nothing",
      "class": "within",
      "why": "Comments describe T06's state, so ordering after T06 keeps them true on landing; no scope effect."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T07 (plan D3: make land ticks nothing - spec US1 scenario 3, FR-003, SC-008)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-hand-landing",
+     "summary": "A hand landing (LAND_HERE_OK) ticks nothing too; its 'every task ticked: refused' goes, while its tick checks on a box left open stay; only a lane batch drops the checks",
+     "class": "within",
+     "why": "FR-003 says landing writes no tick with no carve-out for a hand landing, and D3 removes make land's ticks; the task line limits the check removal to L7R_LANE_BATCH, which the plan follows. Dropping the already-ticked refusal follows from D2: a handed-in box is already ticked, so keeping the refusal would refuse every landing of handed-in work."
+    },
+    {
+     "id": "T07-fix-rows-commit",
+     "summary": "The round arbiter's fix rows are still settled at landing for now, in one commit of their own (no longer inside the tick commit), with their put-back and revert, until D8's work moves them into the hand-in",
+     "class": "within",
+     "why": "T07's task line and D3 do not include the fix rows. D8 gives the writers to T11 and the removal of the landing's settling to T16, so FR-008 and FR-011 are still met within this feature. This is a sequencing step that does not narrow what was asked, and dropping the commit now would lose or strand settled rows. Small citation slip: the block says the settling is 'T11's to move', but D8 gives 'the landing's settling gone' to T16."
+    },
+    {
+     "id": "T07-ticks-rs-name",
+     "summary": "ticks.rs keeps its name, since TASK_TICK_BRANCH cites it, and T14 rewrites that ident",
+     "class": "within",
+     "why": "A naming choice only. FR-007 and SC-011's rewrite of the decision stays with T14."
+    },
+    {
+     "id": "T07-cheap-task-rows",
+     "summary": "Under L7R_LANE_BATCH, task_rows asks no tick::checks_of (no tick refusal, no open-fix hold, no closing check); the phase, open-claims and named-file rows stay; a hand-in and a hand landing still ask the tick checks",
+     "class": "within",
+     "why": "This is what D3 and the task line say: 'the first pass's tick checks under L7R_LANE_BATCH go'. FR-002 and D2 move those checks to the hand-in, which still asks them."
+    },
+    {
+     "id": "T07-snapshot-box",
+     "summary": "snapshot_box.rs loses its owed-tick note and 477 T200's snapshot-line tick refusal, and keeps 477 T192's job of reading the snapshot's line for the other rows",
+     "class": "within",
+     "why": "D3 and FR-003 remove the owed-tick note. Once the tick checks leave the landing, the tick refusal has nothing to guard. The kept part writes no tick."
+    },
+    {
+     "id": "T07-drop-ticked",
+     "summary": "A landing whose every task is already ticked lands without a tick, a hand landing's the same way as a lane batch's",
+     "class": "within",
+     "why": "This follows directly from 'landing writes no tick' (FR-003) once D2 ticks at the hand-in."
+    },
+    {
+     "id": "T07-said-lines",
+     "summary": "The wording of the once-per-landing 'not ticked - a landing ticks nothing' line and of the 'landed, nothing ticked' end line",
+     "class": "within",
+     "why": "Message wording that no reader parses. It is not a fidelity matter."
+    },
+    {
+     "id": "T07-dead-readers-T20",
+     "summary": "Readers in the lane and task crates left dead (attribute.rs ORDERING's open-fix row, tick::pass_ask doc, refusal::Ask::tasks_text) are filed as T20, landing before T17",
+     "class": "within",
+     "why": "Dead code is not a wrong outcome: a reader of a row that is no longer written never matches, and the lane crate's 1,148 tests pass (one-shot label, 2026-12-14). The work is filed inside this feature and ordered ahead of its later tasks, so nothing asked is dropped."
+    },
+    {
+     "id": "T07-stale-wordings-T21",
+     "summary": "Text that still says a landing ticks (reviews Settled::said, the lane's TICKS and again.rs, sync-with-main.sh line 459, HELD) is filed as T21, landing before T17",
+     "class": "within",
+     "why": "The text stays inside this feature and is fixed before T17. TICKS is a constant the lane matches on, so it has to change together with its reader. Nothing the request asks for is narrowed."
     }
    ]
   }

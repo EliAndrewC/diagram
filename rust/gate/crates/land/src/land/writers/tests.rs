@@ -1,10 +1,11 @@
-//! Another writer in the clone (451 T242), on the landing's scratch clone: a writer arriving during the gate is met before the ticks, a
-//! tick whose commit fails is put back with nothing staged, and a builder's linked worktree bears on nothing. Each asserts the clone's
-//! end state - its status, its index, its tasks.md and its commits - not the landing's words alone.
+//! Another writer in the clone (451 T242), on the landing's scratch clone: a writer arriving during the gate is met before the push, a
+//! commit of the fixes' rows that fails is put back with nothing staged (a tick's until 486 T07), and a builder's linked worktree bears
+//! on nothing. Each asserts the clone's end state - its status, its index, its files and its commits - not the landing's words alone.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
+use super::super::tests::fix::{pending_fix, PENDING};
 use super::super::tests::{fx, has, tool, Fx, NOTE, TASKS};
 
 /// The landing of T1.
@@ -59,7 +60,7 @@ fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_ticks() {
     let d = fx.root.join("specs/449-x");
     assert_eq!(
         fx.land
-            .tick_and_push(&[super::super::Group::one(&d, &["T1".to_owned()])], NOTE),
+            .push(&[super::super::Group::one(&d, &["T1".to_owned()])]),
         Ok(2)
     );
     has(&fx.said().1, "land: refused before the ticks - nothing ticked, nothing pushed: uncommitted changes in the clone, not this landing's: ?? foreign.rs");
@@ -71,48 +72,57 @@ fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_ticks() {
     assert!(!fx.log().contains("sync-with-main.sh"));
 }
 
-/// A pre-commit hook that refuses a commit holding tasks.md with `said`, `times` times (every time where 0), as a held lock refuses it.
-fn refuse_the_tick(fx: &Fx, said: &str, times: u32) {
+/// A pre-commit hook that refuses a commit holding an `arbiter.jsonl` with `said`, `times` times (every time where 0), as a held
+/// lock refuses it; and a fix pending on T1 in 449-x's own log, so the landing has a commit to make (486 T07: its fixes' rows, no
+/// tick).
+fn refuse_the_rows(fx: &Fx, said: &str, times: u32) {
+    pending_fix(fx, "449-x", "T1");
     let count = fx.dir.join("refusals");
     std::fs::create_dir_all(fx.root.join(".git/hooks")).unwrap();
     write_executable(
         &fx.root.join(".git/hooks/pre-commit"),
         &format!(
-            "#!/bin/sh\ngit diff --cached --name-only | grep -q tasks.md || exit 0\nn=$(cat {c} 2>/dev/null || echo 0)\n\
+            "#!/bin/sh\ngit diff --cached --name-only | grep -q arbiter.jsonl || exit 0\nn=$(cat {c} 2>/dev/null || echo 0)\n\
              [ {times} -ne 0 ] && [ \"$n\" -ge {times} ] && exit 0\necho $((n + 1)) > {c}\necho \"{said}\" >&2\nexit 1\n",
             c = count.display()
         ),
     );
 }
 
+/// 449-x's `arbiter.jsonl` as the tree holds it.
+fn log_of(fx: &Fx) -> String {
+    std::fs::read_to_string(fx.root.join("specs/449-x/arbiter.jsonl")).unwrap()
+}
+
 #[test]
-fn a_tick_whose_commit_fails_is_put_back_with_nothing_staged() {
+fn a_rows_commit_that_fails_is_put_back_with_nothing_staged() {
     let fx = fx("writers-commit");
-    refuse_the_tick(
+    refuse_the_rows(
         &fx,
         "fatal: Unable to create '.git/index.lock': File exists.",
         0,
     );
+    let before = log_of(&fx);
     assert_eq!(land(&fx), Ok(2));
     let err = fx.said().1;
-    has(&err, "land: the tick's commit failed (git commit: fatal: Unable to create '.git/index.lock': File exists.) - its ticks put back, nothing staged, nothing landed");
+    has(&err, "land: the fix rows' commit failed (git commit: fatal: Unable to create '.git/index.lock': File exists.) - the rows put back, nothing staged, nothing landed; land again");
     // tried COMMIT_TRIES times, a poll apart, the lock never let go
     assert_eq!(
         std::fs::read_to_string(fx.dir.join("refusals")).unwrap(),
         "3\n"
     );
-    let (status, staged, tasks, subjects) = left(&fx);
+    let (status, staged, _, subjects) = left(&fx);
     assert_eq!((status.as_str(), staged.as_str()), ("", ""));
-    assert_eq!(tasks, TASKS);
-    assert!(!fx.root.join("specs/449-x/tasks-done.md").exists());
-    assert!(!subjects.contains("ticked"), "{subjects}");
+    assert_eq!(log_of(&fx), before);
+    assert!(fx.root.join(PENDING).exists());
+    assert!(!subjects.contains("settled"), "{subjects}");
     assert!(!fx.log().contains("sync-with-main.sh"));
 }
 
 #[test]
 fn a_commit_a_lock_held_once_is_tried_again_and_lands() {
     let fx = fx("writers-lock-once");
-    refuse_the_tick(
+    refuse_the_rows(
         &fx,
         "fatal: Unable to create '.git/index.lock': File exists.",
         1,
@@ -120,51 +130,56 @@ fn a_commit_a_lock_held_once_is_tried_again_and_lands() {
     assert_eq!(land(&fx), Ok(0));
     let (status, staged, _, subjects) = left(&fx);
     assert_eq!((status.as_str(), staged.as_str()), ("", ""));
-    has(&subjects, "449-x: T1 ticked (make land)");
+    has(
+        &subjects,
+        "449-x: the round arbiter's fixes settled (make land)",
+    );
 }
 
 #[test]
-fn a_tick_whose_add_fails_is_put_back() {
-    // after the gate the object store is made read-only, so the add cannot write the ticked tasks.md's blob: git refuses the add
+fn a_rows_add_that_fails_is_put_back() {
+    // after the gate the object store is made read-only, so the add cannot write the settled log's blob: git refuses the add
     let fx = fx("writers-add");
+    pending_fix(&fx, "449-x", "T1");
+    let before = log_of(&fx);
     writer_during_the_gate(&fx, "chmod -R a-w .git/objects\n");
     let landed = land(&fx);
     let said = fx.said().1;
-    let (status, staged, tasks, _) = left(&fx);
+    let (status, staged, _, _) = left(&fx);
     let objects = git(&fx.root, &["rev-parse", "--git-path", "objects"]);
     let _ = std::process::Command::new("chmod")
         .args(["-R", "u+w"])
         .arg(fx.root.join(objects.trim()))
         .status();
     assert_eq!(landed, Ok(2));
-    has(&said, "land: the tick's commit failed (git add: ");
+    has(&said, "land: the fix rows' commit failed (git add: ");
     assert_eq!((status.as_str(), staged.as_str()), ("", ""));
-    assert_eq!(tasks, TASKS);
+    assert_eq!(log_of(&fx), before);
 }
 
 #[test]
-fn a_failed_push_whose_revert_another_writer_blocks_leaves_the_tick_committed() {
-    // the push refuses, and by then another writer edits the feature's tasks.md: the revert is refused, the tick commit stands - committed,
+fn a_failed_push_whose_revert_another_writer_blocks_leaves_the_rows_committed() {
+    // the push refuses, and by then another writer edits the fix's log: the revert is refused, the rows' commit stands - committed,
     // never staged - and the writer's edit is kept
     let fx = fx("writers-push");
+    pending_fix(&fx, "449-x", "T1");
     fx.answer(
         &format!("{} done", tool("sync-with-main.sh")),
         "sh",
-        "printf 'edit\\n' >> specs/449-x/tasks.md\n",
+        "printf 'edit\\n' >> specs/449-x/arbiter.jsonl\n",
     );
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
     assert_eq!(land(&fx), Ok(1));
-    has(&fx.said().1, "its ticks could NOT be reverted");
-    let (status, staged, tasks, subjects) = left(&fx);
-    assert_eq!(status, "M specs/449-x/tasks.md"); // unstaged: the index is HEAD's
+    has(&fx.said().1, "its fix rows' commit could NOT be reverted");
+    let (status, staged, _, subjects) = left(&fx);
+    assert_eq!(status, "M specs/449-x/arbiter.jsonl"); // unstaged: the index is HEAD's
     assert_eq!(staged, "");
-    assert!(tasks.ends_with("edit\n"));
+    assert!(log_of(&fx).ends_with("edit\n"));
     assert_eq!(
         subjects.lines().next(),
-        Some("449-x: T1 ticked (make land)")
+        Some("449-x: the round arbiter's fixes settled (make land)")
     );
 }
-
 #[test]
 fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
     let fx = fx("writers-first");
@@ -242,7 +257,7 @@ fn a_builders_worktree_bears_on_nothing() {
         &format!("work in {}\n", wt.display()),
     );
     assert_eq!(land(&fx), Ok(0));
-    has(&fx.said().0, "land: T1 landed and ticked");
+    has(&fx.said().0, "land: T1 landed, nothing ticked");
     assert_eq!(left(&fx).0, "");
     assert_eq!(
         std::fs::read_to_string(wt.join("specs/449-x/tasks.md")).unwrap(),
@@ -280,38 +295,4 @@ fn the_helpers_read_paths_tasks_and_git_s_words() {
     );
     assert_eq!(super::first_line("", "git add", 128), "git add exited 128");
     assert_eq!(super::first_line("a\nb", "git add", 1), "git add: a");
-}
-
-/// 451 T537: a split feature (`make archive-split`) - its tick folds the task it archives into a new part, which the tick's commit
-/// carries, the flat tail gone; a tick whose commit fails is put back, the new part removed and the index as HEAD holds it.
-#[test]
-fn a_split_feature_s_tick_carries_its_new_part_and_a_failed_one_is_put_back() {
-    for (tag, refused) in [("writers-split", false), ("writers-split-back", true)] {
-        let fx = fx(tag);
-        let d = fx.root.join("specs/449-x");
-        put(&fx.root, "specs/449-x/tasks-done.md", "- [x] T0 before\n");
-        l7r_shared::speckit::archive::fold(&d, true).unwrap();
-        git(&fx.root, &["add", "-A"]);
-        git(&fx.root, &["commit", "-qm", "split"]);
-        let index = std::fs::read_to_string(d.join("archive/index.json")).unwrap();
-        let part = d.join("archive/tasks-done/002-T1-T1.md");
-        if refused {
-            refuse_the_tick(&fx, "fatal: the lock", 0);
-            assert_eq!(land(&fx), Ok(2));
-            let (status, staged, tasks, _) = left(&fx);
-            assert_eq!((status.as_str(), staged.as_str()), ("", ""));
-            assert_eq!(tasks, TASKS);
-            assert_eq!(
-                std::fs::read_to_string(d.join("archive/index.json")).unwrap(),
-                index
-            );
-            assert!(!part.exists());
-        } else {
-            assert_eq!(land(&fx), Ok(0));
-            assert_eq!(left(&fx).0, "");
-            let shown = git(&fx.root, &["show", "--name-only", "--format=", "HEAD"]);
-            has(&shown, "specs/449-x/archive/tasks-done/002-T1-T1.md");
-            assert!(part.is_file() && !d.join("tasks-done.md").exists());
-        }
-    }
 }

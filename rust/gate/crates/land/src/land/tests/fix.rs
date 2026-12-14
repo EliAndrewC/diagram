@@ -1,18 +1,18 @@
 //! RED FIRST (feature 451 T182): a round-arbiter tooling fix built in Rust inside the very task being landed settles as that landing
 //! pushes. Observed 2026-11-23 (451 T177, `ask:guard-wordings-sleep-and-slot`): `make arbiter-fix-done` wanted the fix's test on main,
 //! `LAND=` goes through `make land-tooling`, which rightly refuses `rust/`, and the task's own `make land` was refused by the open fix -
-//! so `make arbiter-fix-done ... LANDING=<task>` records the fix as pending, and the landing of that task writes its done row into its
-//! own tick commit: fix and tick reach main in one push, or neither does.
+//! so `make arbiter-fix-done ... LANDING=<task>` records the fix as pending, and the landing of that task writes its done row into a
+//! commit of its own (a tick commit until 486 T07: a landing ticks nothing): fix and work reach main in one push, or neither does.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{fx, land, tasks, Fx, NOTE};
 
-const PENDING: &str = ".git/arbiter-fix-landing.json";
+pub(in crate::land) const PENDING: &str = ".git/arbiter-fix-landing.json";
 
 /// An open fix in `home`'s log, committed, and its pending entry naming 449-x's `task`.
-fn pending_fix(fx: &Fx, home: &str, task: &str) {
+pub(in crate::land) fn pending_fix(fx: &Fx, home: &str, task: &str) {
     put(
         &fx.root,
         &format!("specs/{home}/arbiter.jsonl"),
@@ -32,7 +32,7 @@ fn pending_fix(fx: &Fx, home: &str, task: &str) {
     );
 }
 
-fn done_at_head(fx: &Fx, home: &str) -> bool {
+pub(in crate::land) fn done_at_head(fx: &Fx, home: &str) -> bool {
     let at = git(
         &fx.root,
         &["show", &format!("HEAD:specs/{home}/arbiter.jsonl")],
@@ -41,7 +41,7 @@ fn done_at_head(fx: &Fx, home: &str) -> bool {
 }
 
 #[test]
-fn a_fix_landing_with_its_task_goes_out_in_the_tick_commit() {
+fn a_fix_landing_with_its_task_goes_out_in_the_landing_s_rows_commit() {
     let fx = fx("land-fix");
     pending_fix(&fx, "449-x", "T1");
     assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
@@ -51,7 +51,8 @@ fn a_fix_landing_with_its_task_goes_out_in_the_tick_commit() {
         "{out}"
     );
     assert!(done_at_head(&fx, "449-x"));
-    assert!(git(&fx.root, &["log", "-1", "--format=%s"]).contains("449-x: T1 ticked (make land)"));
+    assert!(git(&fx.root, &["log", "-1", "--format=%s"])
+        .contains("449-x: the round arbiter's fixes settled (make land)"));
     assert!(git(&fx.root, &["status", "--porcelain", "--", "specs"]).is_empty());
     assert!(!fx.root.join(PENDING).exists());
 }
@@ -123,24 +124,10 @@ fn a_landing_that_closes_its_feature_carries_its_fix() {
     assert!(done_at_head(&fx, "449-x"));
 }
 
-/// A refused tick and a failed push each put the rows back and keep the fix pending, for the landing that goes through.
+/// A failed push reverts the rows' commit and keeps the fix pending, for the landing that goes through: `its fix rows' commit
+/// reverted` (486 T07: the commit is the fixes' alone, no tick in it).
 #[test]
 fn a_landing_that_does_not_push_settles_nothing() {
-    let one = fx("land-fix-refused");
-    let d = one.root.join("specs/449-x");
-    pending_fix(&one, "448-y", "T2");
-    let before = std::fs::read_to_string(one.root.join("specs/448-y/arbiter.jsonl")).unwrap();
-    // T2's tick would close the feature, whose report is gone since the first pass asked (468 T148 writes a missing one first): refused
-    super::after_first_pass(
-        &one,
-        "git rm -q specs/449-x/report.md; git commit -qm 'the report gone'\n",
-    );
-    assert_eq!(one.land.land(&d, &tasks(&["T1", "T2"]), NOTE), Ok(2));
-    assert_eq!(
-        std::fs::read_to_string(one.root.join("specs/448-y/arbiter.jsonl")).unwrap(),
-        before
-    );
-    assert!(one.root.join(PENDING).exists());
     let push = fx("land-fix-push");
     pending_fix(&push, "449-x", "T1");
     push.answer(
@@ -149,6 +136,13 @@ fn a_landing_that_does_not_push_settles_nothing() {
         "1",
     );
     assert_eq!(land(&push), Ok(1));
+    assert!(
+        push.said().1.contains(
+            "land: the push failed (exit 1) - its fix rows' commit reverted, nothing landed"
+        ),
+        "{:?}",
+        push.said()
+    );
     assert!(!done_at_head(&push, "449-x"));
     assert!(push.root.join(PENDING).exists());
 }

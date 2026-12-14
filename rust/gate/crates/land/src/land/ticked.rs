@@ -4,9 +4,10 @@
 //! re-handed as a repair (r79) for nothing a builder could fix. A ticked box needs no tick: the landing drops it, says so on its
 //! output (the lane's attempt log), and lands the rest.
 //!
-//! A decision: where EVERY task of a HAND landing is ticked nothing is dropped and the first pass refuses as before - a landing
-//! that ticks nothing is a landing run again by mistake. A LANE BATCH (`L7R_LANE_BATCH`) drops them all and lands tickless, as 461
-//! T262's empty `T=` does (477 f398): since 477 T198 its boxes are ticked on `develop` at their promotion and the candidate carries
+//! A decision (486 T07 widened it to a hand landing): where EVERY task of a landing is ticked it drops them all and lands tickless, as
+//! 461 T262's empty `T=` does - a hand landing's refusal of it ("a landing run again by mistake") went when a hand-in came to tick its
+//! own box (486 T05), every landing of handed-in work then finding its boxes ticked. A LANE BATCH (`L7R_LANE_BATCH`) did so first
+//! (477 f398): since 477 T198 its boxes are ticked on `develop` at their promotion and the candidate carries
 //! those tick commits, which `lane::log::landed_on` (reading `origin/main`'s) never sees, so a batch whose every task was promoted is
 //! the normal case - refused, it would eject good work to repairs as lane-42/43 did. Read after the done commits are carried (`carry_done` reads the dropped task's done ref too), before the
 //! first pass; a task is ticked as the lane reads one (`l7r_shared::speckit::tasks::archived`), in the text the tick
@@ -37,12 +38,12 @@ pub(super) fn snapshot_of(root: &Path, batch: &str) -> Option<String> {
 }
 
 /// `groups` less each task whose box is already ticked (a group left with none dropped whole), and one note a task dropped, naming
-/// it as the landing's lines do. Where that would leave nothing to land: a hand landing's `groups` unchanged and no note; a lane
-/// batch's (`lane`) every group kept with no task to tick, each note said - the tickless landing.
+/// it as the landing's lines do. Where that would leave nothing to land, every group is kept with no task to tick, each note said -
+/// the tickless landing, a hand landing's as a lane batch's (486 T07: a hand-in ticks its own box, so a landing of handed-in work
+/// finds them all ticked).
 /// A box ticked in `snapshot` (the git directory's root and a lane batch's snapshot, [`snapshot_of`]) is ticked too (477 T480).
 pub(super) fn drop_ticked(
     groups: &[Group],
-    lane: bool,
     snapshot: Option<(&Path, &str)>,
 ) -> (Vec<Group>, Vec<String>) {
     let mut kept = Vec::new();
@@ -74,7 +75,7 @@ pub(super) fn drop_ticked(
             });
         }
     }
-    if kept.is_empty() && lane {
+    if kept.is_empty() {
         let none = groups
             .iter()
             .map(|g| Group {
@@ -83,9 +84,6 @@ pub(super) fn drop_ticked(
             })
             .collect();
         return (none, notes);
-    }
-    if kept.is_empty() {
-        return (groups.to_vec(), Vec::new());
     }
     (kept, notes)
 }

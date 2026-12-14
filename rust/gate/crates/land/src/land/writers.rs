@@ -8,9 +8,10 @@
 //! scratch repository).
 //!
 //! So: the changes in the clone that are not the landing's own are named, with an open builder handoff that names the clone, among the
-//! first pass's refusals AND again just before the ticks, where a writer that arrived during the gate is met before anything is ticked;
-//! and the tick's own commit is checked ([`Land::commit_tick`]), its ticks put back where it fails. A dirty clone at the start still
-//! lands alone (451 T88, [`super::alone`]); its worktree's own run asks the same, where nobody else writes.
+//! first pass's refusals AND again just before the push, where a writer that arrived during the gate is met before anything is written;
+//! and the commit of the fixes' rows is checked ([`Land::commit_tried`]; the tick's commit until 486 T07), its rows put back where it
+//! fails. A dirty clone at the start still lands alone (451 T88, [`super::alone`]); its worktree's own run asks the same, where nobody
+//! else writes.
 //!
 //! A builder's linked worktree (today's parallel trial: builders in worktrees, their commits carried into the clone by cherry-pick)
 //! bears on none of this: its files and its index are its own, never in the clone's `git status`, and a handoff naming the worktree
@@ -21,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_shared::py_text::strip;
 
-use super::{rel_of, Land};
+use super::Land;
 
 /// How many of the foreign changes a refusal shows.
 const SHOWN: usize = 6;
@@ -123,8 +124,8 @@ impl Land {
         Ok(format!("uncommitted changes in the clone, not this landing's: {shown}{writer} - commit them (or let their writer finish), then land"))
     }
 
-    /// The tick's commit, tried again while another git process holds the index's lock; the commit's id, or what refused it.
-    pub(super) fn commit_tick(
+    /// A commit (the fixes' rows', a tick's until 486 T07), tried again while another git process holds the index's lock; its id, or what refused it.
+    pub(super) fn commit_tried(
         &self,
         add: &[&str],
         message: &str,
@@ -149,40 +150,6 @@ impl Land {
         Ok(Ok(
             strip(&self.run(&["git", "rev-parse", "HEAD"], &[])?.1).to_owned()
         ))
-    }
-
-    /// The ticks put back where they did not go out: their files as HEAD holds them, in the index and the tree (`git checkout HEAD`,
-    /// so nothing the tick staged stays staged), the archives a tick created removed (feature 449 T142), and the fixes' rows pending
-    /// again (451 T182). The tick's files hold no other writer's edit: the clone held none just before the ticks ([`Land::writer_refusal`]).
-    pub(super) fn put_back(&self, d: &Path, staged: &[&str]) -> Result<(), String> {
-        let rel = rel_of(&self.root, d);
-        // the archive's records unstaged too (464 T90): the tick git-adds what its archive steps wrote (464 T81), and a new
-        // tasks-done.md left in the index is one the checkout below keeps (it restores, never removes) and `git clean` skips as tracked
-        let written: Vec<String> = l7r_shared::speckit::archive::WRITTEN
-            .iter()
-            .map(|w| format!("{rel}/{w}"))
-            .collect();
-        let mut reset = vec!["git", "reset", "-q", "--"];
-        reset.extend(staged);
-        reset.extend(written.iter().map(String::as_str));
-        self.run(&reset, &[])?;
-        self.run(&["git", "checkout", "HEAD", "--", &rel], &[])?;
-        self.run(
-            &[
-                "git",
-                "clean",
-                "-q",
-                "-f",
-                "-d",
-                "--",
-                &format!("{rel}/tasks-done.md"),
-                &format!("{rel}/plan-done.md"),
-                // the parts a tick's fold wrote (451 T537)
-                &format!("{rel}/archive"),
-            ],
-            &[],
-        )?;
-        Ok(())
     }
 }
 
