@@ -28,7 +28,10 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
     commit(
         &root,
         "the plan",
-        &[(PLAN, &plan), ("specs/9001-x/tasks.md", "- [ ] T01 one\n")],
+        &[
+            (PLAN, &plan),
+            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
+        ],
     );
     handed_out(&root, &tree);
     // the builder fills its section, the plan past the bar
@@ -48,8 +51,13 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
         Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
     });
     assert!(whole.contains("### T07 (an open section)"), "{whole}");
-    let filled_in = whole.contains("### T01 Approach (checklist part A)");
-    assert!(filled_in, "{whole}");
+    // 486 T05: T01 ticked by its hand-in, its filled section archived with it in the same commit
+    let done = git(
+        &root,
+        &["show", &format!("{DONE}:specs/9001-x/plan-done.md")],
+    );
+    let filled_in = done.contains("### T01 Approach (checklist part A)");
+    assert!(filled_in, "{done}");
 }
 
 /// Task `n`'s open box, about 900 bytes.
@@ -90,7 +98,8 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     let whole = tasks_parts::full_with(&|rel: &str| {
         Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
     });
-    assert_eq!(whole, grown);
+    // 486 T05: every box read back whole but T01's, which its hand-in ticked and archived in the same commit
+    assert_eq!(whole, grown.replacen(&task(1), "", 1));
 }
 
 /// 477 T411 (RN-190), RED FIRST: the hand-in's feature's request.md past the md-size bar is split into its `request/` parts as its plan
@@ -102,7 +111,7 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     commit(
         &root,
         "the tasks",
-        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n")],
+        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n")],
     );
     handed_out(&root, &tree);
     let whole: String = std::iter::once("# Feature 9001 request\n\n".to_owned())
@@ -146,7 +155,7 @@ fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     commit(
         &root,
         "the tasks",
-        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n")],
+        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n")],
     );
     handed_out(&root, &tree);
     let small =
@@ -193,7 +202,7 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
         &[
             (INDEX, &index(&old)),
             (CARRY, &format!("{carry_part}{}", row("carry.rs", 50))),
-            ("specs/9001-x/tasks.md", "- [ ] T01 one\n"),
+            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
         ],
     );
     handed_out(&root, &tree);
@@ -237,7 +246,7 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
         "the crate's index",
         &[
             (INDEX, &index(&row("kept_1.rs", 1))),
-            ("specs/9001-x/tasks.md", "- [ ] T01 one\n"),
+            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
         ],
     );
     handed_out(&root, &tree);

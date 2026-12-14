@@ -52,6 +52,10 @@ pub struct Ask<'a> {
     /// The tasks.md text the task's line is read from in place of `dir`'s (477 T200): the lane batch's snapshot's, for a task the first
     /// pass lets through on its box there (the land's `snapshot_box.rs`); None reads `dir`'s own.
     pub tasks_text: Option<String>,
+    /// The tree's changed paths against its base, at a hand-in's own tick (486 T05): the wording-only check reads them in place of
+    /// the commits since the task's `make task-start`, a window that at the hand-in holds every hand-in on `staging` since (the
+    /// task's own commit not yet made, its `done` line not yet written); None reads the commits, as a tick and a landing do.
+    pub changed: Option<Vec<String>>,
 }
 
 /// WHETHER A TASK'S PLAN SECTION IS OWED WHERE IT IS ASKED (461 T44). A build half's section is its closing half's to write, so at
@@ -98,6 +102,7 @@ impl<'a> Ask<'a> {
             shared: None,
             section: Section::Owed,
             tasks_text: None,
+            changed: None,
         }
     }
 }
@@ -522,7 +527,12 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             None if later || procedure => String::new(),
             None => l7r_gate_plan::plan::approach_refusal(dir, root, task).unwrap_or_default(),
         },
-        wording::refusal(root, dir, task, section.as_deref())?,
+        match &ask.changed {
+            Some(changed) => {
+                wording::hand_in_refusal(root, dir, task, section.as_deref(), changed)?
+            }
+            None => wording::refusal(root, dir, task, section.as_deref())?,
+        },
     ];
     whys.extend(asked.into_iter().filter(|w| !w.is_empty()));
     if whys.is_empty() && landed {

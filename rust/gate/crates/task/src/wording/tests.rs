@@ -199,3 +199,21 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     handed(&root, &[("9001 T02", &own)]);
     assert!(ask().contains("but scripts/b.rs changed in what runs"));
 }
+
+/// 486 T05: a tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits
+/// since the start - which at a hand-in hold every hand-in on `staging` since - so a wording-only task is judged by its own work.
+#[test]
+fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
+    let (_dir, root) = started_before("wording-tick-changed");
+    let d = root.join("specs/9001-x");
+    put(&root, "specs/9001-x/plan.md", SECTION);
+    commit_at(&root, "scripts/b.rs", "fn other() {}\n");
+    let mut ask = crate::tests::ask(&root, &d, "T01", "n");
+    let why = |ask: &crate::tick::Ask| crate::tick::refusal::refusal(ask, false, false).unwrap().0;
+    let said = why(&ask);
+    let off = said.contains("but scripts/b.rs changed in what runs");
+    assert!(off, "{said}");
+    ask.changed = Some(vec!["specs/9001-x/plan.md".to_owned()]);
+    let said = why(&ask);
+    assert!(!said.contains("changed in what runs"), "{said}");
+}

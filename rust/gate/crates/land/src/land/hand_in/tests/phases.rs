@@ -91,6 +91,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
             ("apply", 0),
             ("settle", 0),
             ("first-pass", 0),
+            ("tick", 0),
             ("commit", 0),
             ("keep", 0),
             ("end", 0)
@@ -176,6 +177,7 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
             ("resume", 0),
             ("settle", 0),
             ("first-pass", 0),
+            ("tick", 0),
             ("commit", 0),
             ("keep", 0),
             ("end", 0)

@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T05 (the hand-in carries its tick: plan D2, D11; spec US1 scenarios 1 and 2, FR-001, FR-002, SC-001, SC-005, edge case 1)": {
+   "sha256": "310ab503b652f9ccc69dbb997c34322c801427a52e17be84149b5f64c9a67a63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "7ff6913214d95e5394f89cbe03419f068c96a7cf762d89ed3e4bde977927c684",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -907,6 +919,233 @@
      "summary": "Runs after T02 and before T05. Green exit is the inside test, all eject_revert tests and builder-checks on the land crate. On red, the failure is recorded and a claim that it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "This follows tasks.md's order and the standard exits, and narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T05 (the hand-in carries its tick: plan D2, D11; spec US1 scenarios 1 and 2, FR-001, FR-002, SC-001, SC-005, edge case 1)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T05-commit-step",
+     "summary": "The hand-in's commit step asks own_tick.rs after the first pass and before the one commit; the tick's box, note and archive move are staged by the commit's git add -A (commit step moved to hand_in/committed.rs for the line bar).",
+     "class": "within",
+     "why": "This is D2 and FR-001/SC-001 as written: the tick's writes ride in the one commit that lands the work on staging. The file split is code layout."
+    },
+    {
+     "id": "T05-tasks-of",
+     "summary": "tasks_of ticks the tasks the message completes (Completes:/Leaves open:) and each Built here:/ALSO= task, task ids only (a lane repair's r<n> is none), the promotion's own reading.",
+     "class": "within",
+     "why": "D2 names the hand-in's task and the tasks built inside it. A task the message leaves open is not done, and r<n> is not a task, so neither has a box to tick."
+    },
+    {
+     "id": "T05-tick-call",
+     "summary": "tick(&ask, false, true) in process, the promotion's call with the landed check alone left out.",
+     "class": "within",
+     "why": "D2 says this word for word: every check the promotion's tick runs, the landed check left out."
+    },
+    {
+     "id": "T05-already-ticked",
+     "summary": "A box already ticked is passed over (a lost swap's carry applies a commit holding its tick); the promotion's and landing's ticks pass over the hand-in's ticked box, pinned by a test.",
+     "class": "within",
+     "why": "D11 requires this until T06/T07, and it keeps one write of the tick."
+    },
+    {
+     "id": "T05-build-half",
+     "summary": "A build half ticks nothing; its commit stays off staging and its closing half carries the tick.",
+     "class": "within",
+     "why": "FR-001 puts the tick in the commit that lands the work on staging. The closing half is that commit, so the tick still travels with the work and is reverted with it."
+    },
+    {
+     "id": "T05-refusal-shape",
+     "summary": "A refused tick leaves the work applied on the base, uncommitted, with the tick's writes put back (the first pass's refusal shape), rather than D2's step-4 put-back to the old base.",
+     "class": "within",
+     "why": "FR-002 and SC-005 ask that a refusal write nothing and leave staging unchanged, and both shapes do that. It departs from D2's wording, not from the request. The stated reason is real: step 4's put-back would discard a builder's hand resolutions on a resume."
+    },
+    {
+     "id": "T05-no-spec-dir-zero",
+     "summary": "A hand-in whose feature has NO spec directory ticks nothing there and says so, not a refusal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is physically impossible to do otherwise: with no tasks.md there is no box to tick and no box any reader reads, so FR-001 has nothing to write. Every real task's box lives in specs/NNN-slug/tasks.md, so in practice this reaches fixtures only."
+    },
+    {
+     "id": "T05-no-spec-dir-multiple",
+     "summary": "The same carve-out as worded ('no single spec directory') also reaches a feature number matching MORE THAN ONE spec directory: no tick, no tick checks, the hand-in lands.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The stated reason ('no box exists to stay open') covers zero directories only. When the number is ambiguous the box does exist, and this would land the work with no tick and none of the tick's checks run (against FR-001 and FR-002). Once T06/T07 remove the promotion's and landing's ticks, nothing else would ever tick that box. Refusing is possible here, so nothing makes the rule impossible. Fix: restrict the carve-out to zero directories, and refuse an ambiguous feature with the tick's words as any refused tick does (or state and show that more than one directory per number cannot occur)."
+    },
+    {
+     "id": "T05-feature-report-deferred",
+     "summary": "The closing tick's feature report is not written at the hand-in; until T15 lands, a hand-in of a feature's last open box is refused by the closing check, naming make feature-report WRITE=1, which the builder runs in the tree before handing in again.",
+     "class": "within",
+     "why": "D11 orders T15 after T05, and the task line gives the report to T15. In the interim the report, written in the tree, rides in the same hand-in commit, so the request still holds: state goes through the hand-in with its work, and nothing is written at promotion."
+    },
+    {
+     "id": "T05-reply-lines",
+     "summary": "The tick's own lines are printed in the hand-in's reply, before the keep's lines.",
+     "class": "within",
+     "why": "This is output wording that D2 leaves open ('prints the tick's words')."
+    },
+    {
+     "id": "T05-phase-line",
+     "summary": "A 'tick' Phase line between first-pass and commit, carried into measure's task_time order.",
+     "class": "within",
+     "why": "This is instrumentation of the step D2 places, and the order matches D2."
+    },
+    {
+     "id": "T05-wording-window",
+     "summary": "tick::Ask gains changed (the tree's changed paths); at the hand-in the 385 D138 wording-only check reads those in place of the commits since task-start.",
+     "class": "within",
+     "why": "This fixes a defect the move would cause: at the hand-in, the commit window holds other hand-ins on staging, so good work would be refused. The check still does its job of refusing a wording-only task whose own changes alter what runs. It is now judged on the task's own diff, which is the window D138 means. Red test recorded."
+    },
+    {
+     "id": "T05-direct-route-judgment",
+     "summary": "direct.rs leaves the paths the tick alone wrote out of its tooling-only judgment of a [blocking] hand-in.",
+     "class": "within",
+     "why": "This fixes a defect: the tick's specs/ files would otherwise stop every blocking tooling hand-in from landing at once, and that route is behavior the request does not touch. The judgment is still made on the work's own files."
+    },
+    {
+     "id": "T05-direct-route-lands",
+     "summary": "The direct route's at-once landing on main also leaves the tick's paths out of what it lands; main gets the tick later through the normal flow.",
+     "class": "within",
+     "why": "The block's goal and SC-001 test keep the one staging commit holding work and tick together, so an eject on staging reverts both (FR-001, FR-004 purpose). The tick reaches main inside that hand-in commit through the ordinary promotion and landing, not as their own write (FR-003 holds). The at-once copy to main changes no tick timing relative to today. waits= reads develop (FR-006), so no reader is starved."
+    },
+    {
+     "id": "T05-carry-pointer",
+     "summary": "The carry's tasks.md rule lays the archive pointer line on all three sides where either holds it, so two hand-ins ticking one tasks.md differ in boxes only and settled.rs's rule settles them (tasks_union moved to carry/union.rs).",
+     "class": "within",
+     "why": "Edge case 1 and D2 require that two hand-ins ticking one tasks.md meet at the carry's rules. This fixes the stop that case met, with a test."
+    },
+    {
+     "id": "T05-existing-tests",
+     "summary": "Existing tests re-asserted for the tick's presence: phase lists gain tick, plan-roll fixtures get a second open box, late-note tests assert the tick's outcome, tasks-roll reads every box but T01's.",
+     "class": "within",
+     "why": "These fixtures adjust to the requested behavior. Nothing is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T05 (the hand-in carries its tick: plan D2, D11; spec US1 scenarios 1 and 2, FR-001, FR-002, SC-001, SC-005, edge case 1)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T05-split-committed",
+     "summary": "land --hand-in's commit step moved whole into hand_in/committed.rs (hand_in.rs past the 1,000-line bar); the tick lives in hand_in/own_tick.rs.",
+     "class": "within",
+     "why": "Code layout only; changes nothing the request or spec settles."
+    },
+    {
+     "id": "T05-tasks-of",
+     "summary": "tasks_of ticks the tasks the hand-in's message completes (Completes:/Leaves open:) and each it builds inside it (Built here:/ALSO=), task ids alone - a lane repair's r<n> is none - the promotion's own reading.",
+     "class": "within",
+     "why": "D2 and the task line name exactly the hand-in's own task and the tasks built inside it; a lane repair r<n> is not a task with a box, so nothing the request asks is left unticked."
+    },
+    {
+     "id": "T05-tick-call",
+     "summary": "Runs l7r_gate_task::tick::tick in process for each still-open task, every check the promotion's tick runs, the landed check alone left out; box, note and archive move staged into the one commit.",
+     "class": "within",
+     "why": "Request item 1 ('a task's tick travels inside its own hand-in'), FR-001, FR-002 and D2 verbatim."
+    },
+    {
+     "id": "T05-already-ticked",
+     "summary": "A box already ticked in the tree is passed over (a lost swap's carry applies a commit holding its tick).",
+     "class": "within",
+     "why": "Nothing remains to tick; the tick still travels in the hand-in commit that carries it. No case the request covers is left out."
+    },
+    {
+     "id": "T05-build-half",
+     "summary": "A build half ticks nothing; its closing half carries the tick.",
+     "class": "within",
+     "why": "FR-001 places the tick in the one commit that lands the work on staging; a build half's commit does not reach staging, its closing half does and carries the tick, so the tick still rides with the work."
+    },
+    {
+     "id": "T05-refusal",
+     "summary": "A refused tick refuses the hand-in: nothing committed, no branch moved, the tick's words printed.",
+     "class": "within",
+     "why": "FR-002 and SC-005 directly."
+    },
+    {
+     "id": "T05-phase-line",
+     "summary": "A 'tick' Phase line between first-pass and commit, read by measure's task_time/handed.rs.",
+     "class": "within",
+     "why": "Reporting of the step the request asks for; adds no behavior beyond it."
+    },
+    {
+     "id": "T05-wording-changed-paths",
+     "summary": "The wording-only check (385 D138) at the hand-in reads the tree's changed paths (tick::Ask gains 'changed') in place of the commits since task-start, which at the hand-in would be every other hand-in on staging.",
+     "class": "within",
+     "why": "D2 requires every promotion-time check to run here; it still runs, fed the hand-in's own changed files. Reading others' commits would refuse correct work - a check refusing good work is a defect (XIV), and fixing it is owed, not a narrowing."
+    },
+    {
+     "id": "T05-direct-route-paths",
+     "summary": "direct.rs (468 T46) judges a [blocking] hand-in tooling-only, and lands it on main, from its commit's files less the paths the tick alone wrote.",
+     "class": "within",
+     "why": "The staging commit still holds work and tick together (FR-001, SC-001). Leaving the tick's own specs/ paths out of both what the direct route judges and what it lands on main keeps a pre-existing route (468 T46) working that the request did not ask to end, and keeps the task state reaching the branches only through the staging commit, not by a separate write on main (request item 1, FR-008)."
+    },
+    {
+     "id": "T05-carry-pointer",
+     "summary": "The carry's tasks.md rule lays the archive pointer line on all three sides where either holds it, so two hand-ins of one feature racing for staging differ in boxes alone and settle; tasks_union moved to carry/union.rs.",
+     "class": "within",
+     "why": "Edge case 1 and D2: two hand-ins ticking one tasks.md meet at the carry's rules. The carry stopping on the pointer line is a defect the tick met; fixing it makes the requested behavior work."
+    },
+    {
+     "id": "T05-d11-pin",
+     "summary": "Until T06/T07, the promotion's and landing's ticks pass over a box the hand-in ticked (no owed line, no tick_why, no file changed; landed ticked once); pinned by a test.",
+     "class": "within",
+     "why": "D11 and request item 1 ('promotion and landing write nothing of their own'); the pin enforces it."
+    },
+    {
+     "id": "T05-fixture-updates",
+     "summary": "Existing tests updated where the tick now acts: phase lists gain tick; plan-roll fixtures give feature 9001 a second open box; late-note tests assert the tick's outcome; tasks-roll reads every box but T01's.",
+     "class": "within",
+     "why": "Tests following the requested behavior; enforcement, not scope."
+    },
+    {
+     "id": "T05-refusal-shape",
+     "summary": "A refused tick leaves the work applied on the base, uncommitted, with the tick's own writes put back - the first pass's refusal shape - rather than D2's step-4 put-back to the old base (which would discard a resume's hand conflict resolutions).",
+     "class": "within",
+     "why": "Departs from plan D2's mechanism and the task line's 'the tree put back', but not from the request or spec: FR-002 asks that a refusing check refuse the hand-in with nothing written, SC-005 that staging be unchanged; both hold - nothing committed, no branch moved, the tick's own writes undone."
+    },
+    {
+     "id": "T05-no-spec-dir-zero",
+     "summary": "A hand-in whose feature has NO spec directory ticks nothing there and says so, not a refusal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: with no spec directory there is no tasks.md and no box to tick, archive or revert, and no reader of one. The request's purpose (tick and work revert together; no second writer) is untouched because no tick exists. Unchanged from round 1's LEGITIMATE ruling."
+    },
+    {
+     "id": "T05-no-spec-dir-multiple",
+     "summary": "A feature number matching SEVERAL spec directories is now refused, as any refused tick is (round 1's NOT LEGITIMATE finding answered); tested by own_tick/tests.rs.",
+     "class": "within",
+     "why": "No longer a carve-out: the hand-in refuses rather than landing untouched, so FR-002's refusal shape applies and no box can be left open under landed work. This resolves round 1's NOT LEGITIMATE item."
+    },
+    {
+     "id": "T05-feature-report",
+     "summary": "The closing tick's feature report is not written by the hand-in until T15; meanwhile a hand-in of a feature's last open box is refused by the closing check naming make feature-report, which the builder runs in the tree before handing in again.",
+     "class": "within",
+     "why": "The task line and D2/D11 assign the report writer to T15. In the meantime the tick's closing check runs at the hand-in as D2 requires and refuses until the report is in the tree, so the report travels in the same hand-in commit; the request does not mention the report, and no tick is skipped."
+    },
+    {
+     "id": "T05-reply-lines",
+     "summary": "The tick's own lines are printed in the hand-in's reply before the keep's lines.",
+     "class": "within",
+     "why": "Output ordering; no requirement touched."
+    },
+    {
+     "id": "T05-readers",
+     "summary": "Search smell: builder_done's held_by and the queue's facts read boxes and are left unchanged; the promotion's run_group and the landing's drop_ticked pass a ticked box over (pinned).",
+     "class": "within",
+     "why": "Readers left unchanged because they already behave right on a box ticked earlier; D11 and FR-006 (waits met on develop) are not changed by T05."
     }
    ]
   }
