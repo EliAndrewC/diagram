@@ -213,16 +213,3 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     assert!(crate::shared::pool_hold::paused(&common).is_some());
     crate::shared::env::unset("USAGE_CAP_DIR");
 }
-
-// GUARD_EDIT_OK: feature 477 T488 - the watchdog named first, the session's one standing wake source, its case
-/// RED FIRST (477 T488, owed #251): the block named `make lane-wait` first and the watchdog after it, so the coordinator started
-/// the wait alone and the watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z; the watchdog is named first.
-#[test]
-fn the_unwoken_block_names_the_watchdog_before_the_wait() {
-    let rows = [row("land a repair", "T384 reaches develop", "open")];
-    let (_dir, clone, proc) = owed_world("first", &rows);
-    let block = lane_refusal(&judge_lane(&stop("done"), Some(&clone), &proc)).unwrap_or_default();
-    let watch = block.find(&format!("make -C {} watchdog", clone.display()));
-    let wait = block.find(&format!("make -C {} lane-wait", clone.display()));
-    assert!(watch.is_some() && wait.is_some() && watch < wait, "{block}");
-}

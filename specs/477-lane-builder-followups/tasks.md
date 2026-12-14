@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T513 [kind: local/tooling] a fix-up of a batch of many changes is never dispatched by the runner: lane-468's fix-up r512 (43 tasks) took tree b1 at 2026-12-14T02:03Z, but builder-tree could not check out its task branch (git checkout -B task/477-T468+485-T20+...+T511 failed - the name of 43 task ids) and no builder started; the lane sat 40+ min 'awaiting its fix-up' with no line saying why, and a runner restart did not help - name a fix-up's branch by its repair (task/r512) and say a failed dispatch in the lane's line
       research: rendering
+- [ ] T514 [kind: mechanism/tooling] rebuild 477 T488's session-start watchdog (l7r-guard --watchdog-start, pool_idle_hooks/autostart.rs, its SessionStart asyncRewake entry routed by T498's l7r-hook Watchdog, the Unwoken block naming make watchdog first), reverted from staging by repair r514: batch lane-468's rust/guard cover red on autostart.rs lines 72 and 81 (the gate's spawn and its map_or_else over the spawn's result, no test reaching them) - with a test of a gate that runs and one that cannot be spawned
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -4494,6 +4494,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T488 repair r514 (batch lane-468 red in rust/guard cover on autostart.rs; T488 ejected, its revert on staging stopped)": {
+   "sha256": "1c2e86d517454062205693dcef929bd7ba6850e7ceef0fbe19333dd97f05b805",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T488 repair r514 Approach (checklist part A)": {
+   "sha256": "6a3dae649cc5049264254d5cbe5f069689892c3098e4002e96bca57db8eef767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17226,6 +17238,52 @@
      "summary": "Repair r513: each find_iter in british_outside_quotes takes its own .map_while(Result::ok) before the chain, so the regex_scans check passes; no other change.",
      "class": "within",
      "why": "This repairs the snapshot red (check-2612) named by that check, and the change is limited to the fix the check names. It changes behavior only when a regex scan errors, where it stops the first scan's error from cutting the second short. It narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T488 repair r514 (batch lane-468 red in rust/guard cover on autostart.rs; T488 ejected, its revert on staging stopped)",
+    "### T488 repair r514 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r514-revert",
+     "summary": "Complete the eject's revert of T488 (0ae6fc9312) on staging: .claude/settings.json loses the Watchdog SessionStart entry, guide 06 loses the autostart.rs row keeping T494/T509/T512 rows, autostart module and tests removed, lib.rs --watchdog-start mode, the Unwoken block back to lane-wait first, guard-messages key, Cargo.toml settings reader all reverted.",
+     "class": "within",
+     "why": "Mechanical completion of a red batch's eject; it restores staging to its pre-T488 state and keeps every later hand-in's own rows (T494, T509, T512). The GM's watchdog-wake request (2026-12-12) is not cut: the work is rebuilt as T514, so this sequences the request rather than narrowing it."
+    },
+    {
+     "id": "r514-t498-lines",
+     "summary": "Beyond 0ae6fc9312's own files, revert T498's two launcher lines of 2d3957f8a2 (scripts/hooks/l7r-hook Watchdog route, test-l7r-guard.sh expected --watchdog-start entry) to their parent.",
+     "class": "within",
+     "why": "Those lines exist only to route T488's mode; left in place they route to a mode that no longer exists and keep a test expecting a removed entry, i.e. red. T498 stays open and is ordered after T514's rebuild, so nothing of what was asked is dropped. Departing from the eject's own-files rule is a process matter, not a narrowing of the GM's request."
+    },
+    {
+     "id": "r514-refs",
+     "summary": "Regenerate COORDINATOR_KEPT_AWAKE refs.json by make process-refs so the autostart.rs citation goes.",
+     "class": "within",
+     "why": "Generated output kept consistent with the revert, as repair r508 did."
+    },
+    {
+     "id": "r514-no-mend-in-place",
+     "summary": "The cover red's two uncovered lines (autostart.rs 72, 81) are not mended in place by adding tests; mending is left to the rebuild.",
+     "class": "within",
+     "why": "Choosing revert-then-rebuild over an in-place fix is how the work is done, not what is done; the defect is not left - the whole T488 change leaves staging and T514 rebuilds it."
+    },
+    {
+     "id": "r514-found-and-left",
+     "summary": "T488's session-start watchdog is gone from staging with the revert; its rebuild filed as T514, landing before T498.",
+     "class": "within",
+     "why": "Nothing the GM asked for is withdrawn: the task returns as a filed, ordered task (T514 before T498). Deferral with a filed rebuild is sequencing, not a narrowing, and no wrong outcome is introduced by the revert itself - staging returns to its state before T488 landed."
+    },
+    {
+     "id": "r514-exits",
+     "summary": "Red-first is the batch gate's own cover failure; green is builder-checks on rust/guard, test-l7r-guard.sh and guard-messages for pool-idle-hooks; done when the next batch passes rust/guard cover.",
+     "class": "within",
+     "why": "Checks that enforce the repair actually removes the red; no unrequested verification."
     }
    ]
   }
