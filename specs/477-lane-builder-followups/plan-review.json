@@ -4482,6 +4482,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T512 (488's pass copies, committed by a spec cycle on 2026-12-13, kept three British spellings in our own prose; lane-467's preflight `make quick` failed on them, its bisection ending on 483 T59 and landing nothing; 33ed389713 and 27f42b8f4c corrected them by hand)": {
+   "sha256": "5ab0d25026858d91befe99dbc2d542179bb8de27027d3a540a91cfd2833e4822",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T512 Approach (checklist part A)": {
+   "sha256": "0d099e933ef83596f8fe0a4fb11c1cdb61468cd0704256ea32a9b729426f4bb4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T488 repair r514 (batch lane-468 red in rust/guard cover on autostart.rs; T488 ejected, its revert on staging stopped)": {
+   "sha256": "1c2e86d517454062205693dcef929bd7ba6850e7ceef0fbe19333dd97f05b805",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T488 repair r514 Approach (checklist part A)": {
+   "sha256": "6a3dae649cc5049264254d5cbe5f069689892c3098e4002e96bca57db8eef767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T513 (a fix-up of a batch of many changes is never dispatched by the runner: lane-468's r512, 43 tasks, took tree b1 at 2026-12-14T02:03:02Z and no builder started, the lane awaiting its fix-up 40+ minutes with no line saying why; observed 2026-12-14, method: the lane log's `run-refused` move at 02:02:58Z and the pool log's `take` and `brief` lines for b1)": {
+   "sha256": "a1c10eb69746f80f4f654f8e778678e919b350dd04151d3c564433ee4ef837ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T513 Approach (checklist part A)": {
+   "sha256": "4d5bf5742100a1e6c7421f8b2c447260d2fb5e83615ee749646a44aa552c6a07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17115,6 +17151,204 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged since round 1, which ruled it LEGITIMATE. Such a batch has already been re-formed on develop's tip once, so a second stop is the 'next batch also stops' case the ruling sends to a new arbiter ask."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T512 (488's pass copies, committed by a spec cycle on 2026-12-13, kept three British spellings in our own prose; lane-467's preflight `make quick` failed on them, its bisection ending on 483 T59 and landing nothing; 33ed389713 and 27f42b8f4c corrected them by hand)",
+    "### T512 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T512-D1 mechanism",
+     "summary": "The existing spec_commit_hooks guard (467 T32), which already reads every spec-amend and spec-cycle commit, gains a style module that searches the commit's added lines (git diff -U0 vs HEAD, or the index) for the house-style table's words and refuses each one outside a quotation, naming path:line: word -> house form.",
+     "class": "within",
+     "why": "The task line asks that a spec-cycle or spec-amend commit run the house-style check over what it wrote; added lines are what it wrote, and the refusal fixes the defect (a lane preflight red on spec-cycle text). It is filed into 477 under FR-006 as a finding, and a required fix needs no GM approval (request.md, 2026-12-13, answering 477#3)."
+    },
+    {
+     "id": "T512-D2 quotation spans",
+     "summary": "What counts as a quotation is the set checks/house_style_delta.rs already holds (code span, CJK corner brackets, curly quotes, <q>, <blockquote>, a SOURCE: GM NOTES block, a one-line straight quote in prose), read through a new public house_style_hooks::british_outside_quotes.",
+     "class": "within",
+     "why": "The task line says to run the house-style check, and this is that check's own definition of a quotation, so the commit refuses what make quick would refuse. Reusing it carves nothing out of what the check is for, and the check exists so make quick never fails a preflight on this text."
+    },
+    {
+     "id": "T512-D3 request.md not read",
+     "summary": "The GM's request.md and its parts are never searched or corrected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md holds the GM's words verbatim (the bundle MANIFEST says so), and the house style keeps a quotation's own spelling. Applying the check there literally would mean rewriting the GM's quoted words, which goes against the very rule the task enforces ('only text inside quotation marks keeps another's spelling'). The exemption covers that one file and no other prose the session writes."
+    },
+    {
+     "id": "T512-D4 escape",
+     "summary": "SPEC_COMMIT_OK=\"<reason>\" lets a commit through, the same escape the guard already has for its paths rule.",
+     "class": "within",
+     "why": "The guard already has this escape, and it now also reaches the new check. It needs a stated reason, so it is a recorded last resort and not an exemption from the rule. The plan says nothing outside a quotation passes without it."
+    },
+    {
+     "id": "T512-D5 delta check's other holds not taken",
+     "summary": "The delta check also passes a line the base already held and a word in the middle of a proper name. The new check passes neither: a proper name that keeps a British spelling must be quoted or escaped.",
+     "class": "within",
+     "why": "This makes the check stricter, not narrower. It follows the task line's 'only text inside quotation marks keeps another's spelling' literally."
+    },
+    {
+     "id": "T512-D6 order",
+     "summary": "The style check runs after 467 T32's own-paths check, so a commit with a stray path is refused for that first.",
+     "class": "within",
+     "why": "Order within the guard. Every commit within its reach still gets both checks."
+    },
+    {
+     "id": "T512-D7 tests and docs",
+     "summary": "A red-first Rust test, 3 new cases in test-spec-commit-hooks.sh, the refusal message checked by message-check, and step 4 of spec-amend.md naming the check.",
+     "class": "within",
+     "why": "These tests only make sure the requested check exists and keeps working. The doc line tells the spec agent about the check it is now subject to."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T512 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T512-D1",
+     "summary": "A spec-cycle or spec-amend commit is refused where a line it adds holds a British spelling outside a quotation, naming each word.",
+     "class": "within",
+     "why": "The task line's own mechanism: the spec agent's commit runs the house-style check over what it wrote."
+    },
+    {
+     "id": "T512-D2",
+     "summary": "Only text inside quotation marks keeps another's spelling; the delta check's other two holds (a line the base already held, the middle of a proper name) are not taken - a name keeping its spelling is quoted or escaped with its reason.",
+     "class": "within",
+     "why": "The task line says exactly this ('only text inside quotation marks keeps another's spelling'); following it literally is not a narrowing."
+    },
+    {
+     "id": "T512-D3",
+     "summary": "The GM's request.md is never corrected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md is the GM's words verbatim, and the house style itself says a quotation keeps its own spelling; rewriting his words would contradict that rule rather than enforce it. Ruled LEGITIMATE in round 1; the block's text here is unchanged."
+    },
+    {
+     "id": "T512-D4",
+     "summary": "The check runs after 467 T32's own-paths check: a commit with a stray path is refused for that first.",
+     "class": "within",
+     "why": "An ordering between two refusals. Each commit is still checked, so nothing that was asked is dropped."
+    },
+    {
+     "id": "T512-D5",
+     "summary": "Done: builder-checks green on rust/guard and rust/guard/shared, the spec-commit-hooks guard-messages suite green; one landing.",
+     "class": "within",
+     "why": "Verification of the asked behavior only (the test's first case is the 488 pass note's line); figures carry an observed date and method."
+    },
+    {
+     "id": "T512-D6",
+     "summary": "Repair r513: each find_iter in british_outside_quotes takes its own .map_while(Result::ok) before the chain, so the regex_scans check passes; no other change.",
+     "class": "within",
+     "why": "This repairs the snapshot red (check-2612) named by that check, and the change is limited to the fix the check names. It changes behavior only when a regex scan errors, where it stops the first scan's error from cutting the second short. It narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T488 repair r514 (batch lane-468 red in rust/guard cover on autostart.rs; T488 ejected, its revert on staging stopped)",
+    "### T488 repair r514 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r514-revert",
+     "summary": "Complete the eject's revert of T488 (0ae6fc9312) on staging: .claude/settings.json loses the Watchdog SessionStart entry, guide 06 loses the autostart.rs row keeping T494/T509/T512 rows, autostart module and tests removed, lib.rs --watchdog-start mode, the Unwoken block back to lane-wait first, guard-messages key, Cargo.toml settings reader all reverted.",
+     "class": "within",
+     "why": "Mechanical completion of a red batch's eject; it restores staging to its pre-T488 state and keeps every later hand-in's own rows (T494, T509, T512). The GM's watchdog-wake request (2026-12-12) is not cut: the work is rebuilt as T514, so this sequences the request rather than narrowing it."
+    },
+    {
+     "id": "r514-t498-lines",
+     "summary": "Beyond 0ae6fc9312's own files, revert T498's two launcher lines of 2d3957f8a2 (scripts/hooks/l7r-hook Watchdog route, test-l7r-guard.sh expected --watchdog-start entry) to their parent.",
+     "class": "within",
+     "why": "Those lines exist only to route T488's mode; left in place they route to a mode that no longer exists and keep a test expecting a removed entry, i.e. red. T498 stays open and is ordered after T514's rebuild, so nothing of what was asked is dropped. Departing from the eject's own-files rule is a process matter, not a narrowing of the GM's request."
+    },
+    {
+     "id": "r514-refs",
+     "summary": "Regenerate COORDINATOR_KEPT_AWAKE refs.json by make process-refs so the autostart.rs citation goes.",
+     "class": "within",
+     "why": "Generated output kept consistent with the revert, as repair r508 did."
+    },
+    {
+     "id": "r514-no-mend-in-place",
+     "summary": "The cover red's two uncovered lines (autostart.rs 72, 81) are not mended in place by adding tests; mending is left to the rebuild.",
+     "class": "within",
+     "why": "Choosing revert-then-rebuild over an in-place fix is how the work is done, not what is done; the defect is not left - the whole T488 change leaves staging and T514 rebuilds it."
+    },
+    {
+     "id": "r514-found-and-left",
+     "summary": "T488's session-start watchdog is gone from staging with the revert; its rebuild filed as T514, landing before T498.",
+     "class": "within",
+     "why": "Nothing the GM asked for is withdrawn: the task returns as a filed, ordered task (T514 before T498). Deferral with a filed rebuild is sequencing, not a narrowing, and no wrong outcome is introduced by the revert itself - staging returns to its state before T488 landed."
+    },
+    {
+     "id": "r514-exits",
+     "summary": "Red-first is the batch gate's own cover failure; green is builder-checks on rust/guard, test-l7r-guard.sh and guard-messages for pool-idle-hooks; done when the next batch passes rust/guard cover.",
+     "class": "within",
+     "why": "Checks that enforce the repair actually removes the red; no unrequested verification."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T513 (a fix-up of a batch of many changes is never dispatched by the runner: lane-468's r512, 43 tasks, took tree b1 at 2026-12-14T02:03:02Z and no builder started, the lane awaiting its fix-up 40+ minutes with no line saying why; observed 2026-12-14, method: the lane log's `run-refused` move at 02:02:58Z and the pool log's `take` and `brief` lines for b1)",
+    "### T513 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T513-cause-marker-file",
+     "summary": "The fix also covers a second cause the task line does not name: the run-list builder's output file name, built from the 43-task marker (411 bytes), exceeds the 255-byte file-name limit, so the spawn never ran.",
+     "class": "within",
+     "why": "The task line (the session's build; request.md holds no GM words on T513 - it is a finding filed under FR-006, with the GM's 2026-12-13 words that a required fix needs no approval) asks that the fix-up be dispatched. Without this fix the builder still fails to start, so fixing it serves the outcome the task asked for. It is not an addition."
+    },
+    {
+     "id": "T513-D1-marker",
+     "summary": "A run-list repair's marker is run-<feature>-<repair> for every repair, one task or many. A single-task repair's marker loses its task id (run-477-T455-r492 becomes run-477-r492).",
+     "class": "within",
+     "why": "This widens a name format to single-task repairs. It narrows nothing that was asked: every repair still gets a short, unique marker, under one rule. Its premise that no reader parses the marker (the readers match it whole from the dispatch's own move line) gives no search command, and this bundle-mode review cannot grep the repository to confirm it. That is not a fidelity ruling. The marker test (run-477-r512) holds the asked behavior."
+    },
+    {
+     "id": "T513-start-said",
+     "summary": "A new dispatch::start_said says why a start failed (an output file it cannot create, a program that cannot start), start_in becomes its .ok(), and the run list's refused line carries the reason.",
+     "class": "within",
+     "why": "This is the task line's 'say a failed dispatch in the lane's line', written into the lane log's run-refused move."
+    },
+    {
+     "id": "T513-make-lane-unstarted",
+     "summary": "Under a batch awaiting its fix-up, make lane shows the last run-list dispatch of its repair when that dispatch was a refused brief or a failed start, with its time and words, until a later dispatch starts it.",
+     "class": "within",
+     "why": "This is the second reading of 'the lane's line'. It answers the defect as filed ('the lane sat 40+ min awaiting its fix-up with no line saying why'), where the waiting is shown, and the GM's 2026-12-12 concern about stalls nobody sees. It covers run-list dispatches only, which narrows nothing the task asked."
+    },
+    {
+     "id": "T513-branch-by-repair",
+     "summary": "task_branch::made puts a batch's fix-up (at=refs/l7r/batch/<id>) on task/<repair>. detached returns the branch the release left and dropped drops that branch, so the fix-up's branch is still deleted at release.",
+     "class": "within",
+     "why": "This is the task line's own wording, 'name a fix-up's branch by its repair (task/r512)'. The release-time drop keeps the existing contract (463 T158, 477 T13), which the task did not ask to change."
+    },
+    {
+     "id": "T513-D2-batch-fallback",
+     "summary": "A fix-up with no open entry for its ref is named task/<batch>. This covers two cases: (a) a handout before the fix-up entry is filed, (b) a hand at= handout. task_refs::names reads the name as no task of any feature (lane-9 as feature lane, task 9).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the one 'else' on the requested rule 'name by its repair', and it is ruled for each case separately. (a) Before the entry is filed, no repair id exists, so naming by the repair is physically impossible. (b) A hand at= with no open entry also has no repair to name the branch by, so the same impossibility holds. In both cases the request's purpose holds: a short branch name git can write (the batch id), deleted at release, that no reader takes for a hand-in (the task_refs::names reading is pinned by the branch test's task/lane-9 case). The fallback does not reach any case where a repair id exists."
+    },
+    {
+     "id": "T513-other-writers-left",
+     "summary": "Other marker and branch writers are left as they are: the fix-up's send_as and the tier builder (whose marker is the batch id or the repair), and builder_done's keep at branch_of(feature, tasks), which a fix-up never reaches.",
+     "class": "within",
+     "why": "None of these produces an over-long name on a fix-up, by the plan's account, so leaving them is leaving a difference, not a known defect (XIV). Like the marker premise, this enumeration states no search command, and it is not one this bundle can check."
     }
    ]
   }

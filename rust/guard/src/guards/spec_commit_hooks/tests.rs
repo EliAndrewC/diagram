@@ -308,3 +308,52 @@ fn the_readers_remaining_branches() {
     let text = super::refusal(&c, "spec-amend", Some("467"), &["dev/extra.md"], &bad);
     assert!(text.contains("-- specs/467-*/ dev/extra.md\n"), "{text}");
 }
+
+/// A British word of the table, built so this file carries none bare (the push's delta check reads it).
+fn british(stem: &str) -> String {
+    format!("{stem}{}r", "ou")
+}
+
+/// 477 T512: 488's pass copies were committed by a spec cycle with British spellings in its own prose (three, in pass notes), and
+/// `make quick` failed lane-467 on them.
+#[test]
+fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
+    let r = repo("style");
+    let at = r.as_str();
+    let (neighbors, color, honor) = (british("neighb"), british("col"), british("hon"));
+    let pass = "specs/467-guard-hook-correctness/passes/a.md";
+    std::fs::create_dir_all(Path::new(at).join("specs/467-guard-hook-correctness/passes")).unwrap();
+    let quoted = format!("The source says \"the {color} of the coat\" and `{honor}`.\n");
+    let body = |n: &str| format!("Records 0280 and 0281 (named {n}s) were not opened.\n{quoted}");
+    std::fs::write(Path::new(at).join(pass), body(&neighbors)).unwrap();
+    git(at, &["add", pass]);
+    let cmd = format!(
+        "git -C {at} commit -m '467: the passes copied' -- specs/467-guard-hook-correctness/"
+    );
+    let got = run_as("spec-amend", &cmd, at);
+    let named = format!("{pass}:1: {neighbors}s -> neighbors");
+    assert!(refused(&got, &named), "{got:?}");
+    // a quotation and a code span keep another's spelling
+    assert!(!refused(&got, &color) && !refused(&got, &honor), "{got:?}");
+    // the staged commit (no pathspec) reads the index the same way
+    let staged = format!("git -C {at} commit -m '467: the passes copied'");
+    assert!(refused(&run_as("spec-cycle", &staged, at), &neighbors));
+    // corrected, it passes
+    std::fs::write(Path::new(at).join(pass), body("neighbor")).unwrap();
+    git(at, &["add", pass]);
+    assert!(run_as("spec-amend", &cmd, at).is_empty());
+    git(at, &["commit", "-q", "-m", "two"]);
+    // the working tree's change, under a pathspec
+    std::fs::write(Path::new(at).join(pass), format!("{neighbors}\n")).unwrap();
+    // request.md is the GM's own writing; the main session's commit is not held
+    let request = "specs/467-guard-hook-correctness/request.md";
+    std::fs::write(Path::new(at).join(request), format!("{color}\n")).unwrap();
+    git(at, &["add", request]);
+    let gm = format!("git -C {at} commit -m '467: request' -- {request}");
+    assert!(run_as("spec-amend", &gm, at).is_empty());
+    assert!(run_as("", &cmd, at).is_empty());
+    assert!(refused(
+        &run_as("spec-amend", &cmd, at),
+        &format!("{neighbors} -> neighbor\n")
+    ));
+}

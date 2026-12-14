@@ -345,6 +345,31 @@ fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let fixing = "lane: batch 461-12 awaiting its fix-up, 1 change(s)\n";
     assert!(said.stdout.contains(fixing));
+    // 477 T513: the runner's brief of that fix-up refused or its builder not started - said under the batch, until a later
+    // dispatch of it (lane-468's r512 sat 40 minutes so with no line saying why)
+    let refused = json!({"move": crate::dispatch::run::REFUSED, "task": format!("461 T20 (repair {id})"), "run": "u", "said": "its brief took the pool tree /p/b1 but the builder did not start (no output file)"});
+    log::append(
+        &common,
+        "2026-11-28T05:00:02Z",
+        crate::moves::MOVE,
+        &refused,
+    )
+    .unwrap();
+    let said = ask(&["status"], root);
+    let not = "lane: batch 461-12 awaiting its fix-up, 1 change(s)\n  its fix-up's builder did not start (2026-11-28T05:00:02Z): its brief took the pool tree /p/b1 but the builder did not start (no output file)\n";
+    assert!(said.stdout.contains(not), "{}", said.stdout);
+    let started = json!({"move": crate::dispatch::run::DISPATCHED, "task": format!("461 T20 (repair {id})"), "run": "u"});
+    log::append(
+        &common,
+        "2026-11-28T05:00:03Z",
+        crate::moves::MOVE,
+        &started,
+    )
+    .unwrap();
+    let said = ask(&["status"], root);
+    let out = &said.stdout;
+    let cleared = out.contains(fixing) && !out.contains("did not start");
+    assert!(cleared, "{out}");
     let listed = "lane: repairs open: r1\n  r1 the fix-up of batch 461-12: make builder-brief T=T20 F=461 KIND=fixup CRATE=\"rust/gate/crates/lane\" REPAIR=r1\n";
     assert!(said.stdout.ends_with(listed));
     // the fix-up's commit on the ref: the entry is answered, and neither line stands

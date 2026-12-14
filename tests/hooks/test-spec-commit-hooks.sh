@@ -8,6 +8,8 @@
 # while it runs (red on the old guard: 1 of 28 failed). 477 T53: the refusal reworded - the add or commit that takes only the
 # agent's files says to drop it (red on the old wording: 4 of 32 failed). 477 T54: a Bash record settled at its own call's end, so a
 # command that left its file alone holds no later edit of the session's (red on the old guard: 1 of 34 failed).
+# 477 T512: a spec agent's commit of its own paths is refused on a British spelling outside a quotation (red-first in the Rust
+# test, guards::spec_commit_hooks::tests: 1 of 1 failed on the old guard).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
@@ -109,6 +111,18 @@ expect_allow 'the session after the command' '' "ls"
 expect_allow 'the session'"'"'s own edit, the command ended' '' "git -C $C add -A"
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
+# 477 T512: a spec agent's commit of its own paths carries no British spelling outside a quotation (488's pass copies failed
+# lane-467's make quick); the word built here, so this file carries none bare
+git -C "$C" reset -q --hard
+w="neighb""our"
+printf 'Records (named %s) were not opened. The source says "the %s".\n' "$w" "$w" > "$C/specs/467-guard-hook-correctness/spec.md"
+git -C "$C" add specs/467-guard-hook-correctness/spec.md
+expect_block 'a British spelling of its own' spec-amend "git -C $C commit -m '467: the passes copied'" "specs/467-guard-hook-correctness/spec.md:1: $w -> neighbor"
+expect_allow 'its escape' spec-amend "SPEC_COMMIT_OK=\"a quoted name\" git -C $C commit -m '467: the passes copied'"
+printf 'Records (named neighbors) were not opened. The source says "the %s".\n' "$w" > "$C/specs/467-guard-hook-correctness/spec.md"
+git -C "$C" add specs/467-guard-hook-correctness/spec.md
+expect_allow 'the quotation keeps its own' spec-amend "git -C $C commit -m '467: the passes copied'"
+
 
 echo "spec-commit-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

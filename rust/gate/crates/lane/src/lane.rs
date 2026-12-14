@@ -447,6 +447,39 @@ impl Tips {
     }
 }
 
+/// A FIX-UP WHOSE BUILDER DID NOT START, SAID UNDER ITS BATCH (477 T513): where batch `b` awaits its fix-up and the last run-list
+/// dispatch of its repair in `log` is a refused brief or a failed start (`dispatch::run::REFUSED`), its time and what it said;
+/// "" where a later dispatch started it, or none was tried. WHY: lane-468 sat 40 minutes awaiting its fix-up r512, its builder
+/// never started and no line of `make lane` saying why.
+fn unstarted(log: &[serde_json::Value], b: &log::Batch) -> String {
+    let repair = b
+        .lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "fixup")
+        .and_then(|l| l["repair"].as_str())
+        .filter(|_| b.state == log::BatchState::Fixing);
+    let Some(repair) = repair else {
+        return String::new();
+    };
+    let tail = format!("(repair {repair})");
+    let last = log.iter().rev().find(|l| {
+        l["event"] == crate::moves::MOVE
+            && (l["move"] == crate::dispatch::run::REFUSED
+                || l["move"] == crate::dispatch::run::DISPATCHED)
+            && l["task"].as_str().is_some_and(|t| t.ends_with(&tail))
+    });
+    last.filter(|l| l["move"] == crate::dispatch::run::REFUSED)
+        .map(|l| {
+            format!(
+                "  its fix-up's builder did not start ({}): {}\n",
+                l["utc"].as_str().unwrap_or_default(),
+                l["said"].as_str().unwrap_or_default()
+            )
+        })
+        .unwrap_or_default()
+}
+
 /// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
 /// state; each open batch and, under it and under the last landed batch's line, each `flaky` line of that batch (461 T127); the repairs open (`repairs`, the queue's reader's, as
 /// [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
@@ -488,6 +521,7 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
             b.state,
             b.changes.len()
         );
+        out.push_str(&unstarted(w.log, b));
         out.push_str(&log::flaky_rows(&b.lines));
     }
     let last = w.log.iter().rev().find(|l| l["event"] == "landed");

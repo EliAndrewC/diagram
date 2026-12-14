@@ -805,14 +805,15 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         t.tasks.clear();
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
+        let mut stood = None;
         let (lost, parked) = if gone {
             (Vec::new(), None)
         } else {
-            task_branch::detached(&t.tree);
+            stood = task_branch::detached(&t.tree);
             park::park(p, &t.tree, env)
         };
         // 477 T13: a task branch left at its hold's start is no hand-in for the next handout to carry
-        task_branch::dropped(&p.common, &p.clone, &t.tree, &held.1, &held.0);
+        task_branch::dropped((&p.common, &p.clone), &t.tree, (&held.1, &held.0), stood);
         note(p, env, "release", &t.tree, &was);
         let state = if gone {
             "GONE from disk (make builder-tree-drop takes it out of the pool)".to_owned()
@@ -899,6 +900,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
                     Path::new(r.stdout.trim()),
                     &tasks,
                     &feature,
+                    at,
                 ));
                 // the held trees its queue entry or task line overlaps, said and never refused (451 T408, 470 T30)
                 r.stderr.push_str(&crate::builder_queue::overlapping(

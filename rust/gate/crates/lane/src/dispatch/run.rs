@@ -47,7 +47,7 @@ use l7r_shared::pool_hold::run::Run;
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
-use super::{cache_flags, outputs, start_in};
+use super::{cache_flags, outputs, start_said};
 use crate::{log, moves};
 
 /// The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
@@ -165,13 +165,21 @@ pub fn listed(idle: &Idle, run: &Run) -> Option<(String, String)> {
     (ours && cmd.starts_with("make builder-brief ")).then_some((name, cmd))
 }
 
-/// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's
-/// `477 T455 (repair r492)` -> `run-477-T455-r492`.
+/// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's by its
+/// repair alone, `477 T455 (repair r492)` -> `run-477-r492`. WHY (477 T513): the marker names the builder's output file, and
+/// lane-468's fix-up r512 named its 43 tasks there, a file name past the file system's 255 bytes, so its builder never started.
 #[must_use]
 pub fn marker(name: &str) -> String {
-    let words = name.split_whitespace().filter(|w| *w != "(repair");
-    let words: Vec<&str> = words.map(|w| w.trim_end_matches(')')).collect();
-    format!("run-{}", words.join("-"))
+    let mut words = name.split_whitespace();
+    let feature = words.next().unwrap_or_default();
+    let rest: Vec<&str> = words.collect();
+    match rest.iter().position(|w| *w == "(repair") {
+        Some(i) => {
+            let repair = rest.get(i + 1).map_or("", |r| r.trim_end_matches(')'));
+            format!("run-{feature}-{repair}")
+        }
+        None => format!("run-{feature}-{}", rest.join("-")),
+    }
 }
 
 /// The run-list builder's prompt: the block, then its task.
@@ -258,11 +266,14 @@ pub fn next(
     let mark = marker(&name);
     let mut argv = command(&program, &prompt(&block, &name));
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
-    let Some(sent) = start_in(common, &tree, &mark, &argv) else {
-        return refused(format!(
-            "its brief took the pool tree {} but the builder did not start, so that tree is held for it",
-            tree.display()
-        ));
+    let sent = match start_said(common, &tree, &mark, &argv) {
+        Ok(sent) => sent,
+        Err(why) => {
+            return refused(format!(
+                "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",
+                tree.display()
+            ))
+        }
     };
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
     let mv = json!({"move": DISPATCHED, "task": name, "run": run.utc, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report});
