@@ -280,3 +280,4 @@ impl-check F=487`.
 **Decided by a measurement?** no
 
 ## Review history
+- 2026-12-14, round 1: FAITHFUL.
