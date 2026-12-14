@@ -2,8 +2,9 @@
 
 use super::super::sections::{block_digest, digest};
 use super::super::tests::{git, repo};
-use super::{batch, counted, git_dirs, keep, recall, History, CHUNK};
+use super::{answered, batch, counted, git_dirs, keep, recall, History, CHUNK};
 use crate::checks::scratch;
+use std::time::Duration;
 
 #[test]
 fn a_kept_text_is_found_by_its_digest_before_it_is_ever_committed() {
@@ -484,4 +485,41 @@ fn a_batch_larger_than_the_pipe_is_read_whole() {
         .flatten()
         .unwrap_or_default();
     assert!(got.len() > 8192 * 1024, "{}", got.len());
+}
+
+/// A batch still running at its limit is killed and fails the gate red naming the stuck command, never hangs it (477 T530:
+/// lane-472's gate sat silent 2h24m, then 1h26m, in `plan push`'s `git cat-file --batch`, 2026-12-14).
+#[test]
+fn a_batch_past_its_limit_is_killed_and_named() {
+    let mut stuck = std::process::Command::new("sleep");
+    stuck.arg("60");
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            answered(stuck, "", Duration::from_millis(200))
+        }));
+        tx.send(got.map_err(|e| e.downcast::<String>().map(|s| *s).unwrap_or_default()))
+            .unwrap();
+    });
+    // not refused within 20 s, it said nothing
+    let said = rx
+        .recv_timeout(Duration::from_secs(20))
+        .ok()
+        .and_then(Result::err)
+        .unwrap_or_default();
+    let named = said.contains("`sleep 60`") && said.contains("killed");
+    assert!(named, "{said:?}");
+}
+
+/// A batch that ends within its limit answers what it wrote; one that cannot start answers nothing.
+#[test]
+fn a_batch_within_its_limit_answers_and_one_that_cannot_start_is_none() {
+    let mut cat = std::process::Command::new("cat");
+    cat.arg("-");
+    assert_eq!(
+        answered(cat, "a\n", Duration::from_secs(20)),
+        Some(b"a\n".to_vec())
+    );
+    let missing = std::process::Command::new("/nonexistent/477-t530");
+    assert_eq!(answered(missing, "", Duration::from_secs(1)), None);
 }

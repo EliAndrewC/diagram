@@ -24,6 +24,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use super::sections::{block_digest, digest, digests};
 use crate::codeid::common_git_dir;
@@ -35,6 +36,10 @@ mod index;
 const DIR: &str = "plan-seen";
 /// Versions of plan.md read per `cat-file --batch` while a block's earlier text is sought (D63).
 const CHUNK: usize = 25;
+/// The wall-clock limit of one `cat-file --batch`, past which it is killed and the gate fails red naming it (477 T530); a knob,
+/// UNRESEARCHED, 60 times the ~5 s indexing pass (451 T465).
+/// PROCESS: GUESS
+const LIMIT: Duration = Duration::from_secs(300);
 
 fn store(plan: &Path) -> Option<PathBuf> {
     git_dir_of(plan.parent()?).map(|d| d.join(DIR))
@@ -516,10 +521,16 @@ fn count(fetched: usize, parsed: usize) {
 }
 
 fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
-    let spawned = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["cat-file", "--batch"])
+    let mut git = Command::new("git");
+    git.arg("-C").arg(dir).args(["cat-file", "--batch"]);
+    answered(git, input, LIMIT)
+}
+
+/// `command`'s standard output, `input` its standard input; none where it could not start. STILL RUNNING AT `limit` IT IS KILLED AND
+/// THE GATE FAILS RED, the panic naming the command (477 T530): lane-472's gate sat silent 2h24m, then 1h26m, in `plan push`'s
+/// `git cat-file --batch` on 2026-12-14, its snapshot older than T520's deadlock fix; a hang of any cause now ends at the limit.
+fn answered(mut command: Command, input: &str, limit: Duration) -> Option<Vec<u8>> {
+    let spawned = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -533,9 +544,43 @@ fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
             let _ = pipe.write_all(input.as_bytes());
         })
     });
-    let done = child.wait_with_output().ok()?;
+    let reader = child.stdout.take().map(|mut pipe| {
+        std::thread::spawn(move || {
+            let mut got = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut pipe, &mut got);
+            got
+        })
+    });
+    let start = Instant::now();
+    let ended = loop {
+        if !matches!(child.try_wait(), Ok(None)) {
+            break true;
+        }
+        if start.elapsed() >= limit {
+            // std's kill(2) of this child alone, its pid its own (468 T190: never a computed pid)
+            let _ = child.kill();
+            break false;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    let _ = child.wait();
     writer.map(std::thread::JoinHandle::join);
-    Some(done.stdout)
+    let got = reader.and_then(|r| r.join().ok()).unwrap_or_default();
+    assert!(ended, "{}", stuck(&command, limit));
+    Some(got)
+}
+
+/// The red line of a command killed at its limit, the command named as it was run.
+fn stuck(command: &Command, limit: Duration) -> String {
+    let words: Vec<String> = std::iter::once(command.get_program())
+        .chain(command.get_args())
+        .map(|w| w.to_string_lossy().into_owned())
+        .collect();
+    format!(
+        "`{}` was still running after {} s and was killed: the gate fails here rather than hang (477 T530)",
+        words.join(" "),
+        limit.as_secs_f64()
+    )
 }
 
 #[cfg(test)]

@@ -4685,6 +4685,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T530 (the round arbiter's ask:lane-472-hung: lane-472's gate hung silently in `plan push`'s `git cat-file --batch`, 2h24m then 1h26m on 2026-12-14)": {
+   "sha256": "44331001fe5b7553f1a90e96c6f89687dbca22ceea1d30a27dc579a9293f7951",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T530 Approach (checklist part A)": {
+   "sha256": "277acba8bdb4540bd4ea55e4e5df9632d362afcc92bca64c2494d6d11bb2209a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17997,6 +18009,46 @@
      "summary": "staging_start.rs's entry_of and the gate's held note keep reading the queue line alone: held is display only, entry_of makes a line-only wait wait for its develop landing rather than its staging start.",
      "class": "within",
      "why": "The task line's purpose is that a task never dispatches before its line's wait is met; entry_of's reading is conservative (later, never early), so the purpose is met and no wrong outcome is left - a difference, not a defect (XIV v2.36.0)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T530 (the round arbiter's ask:lane-472-hung: lane-472's gate hung silently in `plan push`'s `git cat-file --batch`, 2h24m then 1h26m on 2026-12-14)",
+    "### T530 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T530 Approach (mechanism)",
+     "summary": "plan/history.rs's batch runs git cat-file --batch through a new answered(command, input, limit): input written on its own thread (477 T520's fix kept), output read on another, child polled every 5 ms (a knob); still running at LIMIT it is killed by Child::kill on its own pid and the call panics naming the command",
+     "class": "within",
+     "why": "This is the arbiter's tooling fix as ruled: the plan push step's cat-file --batch child gets a wall-clock limit that kills it and fails the gate red, naming the stuck command. Keeping T520's deadlock fix and the own-pid signal rule (468 T190) are standing constraints, not narrowings."
+    },
+    {
+     "id": "Decision, the limit",
+     "summary": "LIMIT is 300 s, a knob, labeled UNRESEARCHED, set at about 60 times the measured ~5 s indexing pass (451 T465)",
+     "class": "within",
+     "why": "The ruling asks for a wall-clock limit and names no value; choosing one as a knob that ends a hang in 5 minutes rather than hours carries the fix out, and nothing in it narrows what was asked."
+    },
+    {
+     "id": "Decision, red not silent",
+     "summary": "On the limit the call panics (gate exits non-zero) rather than returning None like a failed start, so the push does not continue over a half-read history",
+     "class": "within",
+     "why": "The ruling and task line ask that the gate fail red, naming the stuck command; a None would continue silently, which is what the fix exists to end."
+    },
+    {
+     "id": "Scope: the one cat-file --batch",
+     "summary": "The limit is applied to batch, stated as the plan history's one cat-file --batch (blobs its one caller)",
+     "class": "within",
+     "why": "The ruling's tooling_fix names exactly this child (the lane gate's plan push step); the plan neither widens to other git calls nor leaves out a part of what was named."
+    },
+    {
+     "id": "Order and exits",
+     "summary": "After 477 T520; the limit takes effect from the first batch whose snapshot carries the commit; green on the new tests plus the crate under make builder-checks, red recorded and set down or ruled via arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exit conditions for the requested fix; they do not narrow it."
     }
    ]
   }
