@@ -167,31 +167,31 @@ impl-check F=487`.
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
 
-### T08 (<why: the finding or measurement that files it>)
+### T08 (feature 413's backfill.md, appended to by every money write session, had no roll-over, so md-size refused each session's filing at 108,952 bytes, observed 2026-12-14, method: the task line's record of 487's S1/C1 queue run-ead0cd69)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a third `l7r_shared` `archive::series::Series`, `archive/backfill_parts.rs` (487 T08) over feature 413's `backfill.md` alone: its units the column-0 `- <stem> | <amount> | <reason>` lines (a fenced `- ` line none), moved whole and in order into `backfill/<nn>-<first>-to-<last>.md` parts as a tasks.md's blocks are (477 T330), the file read back byte for byte by `full`; its `write` rolls 413's directory only (311's `backfill.md` is another record, 3,386 bytes, measured 2026-12-14 (wc -c)). The reader, the record crate's `money.rs` `passed_over`, reads `backfill_parts::full`, so a line in a part still passes its amount over. The appender is a session's hand edit filed by `make file-staged`, so the filing rolls it as it rolls a tasks.md: `rolled.rs`'s `rolled` (the file the filing commits, in its commit) and `carried`'s `ROLLS` (one a clone's commit carried, in a commit of its own), and `SERIES` for `only`'s roll-over sparing. `docs/settings/md-rolling.jsonl` declares the file and its parts `rolls: true` (487 T08); its `md-size-baseline.jsonl` row (107,986 bytes) is dropped; the file rolled here once by `backfill_parts::write` into 11 parts of at most 9,984 bytes with backfill.md at 10,562, measured 2026-12-14 (the writer's list of parts, then wc -c), read back whole equal to the file before, measured 2026-12-14 (a one-off test asserting `full` against the text read first); `make money-candidates` on the rolled tree says `0 amount(s) owed a decision`, as before, measured 2026-12-14 (make money-candidates). backfill.md's head gains one paragraph: a new line goes at the file's end, an old one is changed in its part. Red first, measured 2026-12-14 (make rust-test ONLY= each, the old land and record code): the land test failed (its filing refused by md-size at 25,003 bytes, as the queue run was) and so did the money test (the part's amount owed, exit 1 not 0); the shared series' own tests are new code.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
 ### T08 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A money write session appends its passed-over lines and files them; the filing goes through, backfill.md and every part within the md-size bar, and `make money-candidates` still names every passed-over amount.
+2. **The constraints.** 484's md-size bar (`archive::MD_BOUND`) and its rolling rows; the series' rules (477 T238, T330): whole units, in order, read back byte for byte.
+3. **Where each comes from.** O: the queue run's refusal (run-ead0cd69) and the file's size the task line records; G: none new.
+4. **Do they describe the world here?** The file stood at 107,986 bytes in this tree before the head note, measured 2026-12-14 (wc -c); nothing owed after the roll, measured 2026-12-14 (make money-candidates).
+5. **The order.** No other task depends on it; the queued money sessions' next filing takes it.
+6. **The exits.** Green: the new tests and `make builder-checks` over the crates changed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the tasks.md series fitted as it stood.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The land test's filing rolls backfill.md past the bar both ways and files; the real file rolled, 0 owed.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A money write session's filing was refused (no page reaches the record until it files); nothing on the map changes.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none. A part's name runs from its first line's question number to its last's (`03-0275-to-0037`), the lines standing in the file's own order, not the numbers': the name is for the eye, the list in backfill.md the order, as a tasks part's is.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 

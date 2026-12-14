@@ -205,3 +205,69 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
     assert_eq!(w.rev(STAGING), tip);
     assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
 }
+
+const BACKFILL_MD: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
+
+/// A backfill.md of feature 413: its head and `n` passed-over lines, each about 600 bytes.
+fn backfill_of(n: usize) -> String {
+    std::iter::once("# The passed-over amounts\n\n## Each on its own line\n\n".to_owned())
+        .chain((1..=n).map(|k| {
+            format!(
+                "- {k:04}-a-question | {k} ryo | {}\n",
+                "a reason it is passed over ".repeat(22)
+            )
+        }))
+        .collect()
+}
+
+/// RED FIRST (487 T08): feature 413's backfill.md, which every money write session appends to, past the md-size bar was filed whole
+/// (refused by md-size at 108,952 bytes, 487's queue run-ead0cd69); the filing now rolls it over into its `backfill/` parts as it does
+/// a tasks.md - the file it commits, and one a commit of the clone carried in a commit of its own - its lines read back whole. Old
+/// code: filed whole, no line.
+#[test]
+fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
+    use l7r_shared::speckit::archive::backfill_parts;
+    let w = with_a_foreign_draft("file-staged-backfill-roll");
+    put(&w.root, BACKFILL_MD, &backfill_of(3));
+    let spec = "specs/413-money-tooltip-on-the-record/spec.md";
+    put(
+        &w.root,
+        spec,
+        &format!("{}- the spec\n", super::FAITHFUL_SPEC),
+    );
+    git(&w.root, &["add", "--", BACKFILL_MD, spec]);
+    git(&w.root, &["commit", "-qm", "the backfill"]);
+    let whole = backfill_of(40);
+    assert!(whole.len() > MD_BOUND, "{}", whole.len());
+    put(&w.root, BACKFILL_MD, &whole);
+    let said = file(
+        &w.root,
+        "413 lines passed over",
+        &[BACKFILL_MD.to_owned()],
+        None,
+    );
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/413-money-tooltip-on-the-record/backfill/01-0001-to-")), "{}", said.stdout);
+    let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
+    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
+    let d = w.root.join("specs/413-money-tooltip-on-the-record");
+    assert_eq!(backfill_parts::full(&d), whole);
+    // a commit of the clone carrying it past the bar again: rolled over in a commit of its own before the filing
+    let now = std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap();
+    let more: String = backfill_of(80)
+        .lines()
+        .skip(44)
+        .map(|l| format!("{l}\n"))
+        .collect();
+    put(&w.root, BACKFILL_MD, &format!("{now}{more}"));
+    git(&w.root, &["add", "--", BACKFILL_MD]);
+    git(&w.root, &["commit", "-qm", "more lines"]);
+    put(&w.root, TASKS_MD, &tasks_of(2..=3));
+    let said = file(&w.root, "451 T02-T03 filed", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) in a commit of its own")), "{}", said.stdout);
+    let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
+    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
+    assert!(backfill_parts::full(&d).ends_with(&more));
+    the_draft_stands(&w);
+}

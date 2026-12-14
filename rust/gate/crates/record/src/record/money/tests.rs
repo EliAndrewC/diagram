@@ -181,3 +181,29 @@ fn the_context_is_at_most_its_two_windows() {
     let found = amounts(&root);
     assert_eq!(found[0].context.chars().count(), 240 + 9 + 60);
 }
+
+/// RED FIRST (487 T08): backfill.md rolled over into its `backfill/` parts holds its oldest lines there; an amount named in a part
+/// is passed over as one named in backfill.md is. Old code: read backfill.md alone, so the part's amount was owed.
+#[test]
+fn a_line_rolled_over_into_a_backfill_part_still_passes_its_amount_over() {
+    let root = record("mon-parts");
+    put(&root, Q, "<p>In 1610 it cost 5 ryo.</p>");
+    put(&root, "research/questions/0002-b.html", "<p>6 ryo.</p>");
+    let dir = "specs/413-money-tooltip-on-the-record";
+    put(
+        &root,
+        &format!("{dir}/backfill.md"),
+        &format!(
+            "# Head\n\n## Each on its own line\n\n{}\n- `backfill/01-0001.md`\n{}\n\n- 0002-b | * | all of them\n",
+            l7r_shared::speckit::archive::backfill_parts::MARK,
+            l7r_shared::speckit::archive::backfill_parts::END
+        ),
+    );
+    put(
+        &root,
+        &format!("{dir}/backfill/01-0001.md"),
+        "<!-- Part 1 of the backfill -->\n\n- 0001-a | 5 ryo | a reason\n",
+    );
+    let owed = cli(&words(&["--check"]), &root);
+    assert_eq!(owed.code, 0, "{}{}", owed.stdout, owed.stderr);
+}

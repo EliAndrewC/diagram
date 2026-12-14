@@ -47,11 +47,10 @@ pub(super) fn resolve_parts(
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
-    let archived =
-        match l7r_shared::speckit::archive::merge::resolve_picked(root, unmerged, Some(sha)) {
-            Ok(archived) => archived,
-            Err(why) => return Ok((Vec::new(), Err(vec![why]))),
-        };
+    let archived = match l7r_shared::speckit::archive::merge::resolve(root, unmerged) {
+        Ok(archived) => archived,
+        Err(why) => return Ok((Vec::new(), Err(vec![why]))),
+    };
     let merged: Vec<&String> = unmerged
         .iter()
         .filter(|p| *p != PAGE && refs_ident(p).is_none() && !archived.iter().any(|(a, _)| a == *p))

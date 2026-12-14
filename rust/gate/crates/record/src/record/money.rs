@@ -14,6 +14,7 @@ use serde_json::Value;
 use super::reply;
 use crate::Reply;
 use l7r_shared::html_text::unescape;
+use l7r_shared::speckit::archive::backfill_parts;
 
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";
@@ -312,8 +313,9 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
     out
 }
 
+/// Each amount named passed over, its line in backfill.md or in a part it rolled over into (487 T08: `backfill_parts`).
 fn passed_over(root: &Path) -> BTreeSet<(String, String)> {
-    let text = std::fs::read_to_string(root.join(BACKFILL)).unwrap_or_default();
+    let text = backfill_parts::full(&root.join("specs").join(backfill_parts::FEATURE));
     super::py_lines(&text)
         .iter()
         .filter_map(|l| ROW.captures(l).ok().flatten())

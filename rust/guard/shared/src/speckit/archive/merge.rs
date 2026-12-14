@@ -333,75 +333,6 @@ fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(
     Ok(())
 }
 
-/// The stopped merge's or pick's three commits in `root` - its merge base, `HEAD` and `MERGE_HEAD` (a pick: `CHERRY_PICK_HEAD`'s
-/// parent, `HEAD` and `CHERRY_PICK_HEAD`) - none where neither stands or the merge has no base (477 T462).
-fn heads(root: &Path) -> Result<Option<[String; 3]>, String> {
-    let head = |name: &str| -> Result<Option<String>, String> {
-        let at = run(root, &["rev-parse", "-q", "--verify", name], true)?;
-        Ok(at.map(|s| s.trim().to_owned()))
-    };
-    let sides = if let Some(m) = head("MERGE_HEAD")? {
-        run(root, &["merge-base", "HEAD", &m], true)?.map(|b| (b, m))
-    } else if let Some(p) = head("CHERRY_PICK_HEAD")? {
-        head(&format!("{p}^"))?.map(|b| (b, p))
-    } else {
-        None
-    };
-    Ok(sides.map(|(b, t)| [b.trim().to_owned(), "HEAD".to_owned(), t]))
-}
-
-/// The index `at` as `c` (a commit, or `:0` the index's merged entry) holds it, `{}` where it holds none, or why it is not JSON.
-fn index_at(root: &Path, c: &str, at: &str) -> Result<Value, String> {
-    let text = run(root, &["show", &format!("{c}:{at}")], true)?.unwrap_or_default();
-    parsed(at, c, &text)
-}
-
-/// An index's `text` as `side` holds it, `{}` where it is empty (none held), or why it is not JSON.
-fn parsed(at: &str, side: &str, text: &str) -> Result<Value, String> {
-    let text = if text.trim().is_empty() { "{}" } else { text };
-    serde_json::from_str(text).map_err(|e| format!("{at} ({side}'s is not JSON: {e})"))
-}
-
-/// The three sides of the index `at` that git merged clean (477 T462): from the stopped merge's or pick's commits ([`heads`]), else,
-/// for a no-commit pick of `picked` (`git cherry-pick -n`, which writes no `CHERRY_PICK_HEAD` and picks against the index), its
-/// parent, the index before the pick and `picked` - that index got back by taking the pick's change out of the clean merge again
-/// (`git merge-file` of the merged entry with `picked`'s and its parent's, the merged entry minus what `picked` changed). None
-/// where neither stands, or where that change will not come out clean.
-fn clean_sides(root: &Path, at: &str, picked: Option<&str>) -> Result<Option<[Value; 3]>, String> {
-    if let Some(commits) = heads(root)? {
-        let mut sides = Vec::new();
-        for c in &commits {
-            sides.push(index_at(root, c, at)?);
-        }
-        return Ok(sides.try_into().ok());
-    }
-    let Some(p) = picked else {
-        return Ok(None);
-    };
-    let text = |c: &str| -> Result<String, String> {
-        Ok(run(root, &["show", &format!("{c}:{at}")], true)?.unwrap_or_default())
-    };
-    let (base, theirs) = (format!("{p}^"), p.to_owned());
-    let texts = [text(":0")?, text(&theirs)?, text(&base)?];
-    let dir = crate::tempdir::TempDir::new("archive-merge-before-pick");
-    let mut files = Vec::new();
-    for (name, t) in ["merged", "theirs", "base"].into_iter().zip(&texts) {
-        let f = dir.path().join(name);
-        io(&f, std::fs::write(&f, t))?;
-        files.push(f.to_string_lossy().into_owned());
-    }
-    let args = ["merge-file", "-p", &files[0], &files[1], &files[2]];
-    let Some(ours) = run(root, &args, true)? else {
-        return Ok(None);
-    };
-    let at_ = |side: &str, t: &str| parsed(at, side, t);
-    Ok(Some([
-        at_(&base, &texts[2])?,
-        at_("the index before the pick", &ours)?,
-        at_(&theirs, &texts[1])?,
-    ]))
-}
-
 /// Every feature's archive index and note among `unmerged` (repository-relative paths of the stopped merge or pick in `root`)
 /// resolved by the rule (the module's doc), written and staged: each path resolved, with what was done. A path of no archive is
 /// left to its caller.
@@ -409,19 +340,6 @@ fn clean_sides(root: &Path, at: &str, picked: Option<&str>) -> Result<Option<[Va
 /// # Errors
 /// A side's index that is not JSON, or a git call or file write that fails.
 pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>, String> {
-    resolve_picked(root, unmerged, None)
-}
-
-/// [`resolve`] for a pick of `picked`, which a no-commit pick (`git cherry-pick -n`, the carry's and the hand-in's apply) writes
-/// nowhere: where git merged an archive's index clean, its sides are read from it ([`clean_sides`], 477 T462).
-///
-/// # Errors
-/// As [`resolve`].
-pub fn resolve_picked(
-    root: &Path,
-    unmerged: &[String],
-    picked: Option<&str>,
-) -> Result<Vec<(String, String)>, String> {
     let mut features: Vec<&str> = unmerged.iter().filter_map(|p| feature_of(p)).collect();
     features.dedup();
     let mut done = Vec::new();
@@ -443,11 +361,6 @@ pub fn resolve_picked(
         let (index, theirs, renamed, folded) = if unmerged.contains(&at) {
             let theirs = side(3)?;
             let (index, renamed, folded) = merged(&side(1)?, &side(2)?, &theirs);
-            (index, theirs, renamed, folded)
-        } else if let Some([base, ours, theirs]) = clean_sides(root, &at, picked)? {
-            // the index git merged clean, a part or the note alone in conflict (477 T462): the three sides read from the
-            // merge's own commits, so a task archived on both sides is still folded
-            let (index, renamed, folded) = merged(&base, &ours, &theirs);
             (index, theirs, renamed, folded)
         } else {
             let index = side(0)?;
