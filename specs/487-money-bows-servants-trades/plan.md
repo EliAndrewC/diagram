@@ -287,3 +287,4 @@ impl-check F=487`.
 
 ## Review history
 - 2026-12-14, round 1: FAITHFUL.
+- 2026-12-14, round 2: FAITHFUL.
