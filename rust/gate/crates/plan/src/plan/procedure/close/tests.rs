@@ -1,6 +1,8 @@
 //! 485 T04 (plan D6): `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing, and on
 //! clean evidence writes the task's close-out row, which the tick then reads as its plan review.
 
+use std::fmt::Write as _;
+
 use serde_json::{json, Value};
 
 use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
@@ -243,7 +245,7 @@ fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]
     let path = dir.join(format!("{ident}.md"));
     let mut md = format!("BUNDLE: {}\n\n## The ident's files\n", path.display());
     for (file, text) in files {
-        md.push_str(&format!("\n### {file}\n\n````text\n{text}````\n"));
+        write!(md, "\n### {file}\n\n````text\n{text}````\n").unwrap();
     }
     std::fs::write(&path, md).unwrap();
     path.display().to_string()
