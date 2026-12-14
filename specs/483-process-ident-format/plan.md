@@ -78,23 +78,4 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/17-t56.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T57 to T58 moved to plan-done.md, 2026-12-13 (feature 375 FR-044) -->
-### T59 repair r488 (check-2512 red in hooks-changed; process-format run 1's verdict)
-
-- **Approach**: r488 hands the conversion of `GATE_PREFLIGHT_FIRST` in again, 7237f27e26's text with the 22 BROKEN findings of
-  process-format run 1 (2026-12-13) fixed, by class: `decisions_weighed` (2: an undecided Taken bullet and a later event cut
-  from history.md), `behavior_named` (1: `PREFLIGHT_OK` folded into `cheap_first`), `no_duplication` (5: the run's figures and a
-  rejected option's reason cut from why.md, a Taken bullet pointed to why.md), `task_share_thresholds` (3: the coverage
-  Reopens and the conversion's Reopens and trigger as shares of the last 50 landed tasks, a bound from above, GUESS),
-  `history_on_change` (4: one entry for each change to the tree check and the probe refusal - 449 T222, 449 T247, 451 T229,
-  451 T446, 461 T28, 462 T595, 484 T04, 477 T330 and feature 385's fix), `reasons_sourced` (2: 449 T070's plan item named,
-  `noted.jsonl`'s commit named with its reason said unsourced), `rules_testable` (4: no escape and what to do on
-  `tree_still`, `derived_in_quick` and `quick_engine_last`; `PREFLIGHT_OK`'s case said unstated, none supplied),
-  `scope_and_reason` (1: another feature's records said unexplained) and `tested_behaviors_stated` (2: the lane tree's own
-  writes alone; `--skip-quick` a test seam); `refs.json` regenerated without the stray log. Check-2512's red in
-  make-only-hooks (two builder-done cases, "the layout resolver gave no answer ... (asked unbuilt)") did not reproduce:
-  `make hooks-test SUITE=make-only-hooks` green in b4 with the same Makefile comment line (2026-12-13), so nothing changed for it.
-- **Review**: the procedure `process-decision-conversion` stands in for the plan review; its close-out reviews this change -
-  process-format run 2, the decision quiz and `make procedure-close`.
-
-<!-- plan-archive: T60 to T61 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
+<!-- plan-archive: T57 to T59 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
