@@ -2659,6 +2659,7 @@ kokuinchi	shuinchi
 kokumori	kokumori
 kokuso	kokuso
 kokuzo	kokuso
+koma	koma
 komae	komae
 komai	lath
 komainu	lion-dog

@@ -20644,5 +20644,11 @@
    "Hongloumeng",
    "Dream of the Red Chamber"
   ]
+ },
+ "koma": {
+  "def": "The number of a page image in the National Diet Library's digital collection of a scanned book: koma 42 is the 42nd image, which shows two facing pages.",
+  "variants": [
+   "koma"
+  ]
  }
 }
