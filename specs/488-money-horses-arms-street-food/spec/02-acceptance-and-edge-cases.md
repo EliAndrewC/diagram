@@ -12,7 +12,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    late Sengoku where Edo is silent", Q2). This spec's reading, for `spec-fidelity` to rule on: neither lifts the verdict of the horse
    or the Edo figure, which stands on its own sources.
 2. Each price or wage in sen, mon, silver or koku stands beside the same place and period's day wage, as each issue asks ("each price
-   beside the same place and period's day wages (diagram 0250, 0275)"), and says where that wage comes from. A figure that is a count, a
+   beside the same place and period's day wages", 0250 and 0275), and says where that wage comes from. A figure that is a count, a
    ratio or a percent stands without one: the breeding-district price against the town price (#29 Q1), a horse's working years and an old
    horse's share of a young one's price (#29 Q4), smith-days per blade and the blade's share of a mounted sword's price (#30 Q2), the
    second-hand share of new (#30 Q4), and portions a night (#31 Q2) - EXCEPTION (this spec's, for `spec-fidelity` to rule on: a count or
@@ -42,7 +42,10 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    houses), 0180 (fish and produce markets at the landing), 0130 (market days and the market ground), 0183 (shops and trades), 0046
    (fruit trees in the farmyard) and 0325 (the sweet potato's spread). Which of these give a figure asked, and every hit of the searches
    below classified held or a false hit, is the plan's, from the passes' reading (this spec's choice: the searches return 180, 97 and 184
-   questions, and reading them is the passes' work). Each search's terms carry the issue's own words for what it asks. The searches, run
+   questions, and reading them is the passes' work). Each search's terms carry the issue's own words for what it asks, save
+   words that would match much of the record ("meal", "fish", "breeding") or another sense ("shinto", the religion), which this spec
+   left out (its choice,
+   for `spec-fidelity` to rule on). The searches, run
    2026-12-14, each `grep -lIiE '<terms>' research/questions/*.html | sed 's#research/questions/##; s/-.*//' | sort -u`:
    - #29, terms `\bhorses?\b|packhorse|pack-horse|warhorse|war horse|馬|\bmules?\b|donkey|\box\b|\boxen\b|牛|fodder|\bhay\b|\bbran\b|\bbeans\b|stabling|groom|shoeing|straw shoe|Nanbu|南部|Miharu|三春|horse fair|tea-horse|茶馬|post station`, returns 180:
      0004 0005 0006 0009 0010 0013 0014 0015 0016 0018 0023 0025 0026 0027 0028 0029 0030 0031 0033 0034 0037 0038 0039 0040 0042 0044

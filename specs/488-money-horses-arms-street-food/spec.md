@@ -63,12 +63,12 @@ In its own parts, split under the 20,000-byte md-size bar from the start (2026-1
 - **FR-003**: The findings are written into the record under the citation rules (`research/CLAUDE.md`), in new money questions tagged with
   `subject=money` first and no drawing page, and checked by the record checks the change owes (`research/record-checks.md`; `make
   record-owed` names them). This spec's choice, for `spec-fidelity` to rule on: one new question for each of the issues' eleven questions
-  (#29 Q1-Q4, #30 Q1-Q4, #31 Q1-Q3), an existing question that holds part of a figure (0272, "What did fruit cost?", beside #31 Q3)
-  named by file and not repeated, whether #31 Q3 is written as a new question or added to 0272 left to the plan; one that does not fit
-  under the 20,000-byte prose cap splits along Japan and China (as 480 chose).
+  (#29 Q1-Q4, #30 Q1-Q4, #31 Q1-Q3), except that whether #31 Q3 is a new question or is written into 0272 ("What did fruit cost?",
+  already in the money section beside it, unread here) is the plan's; one that does not fit under the 20,000-byte prose cap splits
+  along Japan and China (as 480 chose).
 - **FR-004**: A write session writes at most four questions and ten new registry keys (`research/CLAUDE.md`, "A write session caps at four
-  questions and ten new registry keys"); what does not fit goes to a continuation session. Eleven questions take at least three write
-  sessions; which questions go in which session is the plan's.
+  questions and ten new registry keys"); what does not fit goes to a continuation session. Eleven questions (ten new ones, if #31 Q3 is written
+  into 0272) take at least three write sessions; which questions go in which session is the plan's.
 - **FR-005**: The feature closes with `make impl-check F=488`. No code decides any of these prices: each new question has its line in
   `implementation-check.md` (`- NNNN: no code implements it - consumed by gm-assistant's money skill; searched: grep -rn '<the
   question's terms>' l7r pool`), the grep run in the write session.
