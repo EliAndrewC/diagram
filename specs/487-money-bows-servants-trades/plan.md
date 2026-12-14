@@ -41,8 +41,10 @@ session; each issue's reply follows its own queue (FR-002). No code, map or cano
   against the 20,000-byte cap of `research/CLAUDE.md`).
 - **One queue for each issue** (the plan's choice): each issue's questions are written, checked and answered alone. The passes share sources
   (Doolittle 1865, the Saito paper, the BOJ IMES 2017 budget, the Huidian zeli's juan 130 and 122, Morioka's register), so the queues run one
-  after another and each later brief names the keys the earlier handoffs wrote. Briefs S1 and C1 are written now; T04 and T06 write their
-  queues' briefs in the same shape, from the handoffs before them.
+  after another and each later brief names the keys the earlier handoffs wrote. Briefs S1 and C1 were written first; S2, C2, S3 and C3
+  (T04, T06) in the same shape on 2026-12-14, from queue 1's handoff and checks (`briefs/handoff.md`, `c1-checks.md`, in the pages tree).
+  Written before queue 2 ran, S3's brief has S3 read queue 2's keys from the handoff's S2 sections before reserving; C2 and C3 each check a
+  continuation's section where one ran (the briefs' choice: no C2b brief).
 
 ## Performance bookends
 
