@@ -295,3 +295,48 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
         got.stderr
     );
 }
+
+/// 477 T519, red first: a task held as it was filed under the run list (`make pool-run`'s filing hold), then prioritized, was put
+/// first but kept its hold, so the policy passed the list's head over as held for the GM's go (480 T10, 77 minutes first and
+/// unbuilt, 2026-12-14). The priority is the session's go on the block it names, as a run list is on its tasks: each name's hold is
+/// lifted and said with the reason it was held for - with a run list standing and with none - and a name held by no one says nothing.
+#[test]
+fn a_prioritized_task_s_hold_is_lifted_and_said() {
+    let (_dir, root) = world("prioritize-held");
+    let common = common_of(&root);
+    assert_eq!(run(&root, &words("9001 T01 9001 T02"), "u").code, 0);
+    let reason = format!("{} - the run", pool_hold::run::FILED);
+    pool_hold::set(
+        &common,
+        &["9001 T06".to_owned(), "9001 T07".to_owned()],
+        &reason,
+        "u",
+    )
+    .unwrap();
+    let got = prioritize(&root, "T06", "9001");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert_eq!(
+        pool_hold::run::read(&common).unwrap().tasks[..2],
+        ["9001 T08", "9001 T06"]
+    );
+    let held: Vec<String> = pool_hold::read(&common)
+        .into_iter()
+        .map(|h| h.name)
+        .collect();
+    assert_eq!(held, ["9001 T07"]);
+    let said = format!("prioritize: 9001 T06 lifted from make pool-hold's hold ({reason}) - prioritized, its go given");
+    assert!(got.stdout.contains(&said), "{said}\n{}", got.stdout);
+    assert!(!got.stdout.contains("9001 T08 lifted"), "{}", got.stdout);
+    // with no run list standing, the priority lifts its block's holds too
+    let (_dir, root) = world("prioritize-held-alone");
+    let common = common_of(&root);
+    pool_hold::set(&common, &["9001 T08".to_owned()], "the GM's", "u").unwrap();
+    let got = prioritize(&root, "T06", "9001");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert!(pool_hold::read(&common).is_empty());
+    assert!(
+        got.stdout.contains("prioritize: 9001 T08 lifted from make pool-hold's hold (the GM's) - prioritized, its go given"),
+        "{}",
+        got.stdout
+    );
+}
