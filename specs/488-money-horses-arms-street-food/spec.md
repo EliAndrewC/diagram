@@ -95,6 +95,7 @@ In its own parts, split under the 20,000-byte md-size bar from the start (2026-1
 ## Review history
 
 - 2026-12-14, round 1: CHANGES REQUIRED, 1 item (approval sentence matches money-requests.md), applied.
+- 2026-12-14, round 2: FAITHFUL.
 
 ## Assumptions
 
