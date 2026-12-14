@@ -3,23 +3,14 @@
 - **Weighed**: the cheap checks left to the session before it runs the gate, against a phase inside `make done` that runs them
   first and stops there, from 372's wave 106, whose gate went red about six times on causes a cheap check finds.
 - **Taken**: the phase inside the gate, `cheap_first`, and the tree check, `tree_still`, for the reasons why.md gives (375 T23,
-  commit 598a79e663); its steps the derived files, the research pointers and the quick tier with coverage on the changed
-  engine files, the spec lint run as `make quick`'s line (the next entry); the files the gate writes itself measured on a
-  gate run and excluded by name.
+  commit 598a79e663); its steps then the derived files, the research pointers, the spec lint as a step of its own and the
+  quick tier with coverage on the changed engine files (375 T23's line), the spec lint a line of `make quick` since (477
+  T409's plan lists `spec-lint --delta` among `_quick`'s lines); the files the gate writes itself measured on a gate run and
+  excluded by name.
 - **Weighed**: keeping the record build in the phase, 43 of its 51 s at load 7.4 (`m:preflight-cost`), against dropping it.
 - **Taken**: keeping it (plan amendment 2), for the reason why.md's `cheap_first` gives.
 - **Taken**: `PREFLIGHT_OK` the phase's escape, its reason required and logged (amendment 2), its case not stated there.
 - **Reopens**: a slower step kept in the phase, which plan D14 puts to an exception check.
-
-## The spec lint: a step of the phase, or `make quick`'s line (2026-10-10, 375 T23)
-
-- **Weighed**: the spec lint on the delta's spec directories as a step of the phase of its own, as plan D14 and 375 T23's
-  line list it, against the `make quick` line that already ran it (`spec-lint.py --delta`, added 2026-10-08 by commit
-  551c4969c9 at feature 328 wave 54's close, which no task line records).
-- **Taken**: `make quick`'s line: 375 T23's preflight (commit 598a79e663) runs no spec lint of its own, its docstring
-  listing spec-lint on the delta inside the quick tier. No task line records the choice and no source gives its reason; the
-  line stands in `_quick` still (477 T409's plan lists `spec-lint --delta` among its lines).
-- **Reopens**: a spec-lint red found at the gate that `make quick` did not run.
 
 ## A probe test left in the tree: run, or refused first (2026-10-17, feature 385's tooling fix)
 
@@ -40,8 +31,8 @@
   T41's plan, its exits).
 - **Taken**: `unseen_changes`, asked by the gate-write guard too (commit b9663cb511): the claims round's records, the review
   ledger among them, and the active feature's `found.jsonl`, `arbiter.jsonl`, `claims-carried.jsonl` and `tasks.md`, the
-  last the claims carry's box; a `.py` change of an unchanged semantic id outside those areas; no feature's `plan.md` (D15),
-  for the reason why.md's `unseen_changes` gives.
+  last the claims carry's box; a `.py` change of an unchanged semantic id outside those areas; no feature's `plan.md`, which
+  the gate's spec lint reads (D15).
 - **Reopens**: a gate voided by a record it does not read, or a change it reads passed.
 
 ## The coverage step: in every gate, or on demand (2026-10-21, 405 T47, plan D25)
@@ -111,7 +102,8 @@
   tree at its commit, so the clone's writes cannot void it.
 - **Rejected**: (A) and (B): the same writes in the gated tree still void it, and neither is needed once nothing but the
   landing writes there (the doc comment of the test commit c0657936a5 adds).
-- **Taken**: (C), 461 T28, pinned by that test (commit c0657936a5), for the reason why.md's `tree_still` gives.
+- **Taken**: (C), 461 T28, pinned by that test: the coordinator's plan stub, measurement record and fetch log neither void
+  the lane tree's tree check nor move its green stamp's key.
 - **Reopens**: a landing gated in a tree another session writes.
 
 ## The landing cohort's records: unseen in the tree, or out of it (2026-11-28, 462 T595)

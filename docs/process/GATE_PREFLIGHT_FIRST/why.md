@@ -33,12 +33,12 @@ something only of the tree it ran on.
   reads only the tree the gate runs in: a landing is gated in the lane's tree at its commit, so a write in any other tree -
   the coordinator's plan stub, a measurement record, a fetch log, even an engine file - neither voids the check nor moves the
   green stamp's key. It reads tracked files alone (`git diff HEAD`), on a private index: the gate-write guard asks it while
-  the gate runs, and a diff on the tree's own index takes its lock, and a commit beside it meets the lock and is refused. A new untracked
+  the gate runs, and a diff on the tree's own index took its lock and killed the gate's own commit there. A new untracked
   file is not seen, a limit its sources leave unexplained. A HEAD move is read file by file across the two commits, so a
   commit of bytes the gate already had moves nothing; a HEAD move that cannot be read is named as `HEAD`. A tracked map file
   rewritten mid-gate is a move whatever wrote it: the gate's own roll is gone, and the engine's driver writes only ignored
   renders, so nothing is left to excuse.
-- **`unseen_changes`: the claims round writes records while a gate runs, and none is read by a phase of it.**
+- **`unseen_changes`: the claims round and the landing write records while a gate runs, and none is read by a phase of it.**
   Failing the gate on them would void it for a change it never vouched for. `known-seeds.txt` is the one tracked file the gate
   writes itself, measured on a gate run. Any other path is a move. A feature's `plan.md` is seen, since the gate's spec lint
   reads it. The set was drawn as the claims round's records of the active feature; why another feature's records are seen,
