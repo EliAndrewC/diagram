@@ -169,6 +169,7 @@ impl-check F=487`.
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
 - 2026-12-14, round 1 (the queue 2 and 3 briefs): CHANGES REQUIRED, 1 item (live-in groom carried into #27 Q1), applied.
+- 2026-12-14, round 2 (the queue 2 and 3 briefs): FAITHFUL.
 
 <!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
 
