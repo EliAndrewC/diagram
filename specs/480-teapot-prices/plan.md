@@ -58,46 +58,7 @@ history. Anything for the GM goes through `escalation-check` first.
 - `plan/01-t01-to-t06.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T07 (the round arbiter's accept of quote-check round 3 on 0359, 2026-12-13: its leftovers)
-
-- **Approach**: three note fixes on 0359, each checked against the source as archived (2026-12-14, this builder's reads):
-  - King's year: the archived Gutenberg text (`make source-pages`, 28 parts, grepped for `1909` and `Moji`) dates no year for the
-    Moji-Nagasaki ride; its only dated passages are the Tsingtao market ("May 23rd, 1909") and the Dalny exports ("in 1909").
-    So the year is dropped from the page (the arbiter's second option): the sentence says the book is of 1911 and the sen is a
-    Meiji sen, with the reason in an HTML comment.
-  - Takabe p. 161: the archived PDF (`f8ff8759e347`, PDF p. 11) HAS a text layer for the bill (`pdftotext -f 11 -l 11`): its
-    close prints 匁○四厘 with ○ (U+25CB) and the unit price 五〇 with 〇 (U+3007), exactly as the note quotes them. The note's
-    comment now records the bill checked against the text layer, so the circle is verified, not "unverified".
-  - Oishi 2#5: the text layer of p. 70 (the GM's copy, PDF p. 2) prints the fullwidth ， (U+FF0C), confirmed against the page
-    image at 200 dpi. The same check found the stored original ending 「というものである」 where the page image and the text layer
-    both read 「というのである」: the original corrected (fixed here); the translation ("prices were now to be lowered") is
-    unchanged in meaning.
-
-### T07 Approach (checklist part A)
-
-1. **The goal, in the world.** A reader of 0359's notes meets quotes that match their sources character for character, and no
-   year the cited passage does not give.
-2. **The constraints.** research/CLAUDE.md: a reference quotes what it rests on, verbatim; nothing quoted from memory; the
-   arbiter's ruling of 2026-12-13 (`specs/480-teapot-prices/arbiter.jsonl`, `round:quote-check|q:0359@3`).
-3. **Where each comes from.** G: the GM's feature 194 rule (a reference quotes what it rests on); the arbiter's "what" field
-   for the two leftovers; O: none.
-4. **Do they describe the world here?** Yes: King's ride is undated in his text, so the year rested on no quote.
-5. **The order.** Sources read first (archive, then text layer, then page image), then the edits, then `make record CHECK=1`.
-6. **The exits.** Green: `make record CHECK=1` builds clean (4471 pages, measured 2026-12-14 (its own output line)). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record CHECK=1` clean; `grep -c 1909` on the page is 1 (the HTML comment alone).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A reader sees no year the source does not give for King; the Oishi original now matches the page it
-    quotes (quote-check VERBATIM would refuse 「というものである」).
-
-**Found and left?** - Oishi 2#5's original read 「というものである」 against the page's 「というのである」: fixed here.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
 ### T09 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
