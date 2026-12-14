@@ -77,6 +77,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T520 [kind: local/tooling] make record-owed BETWEEN= lists every unit a delta owes, answered or not (owed.rs:672-674 sets done empty, :644 skips the unanswered filter), and reads as '48 unit(s) owed' - the session took that for unanswered and chased answers already in the store (2026-12-14); and the source-reader round-cap guard refused a recording the round arbiter's continue ruling allowed (487 q:0360@6, cap 3 printed) because the ruling sat in the coordinator's untracked arbiter.jsonl - BETWEEN says which are answered; the cap guard reads rulings wherever the feature's arbiter.jsonl stands
       research: rendering
+- [ ] T521 [kind: local/tooling] a repair's plan section appended to a plan part (plan/NN-*.md) can push it past the md-size bar, and nothing rolls a part over: r514's sections took 477 plan/65-t487-to-t491.md to 21,922 bytes and lane-471's first pass refused the whole batch on it (2026-12-14) - the appender rolls a part over at the bar as plan.md does, or plan/*.md is declared rolling with that roller
+      research: rendering
+- [ ] T522 [kind: local/tooling] the runner never re-dispatches a run-list task whose builder stopped with the work uncommitted in a held tree (486 T09 at a BLOCKED review, 486 T16 at its context cap, 2026-12-14): builder-next says 'holds a tree and the queue lists no entry in flight', and each needed the session to brief a fresh builder from the handoff by hand - the runner re-briefs a held tree's task from its handoff (the RESUME a builder report names)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
