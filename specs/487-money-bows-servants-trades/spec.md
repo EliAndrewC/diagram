@@ -78,8 +78,9 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   canon file changes.
 - **FR-008**: Each price or wage stands beside the same place and period's day wage, the wage's source said (where none is found,
   acceptance scenario 2's exception); two sources that disagree are both given; a figure from one source only says so.
-- **FR-009**: For #27, 0115 is read and named before any #27 question is written; 0252 answers no Japanese or Chinese figure
-  (acceptance scenario 6).
+- **FR-009**: For #27, 0115 is read before any other neighbor is read or sorted and before any #27 pass not yet started is briefed,
+  the #27 pass already running named as briefed without it, and 0115 is named in the reply on #27 before any #27 question is written;
+  0252 answers no Japanese or Chinese figure (acceptance scenario 6).
 
 ## Success Criteria
 
@@ -91,6 +92,8 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   where that wage comes from, and no Japanese or Chinese figure rests on 0252, as the check rounds read them.
 
 ## Review history
+
+- 2026-12-14, round 1: CHANGES REQUIRED, 2 items (0115 read first among neighbors; searches carry the issues' terms), applied.
 
 ## Assumptions
 

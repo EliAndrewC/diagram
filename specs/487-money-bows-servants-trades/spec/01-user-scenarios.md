@@ -96,28 +96,32 @@ first, then China:
    hall and its clerks), 0118 (samurai house lots and houses by rank), 0108 (stables), 0164 (drill grounds and archery ranges), 0170 (a
    city's garrison), 0183 (shops and trades), 0126 (laborers' housing and the master laborer's house) and 0206 (writing schools,
    *terakoya*). Which of these give a figure asked, and every hit of the searches below classified held or a false hit, is the plan's, from
-   the passes' reading (this spec's choice: the searches return 35, 123 and 158 questions, and reading them is the passes' work). The
-   searches, run 2026-12-14, each `grep -lIiE '<terms>' research/questions/*.html | sed 's#research/questions/##; s/-.*//' | sort -u`:
-   - #26, terms `bowstring|bowyer|yumishi|弓師|弓弦|\byumi\b|\bbows?\b|archer|archery|弓`, returns 0014 0019 0022 0029 0047 0057 0058
-     0059 0060 0104 0109 0123 0145 0147 0148 0156 0161 0164 0165 0166 0170 0173 0182 0205 0220 0222 0224 0225 0261 0263 0284 0320 0327
-     0340 0357;
-   - #27, terms `servant|steward|maid|clerk|hokonin|奉公人|chugen|chūgen|中間|komono|小者|zoritori|草履取|wakato|若党|betto|別当|umatori|gejo|下女|jochu|女中|banto|番頭|yonin|用人|yamen|長隨|長随|家人`,
-     returns 0001 0004 0005 0021 0030 0037 0041 0045 0049 0064 0082 0088 0090 0091 0092 0093 0095 0096 0097 0099 0101 0103 0104 0105
-     0107 0109 0111 0113 0114 0115 0116 0117 0118 0120 0121 0122 0123 0126 0128 0130 0133 0137 0138 0139 0140 0142 0143 0144 0145 0152
-     0153 0154 0155 0159 0161 0163 0165 0166 0167 0168 0169 0170 0171 0173 0174 0179 0181 0182 0186 0188 0190 0191 0194 0196 0203 0212
-     0215 0218 0221 0224 0227 0228 0230 0232 0233 0239 0243 0249 0250 0252 0253 0254 0259 0260 0261 0262 0265 0271 0272 0273 0275 0282
-     0283 0286 0290 0295 0296 0303 0307 0308 0310 0311 0312 0315 0316 0317 0319 0331 0334 0337 0338 0340 0358;
-   - #28, terms `carpenter|大工|toryo|棟梁|journeym|apprentice|deshi|弟子|mason|木匠|guild|kurumadaiku|車大工|cartwright|wheelwright|groom|stableman|馬方|packhorse|\bcart|driver|terakoya|寺子屋|tutor|teacher|school|塾|embroider|刺繍|nuishi|縫箔|fletcher|yahagi|矢師|矢作`,
-     returns 0011 0015 0017 0027 0029 0031 0033 0036 0041 0044 0047 0048 0050 0053 0054 0055 0064 0068 0070 0071 0081 0082 0084 0088
-     0089 0090 0091 0092 0096 0100 0101 0108 0113 0115 0116 0120 0122 0123 0124 0125 0126 0127 0131 0136 0137 0138 0141 0142 0143 0145
-     0147 0148 0153 0155 0156 0165 0166 0167 0169 0170 0174 0176 0178 0183 0184 0185 0188 0189 0190 0192 0194 0195 0197 0202 0205 0206
-     0208 0209 0210 0218 0220 0221 0222 0225 0226 0227 0228 0229 0230 0232 0233 0234 0236 0238 0242 0243 0246 0247 0248 0250 0252 0253
-     0255 0256 0257 0258 0259 0260 0261 0262 0263 0264 0265 0266 0267 0268 0269 0270 0271 0272 0273 0274 0275 0276 0277 0278 0279 0280
-     0281 0282 0283 0289 0292 0293 0295 0296 0298 0301 0305 0306 0307 0311 0315 0318 0319 0320 0321 0324 0330 0334 0335 0337 0341 0343
-     0352 0355 0356 0357.
-6. #27 names 0115 "the neighbor to read first": 0115 is read, and named in the reply on #27, before any #27 question is written (the
-   timing, the passes being already under way, is this spec's choice). 0252 is a comparative source (`research/CLAUDE.md`, "Comparative
-   money sources"): it is quoted as Regency England's ladder and never answers a Japanese or Chinese figure.
+   the passes' reading (this spec's choice: the searches return 36, 136 and 174 questions, and reading them is the passes' work). Each
+   search's terms carry the issue's own words for what it asks. The searches, run 2026-12-14, each
+   `grep -lIiE '<terms>' research/questions/*.html | sed 's#research/questions/##; s/-.*//' | sort -u`:
+   - #26, terms `bowstring|bowyer|yumishi|弓師|弓弦|\byumi\b|\bbows?\b|archer|archery|弓|\btsuru\b|弦`, returns 36:
+     0014 0019 0022 0029 0047 0057 0058 0059 0060 0104 0109 0123 0145 0147 0148 0156 0161 0164 0165 0166 0170 0173 0182 0205 0220 0222
+     0224 0225 0261 0263 0282 0284 0320 0327 0340 0357;
+   - #27, terms `servant|steward|maid|clerk|hokonin|奉公人|chugen|chūgen|中間|komono|小者|zoritori|草履取|wakato|若党|betto|別当|umatori|groom|sandal|errand|gejo|下女|jochu|女中|banto|番頭|yonin|用人|yamen|長隨|長随|家人`, returns 136:
+     0001 0004 0005 0021 0030 0037 0040 0041 0045 0049 0064 0082 0085 0088 0090 0091 0092 0093 0095 0096 0097 0099 0101 0103 0104 0105
+     0107 0108 0109 0111 0113 0114 0115 0116 0117 0118 0120 0121 0122 0123 0126 0128 0130 0133 0137 0138 0139 0140 0142 0143 0144 0145
+     0152 0153 0154 0155 0159 0161 0163 0165 0166 0167 0168 0169 0170 0171 0173 0174 0179 0181 0182 0183 0185 0186 0188 0190 0191 0193
+     0194 0196 0201 0203 0204 0205 0212 0215 0218 0221 0224 0227 0228 0230 0232 0233 0239 0243 0249 0250 0252 0253 0254 0259 0260 0261
+     0262 0265 0271 0272 0273 0275 0282 0283 0286 0290 0295 0296 0303 0307 0308 0310 0311 0312 0313 0315 0316 0317 0319 0331 0334 0335
+     0337 0338 0340 0342 0345 0358;
+   - #28, terms `carpenter|大工|toryo|棟梁|journeym|shokunin|職人|apprentice|deshi|弟子|mason|木匠|guild|kurumadaiku|車大工|cartwright|wheelwright|groom|stableman|馬方|packhorse|post station|\bcart|driver|terakoya|寺子屋|tutor|teacher|school|塾|embroider|刺繍|nuishi|縫箔|fletcher|yahagi|矢師|矢作`, returns 174:
+     0011 0015 0017 0027 0029 0031 0033 0034 0036 0041 0044 0047 0048 0050 0053 0054 0055 0064 0068 0070 0071 0081 0082 0084 0086 0088
+     0089 0090 0091 0092 0096 0100 0101 0108 0113 0115 0116 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0130 0131 0134 0135 0136
+     0137 0138 0141 0142 0143 0145 0147 0148 0152 0153 0155 0156 0158 0159 0161 0162 0163 0165 0166 0167 0169 0170 0174 0176 0178 0183
+     0184 0185 0186 0188 0189 0190 0192 0194 0195 0197 0202 0204 0205 0206 0208 0209 0210 0218 0220 0221 0222 0225 0226 0227 0228 0229
+     0230 0232 0233 0234 0236 0238 0242 0243 0246 0247 0248 0250 0252 0253 0255 0256 0257 0258 0259 0260 0261 0262 0263 0264 0265 0266
+     0267 0268 0269 0270 0271 0272 0273 0274 0275 0276 0277 0278 0279 0280 0281 0282 0283 0289 0292 0293 0295 0296 0298 0301 0305 0306
+     0307 0311 0315 0318 0319 0320 0321 0324 0330 0334 0335 0337 0341 0343 0352 0355 0356 0357.
+6. #27 names 0115 "the neighbor to read first": 0115 is read before any other neighbor is read or sorted, and before any #27 pass not yet
+   started is briefed. The #27 pass already running is named as briefed without it. What 0115 holds for Q1 and Q4, and the sources behind
+   those figures, are followed up by a later pass or listed as open. 0115 is named in the reply on #27 before any #27 question is written.
+   0252 is a comparative source (`research/CLAUDE.md`, "Comparative money sources"): it is quoted as Regency England's ladder and never
+   answers a Japanese or Chinese figure.
 
 ### Edge Cases
 
