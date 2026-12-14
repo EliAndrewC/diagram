@@ -1,0 +1,143 @@
+//! RED FIRST (477 T488, owed #251): nothing started the coordinator's watchdog at a session's start - the coordinator's own session
+//! starts it and is woken by its wake; every other session, a lock held, a stop and a refusal start or wake nothing.
+// GUARD_EDIT_OK: feature 477 T488 - adding an operation: the watchdog started at session start, its cases
+
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{answer, cli, coordinator_tree, GATE_VAR};
+use crate::shared::tempdir::TempDir;
+
+/// A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
+fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let dir = TempDir::new(&format!("guard-watchdog-start-{tag}"));
+    let coord = dir.path().join("c");
+    let builder = dir.path().join("c/.worktrees/b1");
+    std::fs::create_dir_all(coord.join(".git")).unwrap();
+    std::fs::create_dir_all(builder.join(".git")).unwrap();
+    let pool = json!({"trees": [
+        {"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""},
+        {"tree": builder, "feature": "477", "tasks": ["T488"], "since": ""},
+    ]});
+    std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    std::fs::write(builder.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    (dir, coord, builder)
+}
+
+fn start(cwd: &Path) -> Value {
+    json!({"hook_event_name": "SessionStart", "session_id": "s1", "cwd": cwd, "source": "startup"})
+}
+
+#[test]
+fn only_the_coordinator_s_own_session_is_watched() {
+    let (_dir, coord, builder) = world("who");
+    assert_eq!(
+        coordinator_tree(&start(&coord.join("rust")), false),
+        Some(coord.clone())
+    );
+    assert_eq!(coordinator_tree(&start(&coord), true), None);
+    assert_eq!(coordinator_tree(&start(&builder), false), None);
+    let mut agent = start(&coord);
+    agent["agent_type"] = json!("builder");
+    assert_eq!(coordinator_tree(&agent, false), None);
+    let mut sub = start(&coord);
+    sub["agent_id"] = json!("a1");
+    assert_eq!(coordinator_tree(&sub, false), None);
+    assert_eq!(coordinator_tree(&json!({}), false), None);
+}
+
+#[test]
+fn a_wake_reaches_the_session_and_a_stop_a_refusal_or_an_error_is_silent() {
+    let woke = answer(
+        Some(0),
+        "watchdog: an owed item is due\nwatchdog: act on it\n",
+    );
+    assert_eq!(
+        (woke.code, woke.stderr.as_str()),
+        (2, "watchdog: an owed item is due\nwatchdog: act on it\n")
+    );
+    for (code, out) in [
+        (Some(0), "watchdog: stopped (the GM asked)\n"),
+        (Some(2), ""),
+        (Some(1), ""),
+        (Some(0), ""),
+        (None, ""),
+    ] {
+        let a = answer(code, out);
+        assert_eq!((a.code, a.stderr.as_str()), (0, ""), "{code:?} {out}");
+    }
+}
+
+/// A stand-in for the gate at `path`: it prints its args, its directory and the session id it was handed, exit 0.
+fn stub(path: &Path) {
+    std::fs::write(
+        path,
+        "#!/bin/sh\necho \"watchdog: $1 $2 in $(pwd) for $CLAUDE_CODE_SESSION_ID\"\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+#[test]
+fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
+    let (dir, coord, builder) = world("run");
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    crate::shared::env::set(GATE_VAR, &gate);
+    let said = cli(&start(&coord).to_string());
+    assert_eq!(said.code, 2, "{said:?}");
+    let canon = coord.canonicalize().unwrap();
+    let want = format!("watchdog: lane watchdog in {} for s1\n", canon.display());
+    assert_eq!(said.stderr, want);
+    // a builder's session starts none
+    assert_eq!(cli(&start(&builder).to_string()).code, 0);
+    // one runs already (its lock held): none started
+    let lock = coord.join(".git").join(crate::shared::lane_wake::DIR);
+    let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
+    let held = crate::shared::tool::flock_within(&lock, 5.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+    drop(held);
+    // a gate that cannot be run wakes nothing
+    crate::shared::env::set(GATE_VAR, dir.path().join("missing"));
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+    crate::shared::env::unset(GATE_VAR);
+    // no stand-in named: the tree's own gate, which this scratch tree lacks - nothing woken
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+}
+
+/// A tree the registry names that is gone is compared as written (it cannot be resolved), so it holds no session's tree.
+#[test]
+fn a_gone_tree_the_registry_names_holds_no_session() {
+    let (dir, coord, _builder) = world("gone");
+    let pool = json!({"trees": [
+        {"tree": dir.path().join("gone"), "feature": "", "tasks": ["coordinator"], "since": ""},
+    ]});
+    std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    assert_eq!(coordinator_tree(&start(&coord), false), None);
+}
+
+/// The entry that runs it: a `SessionStart` hook of the project's settings, `asyncRewake`, so its exit 2 wakes the session.
+#[test]
+fn a_session_start_entry_runs_it_with_async_rewake() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
+    let settings: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let entries = settings["hooks"]["SessionStart"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let hooks: Vec<Value> = entries
+        .iter()
+        .flat_map(|e| e["hooks"].as_array().cloned().unwrap_or_default())
+        .collect();
+    let ours = hooks.iter().find(|h| {
+        h["command"]
+            .as_str()
+            .unwrap_or("")
+            .ends_with("l7r-hook Watchdog") // the launcher maps Watchdog to --watchdog-start (477 T498)
+    });
+    assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{hooks:?}");
+}
