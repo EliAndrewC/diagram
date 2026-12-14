@@ -1386,7 +1386,7 @@
   ]
  },
  "fen": {
-  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%).",
+  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%); in a length, a tenth of a cun (a few millimeters).",
   "variants": [
    "fen"
   ],
@@ -2547,7 +2547,7 @@
   ]
  },
  "li": {
-  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver; in an interest rate, a hundredth (5 li, 5%).",
+  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver; in an interest rate, a hundredth (5 li, 5%). Of a bow, li is another word again (力): a unit of the strength it took to draw it, by which the Qing classed its bows.",
   "variants": [
    "li"
   ],
@@ -20464,5 +20464,51 @@
   "variants": [
    "bottomry"
   ]
+ },
+ "wakizashi": {
+  "def": "The shorter of the two swords a samurai wore beside the longer sword.",
+  "variants": [
+   "wakizashi"
+  ]
+ },
+ "bowyer": {
+  "def": "A maker of bows.",
+  "variants": [
+   "bowyer",
+   "bowyers"
+  ]
+ },
+ "stuiver": {
+  "def": "A Dutch unit of money, one-twentieth of a guilder, divided into 16 penningen; the Dutch East India Company kept its accounts in guilders, stuivers and penningen.",
+  "variants": [
+   "stuiver",
+   "stuivers"
+  ]
+ },
+ "penning": {
+  "def": "The smallest Dutch unit of money in the Dutch East India Company's accounts, one-sixteenth of a stuiver and 1/320 of a guilder.",
+  "variants": [
+   "penning",
+   "penningen"
+  ]
+ },
+ "pipa": {
+  "def": "A plucked Chinese lute with four strings; the 1736 Beijing price list prices its strings among the musical instruments.",
+  "variants": [
+   "pipa"
+  ]
+ },
+ "wenxian": {
+  "def": "A string (稳弦) the 1736 Beijing price list prices among its musical instruments and their fittings, 6 chi long; the list does not say which instrument it strung.",
+  "variants": [
+   "wenxian"
+  ]
+ },
+ "Commandant": {
+  "def": "In Qing Beijing, the officer (提督) whose office policed the capital and its gates; with the Board of Revenue it reported the capital's rate of silver to copper cash.",
+  "variants": [
+   "Commandant"
+  ],
+  "cased": true
  }
 }
