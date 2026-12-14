@@ -4673,6 +4673,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T526 (a queue line's `waits=` replaced its task line's own `(waits: ...)`: `make queue-add F=486 T=T17 WAITS=T22` dropped T17's `(waits: T01-T16 land)`, and the runner dispatched 486 T17, the closing audit, before T05-T16 landed, 2026-12-14)": {
+   "sha256": "05a5062a80490b53264dd3e5d4a24c72becf77b4c38d5ba55c0e2d65f33d59b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T526 Approach (checklist part A)": {
+   "sha256": "5d928e28e226aaf0203dce4956b1b81ee522c26cbbe6ad3af326d88d244a2b14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17892,6 +17904,99 @@
      "summary": "Goal: the queue files with no md-size refusal on its handoff; green by the red-first test and builder-checks; done when the test's head and parts are each within the bar.",
      "class": "within",
      "why": "States the task line's defect and its fix; nothing left unfixed ('Found and left? none')."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T526 (a queue line's `waits=` replaced its task line's own `(waits: ...)`: `make queue-add F=486 T=T17 WAITS=T22` dropped T17's `(waits: T01-T16 land)`, and the runner dispatched 486 T17, the closing audit, before T05-T16 landed, 2026-12-14)",
+    "### T526 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T526-add-at-board",
+     "summary": "Of the task line's two ways, take 'add to': the board (board_in) joins each entry's waits= with its task line's own waits; no queue-add refusal.",
+     "class": "within",
+     "why": "The task line offers exactly this alternative ('a queue line's waits add to the task line's, or queue-add refuses...'); taking one of the two named ways narrows nothing, and joining at the board also holds hand-edited queue.txt lines."
+    },
+    {
+     "id": "T526-queue-met-rules",
+     "summary": "The line's named tasks join waits= and are judged by the queue's own met-rules (ticked, promoted at staged, carried, on develop/staging, staging start), not by the set-down hook's open-box-is-unmet reading.",
+     "class": "within",
+     "why": "'Add to waits=' means the added tasks are waits= waits and are met as a waits= wait is; constraint 2 keeps the queue's met-rules unchanged. No line wait is dropped: a named task is still waited on until the queue's rules read it met."
+    },
+    {
+     "id": "T526-day-form",
+     "summary": "A '(waits: a full day after ...)' clause is read by its tasks alone: the queue holds the entry only to those tasks' landing, not the day after.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says a queue line's waits ADD TO the task line's own (waits: ...), and the plan's own goal (checklist 1) is that the runner never dispatches a task whose line's wait is unmet. A task line waiting a full day after T<n> is unmet at T<n>'s landing, so this rule dispatches it early - the same defect class (an early dispatch, 486 T17) the task exists to fix, left known. The reason given is precedent (the set-down hook's day form, 451 T102, applies to unlisted tasks only), not impossibility: that form already exists and is measurable, and no purpose of the request is served by releasing early. Fix: hold a queued entry until a full day after the named tasks land (the hook's day reading, applied to the joined entry), or have queue-add/the board refuse or flag such a line rather than read it short."
+    },
+    {
+     "id": "T526-gm-question",
+     "summary": "A GM question naming the task is not read as a line wait; the queue's form for it remains waits=GM (468 T90).",
+     "class": "within",
+     "why": "The task line concerns the task line's own '(waits: ...)' words; an open GM question naming the task is external state, not a clause of the line, and the queue already has its own form for it. No wait written on the line is dropped by this."
+    },
+    {
+     "id": "T526-unlanded-test-changed",
+     "summary": "tests/unlanded.rs's staging-tick test: its case with no waits= but a task line saying 'after T3' now waits; the 'waits on nothing' case kept with a line naming no wait.",
+     "class": "within",
+     "why": "Direct consequence of the requested behavior: a line's 'after T3' is now honored; the test is updated to the requested rule, and its original intent (nothing waited on reads Ready) is kept."
+    },
+    {
+     "id": "T526-other-readers",
+     "summary": "The gate's 'held' age note and staging_start.rs's entry_of keep reading the queue line alone; the latter makes a line-only wait wait for develop landing rather than staging start.",
+     "class": "within",
+     "why": "Neither drops a task line's wait: the first is display only, the second holds longer (conservative), never dispatching early, so the requested outcome - no dispatch while a line's wait is unmet - holds. A later release than strictly needed is not a wrong outcome under the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T526 (a queue line's `waits=` replaced its task line's own `(waits: ...)`: `make queue-add F=486 T=T17 WAITS=T22` dropped T17's `(waits: T01-T16 land)`, and the runner dispatched 486 T17, the closing audit, before T05-T16 landed, 2026-12-14)",
+    "### T526 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T526-add-at-board",
+     "summary": "Of the task line's two ways, 'add to' is taken, at the board (board_in joins each entry's waits= with its open tasks' own line waits), not a queue-add refusal; queue.txt unchanged.",
+     "class": "within",
+     "why": "The task line (filed under FR-006 from 486 T17's early dispatch) offers exactly these two alternatives; choosing one of them is inside it, and reading at the board covers every handout and hand-edited lines too."
+    },
+    {
+     "id": "T526-queue-met-rules",
+     "summary": "The tasks a line names join waits= and are judged by the queue's own met-rules (ticked, promoted at staged, carried, on develop or staging, staging start), not the set-down hook's waits_on (open box = unmet).",
+     "class": "within",
+     "why": "'Add to' means the line's waits become waits of the entry; judging them by the same rules the entry's waits= is judged by is that, and keeps 486 T04 D6 / 470 T19 / 477 T61's met-rules unchanged as the constraints say. Not early: a task is met only by the rules a waits= on it already uses."
+    },
+    {
+     "id": "T526-day-form",
+     "summary": "A '(waits: a full day after ...)' clause now holds its entry until a day past its tasks' latest landing; the set-down hook's clause reading split out as landing and day_after_waits into guards/set_down_hooks/day.rs (under the 1,000-line bar), read by lined::named and lined::days; test a_day_after_clause_holds_its_entry_through_the_day.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE T526-day-form: the line's wait is now honored whole, as goal 1 ('waits on everything its task line says') requires. Moving the shared reading into its own file is a size-bar refactor serving the one reading, not new scope."
+    },
+    {
+     "id": "T526-gm-question",
+     "summary": "A GM question naming the task is not treated as a task-line wait; the queue's form for that is waits=GM (468 T90).",
+     "class": "within",
+     "why": "The task line concerns the line's own (waits: ...) clauses being dropped by waits=; a GM question is a separate mechanism already carried by the queue's waits=GM, not a clause of the task line, so nothing the line says is dropped."
+    },
+    {
+     "id": "T526-unlanded-test-changed",
+     "summary": "tests/unlanded.rs's staging-tick case changed: a queue line with no waits= whose task line says 'after T3' now waits (reads develop); the 'waits on nothing' case kept with a line naming no wait.",
+     "class": "within",
+     "why": "The old expectation encoded the defect (a line wait ignored); changing it is the fix itself, and the case it was meant to pin is kept with a line that truly names no wait."
+    },
+    {
+     "id": "T526-staging-start-entry-of",
+     "summary": "staging_start.rs's entry_of and the gate's held note keep reading the queue line alone: held is display only, entry_of makes a line-only wait wait for its develop landing rather than its staging start.",
+     "class": "within",
+     "why": "The task line's purpose is that a task never dispatches before its line's wait is met; entry_of's reading is conservative (later, never early), so the purpose is met and no wrong outcome is left - a difference, not a defect (XIV v2.36.0)."
     }
    ]
   }

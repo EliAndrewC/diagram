@@ -53,8 +53,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T525 [blocking] [kind: mechanism/tooling] an ejected task's own repair hand-in is refused by its tick: 486 T05's own_tick (rust/gate/crates/land/src/land/hand_in/own_tick.rs) asks tick/refusal.rs's ejected_refusal, which reads the task's newest hand-in ejected and says 'ticked only by its repair r<n>'s hand-in landing' - the very hand-in asking (477 T522 repair r519, tree b2 briefed repair=r519, 2026-12-14); the hand-in of the repair the eject line names (its brief's repair) should pass it
       research: rendering
-- [ ] T526 [kind: local/tooling] a queue line's waits= replaces the task line's own (waits: ...) instead of adding to it: make queue-add F=486 T=T17 WAITS=T22 dropped T17's (waits: T01-T16 land), and the runner dispatched 486 T17, the feature's closing audit, before T05-T16 landed (2026-12-14) - a queue line's waits add to the task line's, or queue-add refuses a WAITS that would drop them
-      research: rendering
 - [ ] T530 [kind: local/tooling] the round arbiter's tooling fix of ask:lane-472-hung: the lane gate's git cat-file --batch child (its 'l7r-gate plan push' step) gets a wall-clock limit that kills it and fails the gate red, naming the stuck command - lane-472's gate hung silently twice in it (2h24m, then 1h26m; about 230 min), because the lane builds its tool from the batch's own snapshot, older than 477 T520's deadlock fix; hand in with ARBITER_FIX=ask:lane-472-hung
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
