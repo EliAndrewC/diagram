@@ -212,11 +212,10 @@ fn close_owed(
         return Ok(());
     }
     let mut reasons = closing_reasons(&Ask::with_env(root, dir, &last.task, note, env))?;
-    // a tooling fix pending on one of these tasks is settled before the ticks and carried by them (451 T182): no reason here
+    // a tooling fix pending on one of these tasks is carried by their tick, the hand-in that carries it (486 T16): no reason here
     let own: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
     let landing = [landing::of(dir, &own), batch.to_vec()].concat();
-    let carried =
-        landing::fix_hold_landing(dir, root, &landing, &crate::builder_done::holds_at).is_empty();
+    let carried = landing::fix_hold_landing(dir, root, &landing).is_empty();
     reasons.retain(|r| !(carried && r.contains("tooling fix is open")));
     if let Some(last) = rows
         .iter_mut()
@@ -344,8 +343,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
         return reply(out, format!("{why}\n"), 2);
     }
-    // 477 T204: a fix pending on a task ticked in this tree settled before the refusals ask the open fixes
-    settled_here(root, landing, &mut out, &mut err);
+    // a fix pending on a task ticked in this tree is read done by the refusals' open fixes (486 T16, plan D8): nothing settled
     let (why, message) = match refusal::refusal(ask, !landing, boxes) {
         Ok(found) => found,
         Err(why) => return raised("tick", out, &err, &why),
@@ -419,8 +417,6 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     for said in &kept_open {
         let _ = writeln!(out, "{said}");
     }
-    // ...and the fix pending on this task, now ticked, settled by its own tick (477 T204)
-    settled_here(root, landing, &mut out, &mut err);
     if let Some((_, said)) = &gm_said {
         let _ = writeln!(out, "{said}");
     }
@@ -519,29 +515,6 @@ pub(crate) fn archived(
         );
     }
     !(moved.is_empty() && archived.is_empty())
-}
-
-/// A HAND TICK SETTLES THE FIXES PENDING ON TASKS TICKED IN ITS TREE (477 T204, `landing::settle_ticked`): after 477 T198 no lane
-/// landing ticks, so a fix pending on a task ticked by hand (477 T187's `ask:r376-t24-unrevertable`) was settled by nothing and held
-/// every tick of its home. A landing's tick (`landing`) leaves it to its own tick commit (`landing::settle_landing`). What it settled
-/// goes to `out`; a pending file or log it cannot write to `err`, the tick going on.
-fn settled_here(root: &Path, landing: bool, out: &mut String, err: &mut String) {
-    if landing {
-        return;
-    }
-    match landing::settle_ticked(
-        root,
-        &l7r_gate_core::record::repo::utc_now(),
-        &crate::builder_done::holds_at,
-    ) {
-        Ok(said) => out.push_str(&said),
-        Err(why) => {
-            let _ = writeln!(
-                err,
-                "tick: a fix pending on a ticked task stays pending - {why}"
-            );
-        }
-    }
 }
 
 /// THE GM'S BOX TICKED WITH THE LAST TASK (477 T08): where the tick leaves the GM-review box the one open box, no row of

@@ -102,7 +102,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         parts(&root, "apply"),
         ["sweep", "scratch", "detach", "pick"]
     );
-    let keep = ["refs", "log", "arbiter", "release", "marks", "next"];
+    let keep = ["refs", "log", "release", "marks", "next"];
     assert_eq!(parts(&root, "keep"), keep);
     let all = lines(&root);
     assert!(all.iter().all(|l| l["src"] != "land"));

@@ -52,19 +52,23 @@ fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
         .collect()
 }
 
-/// Is `trigger`'s fix already handed in by a task `ours` does not name - an entry of the clone's `arbiter-fix-landing.json` pending
-/// on another feature's or task's hand-in (477 T190)? WHY: T190's line named `ask:r376-t24-unrevertable` as the example of its gap,
-/// its brief put that trigger on its hand-in line, and that hand-in would have moved the fix 477 T187 built and handed in onto T190
-/// (`landing::add` keeps one entry a trigger). An entry on the brief's own task (a repair's brief of it) is named again.
-fn pending_elsewhere(clone: &Path, trigger: &str, ours: &dyn Fn(&str, &str) -> bool) -> bool {
-    landing::pending(clone).iter().any(|e| {
-        let text = |k: &str| e.get(k).and_then(serde_json::Value::as_str).unwrap_or("");
-        text("trigger") == trigger && !ours(text("feature"), text("task"))
-    })
+/// Is `trigger`'s fix already made and pending on a task `ours` does not name - a `pending` row of it in `records`, read where the
+/// task lines are, its task `<feature number> <task>` (486 T16, plan D8; 477 T190)? WHY: T190's line named
+/// `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its hand-in line, and that hand-in would have
+/// moved the fix 477 T187 built and handed in onto T190. A row on the brief's own task (a repair's brief of it) is named again.
+fn pending_elsewhere(records: &[String], trigger: &str, ours: &dyn Fn(&str, &str) -> bool) -> bool {
+    records
+        .iter()
+        .flat_map(|r| landing::pending_in(r))
+        .any(|row| {
+            let text = |k: &str| row.get(k).and_then(serde_json::Value::as_str).unwrap_or("");
+            let (feature, task) = text("task").split_once(' ').unwrap_or(("", text("task")));
+            text("fix_of") == trigger && !ours(feature, task)
+        })
 }
 
 /// The triggers the task `lines` cite whose tooling fix is open, each once in the order cited - but one another task's hand-in
-/// already keeps pending ([`pending_elsewhere`]; `ours` names the brief's own tasks by feature directory and id).
+/// already keeps pending ([`pending_elsewhere`]; `ours` names the brief's own tasks by feature and id).
 pub(super) fn open_asks<'a>(
     clone: &Path,
     staged: Option<&str>,
@@ -73,9 +77,12 @@ pub(super) fn open_asks<'a>(
 ) -> Vec<String> {
     let mut open: Vec<String> = Vec::new();
     for t in lines.into_iter().flat_map(cited) {
-        if !open.contains(&t)
-            && !pending_elsewhere(clone, &t, ours)
-            && records(clone, staged, &t)
+        if open.contains(&t) {
+            continue;
+        }
+        let records = records(clone, staged, &t);
+        if !pending_elsewhere(&records, &t, ours)
+            && records
                 .iter()
                 .any(|r| open_fixes_in(r).iter().any(|(k, _)| *k == t))
         {

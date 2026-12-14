@@ -66,25 +66,26 @@ fn at_staged_the_open_fix_is_read_on_staging() {
     assert!(!said.stdout.contains("ARBITER_FIX"), "{}", said.stdout);
 }
 
-/// A fix already handed in by ANOTHER task, pending on it in `arbiter-fix-landing.json`, is not briefed again (477 T190): 477 T190's
-/// line named `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its hand-in line, and the hand-in
-/// would have moved the fix 477 T187 built and handed in onto T190 (`landing::add` keeps one entry a trigger). A fix pending on the
-/// task's own hand-in (a repair's brief of the same task) is still named.
+/// A fix already made by ANOTHER task, its `pending` row naming that task in the ruling's record (486 T16, plan D8), is not briefed
+/// again (477 T190): 477 T190's line named `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its
+/// hand-in line, and the hand-in would have moved the fix 477 T187 built onto T190. A fix pending on the task's own hand-in (a
+/// repair's brief of the same task) is still named.
 #[test]
 fn a_fix_pending_on_another_task_is_not_briefed_again() {
     let (dir, root) = world("brief-arbiter-pending");
     let mut e = env(&dir);
     e.cap = 3;
     cited(&root);
-    let pending = l7r_shared::checks::common_dir(&root).join("arbiter-fix-landing.json");
-    let on = |feature: &str, task: &str| {
-        format!("[{{\"trigger\": \"ask:9002-stuck\", \"feature\": \"{feature}\", \"task\": \"{task}\", \"home\": \"9002-y\", \"commit\": \"abc\"}}]\n")
+    let log = root.join("specs/9002-y/arbiter.jsonl");
+    let ruled = std::fs::read_to_string(&log).unwrap();
+    let on = |task: &str| {
+        format!("{ruled}{{\"fix_of\": \"ask:9002-stuck\", \"status\": \"pending\", \"note\": \"built\", \"test\": \"tests/t.sh\", \"task\": \"{task}\"}}\n")
     };
-    std::fs::write(&pending, on("9002-y", "T07")).unwrap();
+    std::fs::write(&log, on("9002 T07")).unwrap();
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("ARBITER_FIX"), "{}", said.stdout);
-    std::fs::write(&pending, on("9001-x", "T50")).unwrap();
+    std::fs::write(&log, on("9001 T50")).unwrap();
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(HAND_IN), "{}", said.stdout);

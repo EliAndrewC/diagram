@@ -63,7 +63,6 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::closing::landing;
 use l7r_shared::builder_queue::task_refs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
@@ -280,15 +279,13 @@ pub fn held_and_subjects(
     (held, subjects)
 }
 
-/// Does `tree`'s HEAD hold `commit` by that rule ([`held_by`])? What a landing asks of the commit a hand-in's pending arbiter fix
-/// names (461 T151, `reviews::closing::landing`'s `Held`).
+/// Does `tree`'s HEAD hold `commit` by that rule ([`held_by`])?
 #[must_use]
 pub fn holds(tree: &Path, commit: &str) -> bool {
     holds_at(tree, "HEAD", commit)
 }
 
-/// Does `rev` of `tree` hold `commit` by that rule ([`held_by`])? The landing's `Held` (`HEAD`, or `origin/main` for a pending fix
-/// whose change reached main, 477 T518).
+/// Does `rev` of `tree` hold `commit` by that rule ([`held_by`])?
 #[must_use]
 pub fn holds_at(tree: &Path, rev: &str, commit: &str) -> bool {
     !held_by(tree, rev, &[commit.to_owned()]).is_empty()
@@ -720,22 +717,13 @@ impl Found {
             }
         }
         builder_tree::log_line(p, &line);
-        // 461 T151: the round arbiter's fix this tree's hand-in kept pending (`ARBITER_FIX=`) is this commit's from here - BEFORE
-        // the release, which drops an entry whose hand-in never ended; and an unended one of these tasks from another tree goes
-        let key = builder_tree::feature_key(a.feature);
-        let same = |f: &str, t: &str| {
-            builder_tree::feature_key(f) == key && a.tasks.iter().any(|x| x == t)
-        };
         self.part("log", began);
-        let kept_fix = || landing::kept(&p.clone, tree, sha, &same);
-        let (Ok(superseded) | Err(superseded)) = self.timed("arbiter", kept_fix);
         if !self.rest.is_empty() {
-            return self.stays(sha, &kept, &superseded, handed_in);
+            return self.stays(sha, &kept, handed_in);
         }
         let mut freed = self.timed("release", || {
             builder_tree::release(p, a.tasks, a.feature, env)
         });
-        freed.stdout.insert_str(0, &superseded);
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
         let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
         if self.timed("marks", ended) > 0 {
@@ -776,13 +764,7 @@ impl Found {
     /// A SUBSET OF A REPAIR'S HOLD HANDED IN (468 T202): the commit kept and logged, the tree NOT released - it stays held for
     /// [`Found::rest`], whose own hand-in releases it - so no next dispatch is printed. WHY: a later ejection joins the open repair
     /// (468 T200), and its running builder hands in each task as its own commit, each done line answering its task of the entry.
-    fn stays(
-        &self,
-        sha: &str,
-        kept: &[String],
-        superseded: &str,
-        handed_in: Option<&str>,
-    ) -> Reply {
+    fn stays(&self, sha: &str, kept: &[String], handed_in: Option<&str>) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
         self.timed("marks", ended);
@@ -791,7 +773,7 @@ impl Found {
             whole::lane_line(handed_in, a.feature, a.tasks, &self.also)
         });
         let out = format!(
-            "builder-done: {} committed as {} (\"{}\"), kept at {}\n{superseded}builder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
+            "builder-done: {} committed as {} (\"{}\"), kept at {}\nbuilder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
             tree.display(),
             sha.get(..10).unwrap_or(sha),
             a.subject,

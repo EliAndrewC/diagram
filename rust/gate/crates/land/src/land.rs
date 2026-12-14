@@ -91,7 +91,6 @@ use std::time::Duration;
 use l7r_shared::py_text::strip;
 
 use crate::Reply;
-use l7r_gate_reviews::reviews::closing::landing;
 
 /// The variable that ends a landing after its first pass (464 T67, [`Land`]'s `first_pass_only`): the lane's gated attempt sets it.
 pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
@@ -636,23 +635,6 @@ fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
-/// What the revert of a failed push's fix rows' commit says, by its exit code and output (486 T07: no tick commit is made).
-fn reverted(rc: i32, out: &str, sha: &str) -> String {
-    if rc == 0 {
-        return "its fix rows' commit reverted, nothing landed; fix it and run make land again"
-            .to_owned();
-    }
-    let out = strip(out);
-    let why = if out.is_empty() {
-        format!("git revert exited {rc}")
-    } else {
-        l7r_shared::speckit::splitlines(out)[0].to_owned()
-    };
-    let short = head(sha, 9);
-    format!("its fix rows' commit could NOT be reverted ({why}): the commit {short} stands in the clone. Resolve what the push left (a merge in progress: fix the conflicts and commit), then push it with scripts/sync-with-main.sh done - the rows go with it - or drop it with git revert --no-edit {short}")
-}
-
-/// A variable of the root's environment set to something but blanks (`LAND_BOXES`, as `_boxes()` read it; 451 T94: never the
 /// process's in a test); `ARBITER_OK` was read with no strip, so a blank value counts there.
 fn set(root: &Rooted, key: &str) -> bool {
     !strip(&root.var(key)).is_empty()

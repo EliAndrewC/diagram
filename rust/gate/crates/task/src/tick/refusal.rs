@@ -37,7 +37,8 @@ pub struct Ask<'a> {
     pub escaped: Option<String>,
     pub tree: PathBuf,
     /// The tasks the land's first pass asks about (451 T182): a round-arbiter tooling fix pending on one of them (`make arbiter-fix-done
-    /// ... LANDING=`) holds none of them, its done row going out in their tick commit; empty for a plain `make tick`, which it holds.
+    /// ... LANDING=`) holds none of them, its pending row read done where their tick is (486 T16); empty for a plain `make tick`,
+    /// which it holds.
     pub landing: Vec<String>,
     /// The landing's tasks of every feature, qualified (468 T167; empty outside a landing of several, `landing` then all of it): a
     /// fix pending on another feature's task for THIS feature's ruling, carried by the landing, holds none of `landing` either.
@@ -519,7 +520,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         {
             use l7r_gate_reviews::reviews::closing::landing;
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
-            landing::fix_hold_landing(dir, root, &all, &crate::builder_done::holds_at)
+            landing::fix_hold_landing(dir, root, &all)
         },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {

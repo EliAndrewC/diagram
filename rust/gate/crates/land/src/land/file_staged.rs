@@ -102,22 +102,18 @@ struct Done {
     /// Where the clone moves: `to` where nothing was held, the clone's own commit merged with `to` where something was
     /// ([`held::kept`], 477 T41), none where `staging` did not move.
     clone_at: Option<String>,
-    /// The pending `LANDING=` fixes re-pointed to the commit `staging` took of the clone's work, a line each ([`refiled`], 477
-    /// T173).
-    fixes: String,
 }
 
 impl Done {
-    /// The held directories, for the filing's line, and the pending fixes re-pointed to the commit `staging` took (477 T173) - empty
-    /// where nothing was held.
+    /// The held directories, for the filing's line - empty where nothing was held. (The pending `LANDING=` fixes it re-pointed to the
+    /// commit `staging` took, 477 T173, went with the git directory's entry: 486 T16 reads a fix's pending row in the tree.)
     fn held_said(&self) -> String {
         if self.held.is_empty() {
             return String::new();
         }
         format!(
-            "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n{}",
-            held::Held::said_all(&self.held),
-            self.fixes
+            "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n",
+            held::Held::said_all(&self.held)
         )
     }
 }
@@ -560,25 +556,6 @@ fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String)
     }
 }
 
-/// A FIX FILED AS A COPY (477 T173, finding f382): where the filing held a directory back, `staging` took `copy`, a commit of its own
-/// on `tip`, for the clone's `head` - so each pending `make arbiter-fix-done LANDING=` entry naming `head` or a commit under it that
-/// `tip` lacks names `copy` from now (`landing::refiled`), a line each. WHY: `LANDING=` run before the fix was filed (a filing that
-/// stopped, a fix committed by hand) names the clone's own commit, which no tier holds, and the tick it pends on was refused again
-/// (ask:t11-held-by-open-fix); the arbiter's `held_copy` maps only a commit already filed.
-fn refiled(tree: &Path, head: &str, tip: &str, copy: &str) -> Result<String, String> {
-    let under = |c: &str, of: &str| {
-        matches!(
-            git(tree, &["merge-base", "--is-ancestor", c, of]),
-            Ok((0, _))
-        )
-    };
-    l7r_gate_reviews::reviews::closing::landing::refiled(
-        tree,
-        &|c| under(c, head) && !under(c, tip),
-        copy,
-    )
-}
-
 /// [`filed`]'s coverage judgment of the commit `kept` that `staging` takes, after the hold-back (477 T415), `[tip, merged, head]`
 /// the tip it files onto, the merged commit and the clone's: a note pointing into a held directory adds that directory to
 /// `held_back` and `kept` is made again without it; any other refusal, or one left once judged again, is returned, the tree put
@@ -672,7 +649,6 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 held: held_back,
                 track: super::fast_track::Track::Silent,
                 clone_at: None,
-                fixes: String::new(),
             }));
         };
         if let Some(seam) = between {
@@ -688,14 +664,10 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     _ => to,
                 };
                 // where something was held, the clone's own commit merged with the tip it filed (477 T41), a hand-in since kept (477 T47)
-                // and staging holds the clone's work only in its own commit, so a pending LANDING= fix names that (477 T173)
-                let (clone_at, fixes) = if held_back.is_empty() {
-                    (to.clone(), String::new())
+                let clone_at = if held_back.is_empty() {
+                    to.clone()
                 } else {
-                    (
-                        held::kept(tree, head, &merged, &to, &own)?,
-                        refiled(tree, head, &tip, &own)?,
-                    )
+                    held::kept(tree, head, &merged, &to, &own)?
                 };
                 // left where a commit made under the filing stands, which [`filing`] says (477 T105)
                 let at = if held_back.is_empty() { &to } else { head };
@@ -707,7 +679,6 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     held: held_back,
                     track,
                     clone_at: Some(clone_at),
-                    fixes,
                 }));
             }
             Swap::Lost(stands) => {

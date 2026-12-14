@@ -24,11 +24,10 @@
 //!    push did not go, `tick_why` and ONE `owed` line (`why` [`TICK_OWED`]) naming the `make tick` to run. WHY: the develop-to-main
 //!    batch drops every change `origin/main` already holds (`runner/run/snapshot.rs` step 1), so before this a hand-in the route put on
 //!    main was never ticked and its done ref stood (the hand direct routes of 2026-11-29/30 left the same gap, 464 T97).
-//!    A round arbiter's tooling fix pending on a ticked task (`make builder-done ... ARBITER_FIX=`, `make arbiter-fix-done
-//!    LANDING=`) gets its done row in the same tick commit, as `make land`'s does (464 T161, [`tick_held`]'s `settle`).
-//!    A fix made in one feature's task for another's ruling is excused for its HOME's hold, and its row written, only once its
-//!    carrier's tick has gone in this move (468 T167): a home refused by that hold alone is ticked again after the move's other
-//!    ticks, and one whose carrier is refused stays held, its row never written.
+//!    A round arbiter's tooling fix pending on a ticked task is settled by nothing here (486 T16, plan D8: its state is its tracked
+//!    row, done where its task's hand-in is; 464 T161's settling in the tick commit is gone). A fix made in one feature's task for
+//!    another's ruling is excused for its HOME's hold only once its carrier's tick has gone in this move (468 T167): a home refused
+//!    by that hold alone is ticked again after the move's other ticks, and one whose carrier is refused stays held.
 //!
 //! AN OPEN BATCH AWAITING ITS FIX-UP does not hold the route (468 T61, `docs/process/process-decisions.md`, "The direct route lands over a
 //! batch awaiting its fix-up"): main takes `develop`'s tip, the lane ends that batch as superseded, and the next fix-up it asks
@@ -426,13 +425,11 @@ struct Group {
     own: Vec<String>,
 }
 
-/// What a [`Group`]'s runs gave: the tasks ticked (`<feature> <task>`), its last run's refusals, the triggers its settled fixes
-/// hand on, whether a tick of its last run was refused, and how many of the move's ticks had gone when it ran.
+/// What a [`Group`]'s runs gave: the tasks ticked (`<feature> <task>`), its last run's refusals, whether a tick of its last run was refused, and how many of the move's ticks had gone when it ran.
 #[derive(Default)]
 struct Ran {
     done: Vec<String>,
     why: Vec<String>,
-    triggers: Vec<String>,
     refused: bool,
     seen: usize,
 }
@@ -472,16 +469,15 @@ fn groups(tree: &Path, hs: &[log::HandIn]) -> (Vec<Group>, Vec<String>) {
     (out, commits)
 }
 
-/// One run of `g`'s ticks: the arbiter's fixes pending on them settled first, then each task still open ticked, those that go
-/// added to `gone`. A fix pending on another feature's task is excused for its home's hold, and settled into the home's log, only
-/// once that task's tick has gone (`gone`, 468 T167): the home of a fix whose carrier is refused stays held (379), its row never
-/// written, so no row stands on main for a fix whose carrier is unticked.
+/// One run of `g`'s ticks: each task still open ticked, those that go added to `gone`. A fix pending on another feature's task is
+/// excused for its home's hold only once that task's tick has gone (`gone`, 468 T167): the home of a fix whose carrier is refused
+/// stays held (379).
 fn run_group(
     tree: &Path,
     g: &Group,
     dir: &Path,
     gone: &mut Vec<landing::Ticked>,
-    (note, homes): (&str, &mut Vec<PathBuf>),
+    note: &str,
 ) -> Ran {
     let mut ran = Ran::default();
     let name = l7r_gate_reviews::reviews::gm_review::name(dir);
@@ -493,17 +489,6 @@ fn run_group(
         .filter(|x| !gone.contains(&(name.clone(), (*x).clone())))
         .collect();
     let batch = gone.clone();
-    // THE ARBITER'S FIX PENDING ON THESE TASKS SETTLED FIRST (464 T161), as `make land` does before its ticks (451 T182)
-    let fix = (!open.is_empty())
-        .then(|| {
-            let tasks = [landing::of(dir, &g.own), batch.clone()].concat();
-            settle(tree, dir, &tasks, homes)
-        })
-        .transpose();
-    let fix = fix.unwrap_or_else(|e| {
-        ran.why.push(format!("{}: {e}", g.feature));
-        None
-    });
     // A CLOSING TICK'S FEATURE REPORT WRITTEN FIRST (468 T148, `land::closing_report`): the tick commit's add of the spec
     // directory takes it; one that cannot be written leaves the closing check's refusal to say what is owed
     let ticking: Vec<String> = open.iter().map(|t| (*t).clone()).collect();
@@ -520,25 +505,18 @@ fn run_group(
             }
         }
     }
-    after_ticks(
-        fix,
-        !ran.refused,
-        &g.feature,
-        &mut ran.why,
-        &mut ran.triggers,
-    );
     ran.seen = gone.len();
     ran
 }
 
 /// Each group of the move run ([`run_group`]), a refused group run again while ticks went since its last run - so a home whose
 /// ticks a fix pending on a later hand-in's task held goes once that task's tick has (468 T167) - until a round runs none; each
-/// group's ticks, last refusals and triggers, in group order.
+/// group's ticks and last refusals, in group order.
 ///
 /// THE MOVE'S TASKS ALREADY TICKED AT `tree`'s HEAD START AS GONE (468 T171, f236): such a task is never ticked again, so it would
 /// never enter `gone`, and a fix it carries for another feature's home would hold that home on every later step though its carrier
-/// is on main (an over-refusal the parent code excused); counted gone, the home's hold is excused and its fix settled.
-fn run_groups(tree: &Path, groups: &[Group], note: &str, homes: &mut Vec<PathBuf>) -> Vec<Ran> {
+/// is on main (an over-refusal the parent code excused); counted gone, the home's hold is excused.
+fn run_groups(tree: &Path, groups: &[Group], note: &str) -> Vec<Ran> {
     let mut gone: Vec<landing::Ticked> = Vec::new();
     for g in groups {
         let Some(dir) = &g.dir else { continue };
@@ -576,10 +554,9 @@ fn run_groups(tree: &Path, groups: &[Group], note: &str, homes: &mut Vec<PathBuf
                 continue;
             };
             moved = true;
-            let mut now = run_group(tree, g, dir, &mut gone, (note, homes));
+            let mut now = run_group(tree, g, dir, &mut gone, note);
             if let Some(before) = r.take() {
                 now.done.splice(0..0, before.done);
-                now.triggers.splice(0..0, before.triggers);
             }
             *r = Some(now);
         }
@@ -600,13 +577,10 @@ fn tick_attempt(
 ) -> (Vec<String>, Gave, Vec<String>, Option<String>) {
     let hs: Vec<log::HandIn> = hand_ins.iter().map(|h| completed(tree, h)).collect();
     let (groups, commits) = groups(tree, &hs);
-    let mut homes: Vec<PathBuf> = Vec::new();
-    let ran = run_groups(tree, &groups, note, &mut homes);
-    let (mut done, mut gave, mut triggers, mut dirs) =
-        (Vec::new(), Gave::new(), Vec::new(), Vec::<PathBuf>::new());
+    let ran = run_groups(tree, &groups, note);
+    let (mut done, mut gave, mut dirs) = (Vec::new(), Gave::new(), Vec::<PathBuf>::new());
     for (g, r) in groups.iter().zip(ran) {
         done.extend(r.done);
-        triggers.extend(r.triggers);
         gave.extend(
             r.why
                 .into_iter()
@@ -620,11 +594,7 @@ fn tick_attempt(
         return (done, gave, commits, None);
     }
     let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
-    add.extend(
-        dirs.iter()
-            .chain(homes.iter())
-            .map(|d| d.to_string_lossy().into_owned()),
-    );
+    add.extend(dirs.iter().map(|d| d.to_string_lossy().into_owned()));
     let add: Vec<&str> = add.iter().map(String::as_str).collect();
     let message = format!("{} ticked ({how})", done.join(", "));
     let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
@@ -644,55 +614,7 @@ fn tick_attempt(
     if let Err(e) = push(tree, head.trim()) {
         return (done, gave, commits, Some(e));
     }
-    // the fixes' rows are on main: pending no longer
-    if let Err(e) = landing::forget(tree, &triggers) {
-        gave.push((e, every.to_vec()));
-    }
     (done, gave, commits, None)
-}
-
-/// The fixes [`settle`] settled for `feature`, once its ticks ran (464 T161): where `all_ticked` is false the fix stays pending for
-/// the tick that goes, its rows put back at once, before the next settles (a log not put back said in `why`); else its triggers
-/// added to `triggers`, forgotten once the ticks push. Out of [`tick_held`] so a log that cannot be put back is tested (465 T01).
-pub(crate) fn after_ticks(
-    fix: Option<landing::Settled>,
-    all_ticked: bool,
-    feature: &str,
-    why: &mut Vec<String>,
-    triggers: &mut Vec<String>,
-) {
-    match fix {
-        Some(s) if !all_ticked => {
-            if let Err(e) = s.undo() {
-                why.push(format!("{feature}: {e}"));
-            }
-        }
-        Some(s) => triggers.extend(s.triggers),
-        None => {}
-    }
-}
-
-/// The done row of each round-arbiter tooling fix pending on one of `own` (the group's own tasks and the move's ticks gone, qualified, 468 T167;
-/// for feature `dir`, its own or one whose home it is) whose work `tree`'s HEAD holds, written
-/// into its home's `arbiter.jsonl` in `tree` (`landing::settle_landing`, `make land`'s, 451 T182); each log written added to `homes`
-/// for the tick commit. WHY (464 T161): the direct route (461 T233) and the lane's tick of a hand-in main reached by another route
-/// (461 T235) ticked such a task, the tick leaving the fix out as carried, and never wrote the done row - so the fix stood open and
-/// refused every later tick of the feature (ask:lane-43-end, pending on 464 T158, 2026-12-01).
-fn settle(
-    tree: &Path,
-    dir: &Path,
-    own: &[landing::Ticked],
-    homes: &mut Vec<PathBuf>,
-) -> Result<landing::Settled, String> {
-    let now = l7r_gate_core::record::repo::utc_now();
-    let held = &l7r_gate_task::builder_done::holds_at;
-    let s = landing::settle_landing(tree, dir, own, &now, held)?;
-    for (log, _) in &s.homes {
-        if !homes.contains(log) {
-            homes.push(log.clone());
-        }
-    }
-    Ok(s)
 }
 
 /// The done refs and task branches under `common` that name one of `commits` (463 T155, the runner's `done_refs`), deleted.

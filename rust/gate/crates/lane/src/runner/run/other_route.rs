@@ -17,7 +17,7 @@
 //! again (the tick is still asked: one that now goes is made); and under the staged setting a task `staging` already
 //! ticks is neither ticked on main nor said - the snapshot carries `staging`'s tick to main with the filings after it. WHY THE BATCH
 //! AND NOT THE WHOLE LOG (lane-54's tier review, f91): a refusal keyed by feature alone (`direct::tick_held`'s "no single
-//! specs/<f>* directory", `settle`'s and `after_ticks`' `"<f>: <e>"`) said once for good would silence a later batch's hand-in of
+//! specs/<f>* directory", and, before 486 T16, `settle`'s and `after_ticks`' `"<f>: <e>"`) said once for good would silence a later batch's hand-in of
 //! another task of that feature, its tick never made on main. Not by `at` either: the step's lines name no batch, so each line
 //! stores, for each refusal, the keys of the hand-ins that gave it (`keyed`; `batches` their union), and the step's repeats of one
 //! batch's refusal stay one line. Keyed on the step's whole set instead (f92), a hand-in that ticked cleanly with a new key brought an

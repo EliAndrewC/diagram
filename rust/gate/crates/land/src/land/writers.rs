@@ -8,9 +8,9 @@
 //! scratch repository).
 //!
 //! So: the changes in the clone that are not the landing's own are named, with an open builder handoff that names the clone, among the
-//! first pass's refusals AND again just before the push, where a writer that arrived during the gate is met before anything is written;
-//! and the commit of the fixes' rows is checked ([`Land::commit_tried`]; the tick's commit until 486 T07), its rows put back where it
-//! fails. A dirty clone at the start still lands alone (451 T88, [`super::alone`]); its worktree's own run asks the same, where nobody
+//! first pass's refusals AND again just before the push, where a writer that arrived during the gate is met before anything is pushed
+//! (the commit of the fixes' rows the landing checked, a tick's until 486 T07, went with 486 T16: a landing writes nothing).
+//! A dirty clone at the start still lands alone (451 T88, [`super::alone`]); its worktree's own run asks the same, where nobody
 //! else writes.
 //!
 //! A builder's linked worktree (today's parallel trial: builders in worktrees, their commits carried into the clone by cherry-pick)
@@ -28,9 +28,6 @@ use super::Land;
 const SHOWN: usize = 6;
 /// The handoffs' directory under the common git directory (`context_cap_hooks.rs`'s `HANDOFFS`).
 const HANDOFFS: &str = "l7r-handoffs";
-/// A commit refused for a lock another git process holds is tried this many times, a poll apart.
-const COMMIT_TRIES: u32 = 3;
-const COMMIT_POLL_MS: u64 = 500;
 /// A handoff older than this is no open builder's (a knob, a CONVENTION: a builder's handoff is read by the fresh builder dispatched
 /// after it, within the session's hour or so). WHY: task numbers repeat across features - measured 2026-11-25, 26 of the clone's 538
 /// handoffs named the clone, carried a task open in some other feature's tasks.md, and were 2 to 5 days old; none was younger.
@@ -123,34 +120,6 @@ impl Land {
         };
         Ok(format!("uncommitted changes in the clone, not this landing's: {shown}{writer} - commit them (or let their writer finish), then land"))
     }
-
-    /// A commit (the fixes' rows', a tick's until 486 T07), tried again while another git process holds the index's lock; its id, or what refused it.
-    pub(super) fn commit_tried(
-        &self,
-        add: &[&str],
-        message: &str,
-    ) -> Result<Result<String, String>, String> {
-        let (rc, out) = self.run(add, &[])?;
-        if rc != 0 {
-            return Ok(Err(first_line(&out, "git add", rc)));
-        }
-        let mut tries = 0;
-        loop {
-            tries += 1;
-            let (rc, out) = self.run(&["git", "commit", "-q", "-m", message], &[])?;
-            if rc == 0 {
-                break;
-            }
-            if !out.contains("index.lock") || tries >= COMMIT_TRIES {
-                return Ok(Err(first_line(&out, "git commit", rc)));
-            }
-            self.clock
-                .sleep(std::time::Duration::from_millis(COMMIT_POLL_MS));
-        }
-        Ok(Ok(
-            strip(&self.run(&["git", "rev-parse", "HEAD"], &[])?.1).to_owned()
-        ))
-    }
 }
 
 /// Was `p` written within [`HANDOFF_FRESH_S`]?
@@ -158,15 +127,6 @@ fn fresh(p: &Path) -> bool {
     std::fs::metadata(p)
         .and_then(|m| m.modified())
         .is_ok_and(|t| t.elapsed().is_ok_and(|age| age.as_secs() < HANDOFF_FRESH_S))
-}
-
-/// The first line of what a git command said, or its exit.
-fn first_line(out: &str, what: &str, rc: i32) -> String {
-    let out = strip(out);
-    match out.lines().next() {
-        Some(l) => format!("{what}: {l}"),
-        None => format!("{what} exited {rc}"),
-    }
 }
 
 /// A handoff's task: its file name's `T<n>` before the first `-`. A FINISHED handoff is none (451 T352): a build half's
