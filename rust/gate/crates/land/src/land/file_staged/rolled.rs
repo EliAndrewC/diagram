@@ -6,13 +6,17 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::archive::{self, plan_parts, series::Series, tasks_parts};
+use l7r_shared::speckit::archive::{self, backfill_parts, plan_parts, series::Series, tasks_parts};
 
 use super::super::hand_in::plan::guides;
 use super::super::unfinished::git;
 
-/// The rolling files a filing rolls over: the plan (477 T328) and the open tasks (477 T330).
-const SERIES: [Series; 2] = [plan_parts::SERIES, tasks_parts::SERIES];
+/// The rolling files a filing rolls over: the plan (477 T328), the open tasks (477 T330) and feature 413's money backfill (487 T08).
+const SERIES: [Series; 3] = [
+    plan_parts::SERIES,
+    tasks_parts::SERIES,
+    backfill_parts::SERIES,
+];
 
 /// The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
@@ -93,6 +97,22 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
             ));
         }
     }
+    // feature 413's money backfill, which every money write session appends to by hand (487 T08)
+    for p in mine {
+        let Some(feature) = feature_in(&backfill_parts::SERIES, p)
+            .filter(|_| p.ends_with(&format!("/{}", backfill_parts::FILE)))
+        else {
+            continue;
+        };
+        let parts = backfill_parts::write(&tree.join("specs").join(feature))?;
+        if !parts.is_empty() {
+            said.push(format!(
+                "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: {}",
+                archive::MD_BOUND,
+                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
     for p in mine {
         let Some(feature) = feature_of(p).filter(|_| p.ends_with(plan_parts::PLAN)) else {
             continue;
@@ -154,8 +174,9 @@ type Roll = (
     &'static str,
 );
 
-/// The three rolling series a filing carries: the GM's words (477 T294), the plan (477 T238) and the open tasks (477 T330).
-const ROLLS: [Roll; 3] = [
+/// The four rolling series a filing carries: the GM's words (477 T294), the plan (477 T238), the open tasks (477 T330) and feature
+/// 413's money backfill (487 T08), whose writer rolls 413's alone.
+const ROLLS: [Roll; 4] = [
     (
         archive::request::REQUEST,
         archive::request::DIR,
@@ -173,6 +194,12 @@ const ROLLS: [Roll; 3] = [
         tasks_parts::DIR,
         tasks_parts::write,
         "it rolled over (477 T330)",
+    ),
+    (
+        backfill_parts::FILE,
+        backfill_parts::DIR,
+        backfill_parts::write,
+        "it rolled over (487 T08)",
     ),
 ];
 

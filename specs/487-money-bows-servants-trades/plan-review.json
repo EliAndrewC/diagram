@@ -120,6 +120,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T08 (feature 413's backfill.md, appended to by every money write session, had no roll-over, so md-size refused each session's filing at 108,952 bytes, observed 2026-12-14, method: the task line's record of 487's S1/C1 queue run-ead0cd69)": {
+   "sha256": "0a450bed40c7277dd5503b61a46f8ee4ebe03ceae7ce6cc882d2a8aee2275781",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "9689369b1a54c908558bca5730bf4eddbfd34edd83eff258cd37ef2d057ca73c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -250,6 +262,64 @@
      "summary": "Performance bookends N/A (no generator change); constitution check N/A except XII/XIII/XVI.",
      "class": "within",
      "why": "FR-007: no code, map or canon change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T08 (feature 413's backfill.md, appended to by every money write session, had no roll-over, so md-size refused each session's filing at 108,952 bytes, observed 2026-12-14, method: the task line's record of 487's S1/C1 queue run-ead0cd69)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-series",
+     "summary": "Roll 413's backfill.md with a third archive::series::Series (backfill_parts.rs): units are the column-0 '- <stem> | <amount> | <reason>' lines (fenced lines excluded), moved whole and in order into backfill/<nn>-<first>-to-<last>.md parts, read back byte for byte by full.",
+     "class": "within",
+     "why": "The task line asks that the file be declared rolling and its appender roll it into parts as tasks-done.md does; reusing the existing series rules (whole units, in order, byte-for-byte read-back) is that, and it unblocks the filing every write session of this feature needs (FR-003's findings written into the record)."
+    },
+    {
+     "id": "T08-scope-413-only",
+     "summary": "The writer rolls 413's backfill.md only; 311's backfill.md (3,386 bytes, measured) is another record and is left alone.",
+     "class": "within",
+     "why": "The task line names 413's file alone and the refusal was on it; 311's file is far under the bar and was never refused, so leaving it is no narrowing of anything asked."
+    },
+    {
+     "id": "T08-reader",
+     "summary": "The record crate's money.rs passed_over reads backfill_parts::full, so a passed-over line that sits in a part still passes its amount over.",
+     "class": "within",
+     "why": "Keeps the backfill's existing job working after the roll (make money-candidates still 0 owed); without it the roll would break the reader. Enforcement of the requested change working, not new behavior."
+    },
+    {
+     "id": "T08-roll-at-filing",
+     "summary": "Since the appender is a session's hand edit filed by make file-staged, the roll happens at filing: rolled.rs's rolled (in the filing's commit), carried's ROLLS (a clone-carried commit, in its own commit), and SERIES for only's roll-over sparing.",
+     "class": "within",
+     "why": "The task line's 'make its appender roll it ... as tasks-done.md does': the appending path is the filing, and tasks.md is rolled at the same points."
+    },
+    {
+     "id": "T08-settings",
+     "summary": "md-rolling.jsonl declares the file and its parts rolls: true; its md-size-baseline.jsonl row is dropped.",
+     "class": "within",
+     "why": "The task line's 'declare it rolling'; the baseline row is obsolete once the file rolls under the bar."
+    },
+    {
+     "id": "T08-one-time-roll",
+     "summary": "The real file rolled once now into 11 parts (at most 9,984 bytes, backfill.md 10,562), read back equal to the original, money-candidates still 0 owed.",
+     "class": "within",
+     "why": "Brings the existing oversized file under the bar so the next filing goes through; measured and labeled, nothing lost."
+    },
+    {
+     "id": "T08-head-note",
+     "summary": "backfill.md's head gains one paragraph: new lines go at the file's end, an old line is changed in its part.",
+     "class": "within",
+     "why": "Tells the hand-editing sessions how to use the rolled file; serves the requested roll."
+    },
+    {
+     "id": "T08-part-naming",
+     "summary": "A part is named from its first line's question number to its last's in file order (e.g. 03-0275-to-0037), not sorted by number; the order lives in backfill.md's list.",
+     "class": "within",
+     "why": "A naming convention for the eye matching tasks parts; it narrows nothing asked and no reader-visible outcome is wrong."
     }
    ]
   }
