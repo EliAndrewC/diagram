@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T532 [kind: local/tooling] 477 T531 must also close a repair the round arbiter has ruled moot by hand (ask:r521-moot, 2026-12-14): r521, a lane-472 fix-up already on staging in substance as T520/T521's repair(), stays open because repair-moot refuses it (no patch-id match, kind not an ended batch's fix-up), so it is pool-held meanwhile - repair-moot takes RULING=ask:<id> and closes the repair on it
       research: rendering
+- [ ] T534 [kind: local/tooling] a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1 (4 units) and queue 2 (22 units) were each recorded by hand from the rulings (2026-12-14) - the queue's end records every unit an arbiter ACCEPT or continue closed (make record-checked REASON=ask:...)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
