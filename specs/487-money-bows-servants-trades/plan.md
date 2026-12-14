@@ -169,12 +169,13 @@ impl-check F=487`.
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
 - 2026-12-14, round 1 (the queue 2 and 3 briefs): CHANGES REQUIRED, 1 item (live-in groom carried into #27 Q1), applied.
+- 2026-12-14, round 2 (the queue 2 and 3 briefs): FAITHFUL.
 
 <!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
 
 ### T09 (spec-fidelity, round 1 of the queue 2 and 3 briefs, 2026-12-14: a live-in groom S3 finds had no step carrying it into #27 Q1, which the spec's edge case and D4 send it to)
 
-- **Approach**: S3's brief routes a samurai household's live-in groom to its handoff under "For #27 Q1" and leaves #27 Q1's question alone (S3 holds four questions, FR-004's cap). After C3, the coordinating session reads that section: where it names one, it writes `briefs/s3c-write.md` (one item: the groom's figure added to #27 Q1's question, Japan then China, its verdict by the same rules) and `briefs/c3c-check.md`, in the shape of `s1-write.md` and `c1-check.md`, and runs them in the pages tree before T07; where it names none, T09 is ticked saying so. T07's reply on #28 names the change to #27 Q1, as D2's change to 0263 is named on #26.
+- **Approach**: S3's brief routes a samurai household's live-in groom to its handoff under "For #27 Q1" and leaves #27 Q1's question alone (S3's brief already fills FR-004's cap on a write session's questions). After C3, the coordinating session reads that section: where it names one, it writes `briefs/s3c-write.md` (one item: the groom's figure added to #27 Q1's question, Japan then China, its verdict by the same rules) and `briefs/c3c-check.md`, in the shape of `s1-write.md` and `c1-check.md`, and runs them in the pages tree before T07; where it names none, T09 is ticked saying so. T07's reply on #28 names the change to #27 Q1, as D2's change to 0263 is named on #26.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
