@@ -88,57 +88,9 @@ impl Land {
         said(self.inproc.ledger(&args, &self.root))
     }
 
-    /// The ledger rows the push would name as owed, written and committed: the plan reviews' (385 T72) and every other pass traced to
-    /// this feature - its claims round's above all (405 T39, D13). Asked in the first pass, and again after the claims wait (405 T52,
-    /// D27: T49's claims round ran beside the gate, after the first pass, and its row was written by hand).
-    pub(super) fn write_ledger(&self, d: &Path, tasks: &[String]) -> Result<(), String> {
-        let ledger = self.root.join(l7r_shared::ledger::folder::DIR);
-        let ledger = ledger.to_string_lossy();
-        // its own tasks' plan reviews are this landing's to write, open as they still are before the tick; every other open task's
-        // is left to that task's landing (451 T231, `reviews`' `ledger_passes/left.rs`)
-        let (feature, ticks) = (name_of(d), tasks.join(" "));
-        self.ledger(&[
-            "--write-plan-reviews",
-            "--ledger",
-            &ledger,
-            "--landing",
-            &feature,
-            "--tasks",
-            &ticks,
-        ]);
-        let at = format!(
-            "specs/{}/ (the records its checks wrote; make land)",
-            name_of(d)
-        );
-        // ...and of the passes traced to the feature, its own tasks' and no other open task's (451 T305, `left.rs`)
-        self.ledger(&[
-            "--write",
-            &at,
-            "--ledger",
-            &ledger,
-            "--landing",
-            &feature,
-            "--tasks",
-            &ticks,
-        ]);
-        if !self.dirty(&[l7r_shared::ledger::folder::DIR])?.is_empty() {
-            // a month file the write started (484 T04) is untracked: added, so the pathspec commit takes it
-            self.record_commit(&["git", "add", "--", l7r_shared::ledger::folder::DIR])?;
-            self.record_commit(&[
-                "git",
-                "commit",
-                "-q",
-                "-m",
-                "the review passes' ledger rows, written at landing (make land)",
-                "--",
-                l7r_shared::ledger::folder::DIR,
-            ])?;
-        }
-        Ok(())
-    }
-
-    /// The ledger rows the landing still owes after its write, as the push's ledger row asks: '' where none, else the refusal naming
-    /// `make ledger-owed WRITE=`. Asked in the first pass and again after the claims wait's write (451 T413). The landing owes the rows
+    /// The ledger rows the landing still owes, as the push's ledger row asks: '' where none, else the refusal naming `make ledger-owed
+    /// WRITE=`. Asked in the first pass and again after the claims wait (451 T413); the landing writes none of them (486 T09, the
+    /// rows owed for its tasks handed in before T09 filed onto `staging` first, `rows_filed.rs`). The landing owes the rows
     /// of its own tasks' passes and every pass no other landing writes; another open task's plan review is left to that task's landing
     /// (451 T147, `reviews`' `ledger_passes/left.rs`), as the push's `--refuse` leaves it once the landing's tasks are ticked.
     /// A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
@@ -589,11 +541,11 @@ impl Land {
         Ok(format!("push-checks: {}", every_row_said(&out)))
     }
 
-    /// The records the first pass writes and commits for itself: the ledger, the make-targets page, the claims' moved rows, the
-    /// carries and the known drifts.
+    /// The records the first pass writes and commits for itself: the make-targets page, the claims' moved rows, the carries and the
+    /// known drifts - and the ledger rows owed for a landing's tasks handed in before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`).
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
-            self.write_ledger(&g.d, &g.tasks)?;
+            self.file_owed_rows(&g.d, &g.tasks)?;
         }
         // ...and the make-targets page, regenerated where the Makefile moved (feature 405 T46, D19): the push's `make-docs` check
         // refused T43's landing after its hooks-test, for a page `make docs` writes in a second

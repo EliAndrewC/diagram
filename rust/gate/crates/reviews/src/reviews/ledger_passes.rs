@@ -24,11 +24,14 @@
 //! ledger-owed ... --refuse --landing ... --tasks ...   a hand-in's (the ledger in the pool tree the registry holds for those tasks):
 //!                                                      only their passes refuse, the session's left to its own push (461 T124,
 //!                                                      `left/hand_in.rs`)
+//! ... --refuse --landing ... (or the lane's)           a row on `staging`'s tip answers its pass too: a landing writes none onto main,
+//!                                                      an owed one is filed onto `staging` (486 T09, `on_staging.rs`)
 //! ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
 //!                                                      append the row of each owed plan review that recorded its verdict (385 T72),
 //!                                                      but an open task's, its own landing's (451 T231, `left.rs`)
 //! ledger-owed --write specs/<feature dir>/ --landing <feature dir> --tasks "<ids>"
-//!                                                      the landing's write: its own tasks' passes and the feature's traced ones,
+//!                                                      the hand-in's write (486 T09, `land`'s `hand_in/rows.rs`): its own tasks'
+//!                                                      passes and the feature's traced ones,
 //!                                                      but another open task's, its own landing's (451 T305, `left.rs`)
 //! ledger-owed --write ... --by-hand                    `make ledger-owed WRITE=`: the landing's own rows refused (451 T105, below)
 //! ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
@@ -42,6 +45,7 @@
 //! Escape at the push: `LEDGER_ROWS_OK="<reason>"` in sync-with-main's environment, recorded in the bypass log.
 
 mod left;
+mod on_staging;
 mod own_commit;
 mod pick;
 mod rows;
@@ -371,6 +375,12 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         .unwrap_or_default();
     let lane = o.refuse && env.lane.runs(&repo);
     let landing = landing_of(o, env, lane);
+    // a landing's or the lane's refusal reads `staging`'s rows too: a row owed at landing is filed there, never onto main (486 T09)
+    let owed = if o.refuse && (lane || !o.landing.is_empty()) {
+        on_staging::still_owed(owed, &repo)?
+    } else {
+        owed
+    };
     if o.plan_reviews {
         // an open task's plan review is its own landing's row (451 T231, `left.rs`): the push's write leaves it, the landing's
         // (`--landing --tasks`) writes its own tasks'; the note names only the plan reviews left, the check's own note the rest
@@ -419,7 +429,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         }
         settle::keep_learned(&mut found, kept_file.as_deref());
         if pushed > 0 {
-            let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next push writes (--write-plan-reviews, 385 T72; 451 T231)");
+            let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)");
         }
         listed
     };
@@ -615,7 +625,7 @@ fn write_owed(
         String::new()
     };
     let landing = if refused > 0 {
-        format!("; {refused} plan review row(s) refused as the landing's own - its task's make land writes them, or the next push where the task has no open line (--write-plan-reviews, 385 T72; 451 T231); written here, uncommitted, a landing alone writes them again (451 T105)")
+        format!("; {refused} plan review row(s) refused as the hand-in's own - its task's make builder-done writes them, or the next make file-staged where the task has no open line (--write-plan-reviews; 451 T231, 486 T09); written here, uncommitted, a hand-in alone writes them again (451 T105)")
     } else {
         String::new()
     };

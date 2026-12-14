@@ -91,16 +91,10 @@
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
   },
-  "### T09 (<why: the finding or measurement that files it>)": {
-   "sha256": "28d40759c8adebf243f98809f9ee96500f4469c181e6411ed4aea3885b04b1d6",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
-   "declared": "spec-fidelity"
-  },
   "### T09 Approach (checklist part A)": {
-   "sha256": "84f94f57428c5b22670af001721326d1ce2ab2a6258b6bb85985b3d48ba9bfea",
+   "sha256": "091ec6ff7bbef33fee16e62d925a3f579ceae7635daf890f94f76162ea25114d",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
+   "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
   },
   "### T04 (`waits=` reads develop: plan D6; spec US1 scenario 6, FR-006, SC-006)": {
@@ -159,6 +153,12 @@
   },
   "### T07 Approach (checklist part A)": {
    "sha256": "ecefec173f93fecd31c52b6b48b994fe616fcb3a0c1c1809cdc296b357491c52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (the landing committed the review ledger's rows onto main in a commit of its own - flow case 3 red since 486 T02, plan D7)": {
+   "sha256": "cc9ad69b3820abd86deb8313e9b630377338e2567f09c0213a2f922d448d4ead",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -1274,6 +1274,421 @@
      "summary": "Text that still says a landing ticks (reviews Settled::said, the lane's TICKS and again.rs, sync-with-main.sh line 459, HELD) is filed as T21, landing before T17",
      "class": "within",
      "why": "The text stays inside this feature and is fixed before T17. TICKS is a constant the lane matches on, so it has to change together with its reader. Nothing the request asks for is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T09 (the landing committed the review ledger's rows onto main in a commit of its own - flow case 3 red since 486 T02, plan D7)",
+    "### T09 Approach (checklist part A)",
+    "(removed) ### T09 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1 hand-in writes rows",
+     "summary": "The hand-in (new hand_in/rows.rs, called from committed.rs) runs the two ledger-owed writes (--write-plan-reviews, --write specs/<f>/, --landing <f> --tasks <ids>) in the pool tree so step 7's git add -A stages them into its one commit.",
+     "class": "within",
+     "why": "D7 and the task line verbatim: a task's plan-review rows and passes traced to it are written by its hand-in into its commit (US2 scenario 1); the GM's item 1, 'all state ... is a commit filed onto staging through the normal hand-in route'."
+    },
+    {
+     "id": "D-before-first-pass",
+     "summary": "The hand-in writes the rows BEFORE its first pass, not after.",
+     "class": "within",
+     "why": "Ordering inside the hand-in; the first pass's ledger_refusal still checks the rows the hand-in wrote, so the check is kept, not narrowed."
+    },
+    {
+     "id": "A2 landing writes none",
+     "summary": "cheap.rs's write_ledger deleted; the first pass's and claims wait's ledger_refusal stand as the check.",
+     "class": "within",
+     "why": "D7 'the landing's first pass checks them and writes none'; FR-008, SC-002. (What its callers now call in its place is ruled under A3a/A3b/A3-route.)"
+    },
+    {
+     "id": "A3a pre-phase rows filed onto staging",
+     "summary": "Rows owed at landing for a task handed in before this phase (every task now on staging and develop, T09 among them) are filed onto staging and reach main with the next batch; the landing and lane refusals read staging's rows for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a carve-out from 'promotion and landing write nothing of their own', but D7 names it in terms ('a row owed at landing for a hand-in made before this phase is filed onto staging'), and it serves the GM's item 2 (every other state write goes through staging): those rows were made before any hand-in could carry them, so they have no hand-in to ride in, and filing them onto staging keeps them off main directly (SC-002). Ruled on the class of rows only; the route used is ruled separately under A3-route."
+    },
+    {
+     "id": "A3b reach of file_owed_rows past pre-phase hand-ins",
+     "summary": "file_owed_rows files ANY row owed at landing onto staging ('where staging exists and the landing is no hand-in's; where it would refuse'), with no test that the owing hand-in predates this phase; the landing's and lane's refusals then pass on staging's rows. For a task handed in after T09 the landing's check therefore becomes a writer instead of a refusal.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "One justification is stretched over two unlike cases. D7 limits the landing's filing to 'a hand-in made before this phase' and says otherwise 'the landing's first pass checks them and writes none'; the GM's words are 'promotion and landing write nothing of their own'. A row owed at landing for a post-phase hand-in is a row the hand-in should have carried, or one made after it by the session, which D7 and FR-008 send through make file-staged. The plan's only argument (otherwise every batch of a task handed in before T09 stops) covers the pre-phase case alone and says nothing for after it; filing without the cutoff is not physically forced, not implied by the GM's words, and turns the post-phase check into a silent landing-time writer. Required: limit file_owed_rows to hand-ins made before this phase (state how the cutoff is recognized), so that past it the landing's first pass refuses as D7 says. Otherwise record the post-phase case as an exception and get it ruled."
+    },
+    {
+     "id": "A3-route landing's own staging writer",
+     "summary": "The landing files those rows by a new bespoke route: a scratch tree at staging's tip (<git dir>/l7r-rows-filed), a commit, and staging moved by update-ref compare-and-swap with retries (rows_filed.rs, TRIES = 3 'as the filing's own TAKE_TRIES'). It does not go through the filing's own code.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-008 sends a write that no builder's hand-in makes 'by the normal filing route'. The GM asked for state to go onto staging 'through the normal tooling that handles merges', and the feature is 'one writer, one home'. The plan adds a second writer of staging beside make file-staged and copies the filing's retry constant into it rather than using it, which is the 'same rule written in many places' the GM asked about. The plan gives no reason why the filing's own machinery (file_staged's route, which the plan already calls in process for the push's rows in A4) cannot carry the landing's commit. A copied route is more convenient, but it is not forced by anything. Required: file those rows through the filing's own code, with its one retry constant. Otherwise state the measured reason it cannot be used and get that ruled as an exception."
+    },
+    {
+     "id": "A3c on_staging scope",
+     "summary": "ledger_passes/on_staging.rs's staging reading answers a refusal only for a landing (--landing) or the lane; the session's push keeps reading its own tree; a row counts once per pass as settle::unanswered counts.",
+     "class": "within",
+     "why": "The reader side of D7's filing onto staging (a landing must pass once the pre-phase rows stand on staging). It stays legitimate only within A3a's pre-phase reach. The push's check is unchanged, so no check is loosened for the session (constitution XIII)."
+    },
+    {
+     "id": "A4 push writes none; file-staged writes the session's plan-review rows",
+     "summary": "sync-with-main.sh's write-and-commit of plan-review rows removed; make file-staged (file_staged/plan_rows.rs) runs --write-plan-reviews (no landing) in its clone before step 2 so the session's own plan reviews ride in its filing commit.",
+     "class": "within",
+     "why": "D7 verbatim: 'the session's own plan reviews by make file-staged into its filing commit; the push writes none (T09)'; the task line the same."
+    },
+    {
+     "id": "D-file-staged clone door only",
+     "summary": "The write is made by file-staged's clone door alone, not COMMITTED=1 (which commits nothing of the session's by design); a failed write is said in the reply and the filing goes on.",
+     "class": "within",
+     "why": "D7 names make file-staged's filing commit without naming a door. The push's unchanged owed-rows check still refuses a missing row, so no row escapes the check; the session files again."
+    },
+    {
+     "id": "D-land-tooling unchanged",
+     "summary": "scripts/land-tooling.sh left as is; its rows already land in its one tooling commit.",
+     "class": "within",
+     "why": "D7 'its ledger rows ride in its one tooling commit, as a hand-in's do'; task line 'scripts/land-tooling.sh's rows kept in its one commit'."
+    },
+    {
+     "id": "D-flow stand-in",
+     "summary": "The flow test's push stand-in asks ledger-owed --refuse in place of its removed write and finds the lane's tree clean; case 3's #[ignore] removed; case 5 asserts the ejected task's rows stand.",
+     "class": "within",
+     "why": "Enforcement of FR-008, SC-002 and SC-004, carried from T02's plan block as the task line says."
+    },
+    {
+     "id": "D-messages restated",
+     "summary": "The reviews crate's two messages naming who writes a plan review's row are restated to make file-staged and make builder-done.",
+     "class": "within",
+     "why": "Text kept true to D7's new writers; no behavior change."
+    },
+    {
+     "id": "D-checklist and removed block",
+     "summary": "Checklist part A filled in (goal, constraints, order after T02/T05 and before T10, exits, done measured); the template-headed T09 block removed and replaced by the titled block with its 'Carried from T02' text intact.",
+     "class": "within",
+     "why": "The order matches D11 (T09 after T02 and T05, before T10). The removal is a rename of the template heading and drops nothing that was carried."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T09 (the landing committed the review ledger's rows onto main in a commit of its own - flow case 3 red since 486 T02, plan D7)",
+    "### T09 Approach (checklist part A)",
+    "(removed) ### T09 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1 hand-in writes before its first pass",
+     "summary": "The hand-in runs the two ledger-owed writes (--write-plan-reviews and --write specs/<f>/, --landing --tasks) in the pool tree before its first pass, so the rows ride in its one commit.",
+     "class": "within",
+     "why": "D7 and FR-008 verbatim: a task's plan-review rows and traced passes written by its hand-in into its commit (US2 scenario 1). The ordering is an implementation detail inside that."
+    },
+    {
+     "id": "A2 landing writes none",
+     "summary": "cheap.rs write_ledger deleted; its callers (search space: grep -rn write_ledger rust/gate/crates) call file_owed_rows; ledger_refusal stands as the landing's check.",
+     "class": "within",
+     "why": "D7: 'the landing's first pass checks them and writes none'; FR-008 'the landing's review-ledger rows included'."
+    },
+    {
+     "id": "A3a pre-phase rows filed onto staging",
+     "summary": "Rows owed at landing for a task handed in before this phase are filed onto staging and reach main with the next batch; landing and lane refusals read staging's rows for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE ruling: carried by D7's own words ('A row owed at landing for a hand-in made before this phase is filed onto staging'), and staging is FR-008's 'normal filing route'."
+    },
+    {
+     "id": "A3b reach of file_owed_rows (the cutoff)",
+     "summary": "Now 'and no other': a task of the landing whose OWN plan-review row is owed is recognized as handed in before T09; only rows naming feature <f> and those earlier tasks are kept.",
+     "class": "within",
+     "why": "Round 1's finding answered. A hand-in after T09 cannot reach landing with its own plan-review row owed: it writes that row before its first pass, and that pass asks ledger_refusal (decision A1's own reason), so a failed write refuses the hand-in rather than reaching the landing; past review-tier builder no plan review is asked. The filter keeps the landing from writing rows for post-phase tasks, so the landing is no longer a general writer. Bounds D7's exception rather than widening it."
+    },
+    {
+     "id": "A3c earlier hand-ins' traced passes refused",
+     "summary": "For the earlier tasks only --write-plan-reviews runs; 'no traced --write, so a pass after a hand-in ... and every other owed row are refused as D7 says'. A pre-T09 hand-in's traced passes are refused at landing, and a pre-T09 task whose plan-review row is NOT owed is not recognized as earlier at all.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D7 says 'A row owed at landing for a hand-in made before this phase is filed onto staging' - any row, not plan-review rows only; D7 does not say an earlier hand-in's passes are refused, so 'as D7 says' misreads it. Before T09 the traced passes of every hand-in were written only at landing (cheap.rs write_ledger's --write specs/<f>/), so every task now on staging and develop has its traced passes owed at landing. Refusing them recreates the stop the block itself gives as its reason for filing at landing ('stops every batch of a task handed in before T09 at \"review passes with no ledger row\"'), which defeats the decision's own stated purpose. The cutoff also keys on the plan-review row being owed, so a pre-T09 task whose plan-review row was already written (the old push_cmd wrote ticked tasks' plan reviews) is not recognized, and its owed traced passes are refused too. Nothing shows the traced write is impossible here: it can run for the earlier tasks alone, filtered to them, in the same scratch tree and route. Required: file an earlier hand-in's owed traced passes onto staging as well, and recognize an earlier hand-in by something that does not depend on its plan-review row being owed (for example, its hand-in commit carrying none of its ledger rows). A pass made after a post-T09 hand-in can stay refused."
+    },
+    {
+     "id": "A3-route filing's own route",
+     "summary": "The one commit goes under staging by make file-staged's steps 3 and 4 (file_staged/plan_rows.rs file_rows over filed_aside: md-size bar, merge, task-id and coverage stops, swap, TAKE_TRIES); no update-ref of the landing's own; the scratch tree at <git dir>/l7r-rows-filed is only where the write runs; a stop is said and the check refuses.",
+     "class": "within",
+     "why": "Round 1's finding answered: the bespoke update-ref and retry route (and its TRIES constant) is gone, and the commit takes FR-008's 'normal filing route'. A stop refusing leaves the landing's check standing, so nothing is waved through."
+    },
+    {
+     "id": "A3d on_staging reach",
+     "summary": "on_staging's reading of staging's rows answers a refusal only where a landing is named or the lane runs; the session's push reads its own tree; a row counts once per pass as settle::unanswered does.",
+     "class": "within",
+     "why": "This is the reading side of A3a's route. It keeps the push's check as it was."
+    },
+    {
+     "id": "A4 push writes none; file-staged writes the session's plan reviews",
+     "summary": "sync-with-main.sh's write-and-commit removed; make file-staged's clone door runs --write-plan-reviews (no landing) before step 2, not under COMMITTED=1; a failed write is said.",
+     "class": "within",
+     "why": "D7 verbatim: 'the session's own plan reviews by make file-staged into its filing commit; the push writes none'. Leaving out COMMITTED=1 does not drop a row: such rows stay owed and the push's check refuses them."
+    },
+    {
+     "id": "A5 land-tooling.sh unchanged",
+     "summary": "Its rows already land in its one tooling commit.",
+     "class": "within",
+     "why": "D7: 'its ledger rows ride in its one tooling commit, as a hand-in's do'; the task line asks for it to be kept."
+    },
+    {
+     "id": "A6 flow test push stand-in",
+     "summary": "The flow test's push stand-in asks ledger-owed --refuse in place of the removed write.",
+     "class": "within",
+     "why": "Test enforcement of 'the push writes none' (FR-009, SC-002)."
+    },
+    {
+     "id": "A7 messages restated",
+     "summary": "Two reviews-crate messages naming who writes a plan review's row restated to make file-staged and make builder-done.",
+     "class": "within",
+     "why": "Follows D7's routes."
+    },
+    {
+     "id": "R1 template stub removed",
+     "summary": "The placeholder block '### T09 (<why: ...>)' removed; its text is carried into the filled block under the real heading.",
+     "class": "within",
+     "why": "Only the heading and Approach placeholder were replaced. The 'Carried from T02' paragraph appears word for word in the filled block."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T09 (the landing committed the review ledger's rows onto main in a commit of its own - flow case 3 red since 486 T02, plan D7)",
+    "### T09 Approach (checklist part A)",
+    "(removed) ### T09 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1 hand-in writes the rows",
+     "summary": "hand_in/rows.rs (new): before its first pass the hand-in runs ledger-owed --write-plan-reviews and --write specs/<f>/ (--landing <f> --tasks <ids>) in the pool tree, so the task's plan-review rows and traced passes ride in its one commit.",
+     "class": "within",
+     "why": "Is D7's first sentence and FR-008 / US2 scenario 1; the GM's 'all state ... a commit filed onto staging through the normal hand-in route'."
+    },
+    {
+     "id": "A1-order write before the first pass",
+     "summary": "The hand-in writes before its first pass, not after, since the first pass's ledger_refusal would refuse rows not yet written.",
+     "class": "within",
+     "why": "Ordering inside the hand-in; does not change what is written or where."
+    },
+    {
+     "id": "A2 landing writes none",
+     "summary": "cheap.rs write_ledger deleted; its callers (first pass records, claims wait) call file_owed_rows; ledger_refusal stands as the check.",
+     "class": "within",
+     "why": "D7 'the landing's first pass checks them and writes none'; FR-008; the GM's 'promotion and landing write nothing of their own'."
+    },
+    {
+     "id": "A3a pre-phase rows filed onto staging",
+     "summary": "Rows owed at landing for a task handed in before T09 are filed onto staging by the landing and reach main with the next batch; the landing and lane refusals read staging's rows for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As in rounds 1 and 2: a hand-in already made cannot carry rows retroactively (physically impossible), and filing them onto staging is the GM's own route for all state ('puts something onto staging through the normal tooling'); D7 names it. Refusing instead would stop every batch now on staging and develop, defeating the request's purpose of ending the stuck landings."
+    },
+    {
+     "id": "A3-cutoff per-task from the hand-in's commit",
+     "summary": "A task is an earlier hand-in when its newest builder-pool.log done line names a commit standing in the repository whose tree lacks land's hand_in/rows.rs; a task in no hand-in, or whose commit is gone, is not earlier.",
+     "class": "within",
+     "why": "Bounds D7's pre-phase carve-out (A3a) to 'a hand-in made before this phase' by the fact that decides it (whether the commit's tree holds the writer that puts rows in it), and an unresolvable task defaults to refusal, the rule. Answers round 1's A3b for a task's own rows and round 2's A3c (no longer keyed on a plan-review row owed). Note for the next round: T09's own hand-in commit holds hand_in/rows.rs by construction, so under this cutoff T09 is classed LATER, yet the decisions paragraph still lists 'T09 among them' as a task whose batch would stop; and 'one made once T09 stood there holds the writer that put its rows in that commit' is argued, not measured (it holds only if the hand-in ran the code of the tree it commits). This errs toward refusal, not a wider exception, so it is not ruled here, but the block should state what happens to T09's own landing."
+    },
+    {
+     "id": "A3c-a earlier tasks' own traced passes filed",
+     "summary": "For the earlier tasks both writes of old run (--write-plan-reviews and --write specs/<f>/ --landing <f> --tasks <earlier>), filing those tasks' own plan-review rows and the passes traced to them onto staging.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same pre-phase carve-out D7 states ('a row owed at landing for a hand-in made before this phase'), now covering its plan reviews' rows and traced passes alike, as round 2's A3c required; such passes could not have ridden in a hand-in made before the writer existed."
+    },
+    {
+     "id": "A3c-b feature-traced passes filed with an earlier task's rows",
+     "summary": "The same writes also file 'the passes traced to the feature', leaving only 'another open task's to its own'; the one filter on what they append drops a plan review naming no earlier task. Nothing bounds the non-plan-review passes kept to a hand-in made before this phase.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same class as round 1's A3b: the landing becoming a writer past the pre-phase case. In a mixed batch (an earlier task E and a later task L of one feature), a pass owed after L's hand-in (the block's own example, a claims round beside the gate) that is traced to the feature, or to L - which, with T05 landed, is TICKED at staging's tip where the scratch tree stands, so not 'another open task' - is written by E's filing and filed onto staging, while the same row in a batch with no earlier task is refused. Whether the landing writes a post-phase row then turns on batch composition, not on whether its hand-in predates this phase, which contradicts the block's own 'and no later hand-in's' and 'Every row a later hand-in owes ... is refused as D7 says', D7's bound, and the GM's 'promotion and landing write nothing of their own'. Fix: keep, of what the scratch-tree writes append, only rows traced to an earlier task (or a feature-level pass shown to predate this phase), dropping the rest to the refusal, and say so in the block; or state how 451 T231/T305's 'open task' test excludes a later task ticked at staging's tip and a feature-level pass made after a later hand-in."
+    },
+    {
+     "id": "A3-drop session block reviews to make file-staged",
+     "summary": "Of what the scratch-tree writes append, a plan review naming no earlier task (the session's block review) is dropped and left to make file-staged.",
+     "class": "within",
+     "why": "D7: 'the session's own plan reviews by make file-staged into its filing commit'."
+    },
+    {
+     "id": "A3-later refused",
+     "summary": "Every row a later (post-T09) hand-in owes, e.g. a claims round beside the gate after it, is refused at landing.",
+     "class": "within",
+     "why": "D7 and FR-008: the landing checks and writes none; the GM's 'promotion and landing write nothing of their own'."
+    },
+    {
+     "id": "A3-route the filing's own steps",
+     "summary": "The one commit goes under staging by make file-staged's steps 3 and 4 via file_staged/plan_rows.rs file_rows over the private filed_aside (md-size bar, merge, task-id and coverage stops, swap, TAKE_TRIES); no update-ref of the landing's own; a stop is said and the check refuses.",
+     "class": "within",
+     "why": "The GM's 'through the normal tooling that handles merges'; answers round 1's A3-route finding."
+    },
+    {
+     "id": "A3-door child module and re-export",
+     "summary": "The landing enters the filing through file_staged/plan_rows.rs as a child module seeing filed_aside; file_staged.rs (982 lines, observed 2026-12-14, wc -l) takes only a re-export line.",
+     "class": "within",
+     "why": "Code placement; no change to what is asked."
+    },
+    {
+     "id": "on_staging refusal reads staging's rows",
+     "summary": "reviews ledger_passes/on_staging.rs (new): a --refuse that is a landing's or the lane's reads staging's rows beside its own ledger, a row counting once per pass; the session's own push reads its own tree, unchanged.",
+     "class": "within",
+     "why": "The mechanism by which A3a's filed rows satisfy the check; adds no writer and no case beyond A3a."
+    },
+    {
+     "id": "A4 push writes none; make file-staged writes the session's plan reviews",
+     "summary": "sync-with-main.sh push_cmd's write-and-commit of plan-review rows removed; make file-staged (clone door, before step 2) runs --write-plan-reviews so the session's plan reviews ride in its filing commit.",
+     "class": "within",
+     "why": "D7 verbatim: 'the session's own plan reviews by make file-staged ... the push writes none'; FR-008."
+    },
+    {
+     "id": "A4-door clone door only, not COMMITTED=1",
+     "summary": "make file-staged's write is its clone door's alone; a failed write is said in the reply and files nothing less.",
+     "class": "within",
+     "why": "Keeps COMMITTED=1's existing by-design behavior (468 T117); the requested route is still the filing."
+    },
+    {
+     "id": "land-tooling unchanged",
+     "summary": "scripts/land-tooling.sh keeps its rows in its one tooling commit.",
+     "class": "within",
+     "why": "D7 / US2 scenario 4: its rows already ride in its one commit, as a hand-in's do."
+    },
+    {
+     "id": "flow test push stand-in",
+     "summary": "The flow test's push stand-in asks ledger-owed --refuse in place of the removed write; case 3's #[ignore] removed; case 5 asserts the ejected task's rows stand.",
+     "class": "within",
+     "why": "FR-009, SC-002, SC-004 as carried from T02's block; enforcement of the requested behavior."
+    },
+    {
+     "id": "reviews messages restated",
+     "summary": "Two reviews-crate messages naming who writes a plan review's row restated to make file-staged and make builder-done.",
+     "class": "within",
+     "why": "Wording follows the moved writers."
+    },
+    {
+     "id": "checklist part A",
+     "summary": "Goal, constraints, order (after T02, T05; before T10), exits, budget and done-measure as before; text unchanged since round 2.",
+     "class": "within",
+     "why": "Restates D7, D11, FR-008, SC-002, SC-004; decides nothing they leave open."
+    },
+    {
+     "id": "removed template block",
+     "summary": "The placeholder '### T09 (<why: ...>)' block, an unfilled template whose carried paragraph the real T09 block now holds, is deleted.",
+     "class": "within",
+     "why": "Its only content (the T02 carry) is kept verbatim in the filled T09 block; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T09 (the landing committed the review ledger's rows onto main in a commit of its own - flow case 3 red since 486 T02, plan D7)",
+    "### T09 Approach (checklist part A)",
+    "(removed) ### T09 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1 hand-in writes",
+     "summary": "The hand-in (land hand_in/rows.rs) runs the landing's two old ledger-owed writes (--write-plan-reviews and --write specs/<f>/, --landing <f> --tasks <ids>) in the pool tree before its first pass, so its tasks' plan-review rows and traced passes ride in its one commit.",
+     "class": "within",
+     "why": "D7 and FR-008 verbatim; request item 1 (all state through the hand-in route). Writing before the first pass is ordering forced by the first pass's ledger_refusal."
+    },
+    {
+     "id": "A2 landing writes none",
+     "summary": "cheap.rs's write_ledger deleted; its callers call file_owed_rows; the first pass's and claims wait's ledger_refusal stand as the check.",
+     "class": "within",
+     "why": "Request item 1 'promotion and landing write nothing of their own'; D7 'the landing's first pass checks them and writes none'."
+    },
+    {
+     "id": "A3a pre-phase rows filed onto staging",
+     "summary": "Rows owed at landing for a task handed in before T09 are filed onto staging (not main) and reach main with the next batch; the landing and lane refusals read staging's rows for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from rounds 1-3. D7 names this case; tasks handed in before the phase have no rows in their commit and cannot be given them retroactively, and refusing every such batch would defeat the request's purpose (stop getting stuck, no hand surgery). The rows go onto staging by the normal filing route, never main."
+    },
+    {
+     "id": "A3-cutoff hand-in's own mark",
+     "summary": "A task is an earlier hand-in when its newest hand-in commit stands and its message lacks the trailer 'Ledger-rows: written by the hand-in (486 T09)', which a hand-in adds only where both its writes ran; a task in no hand-in or whose commit is gone is not earlier. Replaces round 3's 'tree lacks hand_in/rows.rs' test.",
+     "class": "within",
+     "why": "Implements D7's 'a hand-in made before this phase' by what the hand-in did, which is a tighter test than the tree's contents (a tree holding T09's code but run by an older binary was misread before). The trailer is part of the hand-in's own commit message, not tracked state written by landing or promotion, so it adds nothing the request forbids. Edge noted, not ruled a narrowing: a post-T09 hand-in whose write did not run would carry no mark; the first pass's ledger_refusal before the commit is what keeps such a hand-in from committing with rows owed."
+    },
+    {
+     "id": "A3-own T09 hand-in is earlier",
+     "summary": "T09's own hand-in, run by the coordinator's binary built before T09, and every hand-in made before that tree takes T09, count as earlier, so their owed rows are filed at landing.",
+     "class": "within",
+     "why": "These hand-ins are in fact made by pre-phase code and carry no rows; this is D7's pre-phase case, read by the mark."
+    },
+    {
+     "id": "A3c-a earlier tasks' own traced passes filed",
+     "summary": "For earlier tasks both writes of old run (--write-plan-reviews and --write specs/<f>/ --landing <f> --tasks <earlier>), filing those tasks' own plan-review rows and passes traced to them onto staging.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 3: D7's 'a row owed at landing for a hand-in made before this phase' covers both kinds of row the hand-in now writes."
+    },
+    {
+     "id": "A3c-b only rows naming feature and an earlier task kept; feature-only passes left owed",
+     "summary": "Of what the scratch-tree writes append, only rows naming 'feature <f>' and an earlier task ('task <T>' at a word's end) are kept. A pass traced to the feature alone, and the session's block review, are not filed by the landing; every row a later hand-in owes and every row naming no earlier task is refused as D7 says. This fixes round 3's A3c-b finding.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows D7's pre-phase filing, and the narrowing goes TOWARD the request, not away from it. The request says landing writes nothing of its own. D7's staging filing is the only allowance for pre-phase hand-ins, and a feature-only row cannot be shown to be a pre-phase hand-in's. Filing it would let the landing write rows owed by a later hand-in, which round 3 ruled NOT LEGITIMATE. Leaving it owed sends it by the normal filing route (make file-staged), the route FR-008 names for writes outside a hand-in. The session's block review goes the same way, as D7 says ('the session's own plan reviews by make file-staged')."
+    },
+    {
+     "id": "A3-route filing's own steps",
+     "summary": "The landing's staging commit goes through make file-staged's steps 3 and 4 (file_staged/plan_rows.rs file_rows over filed_aside: md-size bar, merge, task-id and coverage stops, swap, TAKE_TRIES), never an update-ref of its own; a stop is said and the check refuses.",
+     "class": "within",
+     "why": "Fixes round 1's A3-route finding: the rows reach staging by the normal filing route that the request and FR-008 name."
+    },
+    {
+     "id": "A3-on_staging",
+     "summary": "reviews' ledger_passes/on_staging.rs: a --refuse that is a landing's or the lane's reads staging's rows beside its own ledger; the session's push names no landing and keeps reading its own tree; a row counts once per pass.",
+     "class": "within",
+     "why": "The check side of A3a, kept to where staging filing can have happened; it does not widen what counts as filed."
+    },
+    {
+     "id": "A4 push writes none; file-staged writes the session's plan reviews",
+     "summary": "sync-with-main.sh's write-and-commit of plan-review rows removed; make file-staged runs --write-plan-reviews (no landing) in its clone before step 2 so the session's plan reviews ride in its filing commit; the write is the clone door's alone, not COMMITTED=1's; a failed write is said and files nothing less.",
+     "class": "within",
+     "why": "D7 verbatim ('the session's own plan reviews by make file-staged into its filing commit; the push writes none'). On a failed write, the push's owed-rows check still refuses, so no row is lost."
+    },
+    {
+     "id": "A5 land-tooling.sh unchanged",
+     "summary": "Its rows already land in its one tooling commit.",
+     "class": "within",
+     "why": "D7: land-tooling.sh's ledger rows ride in its one tooling commit, as a hand-in's do."
+    },
+    {
+     "id": "A6 file_staged.rs takes only a re-export",
+     "summary": "The landing's door into the filing is file_staged/plan_rows.rs's file_rows; file_staged.rs (982 lines) takes only the re-export line.",
+     "class": "within",
+     "why": "Code placement; no fidelity question."
+    },
+    {
+     "id": "A7 flow test",
+     "summary": "Case 3's #[ignore] deleted; case 5 asserts the ejected task's ledger rows stand (SC-004); the flow test's push stand-in asks ledger-owed --refuse in place of its removed write.",
+     "class": "within",
+     "why": "Enforces SC-002, SC-004 and request item 3 (the flow test); carried from T02's plan block."
+    },
+    {
+     "id": "A8 messages restated",
+     "summary": "The reviews crate's two messages naming who writes a plan review's row are restated to make file-staged and make builder-done.",
+     "class": "within",
+     "why": "Follows from A1 and A4."
+    },
+    {
+     "id": "A9 checklist",
+     "summary": "Checklist part A: goal, constraints FR-008/SC-002/SC-004/D7/D11, order after T02 and T05 and before T10, exits, budget of one landing; done-count land 814 -> 815.",
+     "class": "within",
+     "why": "Restates the block's scope; the count changed only to match the new test."
+    },
+    {
+     "id": "R removed template block",
+     "summary": "The template placeholder block for T09 removed, replaced by the filled block above.",
+     "class": "within",
+     "why": "The scaffold is replaced by the real block; no decision is lost."
     }
    ]
   }

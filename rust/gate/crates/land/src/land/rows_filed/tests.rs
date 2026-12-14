@@ -1,0 +1,261 @@
+//! 486 T09: the rows owed at landing for a landing's hand-ins made before T09 filed onto `staging` by the filing's own route, never main;
+//! a later hand-in's refused.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::tests::{fx, has, Fx};
+
+/// A row the ledger's check owes, so it would refuse.
+const OWED: &str = "  | 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (one) | ? | ? | ? | ? | ? | 5 s | 1k |\n";
+/// What the plan reviews' write appends: T1's own, a block review of the session's and another feature's task of the same id.
+const T1_ROW: &str = "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (one) | CLEAR |";
+const BLOCK_ROW: &str =
+    "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of block 2 - feature 449-x | CLEAR |";
+const OTHER_ROW: &str =
+    "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW - feature 450-y, task T1 | CLEAR |";
+/// What the traced write appends: a pass naming T1, and one traced to the feature alone, which a later hand-in's may be.
+const TRACED_ROW: &str =
+    "| 2026-12-14 | impl-drift | Check the claims of feature 449-x, task T1 | IN-STEP |";
+const FEATURE_ROW: &str = "| 2026-12-14 | impl-drift | Check the claims of 449-x | IN-STEP |";
+const LEDGER: &str = "docs/records/review-ledger/2026-12.md";
+
+/// T1 handed in before T09, T2 after it.
+fn tasks() -> Vec<String> {
+    vec!["T1".to_owned(), "T2".to_owned()]
+}
+
+fn dir(fx: &Fx) -> PathBuf {
+    fx.root.join("specs/449-x")
+}
+
+fn writes(plan: &str, traced: &str) -> Vec<String> {
+    vec![plan.to_owned(), traced.to_owned()]
+}
+
+/// The pool's log: a `done` line of each `(tasks, commit)`.
+fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
+    let text: String = lines
+        .iter()
+        .map(|(tasks, commit)| {
+            let done = serde_json::json!({"utc": "2026-12-14T10:00:00Z", "event": "done", "tree": "/t", "detail": format!("449 {tasks}"), "commit": commit, "handed_in": true});
+            format!("{done}\n")
+        })
+        .collect();
+    put(
+        &fx.root,
+        &format!(".git/{}", l7r_shared::builder_queue::LOG),
+        &text,
+    );
+}
+
+/// A commit beside HEAD whose message carries the hand-in's mark: a hand-in whose writes ran.
+fn marked(fx: &Fx) -> String {
+    let message = format!(
+        "449 T2: a hand-in after T09\n\nCo-Authored-By: A <a@b>\n{}\n",
+        super::super::hand_in::MARK
+    );
+    git(&fx.root, &["commit", "-q", "--allow-empty", "-m", &message]);
+    let made = tip(&fx.root, "HEAD");
+    git(&fx.root, &["reset", "-q", "--hard", "HEAD~1"]);
+    made
+}
+
+/// A fixture with `staging` at its HEAD, T1 handed in at HEAD (no mark) and T2 after T09, the ledger's check owing a row and
+/// the two writes appending their rows.
+fn owing(tag: &str) -> Fx {
+    let fx = fx(tag);
+    let later = marked(&fx);
+    let head = tip(&fx.root, "HEAD");
+    handed_in(&fx, &[("T1", &head), ("T2", &later)]);
+    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
+    *fx.answers.ledger.borrow_mut() = OWED.to_owned();
+    *fx.answers.ledger_in_dir.borrow_mut() = writes(
+        &format!("{T1_ROW}\n{BLOCK_ROW}\n{OTHER_ROW}\n"),
+        &format!("{TRACED_ROW}\n{FEATURE_ROW}\n"),
+    );
+    fx
+}
+
+fn tip(root: &Path, r: &str) -> String {
+    git(root, &["rev-parse", r])
+}
+
+fn asked(fx: &Fx) -> String {
+    fx.answers.asked.borrow().join("\n")
+}
+
+#[test]
+fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_s_do_not() {
+    let fx = owing("rows-filed");
+    let (head, was) = (tip(&fx.root, "HEAD"), tip(&fx.root, super::STAGING));
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    let now = tip(&fx.root, super::STAGING);
+    assert_eq!(tip(&fx.root, &format!("{now}^")), was);
+    assert_eq!(git(&fx.root, &["diff", "--name-only", &was, &now]), LEDGER);
+    // T1's plan review and its traced pass kept; the session's block review, another feature's and the feature-only pass dropped
+    let rows = git(&fx.root, &["show", &format!("{now}:{LEDGER}")]);
+    assert_eq!(rows, format!("{T1_ROW}\n{TRACED_ROW}"));
+    let subject = git(&fx.root, &["log", "-1", "--format=%s", &now]);
+    has(
+        &subject,
+        "449-x T1: the ledger rows owed at landing for hand-ins made before 486 T09",
+    );
+    // the landing's own tree and HEAD as they were, both scratch trees gone
+    assert_eq!(tip(&fx.root, "HEAD"), head);
+    assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
+    assert!(!fx.root.join(".git/l7r-rows-filed").exists());
+    assert_eq!(
+        git(&fx.root, &["worktree", "list", "--porcelain"])
+            .matches("worktree ")
+            .count(),
+        1
+    );
+    has(&fx.said().0, "rows owed for 449-x T1, handed in before their hand-ins wrote rows, filed onto staging by the filing's own route");
+    // both writes asked of the scratch tree's ledger for the earlier task alone - T2, handed in after T09, is no part of them
+    let asked = asked(&fx);
+    has(
+        &asked,
+        "/docs/records/review-ledger --refuse --landing 449-x --tasks T1 T2",
+    );
+    has(&asked, "ledger --write-plan-reviews --ledger ");
+    has(
+        &asked,
+        "ledger --write specs/449-x/ (the records its checks wrote; make land) --ledger ",
+    );
+    let scratch_writes = asked.lines().filter(|l| {
+        l.starts_with("ledger --write")
+            && l.ends_with("l7r-rows-filed/docs/records/review-ledger --landing 449-x --tasks T1")
+    });
+    assert_eq!(scratch_writes.count(), 2, "{asked}");
+    let all = asked.lines().filter(|l| l.starts_with("ledger --write"));
+    assert_eq!(all.count(), 2, "{asked}");
+}
+
+#[test]
+fn nothing_is_written_without_staging_at_a_hand_in_or_for_no_earlier_hand_in() {
+    // no `staging`: nothing asked
+    let fx = fx("rows-filed-none");
+    *fx.answers.ledger.borrow_mut() = OWED.to_owned();
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert!(fx.answers.asked.borrow().is_empty());
+    // a hand-in's first pass: its own write is the hand-in's (`hand_in/rows.rs`)
+    let fx = owing("rows-filed-hand-in");
+    fx.land.hand_in.replace(Some(tip(&fx.root, "HEAD")));
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert!(fx.answers.asked.borrow().is_empty());
+    // nothing owed: the check asked, nothing written
+    let fx = owing("rows-filed-clear");
+    *fx.answers.ledger.borrow_mut() = String::new();
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert!(!asked(&fx).contains("--write"), "{}", asked(&fx));
+    // past the cutoff: T2 handed in after T09, T3 in no hand-in, T4's commit gone - the check refuses, not even asked here
+    let fx = owing("rows-filed-later");
+    let gone = "0123456789abcdef0123456789abcdef01234567";
+    let later = marked(&fx);
+    handed_in(&fx, &[("T2", &later), ("T4", gone)]);
+    let was = tip(&fx.root, super::STAGING);
+    let ids = ["T2", "T3", "T4"].map(str::to_owned);
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &ids), Ok(()));
+    assert_eq!(tip(&fx.root, super::STAGING), was);
+    assert!(fx.answers.asked.borrow().is_empty(), "{}", asked(&fx));
+    // a task handed in again after T09 is read by its newest hand-in
+    let fx = owing("rows-filed-again");
+    let (head, later) = (tip(&fx.root, "HEAD"), marked(&fx));
+    handed_in(&fx, &[("T1", &head), ("T1", &later)]);
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert!(fx.answers.asked.borrow().is_empty(), "{}", asked(&fx));
+}
+
+#[test]
+fn a_write_of_no_row_to_keep_files_nothing() {
+    // the writes append only the session's block review and another feature's plan review: none kept, no commit, no file left
+    let fx = owing("rows-filed-unkept");
+    *fx.answers.ledger_in_dir.borrow_mut() = writes(&format!("{BLOCK_ROW}\n{OTHER_ROW}\n"), "");
+    let was = tip(&fx.root, super::STAGING);
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert_eq!(tip(&fx.root, super::STAGING), was);
+    assert!(fx.said().0.is_empty());
+    // a ledger file the tip holds keeps its rows, the kept ones appended
+    let fx = owing("rows-filed-kept-file");
+    put(&fx.root, LEDGER, "| kept |\n");
+    git(&fx.root, &["add", "--", LEDGER]);
+    git(&fx.root, &["commit", "-q", "-m", "a ledger"]);
+    git(&fx.root, &["update-ref", super::STAGING, "HEAD"]);
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    let rows = git(&fx.root, &["show", &format!("{}:{LEDGER}", super::STAGING)]);
+    assert_eq!(rows, format!("| kept |\n{T1_ROW}\n{TRACED_ROW}"));
+}
+
+#[test]
+fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
+    let fx = owing("rows-filed-moved");
+    let root = fx.root.clone();
+    *fx.answers.on_write.borrow_mut() = Some(Box::new(move || {
+        let tree = git(&root, &["write-tree"]);
+        let parent = tip(&root, super::STAGING);
+        let other = git(
+            &root,
+            &[
+                "commit-tree",
+                &tree,
+                "-p",
+                &parent,
+                "-m",
+                "another's hand-in",
+            ],
+        );
+        git(&root, &["update-ref", super::STAGING, &other]);
+    }));
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    let now = tip(&fx.root, super::STAGING);
+    let log = git(&fx.root, &["log", "--format=%s", &now]);
+    has(&log, "another's hand-in");
+    has(&log, "449-x T1: the ledger rows owed at landing");
+    assert_eq!(
+        git(&fx.root, &["show", &format!("{now}:{LEDGER}")]),
+        format!("{T1_ROW}\n{TRACED_ROW}")
+    );
+    has(&fx.said().0, "filed onto staging by the filing's own route");
+}
+
+#[test]
+fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
+    // a task id put on a second task line under the rows' commit: the filing's own task-id stop (464 T131)
+    let fx = owing("rows-filed-stopped");
+    let scratch = fx.root.join(".git/l7r-rows-filed");
+    let once = std::cell::Cell::new(true);
+    *fx.answers.on_write.borrow_mut() = Some(Box::new(move || {
+        if once.replace(false) {
+            put(
+                &scratch,
+                "specs/449-x/tasks.md",
+                "# Tasks\n\n- [ ] T1 one\n- [ ] T1 again\n",
+            );
+            git(&scratch, &["add", "-A"]);
+            git(&scratch, &["commit", "-q", "-m", "a second T1"]);
+        }
+    }));
+    let was = tip(&fx.root, super::STAGING);
+    assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
+    assert_eq!(tip(&fx.root, super::STAGING), was);
+    has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: specs/449-x: task id T1 is on two task lines");
+    assert!(!fx.root.join(".git/l7r-rows-filed").exists());
+}
+
+#[test]
+fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
+    let fx = owing("rows-filed-no-tree");
+    put(&fx.root, ".git/l7r-rows-filed", "in the way\n");
+    let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
+    has(&err, "land: no scratch tree for the owed ledger rows");
+    let fx = owing("rows-filed-hook");
+    std::fs::create_dir_all(fx.root.join(".git/hooks")).unwrap();
+    l7r_gate_core::write_executable(
+        &fx.root.join(".git/hooks/pre-commit"),
+        "#!/bin/sh\nexit 1\n",
+    );
+    let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
+    has(&err, "land: the owed ledger rows could not be committed");
+}

@@ -149,6 +149,7 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
 #[test]
 fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");
+    // the ledger's rows are no first-pass record since 486 T09: the hand-in writes them before its first pass (`hand_in/rows.rs`)
     *fx.answers.ledger_writes.borrow_mut() =
         Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
@@ -173,8 +174,8 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     assert!(pass(&fx, &["T1"]).is_empty());
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     let status = fx.land.dirty(&[]).unwrap();
+    assert!(!status.contains("review-ledger"), "{status}");
     for path in [
-        "docs/records/review-ledger/",
         "docs/generated/make-targets.html",
         "docs/generated/claims-index.json",
         "specs/449-x/claims-carried.jsonl",
@@ -190,7 +191,10 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     fx.land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &Pass::Landing, None)
         .unwrap();
-    has(&fx.subjects(), "the review passes' ledger rows");
+    has(
+        &fx.subjects(),
+        "claims findings outside the change filed as a task",
+    );
 }
 
 #[test]

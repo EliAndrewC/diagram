@@ -1,0 +1,12 @@
+Load this file when: working on the `land` crate's `eject_revert` modules (`eject_revert.rs`, `eject_revert/`).
+
+# `rust/gate/crates/land/` - the `eject_revert` rows
+
+These rows of the `land` crate's table were moved out of `CLAUDE.md` by its roll-over at make quick's md-size bar (477 T423);
+[`../CLAUDE.md`](../CLAUDE.md) is the index and lists this part. A path a row names bare is under the crate's `src/` unless it
+says otherwise; one entry a line, as there.
+
+| crate | look here when | builds on |
+|---|---|---|
+|  | `eject_revert.rs`'s `stop_list` (477 T187): a revert that cannot be made names its first 2 stops in the entry's attempt, how many more and `l7r-lane/reverts/<batch>-<change>.txt` holding all, so its repair's brief stays dispatchable (r376's REPAIR line ran to 60,449 characters) |  |
+|  | `eject_revert.rs`'s `Ejected::Settled` and `reverted_by` (477 T467): a change with code outside the record whose revert stages nothing on the tip - an earlier ejection already took it out - is settled, never the error "nothing to revert": nothing reverted, filed or logged, the reverting commit named where a first-parent message after it names the change (lane-444's runner stopped three times on 483 T59) |  |

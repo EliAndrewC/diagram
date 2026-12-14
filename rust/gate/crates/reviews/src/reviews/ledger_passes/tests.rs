@@ -352,7 +352,7 @@ fn a_hand_write_refuses_the_landing_s_plan_review_rows() {
         &args(&[&L[..], &["--write", "dev/x", "--by-hand"]].concat()),
         &env,
     );
-    let want = "ledger-owed: 1 row(s) written for every session; 1 plan review row(s) refused as the landing's own - its task's make land writes them, or the next push where the task has no open line (--write-plan-reviews, 385 T72; 451 T231); written here, uncommitted, a landing alone writes them again (451 T105)\n";
+    let want = "ledger-owed: 1 row(s) written for every session; 1 plan review row(s) refused as the hand-in's own - its task's make builder-done writes them, or the next make file-staged where the task has no open line (--write-plan-reviews; 451 T231, 486 T09); written here, uncommitted, a hand-in alone writes them again (451 T105)\n";
     assert_eq!(got.stdout, want);
     let text = ledger(&env);
     assert!(text.contains("| quote-check |"), "{text}");

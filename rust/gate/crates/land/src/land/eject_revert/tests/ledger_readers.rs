@@ -71,6 +71,22 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)",
     ),
     (
+        "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs",
+        "staging's rows read beside a landing's own, answering its passes: passes, not tasks (486 T09)",
+    ),
+    (
+        "rust/gate/crates/land/src/land/hand_in/rows.rs",
+        "a hand-in's passes' rows written into its tree: passes, not tasks (486 T09)",
+    ),
+    (
+        "rust/gate/crates/land/src/land/rows_filed.rs",
+        "a landing's owed rows written and filed onto staging: passes, not tasks (486 T09)",
+    ),
+    (
+        "rust/gate/crates/land/src/land/file_staged/plan_rows.rs",
+        "the session's plan reviews' rows written into its filing: passes, not tasks (486 T09)",
+    ),
+    (
         "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs",
         "the arbiter's bundle: the rows of a review's rounds, as history",
     ),

@@ -308,7 +308,7 @@ pub fn plan_review_rows(owed: &[Pass], root: &Path, repo: &Path) -> Result<Vec<S
 }
 
 /// A plan review whose reply shows `make plan-verdict` recorded it, or whose record holds it: the pass `--write-plan-reviews` writes a
-/// row for, which every push route runs itself (`make land`'s first pass, `make land-tooling`, `sync-with-main.sh`'s push; 385 T72).
+/// row for, which every route that files work runs itself (a hand-in, `make file-staged`, `make land-tooling`; 385 T72, 486 T09).
 ///
 /// # Errors
 ///

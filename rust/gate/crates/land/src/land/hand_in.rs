@@ -57,7 +57,8 @@
 //!    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]); its
 //!    checks are the develop-to-main promotion's, the landing's own first pass;
 //! 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
-//!    first pass writes into the tree go into the commit with the work, D4) and committed with the scratch
+//!    first pass writes into the tree go into the commit with the work, D4) - the task's ledger rows among them, written into the
+//!    tree before the first pass (486 T09, `hand_in/rows.rs`) - and committed with the scratch
 //!    commit's message (`git commit -C`), its parent the base; a base already holding every change hands nothing in, said with the
 //!    release to run, the scratch ref deleted;
 //!    AT `staged` the commit then moves `staging` by the swap, a lost swap carried onto the new tip ([`staged`], D17 step 4);
@@ -887,6 +888,8 @@ mod md_size;
 mod own_tick;
 mod relocated;
 mod review_again;
+mod rows;
+pub(super) use rows::MARK;
 mod since_base;
 mod spec_lint;
 mod staged;

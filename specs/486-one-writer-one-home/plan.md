@@ -101,7 +101,6 @@ retiring the `rust/*/guide/` file tables, and builders' plans naming their reade
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/06-t06.md`
-- `plan/09-t09.md`
 - `plan/10-t10.md`
 - `plan/11-t11.md`
 - `plan/12-t12.md`

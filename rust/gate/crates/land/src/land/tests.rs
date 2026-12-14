@@ -82,6 +82,11 @@ pub(super) struct Answers {
     pub bases: RefCell<Vec<String>>,
     /// A path the ledger write dirties, as a real write would.
     pub ledger_writes: RefCell<Option<PathBuf>>,
+    /// The rows each write appends to the `--ledger` directory it was given, one entry a write in order, as a real write would (486
+    /// T09, `rows_filed.rs`).
+    pub ledger_in_dir: RefCell<Vec<String>>,
+    /// Run at each write, before it writes: what moves meanwhile (486 T09, `staging` moved under the filing).
+    pub on_write: RefCell<Option<Box<dyn Fn()>>>,
 }
 
 pub(super) struct Fake(pub Rc<Answers>);
@@ -123,10 +128,14 @@ impl Inproc for Fake {
             .borrow_mut()
             .push(format!("ledger {}", args.join(" ")));
         if args[0].starts_with("--write") {
+            if let Some(f) = self.0.on_write.borrow().as_ref() {
+                f();
+            }
             if let Some(p) = self.0.ledger_writes.borrow().as_ref() {
                 std::fs::create_dir_all(p.parent().unwrap()).unwrap();
                 std::fs::write(p, "| a | b |\n").unwrap();
             }
+            ledger_dir::append(args, &mut self.0.ledger_in_dir.borrow_mut());
             return reply(0, "");
         }
         let mut seq = self.0.ledger_seq.borrow_mut();
@@ -416,6 +425,7 @@ mod bundle;
 pub(super) mod fix;
 mod hand_in_door;
 pub(super) mod layout;
+mod ledger_dir;
 mod mixed;
 mod rolled;
 mod snapshot_box;
@@ -494,18 +504,9 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     assert!(err.contains(row));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("/docs/records/review-ledger --refuse --landing 449-x --tasks T1"));
-    // the landing's own write takes its own tasks' plan reviews, an open task's being left to that task's landing (451 T231)
-    let write = asked
-        .lines()
-        .find(|l| l.starts_with("ledger --write-plan-reviews --ledger "));
-    assert!(write
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger --landing 449-x --tasks T1")));
-    // ...and of the passes traced to its feature, its own tasks' and no other open task's (451 T305)
-    let traced = asked
-        .lines()
-        .find(|l| l.starts_with("ledger --write specs/449-x/ "));
-    assert!(traced
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger --landing 449-x --tasks T1")));
+    // the landing writes no ledger row (486 T09, plan D7): its tasks' rows ride in their hand-ins, and with no `staging` nothing is
+    // filed there either (`rows_filed.rs`)
+    assert!(!asked.contains("ledger --write"), "{asked}");
     assert!(err.contains("review-gate.sh: a review is owed"));
     assert!(!fx.log().contains("stamp --check"));
 }

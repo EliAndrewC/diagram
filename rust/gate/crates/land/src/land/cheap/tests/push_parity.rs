@@ -151,7 +151,8 @@ fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_ticks() {
     assert!(!fx.subjects().contains("T1 ticked"));
     assert!(!fx.log().contains("sync-with-main.sh done"));
     let asked = fx.answers.asked.borrow().join("\n");
-    assert_eq!(asked.matches("ledger --write specs/449-x/ ").count(), 2);
+    // the landing writes none (486 T09): no `staging` here, so nothing is filed onto it either
+    assert_eq!(asked.matches("ledger --write").count(), 0);
 }
 
 /// What the landing's write does with each pass, through the real ledger: its own task's pass is written whatever its reply (no

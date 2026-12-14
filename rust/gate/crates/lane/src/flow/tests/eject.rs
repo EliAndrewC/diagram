@@ -2,7 +2,8 @@
 //! reverts in one commit its work, its tick and its archive move - its box open again and no archive part naming it - and the rest of
 //! the record stands: T02's line, and T01's plan review record. The ejection is the land crate's (`eject_revert::eject`), on each
 //! branch the lane reverts on (`develop`'s line, as a snapshot's candidate holds it, and `staging`'s tip), in the lane's tree.
-//! SC-004's "its ledger rows stand" is T09's to add here: no row rides in a hand-in until T09 puts them there.
+//! SC-004's "its ledger rows stand" (486 T09, plan D7): the hand-in carries T01's plan review row in its commit, and the revert keeps
+//! it as it keeps the rest of the record.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
@@ -17,6 +18,9 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
     let change = w.tip(STAGING);
     assert!(w.promote());
     assert!(w.ticked_at(DEVELOP, "T01"));
+    // the hand-in carried T01's plan review row (486 T09)
+    let carried = w.ledger_at(&change);
+    assert!(carried.contains("task T01"), "{carried}");
     let lane = w.lane();
     for branch in [DEVELOP, STAGING] {
         let was = w.tip(branch);
@@ -56,5 +60,8 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
             &["show", &format!("{tip}:{SPEC}/plan-review.json")],
         );
         assert!(record.contains("CLEAR"), "{branch}: {record}");
+        // ...and its ledger rows stand (SC-004)
+        let rows = w.ledger_at(&tip);
+        assert!(rows.contains("task T01"), "{branch}: {rows}");
     }
 }

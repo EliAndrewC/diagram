@@ -187,6 +187,20 @@ impl World {
         names.lines().map(str::to_owned).collect()
     }
 
+    /// The review ledger's month files as `rev` holds them, one after another.
+    pub fn ledger_at(&self, rev: &str) -> String {
+        let dir = l7r_shared::ledger::folder::DIR;
+        let names = git(
+            &self.root,
+            &["ls-tree", "--name-only", rev, &format!("{dir}/")],
+        );
+        names
+            .lines()
+            .map(|f| git(&self.root, &["show", &format!("{rev}:{f}")]))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
     /// T01's plan review, as its builder's review leaves it: the pass logged in the common directory's `check-passes.jsonl` (the
     /// guards' `checks::passes`, at the agent's return) and its CLEAR recorded in the pool tree's `plan-review.json` (`make
     /// plan-verdict`), the same day - so the review ledger owes its row (`reviews`' `ledger-owed --write-plan-reviews`).
@@ -283,11 +297,10 @@ impl World {
         said
     }
 
-    /// `sync-with-main.sh`'s `push_cmd` in the lane's tree, its gate runs left out (each a stand-in that passes): its own write -
-    /// the plan reviews' ledger rows (`ledger-owed --write-plan-reviews`, 385 T72), asked in process as the landing asks it
-    /// (`land`'s `inproc::Real`) - the script ignores its failure, the world fails on it, so a write that cannot run is seen; then
-    /// the push of HEAD to main. The landing has committed every row the write could owe before its push (`cheap.rs`'s
-    /// `write_ledger`), so a write here that leaves a row uncommitted fails the world rather than riding unseen.
+    /// `sync-with-main.sh`'s `push_cmd` in the lane's tree, its gate runs left out (each a stand-in that passes): since 486 T09 it
+    /// writes no ledger row of its own (plan D7), so the world asks its ledger check - `ledger-owed --refuse`, as the push's
+    /// `push-checks` row asks it, in process as the landing asks the ledger (`land`'s `inproc::Real`) - over the tree it pushes, which
+    /// fails the world where a row the hand-in should have carried is missing, and finds the tree clean; then the push of HEAD to main.
     fn push(lane: &Path) {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
         let ledger = lane.join(l7r_shared::ledger::folder::DIR);
@@ -297,17 +310,11 @@ impl World {
             env.tree = lane.to_path_buf();
         }
         env.cwd = lane.to_path_buf();
-        let args = [
-            "--write-plan-reviews".to_owned(),
-            "--ledger".to_owned(),
-            ledger,
-        ];
-        let wrote = cli(&args, &env);
-        assert_eq!(wrote.code, 0, "{}{}", wrote.stdout, wrote.stderr);
-        let dir = l7r_shared::ledger::folder::DIR;
-        // rows the push's write left that the landing did not commit
-        let left = git(lane, &["status", "--porcelain", "--", dir]);
-        assert_eq!(left, "");
+        let args = ["--ledger".to_owned(), ledger, "--refuse".to_owned()];
+        let checked = cli(&args, &env);
+        assert_eq!(checked.code, 0, "{}{}", checked.stdout, checked.stderr);
+        // nothing the landing wrote is left uncommitted in the tree it pushes
+        assert_eq!(git(lane, &["status", "--porcelain"]), "");
         git(lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     }
 

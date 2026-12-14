@@ -5,7 +5,8 @@
 //! refused only on "review passes with no ledger row" - its owed rows reached main at 12:28:59Z and 12:32:45Z (9a4c49f5ea,
 //! 264b72951b), after the 12:23:11Z carry - and the halving then ran on it and ejected ff74516187, a change whose rows were present.
 //! A ledger row is never the lane's to WRITE: `make ledger-owed WRITE=` records where the dispatcher recorded what it did, and the
-//! landing's own write (`write_ledger`) has already taken every pass the landing can tie to its tasks; so the lane's answer is the
+//! hand-in carries its tasks' rows and the landing files an earlier hand-in's owed rows onto `staging` (486 T09, `land`'s
+//! `rows_filed.rs`), which the check reads; so the lane's answer is the
 //! recarry, the algorithmically easier route of the line's two.
 //!
 //! ONCE A BATCH: an `again` line (`why` `ledger`, the attempt `n`, the refusal's `line` and its `attempt` file) is written before the

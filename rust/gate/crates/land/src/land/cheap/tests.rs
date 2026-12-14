@@ -238,8 +238,9 @@ fn the_first_pass_commits_its_own_records() {
         .unwrap()
         .is_empty());
     let subjects = fx.subjects();
+    // no ledger rows of the landing's own (486 T09, plan D7): they ride in the hand-ins
+    assert!(!subjects.contains("ledger rows"), "{subjects}");
     for s in [
-        "the review passes' ledger rows",
         "docs/generated/make-targets.html regenerated",
         "claim rows carried",
         "claims findings outside the change filed as a task",

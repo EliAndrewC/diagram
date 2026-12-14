@@ -399,13 +399,9 @@ push_cmd() {
   "$ROOT/scripts/gates/l7r-gate.sh" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then push"
   [ -z "$(git status --porcelain)" ] || die "uncommitted changes - commit first (the procedure never writes your commit for you)"
   git fetch -q origin 2>/dev/null && refuse_unrelated_history
-  # GUARD_EDIT_OK: feature 385 T72 (plan D92) - the plan reviews' ledger rows, which their agents' `make plan-verdict` recorded, are
-  # written and committed here as a record (as the cohort's and the gate's are); every other owed pass still refuses at the checks
-  "$ROOT/scripts/gates/l7r-gate.sh" reviews ledger-owed --write-plan-reviews --ledger "$ROOT/docs/records/review-ledger" >&2 || :
-  if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- docs/records/review-ledger 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
-    git -C "$ROOT" add -- docs/records/review-ledger  # a month file the write started is untracked (484 T04)
-    git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- docs/records/review-ledger || die "the plan reviews' ledger rows could not be committed"
-  fi
+  # GUARD_EDIT_OK: 486 T09 (plan D7) - THE PUSH WRITES NO LEDGER ROW (it wrote the plan reviews' rows here since 385 T72): a
+  # builder's plan reviews ride in its hand-in's commit (the land crate's hand_in/rows.rs), the session's are written by
+  # `make file-staged` into its filing, so what is pushed is the snapshot alone; every owed pass still refuses at the checks below
   # THE CHEAP QUESTIONS FIRST (feature 405 T34, D6; landing-analysis.md): what holds the landing and the review gate's
   # occasions answer in under a second, and T12's landing met them only after `l7r-gate push-checks` and the claims gate had run.
   # So the fetch, the delta, the holding rule, the review gate and the plan gate come first; nothing else moved.

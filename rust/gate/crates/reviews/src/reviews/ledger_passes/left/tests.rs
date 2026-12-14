@@ -489,7 +489,7 @@ fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
     let listed = cli(&args(&[&L[..], &["--brief"]].concat()), &env);
     assert_eq!(
         (listed.code, listed.stdout.as_str()),
-        (0, "ledger-owed: 1 recorded plan review row(s) the next push writes (--write-plan-reviews, 385 T72; 451 T231)\n")
+        (0, "ledger-owed: 1 recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)\n")
     );
 }
 

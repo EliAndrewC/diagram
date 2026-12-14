@@ -89,7 +89,8 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     has(&asked, "specs/449-x [T1]");
     has(&asked, "specs/450-y [T1]");
     has(&asked, "--refuse --landing 450-y --tasks T1");
-    has(&asked, "ledger --write specs/450-y/ ");
+    // ...and writes none of them (486 T09, plan D7)
+    assert!(!asked.contains("ledger --write"), "{asked}");
     // the landing's lines are the filing feature's, its tasks its own then the other's as `T=` named them
     let events = read(&fx, ".git/l7r-events/449-x.jsonl");
     has(&events, "\"tasks\":[\"T1\",\"450:T1\"]");

@@ -755,6 +755,8 @@ fn run(
         "make file-staged",
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
+    // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (486 T09, `plan_rows.rs`)
+    let rows = plan_rows::written(tree);
     let (made, left, done, mut split) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
@@ -784,6 +786,7 @@ fn run(
             left.join("; ")
         );
     }
+    reply.stdout.push_str(&rows);
     Ok(reply)
 }
 
@@ -969,6 +972,8 @@ mod held;
 mod kept_ref;
 mod md_size;
 mod pages;
+mod plan_rows;
+pub(super) use plan_rows::file_rows;
 mod rolled;
 mod sections;
 pub mod tick;
