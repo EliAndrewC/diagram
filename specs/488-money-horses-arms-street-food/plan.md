@@ -5,8 +5,8 @@
 ## Summary
 
 A research-record feature answering three issues' eleven questions from three search passes, copied whole into `passes/` and cut at
-their own headings into parts under the 20,000-byte bar; the parts of each, joined in order, are the pass byte for byte (observed
-2026-12-14, method: `cat` of the parts compared with `cmp` to the pass): `a-horses-1-farm-horses-japan.md`,
+their own headings into parts under the 20,000-byte bar; the parts of each, joined in order, are the pass byte for byte
+(observed 2026-12-14, method: `cat` of the parts compared with `cmp` to the pass): `a-horses-1-farm-horses-japan.md`,
 `-2-farm-horses-china-and-warhorses.md`, `-3-keep-working-life-and-leads.md` (#29); `b-arms-1-swords.md`, `-2-sword-work-and-armor.md`,
 `-3-second-hand-and-leads.md` (#30); `c-street-food-1-stall-food-japan.md`, `-2-stall-food-china-and-stall-keepers.md`,
 `-3-fruit-and-leads.md` (#31). Each pass's archive search was cut short (D1): a follow-up batch for each runs alone before its issue's
@@ -34,7 +34,7 @@ map or canon change.
   ox of 1870 (Abele); the Sengoku tachi, uchigatana and gusoku and the Hojo craftsman's 50 mon (Kawato), outside #30, whose questions
   name no Sengoku fallback; Gamble's Peking of 1921 and Buck's survey of 1930. Late Sengoku stands only as #29 Q2's fallback.
 - **The two Edo wages** (FR-008): 0250's Mitsui laborer (0.90-0.92 monme of the 1830s-1850s, about 96-100 mon at 1842's rate) and
-  0275's Morisada tobi (300 mon, 1830s-1853) disagree threefold (pass c). Every question that sets an Edo price beside a laborer's day
+  0275's Morisada tobi (300 mon, 1830s-1853) disagree threefold (pass c: observed 2026-12-14, method: its wage block read). Every question that sets an Edo price beside a laborer's day
   states both and picks neither, in all three queues.
 - **The comparative rows** (FR-009): the medieval Lucca and Marseille horses and the Regency carriage horse are quoted as the ledger's
   rows where #29's canon is quoted, and never answer a Japanese or Chinese figure.
@@ -66,7 +66,7 @@ map or canon change.
 
   #29's twelve pass ten, so S1's continuation S1b and its check C1b are expected, as 487 plans S2b (the plan's choice over splitting
   #29's questions between two sessions by design). Queue 2's S2b is 0276's correction (D5), a session of its own because S2 holds four
-  questions.
+  questions (observed 2026-12-14, method: #30's questions counted in `request.md`).
 
 ## Performance bookends
 
