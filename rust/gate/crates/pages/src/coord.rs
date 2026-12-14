@@ -26,6 +26,8 @@ use std::path::{Path, PathBuf};
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::{py_name, py_parent, splitlines};
 
+mod handoff;
+
 use crate::{py_path, raised, reply};
 use l7r_gate_core::Reply;
 
@@ -266,11 +268,24 @@ fn append_cli(file: &str, env: &Env) -> Reply {
         let dir = py_parent(&path).join("review-ledger");
         l7r_shared::ledger::folder::append(&dir, &line, &l7r_shared::attempts::today())
             .map_err(|e| format!("{}: {e}", dir.display()))
+            .map(|to| (to, String::new()))
     } else {
-        append(&path, &line).map(|()| path.clone())
+        // a feature's handoff rolls its earlier sessions into a part first, where the line would take it past the bar (477 T527)
+        handoff::roll(&path, &line)
+            .and_then(|part| {
+                append(&path, &line)?;
+                Ok(part.map_or_else(String::new, |p| {
+                    format!("; its earlier sessions rolled into {}", p.display())
+                }))
+            })
+            .map(|rolled| (path.clone(), rolled))
     };
     match written {
-        Ok(to) => reply(format!("appended to {}\n", to.display()), String::new(), 0),
+        Ok((to, rolled)) => reply(
+            format!("appended to {}{rolled}\n", to.display()),
+            String::new(),
+            0,
+        ),
         Err(why) => raised("coord", String::new(), &why),
     }
 }

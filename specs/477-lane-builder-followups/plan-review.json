@@ -4661,6 +4661,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T527 (a research feature's briefs/handoff.md, appended to by each write and check session, passed the md-size bar: 487's reached 28,633 bytes after queue 2, observed 2026-12-14, method: the task line's figure, and was split by hand)": {
+   "sha256": "b1a05445267b77f93261801e2f16c84a5f4642129b2173b8da937360e1a770ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T527 Approach (checklist part A)": {
+   "sha256": "53ef6f1b78a3d57ce44c43958643a5b68db5bf8349a4c80432b6fa23fe72be87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17821,6 +17833,65 @@
      "summary": "land's writers::tests::a_rows_add_that_fails_is_put_back failed once and is not fixed here; filed as T524.",
      "class": "within",
      "why": "A defect in another crate found in passing, outside this task's scope, is filed rather than dropped; the task line asks nothing of it, so leaving it to its own task narrows nothing asked here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T527 (a research feature's briefs/handoff.md, appended to by each write and check session, passed the md-size bar: 487's reached 28,633 bytes after queue 2, observed 2026-12-14, method: the task line's figure, and was split by hand)",
+    "### T527 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T527 approach: roll in make append",
+     "summary": "The handoff is rolled by the tool the queue's sessions append with (coord.rs append_cli, new coord/handoff.rs roll), whole ## sections moved into the next numbered handoff-<n>.md with a pointer line left, head and part staged.",
+     "class": "within",
+     "why": "The task line's G is 'the queue's sessions roll the handoff over by session as tasks-done.md rolls'; rolling whole session sections into numbered parts in the append tool is that, and the briefs' step 6 (measured) shows make append is the tool."
+    },
+    {
+     "id": "T527 approach: also declared rolling in md-rolling.jsonl",
+     "summary": "specs/*/briefs/handoff.md and handoff-*.md declared a rolling series with rolls: true.",
+     "class": "within",
+     "why": "The task line offers 'or it is declared rolling', and 484 FR-009 requires a .md a tool appends to be declared as rolling over at the bar; doing both serves the request and narrows nothing."
+    },
+    {
+     "id": "T527 approach: only briefs/handoff.md rolls; make append keeps 274 D5's read-nothing for every other file",
+     "summary": "The size read and roll apply to a feature's briefs/handoff.md and no other file appended to.",
+     "class": "within",
+     "why": "The task is the handoff file only; other appended files are not in it, and 274 D5 is relaxed only where the task needs it."
+    },
+    {
+     "id": "T527 approach: one session alone past the bar is appended unrolled",
+     "summary": "A head holding only the writing session's section, past the bar, has nothing earlier to move and is appended for md-size to name.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's unit is the session ('roll the handoff over by session'); a single session's section cannot be rolled by session without splitting it, so the rule cannot reach this case as asked. The case is left visible to md-size rather than hidden, and 487's measured sessions (two queues to 28,633 bytes) are far below the bar each."
+    },
+    {
+     "id": "T527 D1: roll at the bar, not at every session heading",
+     "summary": "Parts are made only when an append would cross the bar.",
+     "class": "within",
+     "why": "'as tasks-done.md rolls' is a roll at the bar; the request does not ask for a part per session."
+    },
+    {
+     "id": "T527 D2: the oldest sections move out, the head keeps the name",
+     "summary": "Earlier sections move into the part; the writing session's stays in handoff.md, the file the briefs name.",
+     "class": "within",
+     "why": "The request does not fix the direction; this is the hand split's direction and keeps every brief's named file valid."
+    },
+    {
+     "id": "T527 D3: BAR restated in coord/handoff.rs (20,000, md-size's CAP)",
+     "summary": "The pages crate holds its own copy of the bar rather than depending on the checks crate.",
+     "class": "within",
+     "why": "The value is the GM's 20,000-byte bar (484 FR-009) unchanged; where the constant lives is design, not fidelity."
+    },
+    {
+     "id": "T527 checklist: goal, exits, done",
+     "summary": "Goal: the queue files with no md-size refusal on its handoff; green by the red-first test and builder-checks; done when the test's head and parts are each within the bar.",
+     "class": "within",
+     "why": "States the task line's defect and its fix; nothing left unfixed ('Found and left? none')."
     }
    ]
   }

@@ -248,3 +248,100 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
         raised.stderr
     );
 }
+
+/// 477 T527: a feature's `briefs/handoff.md` rolls over by session - an append that would take it past the md-size bar first moves
+/// its whole earlier sessions into the next numbered part, a pointer line left where they stood, so the queue's filing at its end
+/// is not refused (487's reached 28,633 bytes after queue 2, 2026-12-14, split by hand).
+#[test]
+fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
+    let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff");
+    let cwd = std::fs::canonicalize(&*d).unwrap();
+    let briefs = cwd.join("specs/487-x/briefs");
+    std::fs::create_dir_all(&briefs).unwrap();
+    let head = briefs.join("handoff.md");
+    let fill = "x".repeat(9_955);
+    let s1 = format!("## Session S1\n- {fill}\n");
+    let s2 = format!("## Session S2\n- {fill}\n");
+    std::fs::write(briefs.join("handoff-1-queue-1.md"), "earlier\n").unwrap();
+    std::fs::write(
+        &head,
+        format!("Queue 1 is in handoff-1-queue-1.md.\n{s1}{s2}"),
+    )
+    .unwrap();
+    let run = |line: &str| {
+        run_at(
+            &cwd,
+            &["append", "specs/487-x/briefs/handoff.md"],
+            &[("LINE", line)],
+        )
+    };
+    // within the bar: appended as ever
+    assert_eq!(run("- short").code, 0);
+    assert!(!briefs.join("handoff-2.md").exists());
+    // a new session's heading past the bar: every earlier section moves, whole, the heading starting the head's new section
+    let s3 = format!("- {}", "y".repeat(2_500));
+    let ok = run("## Session S3");
+    assert_eq!(ok.code, 0, "{}", ok.stderr);
+    assert!(ok.stdout.contains("handoff-2.md"), "{}", ok.stdout);
+    assert_eq!(
+        std::fs::read_to_string(briefs.join("handoff-2.md")).unwrap(),
+        format!("{s1}{s2}- short\n")
+    );
+    let pointer = "`## Session S1`, `## Session S2` are in [`handoff-2.md`](handoff-2.md), rolled over under the md-size bar by `make append` (477 T527).\n";
+    assert_eq!(
+        std::fs::read_to_string(&head).unwrap(),
+        format!("Queue 1 is in handoff-1-queue-1.md.\n{pointer}## Session S3\n")
+    );
+    // a session's own line past the bar: the sections before its own move, its own stays whole in the head
+    for _ in 0..4 {
+        assert_eq!(run(&s3).code, 0);
+    }
+    assert_eq!(run("## Session S4").code, 0);
+    for _ in 0..3 {
+        assert_eq!(run(&s3).code, 0);
+    }
+    assert!(!briefs.join("handoff-3.md").exists());
+    assert_eq!(run(&s3).code, 0);
+    let part = std::fs::read_to_string(briefs.join("handoff-3.md")).unwrap();
+    let whole = part.starts_with("## Session S3\n") && !part.contains("S4");
+    assert!(whole);
+    let now = std::fs::read_to_string(&head).unwrap();
+    let pointed = now.contains(pointer) && now.contains("`## Session S3` is in [`handoff-3.md`]");
+    assert!(pointed);
+    let own = format!("## Session S4\n{s3}\n{s3}\n{s3}\n{s3}\n");
+    assert!(now.ends_with(&own));
+    assert!(now.len() <= 20_000);
+    // one session alone past the bar: nothing earlier to move, appended for md-size to name
+    for _ in 0..5 {
+        assert_eq!(run(&s3).code, 0);
+    }
+    assert!(!briefs.join("handoff-4.md").exists());
+    // a head of no section past the bar: nothing to move
+    let bare = cwd.join("specs/487-y/briefs/handoff.md");
+    std::fs::create_dir_all(bare.parent().unwrap()).unwrap();
+    std::fs::write(&bare, "y".repeat(20_000)).unwrap();
+    assert_eq!(
+        run_at(
+            &cwd,
+            &["append", "specs/487-y/briefs/handoff.md"],
+            &[("LINE", "## Session S1")]
+        )
+        .code,
+        0
+    );
+    assert!(!cwd.join("specs/487-y/briefs/handoff-1.md").exists());
+    // a file not a feature's briefs/handoff.md is never rolled
+    let other = cwd.join("specs/487-x/notes/handoff.md");
+    std::fs::create_dir_all(other.parent().unwrap()).unwrap();
+    std::fs::write(&other, format!("{s1}{s2}{s2}")).unwrap();
+    assert_eq!(
+        run_at(
+            &cwd,
+            &["append", "specs/487-x/notes/handoff.md"],
+            &[("LINE", "## Session S9")]
+        )
+        .code,
+        0
+    );
+    assert!(!cwd.join("specs/487-x/notes/handoff-1.md").exists());
+}
