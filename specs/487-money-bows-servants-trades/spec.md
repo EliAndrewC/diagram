@@ -94,6 +94,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 ## Review history
 
 - 2026-12-14, round 1: CHANGES REQUIRED, 2 items (0115 read first among neighbors; searches carry the issues' terms), applied.
+- 2026-12-14, round 2: FAITHFUL.
 
 ## Assumptions
 
