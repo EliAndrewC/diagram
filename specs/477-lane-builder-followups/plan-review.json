@@ -4727,6 +4727,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T534 repair r522 (the correctness tier's snapshot check-2670 ejected T534, 36d0bb24ec: its new `ruled.rs` scans a regex's `find_iter` with `.filter_map(Result::ok)`, which `regex_scans.rs`'s check refuses)": {
+   "sha256": "2cc8c7cea394a5df6bc459dec1854aa496143c20b6cdd20ec5cf2eab52eafcdc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18392,6 +18398,21 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged from round 1. The task names the queue's end, which the runner's call covers. A stopped queue re-filed by hand has a stated one-line manual equivalent and a filed task, nothing is dropped, and no queue has needed it yet."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T534 repair r522 (the correctness tier's snapshot check-2670 ejected T534, 36d0bb24ec: its new `ruled.rs` scans a regex's `find_iter` with `.filter_map(Result::ok)`, which `regex_scans.rs`'s check refuses)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T534-r522-map-while",
+     "summary": "ruled.rs's closings ends the ROUND scan of an ask's words on its first regex error (.map_while(Result::ok)) instead of skipping errors (.filter_map(Result::ok)), as regex_scans.rs's check requires.",
+     "class": "within",
+     "why": "A repair that makes T534's code pass an existing check (a skipped engine-limit error repeats without advancing, so the old scan could spin). Behavior is unchanged for every input scanned without error; on an erroring input the triggers past the error are not read, so their units stay owed - the conservative side of T534's rule, which already leaves units owed when the ruling does not name them. It narrows nothing the GM asked for and carries no known defect forward."
     }
    ]
   }

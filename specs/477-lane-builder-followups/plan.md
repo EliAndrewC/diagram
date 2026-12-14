@@ -162,3 +162,19 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** yes - the round's bounds (the latest batch, not every dispatch of the queue) were decided by the 2026-12-14 replay in item 4, recorded in this section; no results file was saved.
 
+
+### T534 repair r522 (the correctness tier's snapshot check-2670 ejected T534, 36d0bb24ec: its new `ruled.rs` scans a regex's `find_iter` with `.filter_map(Result::ok)`, which `regex_scans.rs`'s check refuses)
+
+- **Approach**: `rust/gate/crates/owed/src/record/owed/ruled.rs`'s `closings` ends the `ROUND` scan of an ask's words on its first error, `.map_while(Result::ok)` in place of `.filter_map(Result::ok)` (the crate's `Result` is the standard one here), as `rust/gate/crates/checks/src/checks/documents/regex_scans.rs`'s `every_regex_is_built_unlimited_and_every_scan_ends_on_its_error` asks: an error at the regex engine's limit repeats without advancing, so the old scan could spin forever. Measured: red-first, `make rust-test CRATE=rust/gate/crates/checks ONLY=checks::documents::regex_scans` failed 1 of 2 on the old code naming `ruled.rs:78`, 2026-12-14; after, 2 of 2 passed and `make builder-checks CRATE="rust/gate/crates/checks rust/gate/crates/owed"` clean. The other `.filter_map(Result::ok)` of the owed and pages crates are over directory reads, not regex scans, and the check passes them.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| ruled.rs's scan | n/a: tooling, no map | n/a | none | n/a |
+
+- **Decision - none.** The check prints the one fix and the repair applies it; T534's behavior is unchanged for every input the regex engine scans without error.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
