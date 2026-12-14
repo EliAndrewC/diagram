@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T511 [kind: local/tooling] the round arbiter's tooling fix of ask:lane-465-stale: the lane runner ends by itself, as make lane-end would, a batch whose run stops on a row naming no change of the batch when develop has moved past the batch's snapshot, with one info line naming the row and the newer develop commit, so the next batch snapshots develop's tip without an arbiter ask or a hand lane-end (lane-444, 11.5 min measured, and lane-465 both waited on that step); red-first on a batch stopped by a stale gate; hand in with ARBITER_FIX=ask:lane-465-stale
       research: rendering
+- [ ] T512 [kind: local/tooling] spec-cycle commits text that make quick's house-style check refuses - 488's pass copies (2026-12-14) kept British spellings in our own prose, ruled verbatim by the cycle, and lane-467's preflight failed on them, its bisection ending on 483 T59 and landing nothing: a spec-cycle or spec-amend commit runs the house-style check over what it wrote, and only text inside quotation marks keeps another's spelling
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
