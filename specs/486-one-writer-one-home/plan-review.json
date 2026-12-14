@@ -186,6 +186,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T16 (a fix's state read from its tracked rows: plan D8; spec US2 scenario 5, FR-011, FR-004, SC-009)": {
+   "sha256": "8e3692a28f8317bde6008747d62627763245310a7807509704c5d5e4e8c8167c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "7d95ed27d69788da955f56aaed05d0f264822e20b24fb310f55a90ecdae6d6b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (the guard's builder queue still read `arbiter-fix-landing.json`, which no writer has written since 486 T11)": {
+   "sha256": "7298900b279fc255bf2e129fded1ee1f9a2227fa9c8096278c733a7258fb509d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "57cfe6943171d88010f43f452e40023013ddb02fbeeea2891b508c3d31d0b344",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2022,6 +2046,122 @@
      "why": "This is ruled with the premise 'those bases are not in use' struck, because the bundle does not show that premise as measured. On those bases: the outcome is still one hand-in commit holding work, tick and report; the writer is still the one writer (make feature-report WRITE=1's); and no landing or promotion writes anything. That is the GM's 'one writer, one home' purpose and his 'landing write nothing of their own', intact. FR-002 allows a check's refusal with nothing written, and neither the request, the task line nor FR-002 promises that such a hand-in is never refused. The refusal is a check asking for a missing record and naming how to make it, the same as T15-7, not a wrong outcome. The auto-write in D2 is the plan's own choice of place ('the plan's choice, T15'), not the GM's words. Writing the report before the first pass at those bases would also produce it before the first pass writes the ledger rows it reads. The block's step 12 names the defect as the refusal plus the landing's separate commit, two writers of one record. The two-writer half is gone on every base and the refusal half remains only on these two bases, so 'Found and left? none' is slightly overstated. That does not reach a defect under constitution XIV."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T16 (a fix's state read from its tracked rows: plan D8; spec US2 scenario 5, FR-011, FR-004, SC-009)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-a pending done where its task is ticked",
+     "summary": "A pending row reads done in the tree where the task it names is ticked (ticked_by_task); no settling row is written.",
+     "class": "within",
+     "why": "D8/FR-011: readers read the rows at the branch judged, never settled at landing; a LANDING= row names the task whose filing carries the fix, so that task ticked in the tree is the fix's commit present there. This is the request's 'promotion and landing write nothing of their own' applied to the reader."
+    },
+    {
+     "id": "T16-b hand tick still holds",
+     "summary": "A plain hand make tick still holds on a fix pending on its own task when no landing carries it.",
+     "class": "within",
+     "why": "Unchanged hold behavior that now reads the rows; the request and FR-011 neither ask to remove this hold nor are contradicted by it."
+    },
+    {
+     "id": "T16-c on_main retired",
+     "summary": "477 T518's on_main reading is retired; a refused carrier leaves the fix open.",
+     "class": "within",
+     "why": "Its case (a fix settled by another task's tick on main) cannot arise once landing ticks nothing and the hand-in carries the fix; a fix whose carrier was refused is not in the branch, so open is the state D8 says it has ('open where it is not'). Nothing outside a branch decides the state, which is what FR-011 and the request's item 1 ask."
+    },
+    {
+     "id": "T16-d entry maintainers removed",
+     "summary": "kept, released, built_on, refiled, unended_fixes, the brief's read, keep's 'arbiter' phase part and land's stale-entry supersede assertion (461 T151) go with the retired entry.",
+     "class": "within",
+     "why": "D8 retires the git-directory entry; T11 stopped writing it, so these are readers and maintainers of a file nothing writes, and 461 T151's assertion tests superseding an entry that can no longer exist. No live behavior loses coverage."
+    },
+    {
+     "id": "T16-e commit_tried removed",
+     "summary": "writers.rs's commit_tried, COMMIT_TRIES, COMMIT_POLL_MS, first_line and their baseline lines are removed with the landing's rows commit.",
+     "class": "within",
+     "why": "FR-008/FR-011: landing writes no tracked file and settles nothing; the rows commit was their one caller."
+    },
+    {
+     "id": "T16-f direct route settling removed now",
+     "summary": "The lane's direct route stops settling now, before T06 removes the route.",
+     "class": "within",
+     "why": "Same rule (nothing settled outside the branch) applied to a route still standing; leaves no reader of the retired file meanwhile."
+    },
+    {
+     "id": "T16-g untick matches by task",
+     "summary": "The eject's untick removes a done or pending row whose task names the unticked task, in either task form.",
+     "class": "within",
+     "why": "D8/FR-004: the untick takes out the ejected hand-in's own row, done or pending, so the fix is open again. Taken by writer: an ARBITER_FIX= hand-in's own done or pending row is exactly FR-004's 'own write'. A LANDING= pending row is written by a separate filing but names the ejected task as the one whose filing carries the fix, so the fix's work leaves with that revert; removing the row is what makes the fix read open, which is FR-004's stated purpose, and FR-004's 'every other record file stays kept' concerns other files, not this file's row for this fix. Not a narrowing; if anything the literal reach of 'own write' is met by its purpose."
+    },
+    {
+     "id": "T16-h readers reached through fix_hold, open_fixes and the tick refusal",
+     "summary": "The task line's other readers are left unchanged in code, compiled and tested by builder-checks' dependents step; reviews gm_review listing.rs, on the task line, is not named in the block's list.",
+     "class": "within",
+     "why": "The task line asks that each reading crate's tests re-run; gm_review listing.rs is in the reviews crate, which the block's done-measure runs whole (reviews 335 passed, observed 2026-12-14). Not a dropped reader, an omission of its name from the prose list."
+    },
+    {
+     "id": "T16-i guard reader left for T22",
+     "summary": "The guard's builder_queue set_aside.rs, its test and policy/kept.rs still read the retired file; not moved here, filed as T22 to land before T17.",
+     "class": "within",
+     "why": "FR-011 asks that the readers found by the search move within this feature, and the block states that T22 moves this one before T17's closing audit, so the feature's scope is unchanged; this re-partitions D8's 'T16 the readers', the plan's own split. The defect (the pending-elsewhere set-aside never fires) stands since T11 and T16 neither creates nor widens it. 'Not one of this task's crates' is a cost reason and is not relied on. T22's task line and its before-T17 ordering are not in the bundle: they are the block's claim, unverified here; were T22 not filed, or set after T17, this would be a known defect carried past the feature and NOT LEGITIMATE. The block's greps (item 7) are taken as US2 scenario 5's search; that scenario's text is not in the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T22 (the guard's builder queue still read `arbiter-fix-landing.json`, which no writer has written since 486 T11)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-repoint",
+     "summary": "Re-point set_aside.rs's Reader::why from the retired git-directory arbiter-fix-landing.json to the fix's last pending row in the tracked arbiter.jsonl (rather than remove the reader); PENDING const removed; kept.rs's print list drops the file (13 to 12).",
+     "class": "within",
+     "why": "D8/FR-011: a fix's pending state lives in its tracked row and the git-directory entry is retired, its readers reading the rows at the branch they judge; the task line offers re-point or remove, and re-pointing keeps the reader doing its job against the one home D8 names (request item 1: all state on staging)."
+    },
+    {
+     "id": "T22-refs-order",
+     "summary": "Read staging's rows before develop's, the last pending row first, via the same rows_at the done rows already use.",
+     "class": "within",
+     "why": "Pending rows are filed onto staging (D8), so staging is where a pended fix first exists; last-row-first matches the gate's pending_in. An implementation choice inside D8, nothing of the request narrowed."
+    },
+    {
+     "id": "T22-refs-not-worktree",
+     "summary": "Rows are read at the refs, not the coordinator's working tree: a LANDING= row not yet filed onto staging reads as not made.",
+     "class": "within",
+     "why": "D8: a fix is done where its hand-in is and open where it is not; a row not yet on staging is on no branch, and request item 1 makes a commit filed onto staging the only route state takes."
+    },
+    {
+     "id": "T22-message",
+     "summary": "Passed-over reason reads 'made, pending on <number> <task>: done where that task's hand-in lands' instead of 'settling on its landing'.",
+     "class": "within",
+     "why": "D8/FR-011: closing/landing.rs settles nothing at landing; the old text describes a retired mechanism."
+    },
+    {
+     "id": "T22-carriers",
+     "summary": "carriers reads a done row's task field first (number matched to the directory's), the note's '(<how> with <feature> <task>)' suffix only where there is no task.",
+     "class": "within",
+     "why": "The same reader of the same state: D8 defines the done row with 'task' written by the fix's own hand-in and no landing row_of suffix, so without this the reader misreads every post-T11 done row (an ejected hand-in's repair passed over as waiting on its own fix - a wrong outcome, a defect fixed as found). Serves FR-011's readers-of-the-rows clause; no new behavior beyond reading D8's own form."
+    },
+    {
+     "id": "T22-crate-boundary",
+     "summary": "The guard reads the rows itself rather than calling the gate's reviews crate (pending_in), the guard crate not building on it.",
+     "class": "within",
+     "why": "The reader already exists in the guard (rows_at, 477 T352); T22 re-points it and adds no new copy of the rule. Giving rules one code home is the citation rollout's work under the GM's later gate, not this crucial fix's."
+    },
+    {
+     "id": "T22-found-and-left",
+     "summary": "Leaves the gate's history comments, tests asserting the file is not written, and the layout cutover's move rule (a no-op for an absent file).",
+     "class": "within",
+     "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2081,6 +2221,56 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T22": {
+   "section_sha256": "7232d8dcb78bab227ab83d656c5ff8f138c459359c0c106a2342b8cce1f3df88",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-repoint",
+     "summary": "Re-point set_aside.rs's Reader::why from the retired git-directory arbiter-fix-landing.json to the fix's last pending row in the tracked arbiter.jsonl (rather than remove the reader); PENDING const removed; kept.rs's print list drops the file (13 to 12).",
+     "class": "within",
+     "why": "D8/FR-011: a fix's pending state lives in its tracked row and the git-directory entry is retired, its readers reading the rows at the branch they judge; the task line offers re-point or remove, and re-pointing keeps the reader doing its job against the one home D8 names (request item 1: all state on staging)."
+    },
+    {
+     "id": "T22-refs-order",
+     "summary": "Read staging's rows before develop's, the last pending row first, via the same rows_at the done rows already use.",
+     "class": "within",
+     "why": "Pending rows are filed onto staging (D8), so staging is where a pended fix first exists; last-row-first matches the gate's pending_in. An implementation choice inside D8, nothing of the request narrowed."
+    },
+    {
+     "id": "T22-refs-not-worktree",
+     "summary": "Rows are read at the refs, not the coordinator's working tree: a LANDING= row not yet filed onto staging reads as not made.",
+     "class": "within",
+     "why": "D8: a fix is done where its hand-in is and open where it is not; a row not yet on staging is on no branch, and request item 1 makes a commit filed onto staging the only route state takes."
+    },
+    {
+     "id": "T22-message",
+     "summary": "Passed-over reason reads 'made, pending on <number> <task>: done where that task's hand-in lands' instead of 'settling on its landing'.",
+     "class": "within",
+     "why": "D8/FR-011: closing/landing.rs settles nothing at landing; the old text describes a retired mechanism."
+    },
+    {
+     "id": "T22-carriers",
+     "summary": "carriers reads a done row's task field first (number matched to the directory's), the note's '(<how> with <feature> <task>)' suffix only where there is no task.",
+     "class": "within",
+     "why": "The same reader of the same state: D8 defines the done row with 'task' written by the fix's own hand-in and no landing row_of suffix, so without this the reader misreads every post-T11 done row (an ejected hand-in's repair passed over as waiting on its own fix - a wrong outcome, a defect fixed as found). Serves FR-011's readers-of-the-rows clause; no new behavior beyond reading D8's own form."
+    },
+    {
+     "id": "T22-crate-boundary",
+     "summary": "The guard reads the rows itself rather than calling the gate's reviews crate (pending_in), the guard crate not building on it.",
+     "class": "within",
+     "why": "The reader already exists in the guard (rows_at, 477 T352); T22 re-points it and adds no new copy of the rule. Giving rules one code home is the citation rollout's work under the GM's later gate, not this crucial fix's."
+    },
+    {
+     "id": "T22-found-and-left",
+     "summary": "Leaves the gate's history comments, tests asserting the file is not written, and the layout cutover's move rule (a no-op for an absent file).",
+     "class": "within",
+     "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

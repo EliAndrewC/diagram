@@ -37,7 +37,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     // a hand-in's form (the land crate's) says the lane's line after the tree's
     let f = crate::builder_done::found(&words(&["T01", "9001"]), &root, "9001 T01: x", "").unwrap();
     assert_eq!(f.tasks(), ["T01"]);
-    let said = f.stays("abc", &[], "", Some("staged")).stdout;
+    let said = f.stays("abc", &[], Some("staged")).stdout;
     assert!(
         said.ends_with("the tree is not free\nhanded in to the lane (make lane for its place)\n"),
         "{said}"

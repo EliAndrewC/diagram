@@ -748,10 +748,6 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::head("abcdef", 3), "abc");
     assert_eq!(super::rel_of(Path::new("/a"), Path::new("/a/b/c")), "b/c");
     assert_eq!(super::name_of(Path::new("/")), "");
-    assert!(super::reverted(0, "", "abc").starts_with("its fix rows' commit reverted"));
-    assert!(super::reverted(1, "", "0123456789ab")
-        .contains("(git revert exited 1): the commit 012345678 "));
-    assert!(super::reverted(1, "error: x\nmore\n", "abc").contains("(error: x)"));
     assert!(super::decode(&[0xff]).is_err());
     assert!(super::spawn_error("p", &std::io::Error::other("x")).contains("'p'"));
     let blank = l7r_shared::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);

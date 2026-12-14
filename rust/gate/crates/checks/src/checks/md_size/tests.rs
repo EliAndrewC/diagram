@@ -533,3 +533,30 @@ fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     let plain = "docs/a/request.md is 20,001 bytes, over the 20,000-byte bar - split it into files";
     assert!(refused.contains(plain), "{refused}");
 }
+
+/// RED FIRST (477 T521): the tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make
+/// plan-split`'s - a part a section was appended to past the bar is refused naming that roll-over, not told to split by topic; a
+/// part's merge overflow let through once as any rolling file's.
+#[test]
+fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
+    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
+    let part = "specs/1-x/plan/65-t487-to-t491.md";
+    let dir = at_base(
+        "plan-part",
+        &[(part, &bytes(CAP - 10)), (ROLLING, &rolling)],
+    );
+    // within twice the bar from a base within it: a merge's overflow, let through once
+    put(&dir, part, &bytes(CAP + 1_922));
+    assert_eq!(run(&dir).code, 0);
+    put(&dir, part, &bytes(2 * CAP + 1));
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1, "{}", refused.stderr);
+    let said = "md-size: specs/1-x/plan/65-t487-to-t491.md is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan/*.md whose tool rolls over";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    assert!(refused.stderr.contains("; a plan part rolls over by hand: `make plan-split F=1`, its newest sections moved whole into a new part listed after it.\n"), "{}", refused.stderr);
+    assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
+    // a path of no feature's plan parts names no roll-over
+    assert_eq!(super::by_hand("specs/1/plan/deeper/a.md"), "");
+    assert_eq!(super::by_hand("docs/plan/a.md"), "");
+}

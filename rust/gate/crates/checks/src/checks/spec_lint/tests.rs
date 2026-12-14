@@ -740,7 +740,7 @@ fn check_9_a_task_s_plan_section_standing_twice() {
     put(
         &dir,
         "plan/02-t2.md",
-        "<!-- Part 2 -->\n### T2 (landed)\n\nz\n\n### T2 Approach (checklist part A)\n\nw\n",
+        "<!-- Part 2 -->\n### T2 (landed)\n\nz\n\n### T2 Approach (checklist part A)\n\nw\n\n### T9 repair r7 (a batch red; 477 T520)\n\nv\n",
     );
     let got = super::check_plan_twice(&dir);
     assert_eq!(got.len(), 1, "{got:?}");
@@ -769,4 +769,34 @@ fn check_9_a_task_s_plan_section_standing_twice() {
     assert!(got[0].contains(want), "{got:?}");
     let want = "plan.md:15: task T6's plan section stands twice, first at plan.md:11";
     assert!(got[1].contains(want), "{got:?}");
+}
+
+/// RED FIRST (477 T521): a ticked or ejected task's repair section, `### T<n> repair r<m> (<why>)` (fix.md), is its own subject,
+/// never the task's section again - in another part (477's `plan/80-t488-repair-r514.md` beside T488's section in
+/// `plan/65-t487-to-t491.md`, split there by hand on 2026-12-14 and by a part's roll-over since) it opens none; a heading whose
+/// "repair" names no `r<m>` still does.
+#[test]
+fn check_9_a_repair_section_in_another_part_is_no_second_section() {
+    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    let mark = l7r_shared::speckit::archive::plan_parts::MARK;
+    let end = l7r_shared::speckit::archive::plan_parts::END;
+    put(
+        &dir,
+        "plan.md",
+        &format!("# Plan\n\n{mark}\n- `plan/01-t1.md`\n- `plan/02-t1-repair-r5.md`\n{end}\n"),
+    );
+    put(
+        &dir,
+        "plan/01-t1.md",
+        "<!-- Part 1 -->\n### T1 (one)\n\nx\n\n### T2 (two)\n\ny\n",
+    );
+    put(
+        &dir,
+        "plan/02-t1-repair-r5.md",
+        "<!-- Part 2 -->\n### T1 repair r5 (batch red)\n\nz\n\n### T1 Approach (checklist part A)\n\nw\n\n### T2 repair the box\n",
+    );
+    let got = super::check_plan_twice(&dir);
+    assert_eq!(got.len(), 1, "{got:?}");
+    let named = got[0].contains("plan/02-t1-repair-r5.md:10: task T2's");
+    assert!(named, "{got:?}");
 }

@@ -62,8 +62,6 @@
 {"file":"rust/gate/crates/land/src/land/take_main.rs","name":"TAKE_TRIES","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/land/src/land/unfinished.rs","name":"SHOWN","kind":"rust","init":"6"}
 {"file":"rust/gate/crates/land/src/land/writers.rs","name":"SHOWN","kind":"rust","init":"6"}
-{"file":"rust/gate/crates/land/src/land/writers.rs","name":"COMMIT_TRIES","kind":"rust","init":"3"}
-{"file":"rust/gate/crates/land/src/land/writers.rs","name":"COMMIT_POLL_MS","kind":"rust","init":"500"}
 {"file":"rust/gate/crates/land/src/land/writers.rs","name":"HANDOFF_FRESH_S","kind":"rust","init":"24 * 3600"}
 {"file":"rust/gate/crates/lane/src/attribute.rs","name":"ROW_CUT","kind":"rust","init":"120"}
 {"file":"rust/gate/crates/lane/src/attribute.rs","name":"NAMED","kind":"rust","init":"3"}

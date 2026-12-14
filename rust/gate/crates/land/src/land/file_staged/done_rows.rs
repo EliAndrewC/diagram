@@ -3,8 +3,9 @@
 //! `reviews::closing::landing::held_homes`), since the landing's tree has no such directory; step 2 left that log uncommitted as
 //! another agent's draft, so the hold the row lifts stood until the session remembered to commit it by hand. A changed
 //! `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row (`fix_of`
-//! named, `status` `done`) - what a landing's or a hand tick's settling writes (`settle_landing`, `settle_ticked`); a log with any
-//! other change, a ruling's own line among them, is left and named.
+//! named, `status` `done`) - what a landing's or a hand tick's settling wrote (`settle_landing`, `settle_ticked`, gone with
+//! 486 T16), and `make arbiter-fix-done LANDING=` of a ticked task still writes (477 T250); a log with any other change, a
+//! ruling's own line among them, is left and named.
 
 use std::path::Path;
 

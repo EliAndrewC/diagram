@@ -220,6 +220,8 @@ banshu	Banshu
 banshu's	Banshu
 bansui	bansui
 banta	banta
+banto	banto
+bantō	banto
 banyuechi	banyuechi
 banyuetang	banyuechi
 baoqing siming	Siming
@@ -375,6 +377,7 @@ box coats	box coat
 boxer rebellion	Boxer upheaval
 boxer upheaval	Boxer upheaval
 boxer uprising	Boxer upheaval
+bozu	bozu
 braced frame	braced frame
 braced frames	braced frame
 braced-frame	braced frame
@@ -552,6 +555,7 @@ chancellors'	chancellor
 chang'an	Chang'an
 chang-chou	Zhangzhou
 changlu	Changlu
+changsui	changsui
 chao	chao
 chaoguan	chaoguan
 charity graveyard	charity graveyard
@@ -638,6 +642,7 @@ chuma	chuma
 chumon-zukuri	chumon-zukuri
 chunyou	Chunyou
 chunyou era	Chunyou
+churo	churo
 chō	cho
 chōgin	chogin
 chōtsuke	chōtsuke
@@ -1056,6 +1061,7 @@ drainage ditches	drainage ditch
 draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
+dream of the red chamber	Hongloumeng
 dressed stone	dressed stone
 drift record	drift record
 drift records	drift record
@@ -1399,6 +1405,8 @@ fmr	fair market rent
 fmrs	fair market rent
 foehn	fohn
 fohn	fohn
+foot samurai	foot-samurai
+foot-samurai	foot-samurai
 footing	footing
 footings	footing
 footplank	footplank
@@ -1576,10 +1584,10 @@ gazetted	gazetted
 gazetteer	gazetteer
 gazetteers	gazetteer
 gdp deflator	GDP deflator
-gejo	degawari
+gejo	gejo
 gempukku	gempukku
 gempuku	gempukku
-genan	degawari
+genan	genan
 genba	genba
 genba-oke	genba
 genbun	Genbun
@@ -1805,6 +1813,7 @@ hankō	hanko
 hanori	hanori
 hanori type	hanori
 hanori-gata	hanori
+hanshita	hanshita
 hansho	hansho
 hanshō	hansho
 hantei	Hantei
@@ -1992,6 +2001,7 @@ hong merchant	Hong merchant
 hong merchants	Hong merchant
 hongawara	hongawara
 hongawara tile	hongawara
+hongloumeng	Hongloumeng
 hongluo	Hongluo charcoal
 hongluo charcoal	Hongluo charcoal
 hongo	hongo
@@ -2335,10 +2345,12 @@ jobikeshi	jobikeshi
 jobo	jobo
 jobo system	jobo
 jochi	jochi
+jochu	jochu
 jodan	jodan-no-ma
 jodan-no-ma	jodan-no-ma
 jodo	Jodo
 jodo shinshu	Jodo Shinshu
+joguchi	joguchi
 jogyo hall	Jogyo hall
 jogyo-do	Jogyo hall
 joint household	joint household
@@ -2588,6 +2600,7 @@ kinoe saru	kinoe-saru
 kinoe-saru	kinoe-saru
 kinsei fuzokushi	Morisada manko
 kiridashi	kiridashi
+kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
@@ -2646,6 +2659,7 @@ kokuinchi	shuinchi
 kokumori	kokumori
 kokuso	kokuso
 kokuzo	kokuso
+koma	koma
 komae	komae
 komai	lath
 komainu	lion-dog
@@ -2848,6 +2862,9 @@ licensed quarter	yukaku
 licensed quarters	yukaku
 licentiate	licentiate
 licentiates	licentiate
+lictor	lictor
+lictor's	lictor
+lictors	lictor
 lifang	lifang
 light bamboo	light bamboo
 lijia	lijia
@@ -3296,6 +3313,7 @@ naka-bori	middle moat
 naka-oku	naka-oku
 naka-shoin	Naka-shoin
 nakaboshi	nakaboshi
+nakai	nakai
 nakamon	nakamon
 nakasendo	Nakasendo
 nakasendo shukuson taigaicho	Nakasendo Shukuson Taigaicho
@@ -3493,6 +3511,7 @@ okers	okers
 okido	Okido
 okidos	Okido
 oku	oku
+oku jochu	jochu
 oku-agariya	agariya
 oku-muki	oku
 oku-no-ma	oku-no-ma
@@ -3508,6 +3527,7 @@ omote-muki	omote
 omotedana	omotedana
 omoteya	omoteya-zukuri
 omoteya-zukuri	omoteya-zukuri
+omotezukai	omotezukai
 omoya	omoya
 onari-goten	onari-goten
 onari-mon	onari-mon
@@ -3869,6 +3889,8 @@ recharges	recharge
 recoinage	recoinage
 recoinages	recoinage
 red chinquapin	chinquapin
+red packet	red packet
+red packets	red packet
 red pine	red pine
 red pine wood	red pine
 red pine woods	red pine
@@ -4097,6 +4119,8 @@ sand junk	sand junk
 sand junks	sand junk
 sand sluice	sand sluice
 sand-field	shatian
+sandal-bearer	zoritori
+sandal-bearers	zoritori
 sando	sando
 sandō	sando
 sangai banrei	three-worlds-myriad-spirits
@@ -4322,6 +4346,7 @@ shijin-soo	four gods
 shijing	Book of Songs
 shiki-dai	shikidai
 shikidai	shikidai
+shikise	shikise
 shikoku	Shikoku
 shilling	shilling
 shillings	shilling
@@ -4799,6 +4824,7 @@ tang-dynasty	Tang dynasty
 tang-song	Tang dynasty
 tangible cultural properties	Tangible Cultural Property
 tangible cultural property	Tangible Cultural Property
+tango	Tango
 tango-no-kami	Tango-no-kami
 tangpu	tangpu
 tani-ike	valley pond
@@ -5100,6 +5126,7 @@ tsujiban	tsujiban
 tsujido	tsujido
 tsujidos	tsujido
 tsujidō	tsujido
+tsukaiban	tsukaiban
 tsuke-shoin	tsuke-shoin
 tsuke-tsubo	tsuke-tsubo
 tsukigomeya	tsukigomeya
@@ -5204,6 +5231,7 @@ unjo-gura	levy storehouse
 unno	Unno
 unno-juku	Unno
 unseok yugo	Unseok yugo
+unshu	Unshu
 unthinned stand	forest stand
 unveiling	unveiling
 unveilings	unveiling
@@ -5499,6 +5527,7 @@ yamen god	yamen-god
 yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
+yamun	yamen
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
 yangtze delta	Lower Yangzi
@@ -5638,6 +5667,7 @@ zone of separated flow	separation zone
 zongjia	zongjia
 zooplankton	zooplankton
 zori	zori
+zoritori	zoritori
 zuiie-chi	jōgōe-chi
 zuku	zuku
 zunjing pavilion	Zunjing pavilion

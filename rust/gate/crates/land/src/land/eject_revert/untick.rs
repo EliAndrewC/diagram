@@ -8,9 +8,10 @@
 //! - its block put back where the tick took it from (tasks.md or its part, as the tick's parent held it, open), in task order among
 //!   the boxes the tip holds there, and taken out of wherever the tip holds it ticked; an archive part left with no box is removed,
 //!   the index and note written again (`l7r_shared`'s `archive::take_out`);
-//! - the `done` rows the tick added to an `arbiter.jsonl` FOR THAT TASK taken out, so the fix reads open again until the repair's own
-//!   tick settles it: the tick's row names its task, its note ending `(<how> with <feature> <task>)` (`reviews`'
-//!   `closing::landing::row_of`), so a tick of several tasks keeps the rows of the tasks left ticked.
+//! - the rows the tick added to an `arbiter.jsonl` FOR THAT TASK taken out, so the fix reads open again until the repair's own
+//!   hand-in carries it: the hand-in's own `done` or `pending` row naming its task (486 T16, plan D8; spec FR-004), or a `done`
+//!   row a landing's settling wrote before 486 T16, its note ending `(<how> with <feature> <task>)`, so a tick of several tasks
+//!   keeps the rows of the tasks left ticked.
 //!
 //! Not text reverts of the tick: tasks.md moves between the tick and the eject (477 T343's kind tags did, and the reverse of
 //! fe913f3c0f's tasks.md hunk did not apply at the eject's tip 27ff9e48f4). A task whose tick or blocks cannot be found is left
@@ -191,21 +192,31 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
     Ok(true)
 }
 
-/// Whether `row` is a `done` row the tick wrote for one of `mine` (spec directory, id): its note ends `(<how> with <feature>
-/// <task>)` (`reviews`' `closing::landing::row_of`), so a tick of several tasks reopens only the unticked tasks' fixes.
+/// Whether `row` is a fix's row the tick wrote for one of `mine` (spec directory, id), so a tick of several tasks reopens only the
+/// unticked tasks' fixes: a `done` row whose note ends `(<how> with <feature> <task>)` (a landing's or a hand tick's settling
+/// before 486 T16), or - the hand-in's own row (486 T16, plan D8; spec FR-004), which names its task `<feature number> <task>`
+/// (486 T11) - a `done` or `pending` row of that task.
 fn settled_for(row: &str, mine: &[(String, String)]) -> bool {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(row) else {
         return false;
     };
-    let note = v["note"].as_str().unwrap_or_default();
-    v["status"] == "done"
-        && v["fix_of"].is_string()
-        && mine
-            .iter()
-            .any(|(dir, id)| note.ends_with(&format!(" with {dir} {id})")))
+    let (note, task) = (
+        v["note"].as_str().unwrap_or_default(),
+        v["task"].as_str().unwrap_or_default(),
+    );
+    let named = |dir: &str, id: &str| {
+        let number = dir.split('-').next().unwrap_or(dir);
+        task == format!("{number} {id}") || task == format!("{dir} {id}")
+    };
+    let status = v["status"].as_str().unwrap_or_default();
+    v["fix_of"].is_string()
+        && mine.iter().any(|(dir, id)| {
+            (status == "done" && note.ends_with(&format!(" with {dir} {id})")))
+                || (matches!(status, "done" | "pending") && named(dir, id))
+        })
 }
 
-/// The `done` rows tick `k` added for the tasks `mine` to each `arbiter.jsonl` it changed, taken out of the tree's: the fixes they
+/// The rows tick `k` added for the tasks `mine` to each `arbiter.jsonl` it changed, taken out of the tree's: the fixes they
 /// settled.
 fn reopen(
     tree: &Path,
@@ -272,4 +283,26 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
         must(tree, &["add", "-A", "--", "specs"])?;
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod rows {
+    /// 486 T16: the hand-in's own row, done or pending, naming its task by its feature's number or its directory's name, is the
+    /// task's; another task's, a ruling's or an unread line is not.
+    #[test]
+    fn a_hand_in_s_own_row_done_or_pending_is_its_task_s() {
+        let mine = [("486-one".to_owned(), "T16".to_owned())];
+        let of = |status: &str, task: &str| {
+            format!("{{\"fix_of\":\"ask:x\",\"status\":\"{status}\",\"task\":\"{task}\",\"note\":\"built\"}}")
+        };
+        assert!(super::settled_for(&of("done", "486 T16"), &mine));
+        assert!(super::settled_for(&of("pending", "486-one T16"), &mine));
+        assert!(!super::settled_for(&of("pending", "486 T15"), &mine));
+        assert!(!super::settled_for(&of("declined", "486 T16"), &mine));
+        assert!(!super::settled_for(
+            "{\"trigger\":\"ask:x\",\"task\":\"486 T16\"}",
+            &mine
+        ));
+        assert!(!super::settled_for("not json", &mine));
+    }
 }

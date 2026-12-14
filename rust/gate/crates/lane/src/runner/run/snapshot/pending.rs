@@ -1,8 +1,8 @@
 //! A TICK A FIX PENDING ELSEWHERE HOLDS, HELD BEFORE THE GATE (477 T196): a change whose feature has a round-arbiter tooling fix
-//! open in the candidate, made and pending (`arbiter-fix-landing.json`) on a task this batch does not carry
-//! (`reviews::closing::landing::waiting`), would have its ticks refused by the first pass for the fix - an ordering wait (468 T164),
-//! held out after a whole attempt. It is held out before the gate the same way ([`super::out::hold_out`]), its row naming the task
-//! the fix is pending on, and stays on `staging` for the batch that carries that task. WHY: lane-327 (2026-12-08 14:30Z) ran 3.5
+//! open in the candidate, made and pending on a task this batch does not carry - its `pending` row in the candidate's own
+//! `arbiter.jsonl` naming that task (486 T16, plan D8; `reviews::closing::landing::waiting`) - would have its ticks refused by the
+//! first pass for the fix - an ordering wait (468 T164), held out after a whole attempt. It is held out before the gate the same
+//! way ([`super::out::hold_out`]), its row naming the task the fix is pending on, and stays on `staging` for the batch that carries that task. WHY: lane-327 (2026-12-08 14:30Z) ran 3.5
 //! minutes, nothing landed, to have 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187 at
 //! f90e39e56b, which develop's snapshot f712f523da lacked (the ruling reached develop by a spec-only lay).
 //!
@@ -47,7 +47,7 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         dirs.dedup();
         let waits: Vec<Value> = dirs
             .iter()
-            .flat_map(|d| landing::waiting(d, tree, &batch, &l7r_gate_task::builder_done::holds_at))
+            .flat_map(|d| landing::waiting(d, tree, &batch))
             .collect();
         if waits.is_empty() {
             continue;
@@ -78,32 +78,25 @@ fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::Pat
     })
 }
 
-/// A pending entry as a row says it: its trigger, the task it is pending on and its commit.
+/// A pending row as the hold's row says it: its fix and the task it is pending on (`<feature number> <task>`, 486 T11).
 fn said(e: &Value) -> String {
     let s = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
-    let commit: String = s("commit").chars().take(10).collect();
-    let at = if commit.is_empty() {
-        String::new()
-    } else {
-        format!(" ({commit})")
-    };
     format!(
-        "{} is made and pending on {} {}{at}, which this batch does not tick",
-        s("trigger"),
-        s("feature"),
+        "{} is made and pending on {}, which this batch does not tick",
+        s("fix_of"),
         s("task")
     )
 }
 
 #[cfg(test)]
 mod tests {
-    /// A pending entry with no commit is said with none: no empty `()` after its task.
+    /// A pending row is said by its fix and the task it names.
     #[test]
-    fn an_entry_with_no_commit_is_said_without_one() {
-        let e = serde_json::json!({"trigger": "ask:r1", "feature": "477-x", "task": "T9"});
+    fn a_pending_row_is_said_by_its_fix_and_task() {
+        let e = serde_json::json!({"fix_of": "ask:r1", "status": "pending", "task": "477 T9"});
         assert_eq!(
             super::said(&e),
-            "ask:r1 is made and pending on 477-x T9, which this batch does not tick"
+            "ask:r1 is made and pending on 477 T9, which this batch does not tick"
         );
     }
 }

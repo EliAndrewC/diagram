@@ -66,20 +66,10 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
         "run make builder-done again with ARBITER_FIX=, NOTE= and TEST=\n",
     );
     assert!(!fx.root.join(PENDING).exists());
-    // (461 T151) an entry another tree's hand-in of this task wrote and never ended: superseded by the hand-in that ends
-    let stale = serde_json::json!([{"trigger": "ask:449-old", "feature": "449-x", "task": "T1", "tree": "/gone/t9"}]);
-    put(&fx.root, PENDING, &stale.to_string());
     // named: the hand-in commits the work and the fix's DONE ROW, naming its task, in one commit (486 T11, plan D8) - nothing kept
-    // in the clone's git directory, the stale entry of another tree's unended hand-in of the task superseded as before
+    // in the clone's git directory (486 T16: no entry there, so none to supersede)
     let said = handed_in_with(&fx, &tree, FIX_TEST);
     landed(&said);
-    has(
-        &said.stdout,
-        &format!(
-            "arbiter-fix: ask:449-old is no longer pending on 449-x T1 - {} hands the task in, and the hand-in that asked it in another tree never ended; ",
-            tree.display()
-        ),
-    );
     assert!(!fx.root.join(PENDING).exists());
     let done = format!("{REFS_DONE}449-T1");
     let log = git(

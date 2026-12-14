@@ -62,17 +62,25 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     // the coordinator's tree, the registry's, a worktree of the checkout: where the rulings are read, through origin/main
     let coord = super::coordinator(&common).to_string_lossy().into_owned();
     git(checkout, &["worktree", "add", "-q", "--detach", &coord]);
-    // made under 461 T13 and settling on its landing: r1, T13's own repair, carries it
+    // 486 T22: made and pending on 461 T13 - `LANDING=`'s pending row filed onto staging (486 T11) - so r1, T13's own repair,
+    // carries it; the retired git-directory entry, left over, reads as nothing
     put(
         &common.join("arbiter-fix-landing.json"),
-        r#"[{"trigger": "ask:x-stuck", "feature": "461-landing-lane", "task": "T13", "home": "461-landing-lane"}]"#,
+        r#"[{"trigger": "ask:x-stuck", "feature": "461-landing-lane", "task": "T14", "home": "461-landing-lane"}]"#,
     );
+    let open = std::fs::read_to_string(&rows).unwrap();
+    put(
+        &rows,
+        &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"pending\", \"note\": \"eject nothing\", \"task\": \"461 T13\"}}\n"),
+    );
+    git(checkout, &["commit", "-qam", "pending"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
     let why = passed(&common);
     assert_eq!(why.len(), 2);
-    assert_eq!(why[0].1, "waits on the round arbiter's tooling fix ask:x-stuck (made under 461 T13, settling on its landing): its hand-in's ticks would be refused the same way until that fix lands");
+    assert_eq!(why[0].1, "waits on the round arbiter's tooling fix ask:x-stuck (made, pending on 461 T13: done where that task's hand-in lands): its hand-in's ticks would be refused the same way until that fix lands");
     // not made yet: open
-    std::fs::remove_file(common.join("arbiter-fix-landing.json")).unwrap();
+    git(checkout, &["update-ref", "-d", "refs/heads/staging"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
     assert!(passed(&common)[0]
         .1
@@ -170,4 +178,13 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     git(checkout, &["commit", "-qam", "other"]);
     git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
+    // 486 T22: a hand-in's done row (486 T11) names its task `<number> <task>`, its note no carrier: r1 carries it; another
+    // feature's number carries nothing for 461
+    put(
+        &rows,
+        &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"eject nothing\", \"task\": \"4610 T13\"}}\n{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"eject nothing\", \"task\": \"461 T13\"}}\n"),
+    );
+    git(checkout, &["commit", "-qam", "handed in"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
 }

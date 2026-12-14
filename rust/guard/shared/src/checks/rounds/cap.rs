@@ -141,6 +141,19 @@ fn answered(store: &Path, slug: &str, fp: &str) -> bool {
             .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(fp)))
 }
 
+/// The last round a `continue` past round `after` lets run: its trigger's own round, so a ruling on `@6` lets round 6 run however
+/// many rounds ran past the cap unheld before it (477 T520: 487's page session, five source-reader rounds on q:0360 counted, was
+/// refused round 6 against a cap of 3 after the round arbiter ruled `continue` on `round:source-reader|q:0360@6`); 0 where none.
+fn continued_to(rulings: &serde_json::Map<String, Value>, prefix: &str, after: u64) -> u64 {
+    rulings
+        .iter()
+        .filter(|(t, r)| t.starts_with(prefix) && text(r, "ruling") == "continue")
+        .map(|(t, _)| arbiter::round_no(t))
+        .filter(|&n| n > after)
+        .max()
+        .unwrap_or(0)
+}
+
 pub(super) fn cap_refusal(
     state: &mut Value,
     ask: &Dispatch,
@@ -186,7 +199,8 @@ pub(super) fn cap_refusal(
     } else {
         0
     };
-    let cap = n0 + ROUND_CAP + arbiter::continues_of(&rulings, &prefix, n0);
+    let cap = (n0 + ROUND_CAP + arbiter::continues_of(&rulings, &prefix, n0))
+        .max(continued_to(&rulings, &prefix, n0));
     if n >= cap {
         let trigger = format!("round:{unit}@{}", n + 1);
         let detail = format!("round {} of {} on {s}", n + 1, ask.check);

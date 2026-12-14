@@ -188,10 +188,15 @@ fn measured(d: &Path) -> Result<Vec<String>, String> {
 }
 
 /// `(trigger, tooling_fix)` of every open arbiter tooling fix in feature `d` (`hm_arbiter.open_fixes`; moved from `arbiter` by feature
-/// 449 T127 so the closing check reads it in process).
+/// 449 T127 so the closing check reads it in process). A fix PENDING on a task ticked in `d`'s own tree is done there (486 T16, plan
+/// D8, [`landing::ticked_by_task`]): the hand-in that ticked the task carries the fix.
 #[must_use]
 pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
+    let done = landing::ticked_by_task(d);
     open_fixes_in(&std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default())
+        .into_iter()
+        .filter(|(t, _)| !done.contains(t))
+        .collect()
 }
 
 /// [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160); the builders' queue
@@ -205,14 +210,14 @@ pub fn fix_hold(d: &Path) -> String {
 }
 
 /// The hold of these open fixes, or "" for none. A fix made in `rust/` inside the task being landed lands with it (451 T182):
-/// `land-tooling` refuses `rust/`, so `LANDING=` leaves it pending for that task's `make land`, whose tick commit carries its done row.
+/// `land-tooling` refuses `rust/`, so `LANDING=` writes its pending row, done where that task's hand-in ticks it (486 T16).
 /// A builder, who commits nothing by hand in its pool tree, is named its own form (461 T144): `make builder-done ... ARBITER_FIX=`.
 fn hold_of(fixes: &[(String, String)]) -> String {
     hold_made(fixes, &|_| None)
 }
 
 /// [`hold_of`] with each fix `made` names made and pending (477 T196, `landing::fix_hold_landing`: on a task the landing does not
-/// tick) said under it - and where every fix is so, none asked made: the landing that ticks that task settles it.
+/// tick) said under it - and where every fix is so, none asked made: that task's hand-in carries it (486 T16).
 fn hold_made(fixes: &[(String, String)], made: &dyn Fn(&str) -> Option<String>) -> String {
     if fixes.is_empty() {
         return String::new();
@@ -231,7 +236,7 @@ fn hold_made(fixes: &[(String, String)], made: &dyn Fn(&str) -> Option<String>) 
         return format!("the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick (451 T182):\n{listed}");
     }
     format!(
-        "the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):\n{listed}\n  made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> LAND=\"<the fix's files>\" F=<feature> TICK=<the task> (lands them, settles the fix, ticks the task)\n  made in rust/, which land-tooling refuses: commit the fix and its test, then the same with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND= and TICK= - make land F=<feature> T=<the task> settles it in its tick commit\n  made by a builder in its pool tree, which makes no commit by hand: make builder-done T=<the task> F=<feature> MSG=\"<the commit's subject>\" ARBITER_FIX=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test> - the hand-in keeps it pending on its task, and the lane's landing settles it in its tick commit\n  overhaul: make arbiter-fix-declined ID=\"<trigger>\" REASON=\"<why it overhauls a process>\" (a question for the GM, owed escalation-check)"
+        "the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):\n{listed}\n  made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> LAND=\"<the fix's files>\" F=<feature> TICK=<the task> (lands them, settles the fix, ticks the task)\n  made in rust/, which land-tooling refuses: commit the fix and its test, then the same with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND= and TICK= - its pending row reads done where that task's hand-in ticks it\n  made by a builder in its pool tree, which makes no commit by hand: make builder-done T=<the task> F=<feature> MSG=\"<the commit's subject>\" ARBITER_FIX=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test> - the hand-in commits its done row with the work\n  overhaul: make arbiter-fix-declined ID=\"<trigger>\" REASON=\"<why it overhauls a process>\" (a question for the GM, owed escalation-check)"
     )
 }
 

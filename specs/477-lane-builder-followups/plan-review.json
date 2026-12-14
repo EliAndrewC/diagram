@@ -2494,6 +2494,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T515": {
+   "section_sha256": "31f9165604a60494d1884b2f73fe58afaf741a52840c56819304ade9f802cf0c",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T515-1 tree transcript directory",
+     "summary": "A builder's silence is read from its pool tree's ~/.claude/projects/<tree> directory (newest write three levels down), not from a --session-id added to the launch.",
+     "class": "within",
+     "why": "How silence is measured is the plan's choice. The task line (the session's build; the GM's words on this outage are not in request.md) asks that a builder 'whose transcript is silent' be ended, and either source measures that. The naming was observed 2026-12-14 by ls."
+    },
+    {
+     "id": "T515-2 silence clock",
+     "summary": "Silence counts from the later of the tree directory's newest write and the dispatch.",
+     "class": "within",
+     "why": "This stops an earlier builder's files from counting as this builder's silence. It is a correctness detail of the measurement and narrows nothing."
+    },
+    {
+     "id": "T515-3 covered builders",
+     "summary": "Covered: each open run-dispatch move, and each fix-up batch whose last owing owed line is moved and names a tree, alive by pid and marker.",
+     "class": "within",
+     "why": "The task line names runner builders: lane-469's fix-up r515, 477 T513 and 487 T08. All three are of these two kinds, a dispatched fix-up's owed line names its tree, and a builder not yet started has no transcript to be silent."
+    },
+    {
+     "id": "T515-4 MAKING_S",
+     "summary": "While a make runs under the builder, the 600 s bound grows by MAKING_S (600 s, a GUESS knob).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an except-when on 'ends a builder whose transcript is silent past a bound (agent-stall's 600 s)'. Taken literally, that rule would end healthy builders partway through a guard-held foreground make, which may run 600,000 ms with the transcript unwritten, and re-brief them. The re-briefed builder runs the same make and is ended again, so the work never gets done. That defeats the purpose of ending a builder and re-dispatching it, which is to get hung work done. The exception is bounded: a builder is still ended by 1200 s. The case the task names is a builder that cannot reach its API, with no make running, so that case keeps the 600 s bound."
+    },
+    {
+     "id": "T515-5 hand-in never ended",
+     "summary": "A builder with a hand-in under it (builder::handing_in) is never ended, however long its transcript stands silent.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an unbounded except-when on 'the runner ends a builder whose transcript is silent past a bound'. The block gives no reason for it. MAKING_S's reason (a foreground make legitimately holds the transcript up to 600 s) is bounded and does not stretch to 'never'. The task's purpose is that a hung builder does not stand for 5+ hours with nothing ending it. A builder whose hand-in hangs (stuck on a lock, a review it waits on, or the outage itself) would stand exactly that way, forever. The block does not say whether silent_said names such a builder, so nothing is shown to report it either. Nothing makes the rule physically impossible here, nothing in the request implies the carve-out, and no concrete purpose-defeat is stated. Fix: bound the hand-in case (for example by MAKING_S or a stated, GUESS-labeled hand-in bound, past which it is ended or at least woken on like the RESTARTS case, and named on the stall line), or state the concrete reason ending it would defeat the purpose and bound it all the same."
+    },
+    {
+     "id": "T515-6 RESTARTS cap",
+     "summary": "At most RESTARTS (2, a GUESS knob) silent ends per task or batch. Past them the end wakes the session saying so, instead of briefing the work again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an except-when on 're-dispatches it'. A silent end writes INFO with no wake. With unbounded re-dispatch, a fault that persists (an outage lasting hours, a task that hangs every time) would loop for hours with the coordinator told nothing. That rebuilds the failure the task exists to end: 5+ hours of hang and nobody woken. The cap turns that loop into a wake, which is what the GM asked of these checks on 2026-12-12 ('if it wakes you when the proper conditions are met, then that's great'). The task is not dropped; it goes to the session."
+    },
+    {
+     "id": "T515-7 end logged without a wake, re-brief into the held tree",
+     "summary": "A silent end writes an INFO end with no wake. The run-list task is briefed again into the tree it already holds (the brief now recorded on run-dispatch), and the fix-up through restart_fixups/owe_with.",
+     "class": "within",
+     "why": "This carries out 're-dispatches it'. Logging without a wake follows the GM's 2026-12-12 words on routine wakes, and the wake is kept for the RESTARTS case."
+    },
+    {
+     "id": "T515-8 stall line names the silent builder",
+     "summary": "heartbeat.rs's standing_in adds silent_said, naming each silent builder by work, tree, pid and minutes.",
+     "class": "within",
+     "why": "This is 'the lane's stall line names the silent builder', exactly as asked."
+    },
+    {
+     "id": "T515-9 watchdog restarted by a Stop entry",
+     "summary": "A Stop entry, l7r-hook Watchdog with asyncRewake, runs --watchdog-start beside the idle check. Its lock prevents a second watchdog, and the settings test names it.",
+     "class": "within",
+     "why": "This is 'make watchdog ... is restarted by what starts the session's waits'. The Stop's async entries are what start those waits. The settings test only enforces the request."
+    },
+    {
+     "id": "T515-10 plan_twice.rs fix carried in",
+     "summary": "The fix for spec_lint/plan_twice.rs from 477 T522's hunk (it read the rolled-out T488 repair r514 section as a second T488 section and refused every make decide of 477) lands here with its test.",
+     "class": "within",
+     "why": "This fixes a check that refuses correct work and blocks this very task's decide. It is a required fix under FIX AS WE GO and the GM's 2026-12-13 'If there is a required fix that must be made before moving forward then why should I ever need to approve it'. It adds nothing to the requested behavior and narrows nothing."
+    },
+    {
+     "id": "T515-11 red first only where old behavior exists",
+     "summary": "Red-first cases for the stall line and the Stop entry. The new silent reader and reap carry new cases with no old behavior to fail.",
+     "class": "within",
+     "why": "This is test procedure. It narrows nothing that was asked."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {
@@ -4545,6 +4622,42 @@
   },
   "### T519 Approach (checklist part A)": {
    "sha256": "690b5a365d138f82bdf935813886d7fb912f186d45c24fe458ef0a1e7ca3f84d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T520 (two misreads of 2026-12-14, method: the task line's filing and 487's page-session transcript `040bf2b3`: record-owed BETWEEN's '48 unit(s) owed' read as unanswered; source-reader round 6 on q:0360 refused after the round arbiter's `continue`)": {
+   "sha256": "5d88119f0489386e45737ffa35fc0f32814d3f58b7014b883114c6a76af65f86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T520 Approach (checklist part A)": {
+   "sha256": "95bc54c54b09d6e0f0d44533b15e0da935f27d6bafe4977578505f501db04cdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T522 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)": {
+   "sha256": "422f437dfe24479755b7b2aee6d8fb0695f007056aba130d249386ceec7be33f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T522 Approach (checklist part A)": {
+   "sha256": "6f9e0db322b46aa1ae928782a28bc319a1ede2805a9a894005faf4e1938c6c7a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T521 (a repair's section appended to a plan part took 477 plan/65-t487-to-t491.md to 21,922 bytes, observed 2026-12-14, method: lane-471's md-size line; lane-471's first pass refused the batch)": {
+   "sha256": "50df198c22925741f9c19418132cd6ecd12a1621d02388695c3e3dcd5e3a60c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T521 Approach (checklist part A)": {
+   "sha256": "959343a08d6d75d91e8e2473590d2f428672b5017cee01368053b2289f316fe0",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -17484,6 +17597,230 @@
      "summary": "Done when a red-first test (a_prioritized_task_s_hold_is_lifted_and_said) is green and builder-checks is clean; the red exit is recorded and any can't-be-done claim goes to make arbiter-ask",
      "class": "within",
      "why": "The test fails only when the requested behavior (a prioritized task not held) is missing, so it enforces the ask. The exits follow the ordinary procedure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T520 (two misreads of 2026-12-14, method: the task line's filing and 487's page-session transcript `040bf2b3`: record-owed BETWEEN's '48 unit(s) owed' read as unanswered; source-reader round 6 on q:0360 refused after the round arbiter's `continue`)",
+    "### T520 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T520-1 BETWEEN reads the store",
+     "summary": "record-owed BETWEEN= marks answered units [answered], heads 'N owed by the delta, M still unanswered', honors --unanswered; develop's mark (477 T127) and the modal batches' file stay working-tree only",
+     "class": "within",
+     "why": "Exactly the task line's first clause ('BETWEEN says which are answered'), a tooling finding filed into 477 under FR-006. Keeping develop's mark and the batches file to the working tree leaves existing behavior the task did not ask to change; it narrows nothing asked."
+    },
+    {
+     "id": "T520-2 cap arithmetic, not the ruling's place",
+     "summary": "The task line blamed the untracked arbiter.jsonl and asked the guard to read rulings wherever it stands; the plan measures from 487's transcript that the ruling WAS read (cap printed 2 before, 3 after) and fixes the cause instead: the cap is at least the round the last continue names, the next round held again",
+     "class": "within",
+     "why": "The task line is the session's diagnosis, not the GM's words; its goal - a round the arbiter ruled continue on runs, rather than a second ruling being asked - is delivered in full. The departure from the task line's guessed cause rests on a measurement (the printed cap moved with the ruling), and a red test reproduces 487's refusal word for word. Holding the next round again keeps 375 FR-010's cap intact; it implements the binding ruling (FR-011) rather than widening or narrowing it."
+    },
+    {
+     "id": "T520-3 spec-lint check 9: 'repair r<m>' heading is an addendum",
+     "summary": "check 9 read plan/80's '### T488 repair r514' (the form 477 T342 prescribes) as a second copy of T488's section and refused make decide for every 477 section; such headings now count as addenda",
+     "class": "within",
+     "why": "A required fix of a check refusing correct work, found at the stop point and blocking the work; the GM 2026-12-13: a required fix needs no approval. It exempts only the prescribed repair form, red-first pinned."
+    },
+    {
+     "id": "T520-4 plan history batch deadlock",
+     "summary": "plan::history's batch wrote all git cat-file --batch input before reading and hung make plan-delta 8 minutes; input now written from its own thread",
+     "class": "within",
+     "why": "A required fix of a tool that hung, found at the plan review and blocking it; red-first pinned. Within the GM's 2026-12-13 ruling on required fixes."
+    },
+    {
+     "id": "T520-5 cohort.rs blobs: same deadlock filed as T523, ordered before T497",
+     "summary": "The same writing-before-reading pattern in the cohort crate is not fixed here; filed as 477 T523 to land before make land's T497",
+     "class": "within",
+     "why": "Outside T520's asked scope (BETWEEN and the round cap), so leaving it out narrows nothing T520 was asked to do. It is not left as a known bug: it is filed into 477 as FR-006 directs and ordered ahead of the one task that would read the cohort through it, which answers the GM's 2026-12-13 concern about leaving known bugs in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T522 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)",
+    "### T522 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T522-rebrief",
+     "summary": "The runner's read of a run builder's end re-briefs the task in the tree it still holds, from its report and its handoffs, and starts a headless builder there; the end's owed line becomes info (no wake).",
+     "class": "within",
+     "why": "This is the task line itself (the runner re-briefs a held tree's task from its handoff) and serves the GM's 2026-12-12 wake passages: the coordinator is woken only for what it owes, and a task the tooling can carry on is not left waiting on a hand brief (the 2026-12-12 'waiting forever' stall)."
+    },
+    {
+     "id": "T522-resumes-cap",
+     "summary": "RESUMES = 2 (GUESS knob): after two re-briefs of a task the end wakes the session as before, its line saying briefed again 2 times already.",
+     "class": "narrowing",
+     "why": "Judged against the GM's 2026-12-12 wake passages, not the task line: he asked that the coordinator be woken 'when the proper conditions are met' and not otherwise, and that a stall never sit unnoticed ('waiting for another 16 hours'). An unbounded re-brief would let a task that cannot progress loop builder after builder with no wake - the very silent stall those passages forbid, at a token cost he also objected to. Falling back to a wake after repeated stops is the same rule (wake when owed) applied to a task that keeps stopping, not a carve-out from it; the two motivating stops each needed one re-brief, inside the cap. Literal unboundedness would defeat the request's purpose.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-not-refused",
+     "summary": "A report whose STATE says refused is not re-briefed; its end wakes the session.",
+     "class": "narrowing",
+     "why": "A refusal under common.md is by definition a stop the session owes an answer to (an owed claims round, an arbiter ask); re-briefing a fresh builder into it reproduces the refusal and hides it from the one party who can answer, contrary to the GM's wake-when-owed rule. The plan states both motivating stops (486 T09 at a BLOCKED plan review, T16 at its context cap) are resumed under this rule, and its goal says a stop that is the session's still wakes it. The bundle does not record what STATE 486 T09's report wrote; this ruling stands on the plan's text that a BLOCKED-review end is not a refused STATE - if it were, the carve-out would remove one of the task's two cases and would not be legitimate.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-not-tree-gone",
+     "summary": "Not re-briefed where the tree is no longer the task's (handed in or taken).",
+     "class": "within",
+     "why": "A precondition, not a policy: the task line is about a held tree's task; with the tree handed in or taken there is no held work to resume in it."
+    },
+    {
+     "id": "T522-not-list-gone",
+     "summary": "Not re-briefed where the run list it was dispatched under no longer stands.",
+     "class": "within",
+     "why": "The runner works only the GM's run list (2026-12-10: 'nothing else'); re-briefing a task off a list withdrawn would start work the GM did not ask the runner to run."
+    },
+    {
+     "id": "T522-not-no-cmd",
+     "summary": "Not re-briefed where the dispatch line keeps no cmd (lines written before this task).",
+     "class": "narrowing",
+     "why": "A precondition class: the re-brief re-runs the brief command the line records, and lines written before this change record none, so the runner has nothing to re-run. It reaches only dispatches already in flight when the change lands; those wake the session exactly as today, and every dispatch after keeps cmd. Transitional, does not gut the rule going forward.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-start-fails",
+     "summary": "A re-brief that does not start puts the report back and wakes the session with the reason added to the line.",
+     "class": "within",
+     "why": "Failure handling that wakes the coordinator for what it now owes - the GM's wake-when-owed rule, and his demand that no stall go unnoticed."
+    },
+    {
+     "id": "T522-report-moved",
+     "summary": "The ended builder's report is moved aside to <f>-<t>-ended-<n>.md before the new builder starts, and named in its RESUME line.",
+     "class": "within",
+     "why": "Mechanism of the re-brief the task asks for, keeping the old report readable and the new builder's end and 477 T509's reap reading the new one."
+    },
+    {
+     "id": "T522-handoffs-since-dispatch",
+     "summary": "The handoffs named are those for the task's ids written since its dispatch.",
+     "class": "within",
+     "why": "Mechanism: the task line says the runner re-briefs from the handoff; scoping to this run's handoffs picks that handoff and not an earlier run's."
+    },
+    {
+     "id": "T522-check9-fix",
+     "summary": "Spec lint check 9 no longer reads a 'T<n> repair r<m>' heading as a second section of task T<n>; it refused make decide for every 477 task.",
+     "class": "within",
+     "why": "Widens, does not narrow: a check refusing correct work is a defect (constitution XIV), fixed as found with a red test first, and it blocked this task's make decide - a required fix to go forward, which the GM (2026-12-13) said needs no approval."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T522 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T522-resume-held-tree",
+     "summary": "The runner re-briefs a run-list task whose builder stopped in its held tree (BLOCKED review, context cap) from its report and handoffs, with no wake; the re-brief passes run_held.rs since the ended builder is gone (477 T484).",
+     "class": "within",
+     "why": "This is the task line's ask itself (the runner re-briefs a held tree's task from its handoff) and serves the GM's 2026-12-12 words on routine coordinator wakes and RN-191."
+    },
+    {
+     "id": "T522-resumes-cap",
+     "summary": "RESUMES = 2 (GUESS knob, PROCESS: GUESS): after two re-briefs the end wakes the session as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. An unbounded re-brief loop on a task that keeps stopping would spend builder turns and tokens with no one reading why, which defeats the purpose of the GM's request (stop wasting turns on pointless work, wake the coordinator for what it owes); a task that stops a third time is one the session owes a reading of. The cap is labeled a GUESS knob, open to measurement."
+    },
+    {
+     "id": "T522-not-refused",
+     "summary": "A report whose STATE holds refused is not re-briefed; its end wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. A refusal the builder could not answer (an owed claims round) is by common.md the session's to act on; re-briefing a fresh builder into the same refusal would not resolve it, so waking the session is the 'what it owes' case RN-191 keeps, not a carve-out against the request."
+    },
+    {
+     "id": "T522-report-moved-aside",
+     "summary": "The old report is moved aside because the new builder writes to the same REPORT path that ended and T509's outlived read.",
+     "class": "within",
+     "why": "A mechanism to make the resume work without the old report being read as the new builder's end; decides nothing the request or task line left open in scope."
+    },
+    {
+     "id": "T522-handoffs-since-dispatch",
+     "summary": "Handoffs named on the RESUME line are those for the task's ids written since its dispatch (DECISION, unmeasured).",
+     "class": "within",
+     "why": "Selects which handoff the task line's 'from its handoff' means; an older handoff of the same id belongs to an earlier run. No narrowing of what is resumed."
+    },
+    {
+     "id": "T522-info-line",
+     "summary": "The re-briefed end's line is info (no wake); the successor's end wakes where it owes.",
+     "class": "within",
+     "why": "Directly the 'no wake' the task line and the GM's routine-wakes message ask for."
+    },
+    {
+     "id": "T522-plan-twice-left-to-T520",
+     "summary": "Changed since round 1: the spec lint check 9 fix (a T<n> repair r<m> heading is not its task's section again) is no longer carried here; 477 T520 (d178a907c6) built it first, and repair r519 dropped this task's duplicate plan_twice.rs change, test and CLAUDE.md row after both compiled into a collision (E0428, E0308); T520's own test covers the case.",
+     "class": "within",
+     "why": "The defect is not left: it is fixed, by T520, in the tree this task builds on, and the check-9 fix was never part of this task's ask (fix-as-we-go). Dropping a duplicate of a landed fix narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T521 (a repair's section appended to a plan part took 477 plan/65-t487-to-t491.md to 21,922 bytes, observed 2026-12-14, method: lane-471's md-size line; lane-471's first pass refused the batch)",
+    "### T521 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T521-1 roller in write_room",
+     "summary": "Series::write_room first runs a new Series::roll_parts: a part past MD_BOUND keeps its oldest whole units within FILL (at least one) and moves its newer units whole and in order into new parts numbered after every listed part, list lines inserted right after the rolled part, read back byte for byte; the file's own split shares the moved-out packed helper unchanged.",
+     "class": "within",
+     "why": "The task line's first branch verbatim: 'the appender rolls a part over at the bar as plan.md does'; whole units and byte-for-byte read-back are the existing roll-over's constraints (477 T238/T328) it reuses."
+    },
+    {
+     "id": "T521-2 every writer through write_room rolls, tasks.md and backfill series included",
+     "summary": "Because the roll sits in the shared Series code, every writer (hand-in, file-staged, plan-split, task-add, eject untick) and tasks.md's and backfill's series roll a grown part too.",
+     "class": "within",
+     "why": "Placing the fix at the waist every appender passes through is how 'the appender rolls a part over' is made true for every appender; it narrows nothing the task asked, and rolling another series' grown part is the same behavior the same bar already asks of them."
+    },
+    {
+     "id": "T521-3 a one-unit part stands",
+     "summary": "A part of a single unit past the bar has nothing to move and is left for md-size to name.",
+     "class": "within",
+     "why": "The task line asks for a roll 'as plan.md does', whose roll-over moves whole sections only (477 T238); a single section cannot be split under that rule, and md-size still refuses it, so nothing past the bar passes silently."
+    },
+    {
+     "id": "T521-4 plan parts declared rolling in md-rolling.jsonl",
+     "summary": "docs/settings/md-rolling.jsonl gains specs/*/plan/*.md rolls:true (477 T521): held to the bar, a merge's overflow let through once (484 T40).",
+     "class": "within",
+     "why": "The task line's second branch verbatim: 'or plan/*.md is declared rolling with that roller'. Doing both branches leaves no part of the task undone; the declaration is made only now that the roller exists, which is the condition the task line puts on it."
+    },
+    {
+     "id": "T521-5 md-size's refusal names make plan-split",
+     "summary": "md_size.rs by_hand names `make plan-split F=<f>` for a specs/<f>/plan/<part>.md.",
+     "class": "within",
+     "why": "Part of declaring plan parts a rolling series: a rolling file's refusal names its roll-over by hand."
+    },
+    {
+     "id": "T521-6 spec-lint check 9 reads `### T<n> repair r<m>` as an addendum",
+     "summary": "Check 9 (477 T479) no longer counts a repair section standing in another part as the task's section standing twice.",
+     "class": "within",
+     "why": "Without it the requested roller would turn its own correct output (and the existing hand split plan/80-t488-repair-r514.md, red on make decide today) red: a check refusing correct work, fixed as the check's own purpose intends - a repair section is an addendum, not a duplicate task section. It does not narrow the task, and a true duplicate `### T<n>` section is still caught."
+    },
+    {
+     "id": "T521-7 exits, done-measure, budget",
+     "summary": "Green on the red-first tests and builder-checks on both crates; done when a part grown by six sections rolls into parts within the bar, listed after it, read back equal, idempotent; one landing.",
+     "class": "within",
+     "why": "Measures the task line's goal directly; no narrowing."
+    },
+    {
+     "id": "T521-8 flaky land test left, filed as T524",
+     "summary": "land's writers::tests::a_rows_add_that_fails_is_put_back failed once and is not fixed here; filed as T524.",
+     "class": "within",
+     "why": "A defect in another crate found in passing, outside this task's scope, is filed rather than dropped; the task line asks nothing of it, so leaving it to its own task narrows nothing asked here."
     }
    ]
   }

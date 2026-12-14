@@ -141,3 +141,37 @@ fn a_session_start_entry_runs_it_with_async_rewake() {
     });
     assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{hooks:?}");
 }
+
+// GUARD_EDIT_OK: feature 477 T515 - the watchdog restarted at each Stop, its case
+/// RED FIRST (477 T515): the watchdog exits once it has woken the session, and only `SessionStart` started it - on 2026-12-14 it
+/// was down from 01:25Z, so nothing flagged three runner builders hung from ~04:10Z. A `Stop` entry of the project's settings
+/// runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
+#[test]
+fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
+    let settings: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let hooks: Vec<Value> = settings["hooks"]["Stop"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .flat_map(|e| e["hooks"].as_array().cloned().unwrap_or_default())
+        .collect();
+    let ours = hooks.iter().find(|h| {
+        h["command"]
+            .as_str()
+            .unwrap_or("")
+            .ends_with("l7r-hook Watchdog")
+    });
+    assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{hooks:?}");
+    let (dir, coord, _builder) = world("stop");
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    crate::shared::env::set(GATE_VAR, &gate);
+    let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
+    let said = cli(&stop.to_string());
+    crate::shared::env::unset(GATE_VAR);
+    assert_eq!(said.code, 2, "{said:?}");
+    let woke = said.stderr.starts_with("watchdog: lane watchdog in ");
+    assert!(woke, "{said:?}");
+}

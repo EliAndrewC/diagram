@@ -296,9 +296,8 @@ fn landing_feature(
 }
 
 /// A fix whose task `task` of `d` is already ticked (477 T250): its done row written now to its `home`'s log, naming the tick as a
-/// landing's names its landing, and any entry pending for it forgotten.
+/// landing's names its landing.
 fn settle_ticked_now(
-    root: &Rooted,
     (home, d): (&Path, &Path),
     trigger: &str,
     (note, test): (&str, &str),
@@ -313,7 +312,6 @@ fn settle_ticked_now(
         "utc": utc_now(),
     });
     append_jsonl(&home.join("arbiter.jsonl"), &row)?;
-    landing::forget(root, &[trigger.to_owned()]).map_err(Stop::Refused)?;
     let said = format!(
         "{} {task} is ticked, its done row written to specs/{}/arbiter.jsonl",
         super::home::name_of(d),
@@ -358,7 +356,7 @@ fn pend_fix(
         if l.hand_in {
             return Err(Stop::Refused(format!("{task} of {} is ticked - a hand-in's fix is kept on the open task it builds, its hand-in writing its done row", super::home::name_of(&d))));
         }
-        return settle_ticked_now(root, (home, &d), trigger, (note, test), task);
+        return settle_ticked_now((home, &d), trigger, (note, test), task);
     }
     // A RULING HELD BACK FROM STAGING (477 T254's held home, the clone's alone) cannot take its done row into the hand-in's commit,
     // whose tree has no such directory (486 T11's plan review: a row in the clone's log would be done on a branch lacking the work,

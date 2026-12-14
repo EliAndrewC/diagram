@@ -309,7 +309,7 @@ pub fn owe_with(
     let now = l7r_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &fields)?;
     if let Some(b) = &built {
-        let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
         log::append(common, &now, moves::MOVE, &mv)?;
         // the folds its list named handed to this batch (468 T152): no later fix-up is handed them again
         l7r_gate_reviews::reviews::tier_review::fold::hand(common, &now, batch, &folds)?;

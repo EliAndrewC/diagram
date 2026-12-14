@@ -7,7 +7,6 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_reviews::reviews::closing::landing;
 use serde_json::json;
 
 use super::{carry_command, dones, git, rest, uncarried, Done, BUILDS_ON};
@@ -139,14 +138,12 @@ pub(crate) fn handout_waits(
 }
 
 /// `sha` built on by `tree`, held for `holder`: its `builds-on` line logged, which [`Found::unready`] reads so the hold's done
-/// supersedes the commit's refs, and an arbiter fix pending on it read in this tree too (461 T151), whose hand-in commits the work
-/// again.
+/// supersedes the commit's refs.
 pub(crate) fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
     builder_tree::log_line(
         p,
         &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
     );
-    let _ = landing::built_on(&p.clone, tree, sha);
 }
 
 /// `sha` applied onto `tree` uncommitted by the no-commit carry's door (`env.apply`), `--stacked` over an earlier apply's staged

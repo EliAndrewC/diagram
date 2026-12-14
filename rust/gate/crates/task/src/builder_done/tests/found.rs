@@ -83,10 +83,7 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     // 462 T604: the keep timed its parts, in order, each its span, taken out once
     let parts = f.parts();
     let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
-    assert_eq!(
-        names,
-        ["refs", "log", "arbiter", "release", "marks", "next"]
-    );
+    assert_eq!(names, ["refs", "log", "release", "marks", "next"]);
     assert!(parts.iter().all(|p| p.began <= p.ended));
     assert_eq!(f.parts(), Vec::new());
     // 461 T08: the lane's line where the landing's stood

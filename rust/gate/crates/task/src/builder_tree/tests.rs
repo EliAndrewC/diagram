@@ -393,10 +393,6 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     // 451 T537: the archive split into parts, T08 is read there
     l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
-    // (461 T151) the round arbiter's fix its builder's hand-in kept pending stays while the tree is held
-    let pending = common_of(&root).join("arbiter-fix-landing.json");
-    let entry = serde_json::json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T09", "tree": first.stdout.trim()}]);
-    std::fs::write(&pending, entry.to_string()).unwrap();
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
     assert_eq!(
@@ -404,19 +400,10 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
         format!("{}\n", dir.join("repo/.worktrees/b2").display())
     );
     assert!(again.stderr.contains(&format!("builder-tree: {} is held by 9001 T09, whose tasks are all ticked: left held - its builder's make builder-done frees it, or make builder-tree-release T=T09 F=9001 once that builder has ended\n", first.stdout.trim())), "{}", again.stderr);
-    assert!(pending.exists());
     assert_eq!(pool_of(&root)[0].holder(), "9001 T09");
-    // the release the line names frees it, and drops the fix its hand-in never carried
+    // the release the line names frees it
     let freed = run(&words(&["release", "T09", "9001"]), &root, &e);
     assert_eq!(freed.code, 0, "{}", freed.stderr);
-    assert!(
-        freed
-            .stdout
-            .contains("arbiter-fix: ask:f is no longer pending on 9001-x T09"),
-        "{}",
-        freed.stdout
-    );
-    assert!(!pending.exists());
     // an archived task's tree is named and held alike, and the freed tree is the next handout's
     let other = run(&words(&["release", "T02", "9001"]), &root, &e);
     assert_eq!(other.code, 0, "{}", other.stderr);

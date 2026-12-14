@@ -11,3 +11,4 @@
 {"file": "rust/gate/crates/*/guide/*.md", "rolls": true, "task": "477 T423"}
 {"file": "specs/413-money-tooltip-on-the-record/backfill.md", "rolls": true, "task": "487 T08"}
 {"file": "specs/413-money-tooltip-on-the-record/backfill/*.md", "rolls": true, "task": "487 T08"}
+{"file": "specs/*/plan/*.md", "rolls": true, "task": "477 T521"}

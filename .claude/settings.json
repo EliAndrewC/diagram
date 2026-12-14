@@ -114,6 +114,12 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Idle",
             "asyncRewake": true,
             "timeout": 2760
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Watchdog",
+            "asyncRewake": true,
+            "timeout": 86400
           }
         ]
       }

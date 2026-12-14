@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-14T12:20:02+00:00",
+ "final_url": "https://web.archive.org/web/20240917180955id_/https://kokubunken.repo.nii.ac.jp/record/1115/files/KS0008.pdf",
+ "first": "03/031a392def4a/20261214T122001Z",
+ "gm_copies": [],
+ "keys": [
+  "suzuki-1969-hatamoto-kaho"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "03/031a392def4a/20261214T122001Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "1b039195ad78e63adf049e453123bbb332d0689d8c7f95b12922e32ff6967f11",
+ "url": "https://kokubunken.repo.nii.ac.jp/record/1115/files/KS0008.pdf"
+}

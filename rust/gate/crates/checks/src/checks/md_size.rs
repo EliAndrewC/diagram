@@ -161,8 +161,17 @@ fn split(file: &str, other: &str) -> String {
 /// written by hand): `make plan-split`, its oldest open sections moved whole into
 /// `plan/` parts that every plan reader reads; "" for any other file.
 fn by_hand(file: &str) -> String {
-    match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/plan.md")).filter(|f| !f.contains('/')) {
-        Some(feature) => format!("; a plan rolls over by hand: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", feature.split('-').next().unwrap_or(feature)),
+    let short = |feature: &str| feature.split('-').next().unwrap_or(feature).to_owned();
+    if let Some(feature) = file
+        .strip_prefix("specs/")
+        .and_then(|r| r.strip_suffix("/plan.md"))
+        .filter(|f| !f.contains('/'))
+    {
+        return format!("; a plan rolls over by hand: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", short(feature));
+    }
+    // a part a section was appended to (477 T521): the same roll-over moves its newest sections into a part listed after it
+    match file.strip_prefix("specs/").and_then(|r| r.split_once("/plan/")).filter(|(f, p)| !f.contains('/') && !p.contains('/')) {
+        Some((feature, _)) => format!("; a plan part rolls over by hand: `make plan-split F={}`, its newest sections moved whole into a new part listed after it", short(feature)),
         None => String::new(),
     }
 }
