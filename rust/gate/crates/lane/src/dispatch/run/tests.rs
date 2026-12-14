@@ -311,7 +311,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     dispatched("477 T3", "/a/3.log", &reports.join("477-T3.md"));
     let mv = json!({"move": DISPATCHED, "task": "477 T4", "run": "u", "pid": 4243, "agent_log": "/a/4.log", "marker": "run-y"});
     log::append(&common, "2026-12-12T20:00:00Z", moves::MOVE, &mv).unwrap();
-    let made = ended(&common, "2026-12-12T21:00:00Z", &proc);
+    let made = ended(&common, &|_: &str| None, "2026-12-12T21:00:00Z", &proc);
     assert_eq!(made.len(), 8);
     assert_eq!(moves_named(&common, ENDED).len(), 4);
     // the quiet one owes nothing: written info, no wake
@@ -338,7 +338,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     assert!(woke[1].contains("477 T3 ended - it wrote no report"));
     assert!(woke[2].contains("477 T4 ended - it wrote no report"));
     // read once
-    assert!(ended(&common, "2026-12-12T22:00:00Z", &proc).is_empty());
+    assert!(ended(&common, &|_: &str| None, "2026-12-12T22:00:00Z", &proc).is_empty());
     assert!(!in_flight(&common, &proc));
 }
 
@@ -543,6 +543,7 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     );
 }
 mod owed;
+mod resume;
 mod retry;
 
 /// A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
@@ -664,7 +665,7 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
         "run-477-T2"
     ));
     // its end read once it is gone: the line says the runner ended it
-    let ends = ended(&common, late, proc);
+    let ends = ended(&common, &|_: &str| None, late, proc);
     assert_eq!(ends.len(), 2, "{ends:?}");
     assert!(
         ends[0]["line"]

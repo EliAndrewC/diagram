@@ -4560,6 +4560,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T522 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)": {
+   "sha256": "422f437dfe24479755b7b2aee6d8fb0695f007056aba130d249386ceec7be33f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T522 Approach (checklist part A)": {
+   "sha256": "d96932b259e60781c9ac59c66bf6e12882ee45a6bf73f03c1125e2209664c57e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17536,6 +17548,79 @@
      "summary": "The same writing-before-reading pattern in the cohort crate is not fixed here; filed as 477 T523 to land before make land's T497",
      "class": "within",
      "why": "Outside T520's asked scope (BETWEEN and the round cap), so leaving it out narrows nothing T520 was asked to do. It is not left as a known bug: it is filed into 477 as FR-006 directs and ordered ahead of the one task that would read the cohort through it, which answers the GM's 2026-12-13 concern about leaving known bugs in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T522 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)",
+    "### T522 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T522-rebrief",
+     "summary": "The runner's read of a run builder's end re-briefs the task in the tree it still holds, from its report and its handoffs, and starts a headless builder there; the end's owed line becomes info (no wake).",
+     "class": "within",
+     "why": "This is the task line itself (the runner re-briefs a held tree's task from its handoff) and serves the GM's 2026-12-12 wake passages: the coordinator is woken only for what it owes, and a task the tooling can carry on is not left waiting on a hand brief (the 2026-12-12 'waiting forever' stall)."
+    },
+    {
+     "id": "T522-resumes-cap",
+     "summary": "RESUMES = 2 (GUESS knob): after two re-briefs of a task the end wakes the session as before, its line saying briefed again 2 times already.",
+     "class": "narrowing",
+     "why": "Judged against the GM's 2026-12-12 wake passages, not the task line: he asked that the coordinator be woken 'when the proper conditions are met' and not otherwise, and that a stall never sit unnoticed ('waiting for another 16 hours'). An unbounded re-brief would let a task that cannot progress loop builder after builder with no wake - the very silent stall those passages forbid, at a token cost he also objected to. Falling back to a wake after repeated stops is the same rule (wake when owed) applied to a task that keeps stopping, not a carve-out from it; the two motivating stops each needed one re-brief, inside the cap. Literal unboundedness would defeat the request's purpose.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-not-refused",
+     "summary": "A report whose STATE says refused is not re-briefed; its end wakes the session.",
+     "class": "narrowing",
+     "why": "A refusal under common.md is by definition a stop the session owes an answer to (an owed claims round, an arbiter ask); re-briefing a fresh builder into it reproduces the refusal and hides it from the one party who can answer, contrary to the GM's wake-when-owed rule. The plan states both motivating stops (486 T09 at a BLOCKED plan review, T16 at its context cap) are resumed under this rule, and its goal says a stop that is the session's still wakes it. The bundle does not record what STATE 486 T09's report wrote; this ruling stands on the plan's text that a BLOCKED-review end is not a refused STATE - if it were, the carve-out would remove one of the task's two cases and would not be legitimate.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-not-tree-gone",
+     "summary": "Not re-briefed where the tree is no longer the task's (handed in or taken).",
+     "class": "within",
+     "why": "A precondition, not a policy: the task line is about a held tree's task; with the tree handed in or taken there is no held work to resume in it."
+    },
+    {
+     "id": "T522-not-list-gone",
+     "summary": "Not re-briefed where the run list it was dispatched under no longer stands.",
+     "class": "within",
+     "why": "The runner works only the GM's run list (2026-12-10: 'nothing else'); re-briefing a task off a list withdrawn would start work the GM did not ask the runner to run."
+    },
+    {
+     "id": "T522-not-no-cmd",
+     "summary": "Not re-briefed where the dispatch line keeps no cmd (lines written before this task).",
+     "class": "narrowing",
+     "why": "A precondition class: the re-brief re-runs the brief command the line records, and lines written before this change record none, so the runner has nothing to re-run. It reaches only dispatches already in flight when the change lands; those wake the session exactly as today, and every dispatch after keeps cmd. Transitional, does not gut the rule going forward.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T522-start-fails",
+     "summary": "A re-brief that does not start puts the report back and wakes the session with the reason added to the line.",
+     "class": "within",
+     "why": "Failure handling that wakes the coordinator for what it now owes - the GM's wake-when-owed rule, and his demand that no stall go unnoticed."
+    },
+    {
+     "id": "T522-report-moved",
+     "summary": "The ended builder's report is moved aside to <f>-<t>-ended-<n>.md before the new builder starts, and named in its RESUME line.",
+     "class": "within",
+     "why": "Mechanism of the re-brief the task asks for, keeping the old report readable and the new builder's end and 477 T509's reap reading the new one."
+    },
+    {
+     "id": "T522-handoffs-since-dispatch",
+     "summary": "The handoffs named are those for the task's ids written since its dispatch.",
+     "class": "within",
+     "why": "Mechanism: the task line says the runner re-briefs from the handoff; scoping to this run's handoffs picks that handoff and not an earlier run's."
+    },
+    {
+     "id": "T522-check9-fix",
+     "summary": "Spec lint check 9 no longer reads a 'T<n> repair r<m>' heading as a second section of task T<n>; it refused make decide for every 477 task.",
+     "class": "within",
+     "why": "Widens, does not narrow: a check refusing correct work is a defect (constitution XIV), fixed as found with a red test first, and it blocked this task's make decide - a required fix to go forward, which the GM (2026-12-13) said needs no approval."
     }
    ]
   }
