@@ -36,7 +36,8 @@ session; each issue's reply follows its own queue (FR-002). No code, map or cano
 | 3 | S3, C3 | #28 | 4 | 5: Morioka's register of 1849; Ueno 2022; Ishiyama 2003; the Yunnan gazetteer, 職方典 卷1501; kotobank 大工 |
 
   Three write sessions, as FR-004 asks at the least; #27's keys pass ten, so S2's continuation S2b and its check C2b are expected, run as
-  454 ran S1b and C1b. Each of the nine questions is its own (FR-003); one over 20,000 bytes splits along Japan and China.
+  454 ran S1b and C1b. Each of the nine questions is its own (FR-003); one over 20,000 bytes splits along Japan and China, and a split's
+  extra question goes to the continuation session (S2 and S3 already hold four).
 - **One queue for each issue** (the plan's choice): each issue's questions are written, checked and answered alone. The passes share sources
   (Doolittle 1865, the Saito paper, the BOJ IMES 2017 budget, the Huidian zeli's juan 130 and 122, Morioka's register), so the queues run one
   after another and each later brief names the keys the earlier handoffs wrote. Briefs S1 and C1 are written now; T04 and T06 write their
@@ -54,8 +55,9 @@ N/A: no generator change.
 ## D1 - #26, bows and bowstrings (US1; FR-001 to FR-008)
 
 One new money question, `subject=money` first: Japan, then China, each part and figure of US1 its own verdict. China's ordinary bow is
-largely held: 0263 gives the 1650 allowance of 1 tael, Beijing's 1.2 taels of 1736, Tan Lun's costed set and Jintan's levy, named by file and
-not repeated. New in pass a: the VOC's Hirado lot of 1615 (11 bows, 300 arrows and 28 strings for 95 monme; no bow alone), the 1727
+largely held: 0263 gives the 1650 allowance of 1 tael, Beijing's 1.2 taels of 1736 and Tan Lun's costed set, named by file and not
+repeated (its Jintan entry prices arrows only). New in pass a: Jintan's commuted bow-arrows-and-quiver levy (about 0.74 tael a set, its count
+of bows inferred from the horn line) and its horn at 0.4 tael a pair, the VOC's Hirado lot of 1615 (11 bows, 300 arrows and 28 strings for 95 monme; no bow alone), the 1727
 ruling's two kinds of string without prices, the Kangxi bowyers' headcount, the drying waits of *Tiangong kaiwu* (1637) and the *Wubian*
 text (its Song attribution unverified), the 1792 service lives, and Gao 2022's rate of 800 cash a tael. The pass's SILENTs stand unless S1
 finds the source: a fine bow in either country, a bowstring's price, bowyer-days, strings worn a year, Japanese seasoning (modern practice
@@ -83,10 +85,10 @@ tips, perquisites and the rise with years (Q4). FR-009, in order:
    decree one reference work dates to 1669 and another to 1668; hiring through placement brokers. S2 follows the sources behind these, or
    lists each as open.
 4. **0115 is named on #27 before any #27 question is written**: T04's first step is a comment on #27 naming 0115 and what it holds for Q1
-   and Q4, posted before queue 2 starts.
+   and Q4, posted before queue 2 starts - the plan's reading of FR-009 beside FR-002's one reply, for `spec-fidelity` to rule on.
 
-0307 holds Morisada's manservant, the Ooku ladder of the 13th shogun, the Mitsui clerks, Wang Huizu's secretaries and the 1828 contract,
-named by file. The pass's SILENTs stand unless S2 finds the source: the groom's own wage, the upper maid, a dowry or placement, a hired
+0307 holds Morisada's manservant, the Ooku ladder of the 13th shogun, the Mitsui clerks, Wang Huizu's secretaries and the 1828 contract
+(3 ryo 2 bu), named by file; pass b reads that contract as a komono's and quotes it for Q1: S2 tests the reading. The pass's SILENTs stand unless S2 finds the source: the groom's own wage, the upper maid, a dowry or placement, a hired
 yonin's cash wage, the chief clerk under that title, a perquisite share for household servants, the wage after ten years, a Qing private
 door-keeper's wage. A groom for hire found here goes to #28 Q2 (the spec's edge case).
 
@@ -104,12 +106,14 @@ own wage. A samurai household's live-in groom found here goes to #27 Q1.
 - **Pass a**: Yukutake 2007's read was logged by a fetch that could not decode the PDF; S1 runs `make sources-consulted URL=<u>` before
   citing it and records `cited:<key>`. 欽定軍器則例 juan 3 was recorded nothing-found for price and labor and is used for service life: cited,
   it is recorded again `cited:<key>`.
-- **Pass b**: five `make source-outcome` rows were stamped feature 488: the attempts log's lines 24649 and 24655-24658
-  (`research/source-attempts.jsonl`; Tahara, kiyo13; Kanazawa-u CAR 2010; AA12392821-17; Edo-Tokyo Museum kenkyu12; Nichibun nk40002) and
-  their rows on the host-wide sources-consulted ledger. `make source-outcome` writes a row and no make target rewrites one, so S2 records
-  each again (`OUTCOME=nothing-found`, the pass's `SOUGHT`) from the pages tree under 487, and the 488 rows stand as written (the plan's
-  choice).
-- **Pass c**: Ishiyama 2003 was recorded `unreadable` though read and bearing; S3 records it again (`cited:<key>` where cited). Ishiyama
+- **Pass b**: five `make source-outcome` rows were stamped feature 488, in the attempts log (`research/source-attempts.jsonl`) and on the
+  host-wide sources-consulted ledger: edo-tokyo-museum.repo.nii.ac.jp `record/318/files/kiyo13_1(226)-23(204).pdf` (Tahara) and
+  `record/2000141/files/kenkyu12_175-198.pdf`, kanazawa-u.repo.nii.ac.jp `record/31768/files/car-annualreport2010-10-37.pdf` and
+  `record/2002334/files/aa12392821-17-1-56.pdf`, nichibun.repo.nii.ac.jp `record/516/files/nk40002.pdf`. A row's feature is
+  `SPECIFY_FEATURE`, else `.specify/feature.json` (`rust/guard/shared/src/consulted.rs`), which pointed at 488 as pass b ran; no make
+  target rewrites a row. So S2 records each again with `SPECIFY_FEATURE=487 make source-outcome URL=<u> OUTCOME=nothing-found
+  SOUGHT=<the pass's>`, and the 488 rows stand as written (the plan's choice).
+- **Pass c**: Ishiyama 2003 was recorded `unreadable` though read and bearing; S3 records it again, `cited:<key>`, or `rejected:<why>` where read and not cited. Ishiyama
   2003 and Ueno 2022 were read from downloads and are not archived; S3 runs `make archive URL=<u> KEY=<k>` before citing either.
 
 ## D6 - the searches' hits
