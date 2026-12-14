@@ -54,7 +54,7 @@ fn trigger_of(reason: &str) -> Option<String> {
 }
 
 /// Whether `text` names `id` as a whole name: `lane-13` in `lane-13's`, never in `lane-130`.
-fn names_batch(text: &str, id: &str) -> bool {
+pub(crate) fn names_batch(text: &str, id: &str) -> bool {
     text.match_indices(id).any(|(i, _)| {
         let before = text[..i].chars().next_back();
         let after = text[i + id.len()..].chars().next();
@@ -66,7 +66,7 @@ fn names_batch(text: &str, id: &str) -> bool {
 /// The trees whose `specs/*/arbiter.jsonl` are read: the one the verb runs in, then the coordinator's tree, where the arbiter records a
 /// ruling uncommitted (the layout resolver's: today's clone, `/diagram/.worktrees/coordinator` in the develop branch layout, never
 /// the main checkout; 463 T068), once each.
-fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
+pub(crate) fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     let top = crate::lane::git(cwd, &["rev-parse", "--show-toplevel"])
         .map_or_else(|| cwd.to_path_buf(), |t| PathBuf::from(t.trim()));
     let clone = l7r_shared::layout::Layout::from_common(common).coordinator();
@@ -78,7 +78,7 @@ fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
 }
 
 /// The row of the ruling on `trigger`, from the first of `roots` that records one.
-fn ruling(roots: &[PathBuf], trigger: &str) -> Option<Value> {
+pub(crate) fn ruling(roots: &[PathBuf], trigger: &str) -> Option<Value> {
     roots
         .iter()
         .flat_map(|r| spec_dirs(r, ""))

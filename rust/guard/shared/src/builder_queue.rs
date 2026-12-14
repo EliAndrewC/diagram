@@ -81,6 +81,8 @@ pub mod gm;
 pub mod lane;
 // GUARD_EDIT_OK: feature 468 T94 - the entry flags moved out under the file-scale bar
 mod flags;
+// GUARD_EDIT_OK: feature 477 T526 - a queue line's waits add to its task line's own
+mod lined;
 // GUARD_EDIT_OK: feature 463 T148 - the hand-in refs (done refs and task branches) read in one place (step 9, unit B2a)
 pub mod task_refs;
 // GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start, moved here so the ranking asks it as the handout does
@@ -429,6 +431,10 @@ pub struct Facts {
     pub gm_asked: BTreeMap<usize, Option<String>>,
     /// Each lane wait's batch and its state by its id, none where the lane's log forms no such batch ([`lane::all`], 468 T94).
     pub lane: BTreeMap<String, lane::Resolved>,
+    // GUARD_EDIT_OK: feature 477 T526 - a task line's day-after clause
+    /// EACH ENTRY HELD BY A TASK LINE'S DAY-AFTER CLAUSE STILL WITHIN ITS DAY, by its line ([`lined::days`], 477 T526).
+    #[serde(default)]
+    pub days: BTreeMap<usize, Vec<String>>,
 }
 
 /// HOW FAR EACH TASK'S ENTRIES ARE ENDED (451 T313's review, round 1, the T416 case): a done line naming its entry ends that
@@ -536,6 +542,7 @@ fn state(
     on.extend(filed);
     on.extend(gm::waits(e, f));
     on.extend(lane::waits(e, f));
+    on.extend(lined::day_waits(e, f)); // GUARD_EDIT_OK: feature 477 T526 - a task line's day-after clause within its day
     on.extend(e.session.then(|| SESSION.to_owned()));
     if on.is_empty() {
         State::Ready
@@ -729,10 +736,12 @@ pub fn board_in(
     let entries =
         parse(&text).map_err(|e| e.replace(&format!("{FILE} line "), &format!("{at} line ")))?;
     let mut facts = facts::facts_in(clone, dir, trees, reads);
+    // GUARD_EDIT_OK: feature 477 T526 - each entry waits on its tasks' own lines too, its `waits=` added to them
+    let waiting = lined::joined(&entries, &facts);
     // GUARD_EDIT_OK: feature 486 T04 - a wait reads its task's box on develop (plan D6); "no box" where staging holds none either
-    let any = entries.iter().any(|e| !e.waits.is_empty());
+    let any = waiting.iter().any(|e| !e.waits.is_empty());
     facts.promoted = facts::promoted(clone, dir, &facts.ticked, any);
-    let waited: BTreeSet<String> = entries
+    let waited: BTreeSet<String> = waiting
         .iter()
         .flat_map(|e| &e.waits)
         .filter(|t| !facts.promoted.contains(*t))
@@ -740,14 +749,15 @@ pub fn board_in(
         .collect();
     facts.develop = facts::develop_start(clone);
     facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited, facts.develop);
-    facts.staged = facts::staging_met(clone, &facts.key, &entries, &facts.unlanded, facts.develop);
+    facts.staged = facts::staging_met(clone, &facts.key, &waiting, &facts.unlanded, facts.develop);
     facts.unboxed = waited
         .into_iter()
         .filter(|t| !facts.open.contains_key(t) && !facts.ticked.contains(t)) // GUARD_EDIT_OK: feature 486 T04 - a staging box is a box
         .collect();
     facts.gm_asked = gm::all(clone, &facts.key, &entries);
     facts.lane = lane::all(reads, &entries); // GUARD_EDIT_OK: feature 477 T265 - the ranking's batches, formed once
-    let states = states(&entries, &facts);
+    facts.days = lined::days(clone, dir, &facts, &entries); // GUARD_EDIT_OK: feature 477 T526
+    let states = states(&waiting, &facts);
     facts.perf = perf_of(dir, &entries, &states, &facts);
     let next = next(&entries, &states, &facts);
     Ok(Board {

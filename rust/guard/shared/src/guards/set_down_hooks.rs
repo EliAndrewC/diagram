@@ -381,42 +381,16 @@ fn waits(
     if after || before || asks_the_gm(root, feature, id)? {
         return Ok(true);
     }
-    let Some(when) = WAITS
-        .captures(title)
-        .ok()
-        .flatten()
-        .map(|c| c[1].trim().to_owned())
-    else {
+    let Some((day, named)) = landing(title) else {
         return Ok(false);
-    };
-    let Some(c) = LANDS.captures(&when).ok().flatten() else {
-        return Ok(false);
-    };
-    let num = |s: &str| s.parse::<u64>().unwrap_or_default();
-    let (lo, letter, hi) = (num(&c[2]), &c[3], c.get(4).map(|m| num(m.as_str())));
-    // one task by its id, a range by every number in it, whatever its letter
-    let named = |t: &str| {
-        ID.captures(t).ok().flatten().is_some_and(|i| {
-            let n = num(&i[1]);
-            hi.map_or(n == lo && &i[2] == letter, |hi| (lo..=hi).contains(&n))
-        })
     };
     if boxes.iter().any(|(o, _)| named(o)) {
         return Ok(true);
     }
-    if c.get(1).is_none() {
+    if !day {
         return Ok(false);
     }
-    if !lands.contains_key(feature) {
-        lands.insert(feature.to_owned(), landings(root, feature)?);
-    }
-    let last = lands[feature]
-        .iter()
-        .filter(|(t, _)| named(t))
-        .map(|(_, at)| *at)
-        .max();
-    let now = now();
-    Ok(last.is_some_and(|at| now < at + DAY_MICROS))
+    within_day(root, feature, &named, lands)
 }
 
 // GUARD_EDIT_OK: feature 461 T94 - the wait reading shared with the scheduling policy's reader, so its pick is a task that can start
@@ -953,6 +927,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 mod builders;
+// GUARD_EDIT_OK: feature 477 T526 - a landing clause's reading and its day form, shared with the builders' queue
+mod day;
+pub use day::day_after_waits;
+pub(crate) use day::landing;
+use day::within_day;
 pub mod holds;
 mod idle;
 mod last_words;

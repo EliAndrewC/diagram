@@ -1064,6 +1064,28 @@
       ],
       "T521": [
         "plan-done/265-T521-T521.md"
+      ],
+      "T527": [
+        "plan-done/266-T527-T527.md",
+        "plan-done/269-T526-T532.md",
+        "plan-done/270-T526-T533.md"
+      ],
+      "T526": [
+        "plan-done/267-T526-T526.md",
+        "plan-done/269-T526-T532.md",
+        "plan-done/270-T526-T533.md"
+      ],
+      "T530": [
+        "plan-done/268-T530-T530.md"
+      ],
+      "T532": [
+        "plan-done/269-T526-T532.md"
+      ],
+      "T533": [
+        "plan-done/270-T526-T533.md"
+      ],
+      "T534": [
+        "plan-done/271-T534-T534.md"
       ]
     },
     "tasks-done.md": {
@@ -2338,6 +2360,24 @@
       ],
       "T521": [
         "tasks-done/312-T521-T521.md"
+      ],
+      "T527": [
+        "tasks-done/313-T527-T527.md"
+      ],
+      "T526": [
+        "tasks-done/314-T526-T526.md"
+      ],
+      "T530": [
+        "tasks-done/315-T530-T530.md"
+      ],
+      "T532": [
+        "tasks-done/316-T532-T532.md"
+      ],
+      "T533": [
+        "tasks-done/317-T533-T533.md"
+      ],
+      "T534": [
+        "tasks-done/318-T534-T534.md"
       ]
     }
   },
@@ -2535,7 +2575,13 @@
       "plan-done/262-T507-T507.md",
       "plan-done/263-T519-T519.md",
       "plan-done/264-T520-T520.md",
-      "plan-done/265-T521-T521.md"
+      "plan-done/265-T521-T521.md",
+      "plan-done/266-T527-T527.md",
+      "plan-done/267-T526-T526.md",
+      "plan-done/268-T530-T530.md",
+      "plan-done/269-T526-T532.md",
+      "plan-done/270-T526-T533.md",
+      "plan-done/271-T534-T534.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
@@ -2775,7 +2821,13 @@
       "tasks-done/309-T471-T471.md",
       "tasks-done/310-T519-T519.md",
       "tasks-done/311-T520-T520.md",
-      "tasks-done/312-T521-T521.md"
+      "tasks-done/312-T521-T521.md",
+      "tasks-done/313-T527-T527.md",
+      "tasks-done/314-T526-T526.md",
+      "tasks-done/315-T530-T530.md",
+      "tasks-done/316-T532-T532.md",
+      "tasks-done/317-T533-T533.md",
+      "tasks-done/318-T534-T534.md"
     ]
   },
   "bound": 20000

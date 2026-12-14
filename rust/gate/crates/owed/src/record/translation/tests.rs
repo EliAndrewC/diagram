@@ -199,3 +199,34 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
         format!("NotADirectoryError: [Errno 20] Not a directory: PosixPath('{f}')\n")
     );
 }
+
+/// A quotation a note copies from another question is owed in its new place (477 T533: 487 C2's suzuki #2, #3 and #5 in 0362 and 0363
+/// repeated 0361's passages word for word; the listing keyed a pair by its words across the whole record and kept its first place,
+/// so `make translation-owed Q=0362` listed none of them). A gloss is still one across the record.
+#[test]
+fn a_quotation_copied_into_another_note_is_owed_there() {
+    let root = record("translation-copied");
+    translated(&root);
+    let kept = commit(&root, "the pairs");
+    git(&root, &["update-ref", "refs/remotes/origin/main", &kept]);
+    assert!(owed(&root).unwrap().is_empty());
+    let other = "research/questions/0095-other.notes.html";
+    put(&root, other, "<li data-note=\"o\">\u{300c}the hedges\u{300d} (translated; original: \u{300c}\u{57a3}\u{6839}\u{300d})</li>\n<li data-note=\"p\">\u{300c}new\u{300d} (translated; original: \u{300c}\u{65b0}\u{300d})</li>\n<li data-note=\"q\">\u{300c}new\u{300d} (translated; original: \u{300c}\u{65b0}\u{300d})</li>\n<li data-note=\"g\">\u{6728} (ki, \"tree\") is ours.</li>\n");
+    let rows = owed(&root).unwrap();
+    let got: Vec<(&str, &str, &str)> = rows
+        .iter()
+        .map(|r| (r.0.as_str(), r.1.as_str(), r.3.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            (other, "o", "the hedges"),
+            (other, "p", "new"),
+            (other, "q", "new")
+        ]
+    );
+    let r = root.to_string_lossy().into_owned();
+    assert!(cli(&args(&["--root", &r, "--q", "0095"]))
+        .stdout
+        .starts_with("translation-owed: 3 "));
+}

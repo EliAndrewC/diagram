@@ -374,8 +374,14 @@ fn a_wait_on_a_task_ticked_on_staging_is_met_once_develop_holds_its_tick() {
     assert_eq!(b.states[0], State::Landed, "{:?}", b.states);
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
     assert!(b.facts.promoted.contains("T3"), "{:?}", b.facts.promoted);
-    // a queue that waits on nothing reads no develop
+    // a queue line with no waits= still waits on its task line's `after T3` (477 T526), read on develop
     put(&spec.join("queue.txt"), "T8 fix files=c\n");
+    let b = board(&clone, &common, &spec, &trees).unwrap();
+    assert!(b.facts.promoted.contains("T3"), "{:?}", b.facts.promoted);
+    // a queue that waits on nothing, its line naming none, reads no develop
+    put(&spec.join("tasks.md"), "- [ ] T8 open\n");
+    git(&clone, &["commit", "-q", "-am", "T8's line names no wait"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     let b = board(&clone, &common, &spec, &trees).unwrap();
     assert!(b.facts.promoted.is_empty(), "{:?}", b.facts.promoted);
 }
