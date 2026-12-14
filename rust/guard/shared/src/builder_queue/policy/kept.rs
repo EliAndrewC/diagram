@@ -37,7 +37,9 @@ pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
 pub const RACY_SECS: u64 = 2;
 
 /// The common directory's files the ranking reads (the trace's, and the readers' names).
-pub const COMMON: [&str; 13] = [
+// GUARD_EDIT_OK: feature 486 T22 - arbiter-fix-landing.json no longer read (a fix's pending row is read at staging and develop,
+// which the print's refs hold)
+pub const COMMON: [&str; 12] = [
     "builder-pool.json",
     "builder-pool.log",
     "pool-clone-refused.json",
@@ -45,7 +47,6 @@ pub const COMMON: [&str; 13] = [
     "sched-pass.json",
     "set-downs.jsonl",
     "task-starts.jsonl",
-    "arbiter-fix-landing.json",
     "l7r-lane/lane.jsonl",
     "l7r-lane/repairs.jsonl",
     "l7r-lane/hold.json",

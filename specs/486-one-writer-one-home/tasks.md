@@ -58,5 +58,3 @@ WHY="<reason>"` for each before the first edit. Every task writes prose or code:
       research: rendering
 - [ ] T21 [kind: docs/tooling] wordings that still say a landing ticks after T07: reviews closing/landing.rs Settled::said 'settled in the tick commit' (the landing's commit of the fixes' rows since T07, land ticks.rs commit_rows), lane runner/run.rs TICKS 'land: refused before the ticks' and again.rs's 'before the ticks' (land still prints them, read by the lane), scripts/sync-with-main.sh line 459 'the lane lands it: ... pushes and ticks it' (HELD) - reworded with their readers in one change
       research: rendering
-- [ ] T22 [kind: local/tooling] the guard's builder_queue still reads the retired arbiter-fix-landing.json: rust/guard/shared/src/builder_queue/repairs/set_aside.rs (PENDING, open_fixes_in's pending-elsewhere, line 136), its test repairs/tests/held.rs and policy/kept.rs's list - a reader of no writer since 486 T11, the gate's readers moved to the tracked arbiter.jsonl pending rows by 486 T16 (reviews closing/landing.rs pending_in, task_of, ticked_by_task): re-point it to those rows or remove it
-      research: rendering

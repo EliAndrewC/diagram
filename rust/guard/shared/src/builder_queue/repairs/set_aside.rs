@@ -4,10 +4,12 @@
 //!   a `SCHED_OK` that named it at a Stop, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
 //!   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold (470 T158);
 //! - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl` (`checks::arbiter::
-//!   open_fixes_in`) - made and pending on another task's landing (`arbiter-fix-landing.json` of the git common directory), or not
-//!   made yet - since its builder's hand-in would be refused at its tick the same way, until that fix's done row is on main. An entry
-//!   of the task the fix is pending on carries it, and an arbiter's own entry, a fix-up and a `main` entry are never held so.
-//!   So does an entry of the task a done row on `develop` or `staging` names (`(landed with <feature> <task>)`, 477 T352): its
+//!   open_fixes_in`) - made and pending on another task's hand-in (the fix's last `pending` row, `make arbiter-fix-done LANDING=`'s,
+//!   in that `arbiter.jsonl` on `staging`, else `develop`: 486 T11, T22), or not made yet - since its builder's hand-in would be
+//!   refused at its tick the same way, until that fix's done row is on main. An entry of the task the fix is pending on carries it,
+//!   and an arbiter's own entry, a fix-up and a `main` entry are never held so.
+//!   So does an entry of the task a done row on `develop` or `staging` names (its note's `(landed with <feature> <task>)`, 477 T352,
+//!   or its `task`, `<number> <task>`, a hand-in's done row since 486 T11): its
 //!   landing ticked it and settled the fix there, the pending entry forgotten as it pushed, and the lane then ejected it - the
 //!   repair IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443 as waiting on
 //!   `ask:t151-hold-three-occurrences` (open, not yet made), the fix T151 built, and it was briefed by hand with a `SCHED_OK`.
@@ -31,19 +33,18 @@ use crate::pool_hold::{self, Held};
 // GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
 use crate::sched_pass::{self, Pass};
 
-/// The pending fixes' file of the git common directory (the gate's `reviews::closing::landing::PENDING`: a copy, since this crate
-/// cannot build on the gate's).
-const PENDING: &str = "arbiter-fix-landing.json";
-
-/// The readings one offer shares: the hold, the pending fixes, and each feature's open fixes on `origin/main`, read once asked.
+// GUARD_EDIT_OK: feature 486 T22 - a fix's pending task read from its tracked rows on staging and develop, the git-directory entry
+// arbiter-fix-landing.json (no writer since 486 T11) no longer read
+/// The readings one offer shares: the hold, and each feature's open fixes on `origin/main` and its `arbiter.jsonl` on `staging` and
+/// `develop`, read once asked.
 pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
     passes: Vec<Pass>,
-    pending: Option<Vec<Value>>,
     open: BTreeMap<String, Vec<(String, String)>>,
     // GUARD_EDIT_OK: feature 477 T352 - each feature's fix carriers on develop and staging, read once asked
     landed: BTreeMap<String, Vec<(String, String)>>,
+    pending: BTreeMap<String, Vec<(String, String)>>,
 }
 
 impl<'a> Reader<'a> {
@@ -52,10 +53,10 @@ impl<'a> Reader<'a> {
             common,
             hold: pool_hold::read(common),
             passes: sched_pass::read(common),
-            pending: None,
             open: BTreeMap::new(),
             // GUARD_EDIT_OK: feature 477 T352 - the carriers' cache
             landed: BTreeMap::new(),
+            pending: BTreeMap::new(),
         }
     }
 
@@ -101,19 +102,15 @@ impl<'a> Reader<'a> {
         if fixes.is_empty() {
             return None;
         }
-        let pending = self.pending();
+        // GUARD_EDIT_OK: feature 486 T22 - the task a fix is pending on, read from its tracked pending row
+        let pending = self.pending(&r.key);
         let landed = self.landed(&r.key);
         fixes.iter().find_map(|(trigger, _)| {
-            let on = pending.iter().find(|p| p["trigger"] == trigger.as_str());
-            let made = on.map(|p| {
-                let key: String = p["feature"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .chars()
-                    .take_while(char::is_ascii_digit)
-                    .collect();
-                (key, p["task"].as_str().unwrap_or_default().to_owned())
-            });
+            let made = pending
+                .iter()
+                .find(|(t, _)| t == trigger)
+                .and_then(|(_, named)| named.split_once(' '))
+                .map(|(k, t)| (k.to_owned(), t.to_owned()));
             // the repair of the task the fix is pending on carries it
             if made.as_ref().is_some_and(|(k, t)| *k == r.key && r.tasks.contains(t)) {
                 return None;
@@ -124,17 +121,39 @@ impl<'a> Reader<'a> {
             }
             let state = made.map_or_else(
                 || "open, not yet made".to_owned(),
-                |(k, t)| format!("made under {k} {t}, settling on its landing"),
+                |(k, t)| format!("made, pending on {k} {t}: done where that task's hand-in lands"),
             );
             Some(format!("waits on the round arbiter's tooling fix {trigger} ({state}): its hand-in's ticks would be refused the same way until that fix lands"))
         })
     }
 
-    fn pending(&mut self) -> Vec<Value> {
+    // GUARD_EDIT_OK: feature 486 T22 - the pending rows on staging and develop in place of the retired git-directory entry
+    /// Each (trigger, task) a `pending` row of feature `key`'s `arbiter.jsonl` names (`make arbiter-fix-done LANDING=`'s, its task
+    /// `<number> <task>`, 486 T11), the last row first, `staging`'s before `develop`'s - read in the coordinator's tree.
+    fn pending(&mut self, key: &str) -> Vec<(String, String)> {
+        let common = self.common;
         self.pending
-            .get_or_insert_with(|| {
-                let text = std::fs::read_to_string(self.common.join(PENDING)).unwrap_or_default();
-                serde_json::from_str::<Vec<Value>>(&text).unwrap_or_default()
+            .entry(key.to_owned())
+            .or_insert_with(|| {
+                [STAGING, DEVELOP]
+                    .iter()
+                    .filter_map(|at| rows_at(common, key, at))
+                    .flat_map(|(_, rows)| {
+                        let mut on: Vec<(String, String)> = rows
+                            .lines()
+                            .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+                            .filter(|r| r["status"] == "pending")
+                            .filter_map(|r| {
+                                Some((
+                                    r["fix_of"].as_str()?.to_owned(),
+                                    r["task"].as_str()?.to_owned(),
+                                ))
+                            })
+                            .collect();
+                        on.reverse();
+                        on
+                    })
+                    .collect()
             })
             .clone()
     }
@@ -155,7 +174,8 @@ impl<'a> Reader<'a> {
 
     // GUARD_EDIT_OK: feature 477 T352 - the tasks the done rows on develop and staging name as having landed each fix
     /// Each (trigger, task) a done row of feature `key`'s `arbiter.jsonl` on `develop` or `staging` names as its fix's carrier -
-    /// its note ending `(<how> with <feature> <task>)`, the form the landing's `row_of` writes - read in the coordinator's tree.
+    /// its `task` (`<number> <task>`, a hand-in's done row, 486 T11) or else its note ending `(<how> with <feature> <task>)`, the
+    /// form the landing's `row_of` wrote before it - read in the coordinator's tree.
     fn landed(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
         self.landed
@@ -193,13 +213,19 @@ fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     Some((dir, rows))
 }
 
-/// The (trigger, task) of each done row in `rows` whose note ends `(<how> with <dir> <task>)`: the task of feature `dir` it landed
-/// with.
+/// The (trigger, task) of each done row in `rows` whose `task` is `<dir's number> <task>` (486 T11), or with no `task`, whose note
+/// ends `(<how> with <dir> <task>)`: the task of feature `dir` it landed with.
 fn carriers(dir: &str, rows: &str) -> Vec<(String, String)> {
     rows.lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .filter(|r| r["status"] == "done")
         .filter_map(|r| {
+            // GUARD_EDIT_OK: feature 486 T22 - a hand-in's done row (486 T11) names its task `<number> <task>`, its note no carrier
+            let number = dir.split('-').next().unwrap_or(dir);
+            if let Some((n, task)) = r["task"].as_str().and_then(|t| t.split_once(' ')) {
+                let trigger = r["fix_of"].as_str()?.to_owned();
+                return (n == number).then(|| (trigger, task.to_owned()));
+            }
             let note = r["note"].as_str()?.strip_suffix(')')?;
             let words: Vec<&str> = note.rsplit_once('(')?.1.split_whitespace().collect();
             let [_, "with", feature, task] = words[..] else {
