@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T518 [kind: local/tooling] an arbiter fix marked pending on its task's landing (make arbiter-fix-done LANDING=) never settles when that task's own tick is refused for the same open fix - a deadlock: on 2026-12-14 T476, T480 and T500 reached main in lane-469 with their ticks refused ('the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick'), so four fixes stayed open and refused every 477 tick until settled by hand: a fix pending on a task settles when that task's change reaches main, whatever its tick
       research: rendering
+- [ ] T519 [kind: local/tooling] make prioritize puts a task first on the run list but leaves the hold pool-run put on it when it was filed (a filing under a run list is held), so the run list's head is passed over as 'held for the GM's go': 480 T10 (the record gate lane-470 waits on) sat 77 min first on the list, unbuilt, 2026-12-14 - prioritize lifts that filing hold, or names it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
