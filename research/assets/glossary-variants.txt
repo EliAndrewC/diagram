@@ -702,7 +702,6 @@ comb maps	comb
 comb net	comb
 combs	comb
 command area	command area
-commandant	Commandant
 commanderies	commandery
 commandery	commandery
 commodity money	commodity money
@@ -3470,6 +3469,7 @@ odoko	odoko
 oei	Oei
 offering hall	offering hall
 office for national statistics	Office for National Statistics
+office of the commandant	Commandant
 official convoy	official convoy
 official convoys	official convoy
 official salt	official salt
