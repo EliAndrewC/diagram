@@ -127,8 +127,8 @@ pub const EVENTS: [&str; 50] = [
     // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run
     "eject-asked",
     // GUARD_EDIT_OK: feature 477 T198 - a new operation, a promotion's ticks of the hand-ins it moved onto develop
-    // the correctness tier's ticks of a move's hand-ins on `develop` (477 T198, the lane's `snapshot/promoted.rs`; the GM 2026-12-08:
-    // a box ticks when it reaches develop): `id`, `develop`, `ticked`, `tick_why`
+    // a move of `develop` that promoted a hand-in owning a task id (477 T198, the lane's `snapshot/promoted.rs`): `id`, `develop` (the
+    // tip it stands at); it ticks nothing since 486 T06 (plan D3), a box ticking inside the hand-in that carries its work (486 T05)
     "promoted",
     // GUARD_EDIT_OK: feature 477 T314 - a new operation, the batch step's reason for forming no batch while hand-ins wait
     // the batch step declined to form a batch with hand-ins waiting (477 T314, the lane's `runner/run/declines.rs`): `why`, `at` (the

@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T19 (486 T06's build half, cdc864537a, left two held guard files' docs describing the lane's removed ticks)": {
+   "sha256": "26cdc96e5ba77d66c2c39b98cddcacb5be05605a3d7e09b1f0e9dc700b2c1cc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "a24c87d4f616acdbec0990bf377f6cafb16200452e0768af703640aa846051e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1146,6 +1158,46 @@
      "summary": "Search smell: builder_done's held_by and the queue's facts read boxes and are left unchanged; the promotion's run_group and the landing's drop_ticked pass a ticked box over (pinned).",
      "class": "within",
      "why": "Readers left unchanged because they already behave right on a box ticked earlier; D11 and FR-006 (waits met on develop) are not changed by T05."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T19 (486 T06's build half, cdc864537a, left two held guard files' docs describing the lane's removed ticks)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-restate-write-rs",
+     "summary": "lane_log/write.rs's promoted event comment restated to the fields T06's promoted.rs writes (id, develop) and that promotion ticks nothing",
+     "class": "within",
+     "why": "Request item 1 / D3: promotion writes nothing of its own and the promoted line's ticked field goes; a comment brought into line with that removal carries the request, changes no behavior."
+    },
+    {
+     "id": "T19-restate-on-main-rs",
+     "summary": "builder_queue/policy/on_main.rs module, DEVELOP and Owed::promotion docs restated: a box ticks inside its hand-in (T05); neither promotion nor landing ticks (T06, T07); a box open under its hand-in is a pre-T05 hand-in ticked by make tick (T13); owed reading unchanged",
+     "class": "within",
+     "why": "Restates D2 (tick in the hand-in), D3 (promotion/landing tick nothing; pre-D2 hand-ins ticked by T13 via make tick) faithfully; behavior untouched, so no code-side scope change."
+    },
+    {
+     "id": "T19-no-red-first",
+     "summary": "No red-first test, since only comments change",
+     "class": "within",
+     "why": "A comment-only change has nothing a test can fail on; request item 3 asks a test through a real caller for changes to what callers read, and no caller reads these comments. Exit is builder-checks green."
+    },
+    {
+     "id": "T19-search-space",
+     "summary": "Search space: grep -n -i 'tick|promot' over the two files, each hit read; completes.rs line 4 left as past-tense history",
+     "class": "within",
+     "why": "The task line names exactly these two files; the stated search covers both name forms in them. completes.rs's line is past tense and describes history, not live behavior, so leaving it is not leaving a defect."
+    },
+    {
+     "id": "T19-order",
+     "summary": "Lands after 486 T06's hand-in; before nothing",
+     "class": "within",
+     "why": "Comments describe T06's state, so ordering after T06 keeps them true on landing; no scope effect."
     }
    ]
   }
