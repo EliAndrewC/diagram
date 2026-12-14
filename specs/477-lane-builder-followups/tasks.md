@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T512 [kind: local/tooling] spec-cycle commits text that make quick's house-style check refuses - 488's pass copies (2026-12-14) kept British spellings in our own prose, ruled verbatim by the cycle, and lane-467's preflight failed on them, its bisection ending on 483 T59 and landing nothing: a spec-cycle or spec-amend commit runs the house-style check over what it wrote, and only text inside quotation marks keeps another's spelling
       research: rendering
+- [ ] T513 [kind: local/tooling] a fix-up of a batch of many changes is never dispatched by the runner: lane-468's fix-up r512 (43 tasks) took tree b1 at 2026-12-14T02:03Z, but builder-tree could not check out its task branch (git checkout -B task/477-T468+485-T20+...+T511 failed - the name of 43 task ids) and no builder started; the lane sat 40+ min 'awaiting its fix-up' with no line saying why, and a runner restart did not help - name a fix-up's branch by its repair (task/r512) and say a failed dispatch in the lane's line
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

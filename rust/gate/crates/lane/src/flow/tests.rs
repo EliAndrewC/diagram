@@ -156,7 +156,12 @@ impl World {
             refresh: &|_: &Path| {},
             env: &|_: &str| None,
         };
-        snapshot::step(&tier, &mut None).unwrap()
+        let stepped = snapshot::step(&tier, &mut None).unwrap();
+        // the seams the promotion leaves unasked answer as the flow has them: no push to main, a mirror that holds, no knob set
+        assert!((tier.push)(&self.root, "main").is_err());
+        assert_eq!((tier.mirror)(&self.root), Ok(()));
+        assert_eq!((tier.env)("LANE_RUN_RETRY_S"), None);
+        stepped
     }
 
     /// Feature 900's tasks, open and archived, as `rev` holds them.
@@ -280,8 +285,9 @@ impl World {
 
     /// `sync-with-main.sh`'s `push_cmd` in the lane's tree, its gate runs left out (each a stand-in that passes): its own write -
     /// the plan reviews' ledger rows (`ledger-owed --write-plan-reviews`, 385 T72), asked in process as the landing asks it
-    /// (`land`'s `inproc::Real`) - the script ignores its failure, the world fails on it, so a write that cannot run is seen - and
-    /// committed where it wrote any; then the push of HEAD to main.
+    /// (`land`'s `inproc::Real`) - the script ignores its failure, the world fails on it, so a write that cannot run is seen; then
+    /// the push of HEAD to main. The landing has committed every row the write could owe before its push (`cheap.rs`'s
+    /// `write_ledger`), so a write here that leaves a row uncommitted fails the world rather than riding unseen.
     fn push(lane: &Path) {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
         let ledger = lane.join(l7r_shared::ledger::folder::DIR);
@@ -299,11 +305,9 @@ impl World {
         let wrote = cli(&args, &env);
         assert_eq!(wrote.code, 0, "{}{}", wrote.stdout, wrote.stderr);
         let dir = l7r_shared::ledger::folder::DIR;
-        if !git(lane, &["status", "--porcelain", "--", dir]).is_empty() {
-            git(lane, &["add", "--", dir]);
-            let msg = "the plan reviews' ledger rows, written at landing (feature 385 T72)";
-            git(lane, &["commit", "-q", "-m", msg, "--", dir]);
-        }
+        // rows the push's write left that the landing did not commit
+        let left = git(lane, &["status", "--porcelain", "--", dir]);
+        assert_eq!(left, "");
         git(lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     }
 

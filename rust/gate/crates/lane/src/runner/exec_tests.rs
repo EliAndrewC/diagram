@@ -38,7 +38,7 @@ pub(crate) fn in_a_child(test: &str, exec: impl FnOnce() -> std::io::Error) -> O
 fn an_exec_in_the_test_process_itself_is_refused() {
     let asked =
         std::panic::catch_unwind(|| super::exec_words(&["/nowhere/l7r-gate.sh".to_owned()], 9));
-    let why = asked.map(|e| e.to_string()).unwrap_err();
+    let why = asked.unwrap_err();
     let why = why.downcast_ref::<&str>().copied().unwrap_or_default();
     assert!(why.contains("486 T18"), "{why}");
 }

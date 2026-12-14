@@ -446,6 +446,16 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     // its end read; no run list, no pick
     assert_eq!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).len(), 2);
+    // a run list and a pool tree: the pick is asked once, and with no program named nothing is dispatched
+    run_list(&common, &["477 T1"], "u");
+    let pool =
+        json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
+    std::fs::write(
+        common.join(l7r_shared::builder_pool::FILE),
+        pool.to_string(),
+    )
+    .unwrap();
+    assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
 }
 
 #[test]
@@ -572,6 +582,27 @@ impl Drop for Lingering {
             let _ = w.join();
         }
     }
+}
+
+/// 477 T509's other door: a run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its
+/// stderr file beside it) is ended past the grace too, its move saying its run ended.
+#[test]
+fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
+    let (t, common) = repo("t509-ran-out");
+    let proc = Path::new("/proc");
+    let c = Lingering::start("run-477-T3");
+    let out = t.path().join("3.log");
+    std::fs::write(&out, "{\"type\": \"result\"}\n").unwrap();
+    std::fs::write(crate::dispatch::stderr_of(&out), "").unwrap();
+    let report = common.join("l7r-reports/477-T3.md");
+    let mv = json!({"move": DISPATCHED, "task": "477 T3", "run": "u", "pid": c.0, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": "run-477-T3", "report": report.to_string_lossy()});
+    log::append(&common, "2026-12-13T12:00:00Z", moves::MOVE, &mv).unwrap();
+    let late = "2030-01-01T00:00:00Z";
+    let made = super::outlived(&common, late, proc, crate::dispatch::reap::REAP_S);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert_eq!(made[0]["pid"], c.0);
+    assert_eq!(made[0]["why"], crate::dispatch::reap::RAN_OUT);
+    drop(c);
 }
 
 /// RED FIRST (477 T509): session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and lived

@@ -701,6 +701,10 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
 
 /// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. A red of `develop`'s own never
 /// reaches here (step 4, 468 T156).
+#[expect(
+    clippy::too_many_lines,
+    reason = "one ejection from staging: its revert, its repair, its owed line, each step's outcome read in place"
+)]
 pub(super) fn one(
     t: &Tier,
     snap: &Snap,

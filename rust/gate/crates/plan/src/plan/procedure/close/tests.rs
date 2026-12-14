@@ -122,6 +122,10 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
 
 /// Each piece's refusal, one a piece, and each pass, in the forms the pieces' writers give them.
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "every piece of evidence refused in turn, then passed, in one world"
+)]
 fn each_piece_of_evidence_is_refused_on_its_own() {
     let root = repo();
     let put = |name: &str, text: &str| {

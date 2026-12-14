@@ -4,6 +4,8 @@
 //! T472 shape of 2026-12-13 (8d1f7e9c28): T01 archived on main, and a filing onto `staging` meanwhile amending T02's line, the next
 //! one, so the merge of main back meets the tick's removal of T01's open line beside the filing's change.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::git;
 
 use super::{handed, World, DEVELOP, STAGING};
@@ -50,11 +52,13 @@ fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
     assert!(w.promote());
     w.file_tasks(&|text| {
         let filler = "a filed task's line, long as a real one is ".repeat(16);
-        let more: String = (3..=40)
-            .map(|n| {
-                format!("- [ ] T{n:02} [kind: local/tooling] {filler}\n      research: rendering\n")
-            })
-            .collect();
+        let more = (3..=40).fold(String::new(), |mut more, n| {
+            let _ = writeln!(
+                more,
+                "- [ ] T{n:02} [kind: local/tooling] {filler}\n      research: rendering"
+            );
+            more
+        });
         format!("{text}{more}")
     });
     let rolled = w.tip(STAGING);

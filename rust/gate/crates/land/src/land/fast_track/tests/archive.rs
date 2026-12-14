@@ -499,3 +499,23 @@ fn a_task_archived_on_both_sides_is_folded_where_the_index_merged_clean() {
         serde_json::json!([one])
     );
 }
+
+/// A part of one name both sides added to an archive the merge's base lacked, the index and note alike (merged clean) and the base
+/// given: the base's index read as none (`{}`), the tick's copy kept.
+#[test]
+fn a_part_both_sides_added_to_an_archive_the_given_base_lacked_keeps_the_tick_s_copy() {
+    let (_d, root) = tiers("fast-track-archive-new");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let one: (&str, &[&str]) = ("tasks-done/001-T2-T2.md", &["T2"]);
+    let two = [one, ("tasks-done/002-T5-T5.md", &["T5"][..])];
+    let ours = commit(&root, &start, &holding(&two, "the note\n", " on staging"));
+    let theirs = commit(&root, &start, &holding(&two, "the note\n", " on the tick"));
+    let tree = super::super::spec_files::merged(&root, Some(&start), &ours, &theirs)
+        .unwrap()
+        .unwrap();
+    let kept = show(&root, &tree, "tasks-done/002-T5-T5.md");
+    assert!(
+        kept.contains("- [x] T5 done on the tick") && !kept.contains("<<<"),
+        "{kept}"
+    );
+}

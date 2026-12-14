@@ -105,6 +105,19 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     crate::shared::env::set(GATE_VAR, dir.path().join("missing"));
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
     crate::shared::env::unset(GATE_VAR);
+    // no stand-in named: the tree's own gate, which this scratch tree lacks - nothing woken
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+}
+
+/// A tree the registry names that is gone is compared as written (it cannot be resolved), so it holds no session's tree.
+#[test]
+fn a_gone_tree_the_registry_names_holds_no_session() {
+    let (dir, coord, _builder) = world("gone");
+    let pool = json!({"trees": [
+        {"tree": dir.path().join("gone"), "feature": "", "tasks": ["coordinator"], "since": ""},
+    ]});
+    std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    assert_eq!(coordinator_tree(&start(&coord), false), None);
 }
 
 /// The entry that runs it: a `SessionStart` hook of the project's settings, `asyncRewake`, so its exit 2 wakes the session.

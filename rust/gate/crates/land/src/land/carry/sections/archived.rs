@@ -220,13 +220,12 @@ pub(in crate::land) fn in_tree(
         let Some(now) = into_part(&text(&part)?, one)? else {
             continue;
         };
-        match changed.iter_mut().find(|c| c.1 == part) {
-            Some(c) => c.2 = now,
-            None => {
-                let entry = git(root, &["ls-tree", of, "--", &part])?.1;
-                let mode = entry.split(' ').next().unwrap_or("100644").to_owned();
-                changed.push((mode, part, now));
-            }
+        if let Some(c) = changed.iter_mut().find(|c| c.1 == part) {
+            c.2 = now;
+        } else {
+            let entry = git(root, &["ls-tree", of, "--", &part])?.1;
+            let mode = entry.split(' ').next().unwrap_or("100644").to_owned();
+            changed.push((mode, part, now));
         }
     }
     Ok(changed)

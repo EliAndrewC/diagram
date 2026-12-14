@@ -18,7 +18,7 @@ const E83E1: &str = "83e1cadc4a2664121421df6941da96c04f4e7626";
 /// The open batch lane-446 of `changes`, its lines after the `batch` line `lines`, read back from the log.
 fn batch_of(common: &Path, changes: &[&str], lines: &[(&str, Value)]) -> log::Batch {
     let put = |event: &str, fields: Value| {
-        log::append(common, "2026-12-13T13:00:00Z", event, &fields).unwrap()
+        log::append(common, "2026-12-13T13:00:00Z", event, &fields).unwrap();
     };
     put(
         "batch",

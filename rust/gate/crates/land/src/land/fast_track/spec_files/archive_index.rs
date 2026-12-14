@@ -76,27 +76,24 @@ fn feature(
     let said = |why: &str| format!("{at} ({why})");
     // the index's three stages, or (the note or a part alone in conflict, the index merged clean) the merge's three commits' -
     // never the merged tree's as all three, so a task archived on both sides is still folded (477 T462)
-    let texts = match paths.iter().find(|c| c.path == at) {
-        Some(c) => {
-            let mut texts = Vec::new();
-            for b in &c.blobs {
-                let b = b.as_deref().ok_or_else(|| said("a side lacks it"))?;
-                texts.push(blob(tree, b)?);
-            }
-            texts
+    let texts = if let Some(c) = paths.iter().find(|c| c.path == at) {
+        let mut texts = Vec::new();
+        for b in &c.blobs {
+            let b = b.as_deref().ok_or_else(|| said("a side lacks it"))?;
+            texts.push(blob(tree, b)?);
         }
-        None => {
-            let (base, ours, theirs) = commits;
-            // a merge-tree conflicted has a base (it refuses unrelated histories before any path), so git's answer is read as given
-            let merge_base =
-                || git(tree, &["merge-base", ours, theirs]).map(|(_, b)| b.trim().to_owned());
-            let base = base.map_or_else(merge_base, |b| Ok(b.to_owned()))?;
-            let mut texts = Vec::new();
-            for c in [base.as_str(), ours, theirs] {
-                texts.push(index_in(tree, c, &at)?);
-            }
-            texts
+        texts
+    } else {
+        let (base, ours, theirs) = commits;
+        // a merge-tree conflicted has a base (it refuses unrelated histories before any path), so git's answer is read as given
+        let merge_base =
+            || git(tree, &["merge-base", ours, theirs]).map(|(_, b)| b.trim().to_owned());
+        let base = base.map_or_else(merge_base, |b| Ok(b.to_owned()))?;
+        let mut texts = Vec::new();
+        for c in [base.as_str(), ours, theirs] {
+            texts.push(index_in(tree, c, &at)?);
         }
+        texts
     };
     let mut sides = Vec::new();
     for (n, text) in texts.iter().enumerate() {
