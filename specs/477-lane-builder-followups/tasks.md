@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T534 [kind: local/tooling] a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1 (4 units) and queue 2 (22 units) were each recorded by hand from the rulings (2026-12-14) - the queue's end records every unit an arbiter ACCEPT or continue closed (make record-checked REASON=ask:...)
       research: rendering
+- [ ] T535 [kind: local/tooling] the lane runner, behind the lane tree's tool, forms no batch until it restarts, and it waits for its run-list builder child to end before restarting: from 19:25Z 2026-12-14 no batch formed for 45+ min while 477 T534's builder ran, main unmoved 9 h - the runner restarts onto the new build without ending its builder children (hand them to the new process), or forms the batch on its current build
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
