@@ -425,11 +425,14 @@ pub fn ended(
         }
         owed = owed.map(|o| format!("{o}{note}"));
         let report = report.as_str();
-        // 477 T509: a builder the runner ended past its report ([`outlived`]) - said in its line
+        // 477 T509: a builder the runner ended past its report ([`outlived`]) - said in its line; 477 T515: one it ended for its
+        // silence said so instead (its task briefed again by [`resume::again`] as any owing end is)
         let by_runner = lines.iter().any(|l| {
             l["event"] == moves::MOVE && l["move"] == super::reap::REAP && l["agent_log"] == out
         });
-        let reaped = if by_runner {
+        let reaped = if super::silent::reaped_silent(&lines, out) {
+            format!("; {}", super::silent::ENDED_SILENT)
+        } else if by_runner {
             format!("; {ENDED_BY_RUNNER}")
         } else {
             String::new()

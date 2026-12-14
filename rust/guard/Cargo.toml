@@ -22,6 +22,7 @@ readers = [
   "guards::no_poll_hooks::tests::the_frozen_corpora_replayed",
   "guards::no_poll_hooks::tests::the_frozen_corpora_through_the_pace_check",
   "guards::pool_idle_hooks::autostart::tests::a_session_start_entry_runs_it_with_async_rewake",
+  "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
   "suite_tools::deps::tests::",
 ]
 

@@ -282,6 +282,9 @@ pub mod ancestry;
 // GUARD_EDIT_OK: feature 464 T160 - the coordinator's heartbeat: origin/main unmoved past a ceiling while the lane has work
 pub mod heartbeat;
 
+// GUARD_EDIT_OK: feature 477 T515 - a runner's builder whose transcript stands silent, read by the runner and the stall line
+pub mod silent;
+
 #[cfg(test)]
 mod tests;
 
