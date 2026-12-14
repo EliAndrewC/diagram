@@ -55,6 +55,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T530 [kind: local/tooling] the round arbiter's tooling fix of ask:lane-472-hung: the lane gate's git cat-file --batch child (its 'l7r-gate plan push' step) gets a wall-clock limit that kills it and fails the gate red, naming the stuck command - lane-472's gate hung silently twice in it (2h24m, then 1h26m; about 230 min), because the lane builds its tool from the batch's own snapshot, older than 477 T520's deadlock fix; hand in with ARBITER_FIX=ask:lane-472-hung
       research: rendering
+- [ ] T531 [kind: local/tooling] make repair-moot (and builder-done ALREADY_BUILT=) refuse a repair whose rule staging already carries in different code: r521's fix-up ae4f3b8b1c and staging's 477 T520/T521 repair() in spec_lint/plan_twice.rs have the same logic and tests but no patch-id match (2026-12-14), so a moot repair stays open - repair-moot takes a REASON naming the commits that carry the rule, as an arbiter-recorded closing
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
