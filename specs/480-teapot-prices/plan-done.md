@@ -109,3 +109,45 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-14 -->
+### T10 (lane-470's record gate on 0359, 2026-12-14: quote-check's and source-reader's EDITs owed)
+
+- **Approach**: the two EDITs the checks returned, applied word for word to
+  `research/questions/0359-what-did-a-teapot-cost-in-edo-japan-plain-to-fine.html`, then both checks recorded on the bundles
+  they read (2026-12-14, this builder's commands):
+  - quote-check (bundle `/tmp/l7r-check/q-0359-quote-check`, 2 VERBATIM 2 SUPPORTS): 'The soil scientist F. H. King (' to
+    'F. H. King (' - no quoted source gives King's profession, so the page no longer states one.
+  - source-reader (bundle `/tmp/l7r-check/key-oishi-1966-tenpo13-bukka-kakiage-whole`, 5 READ): 'and goods sold in silver were
+    not to be surveyed;' to 'and goods sold in silver did not need to be surveyed;' - the order's 不及 is an exemption, not a
+    ban, as the note's own translation already says ("need not be surveyed").
+  - `make record-checked CHECK=quote-check BUNDLE=... RESULT="2 VERBATIM 2 SUPPORTS"` answered
+    quote-check:0359#king-1911-farmers-forty-centuries and #oishi-1966-tenpo13-bukka-kakiage-2; `make record-checked
+    CHECK=source-reader BUNDLE=... RESULT="5 READ"` answered source-reader:0359#oishi-1966-tenpo13-bukka-kakiage-2.
+  - Still owed, the session's record round (check dispatches, no defect): quote-check:0359#oishi-1966-tenpo13-bukka-kakiage, the
+    Oishi edit being in a block carrying that note (`FIXED_BY=` refused: the claim's sentence changed), and record-format:0359,
+    owed before this task (`make record-owed Q=0359 BETWEEN="origin/main HEAD"`).
+
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader of 0359 meets no profession for King that no quote gives, and reads the silver-goods
+   clause as the exemption Oishi's quoted order states.
+2. **The constraints.** research/CLAUDE.md: every statement rests on a quoted source; the two checks' EDITs as the task line
+   gives them, word for word.
+3. **Where each comes from.** R: the quote-check and source-reader replies on 0359 (the task line); O: `make record-owed Q=0359`.
+4. **Do they describe the world here?** Yes: the King note's quote names no profession; the Oishi note translates 不及 as
+   "need not be surveyed".
+5. **The order.** The two edits, then `make record-checked` for each check, then `make record CHECK=1`.
+6. **The exits.** Green: `make record CHECK=1` builds clean (4474 pages, measured 2026-12-14 (its own output line)). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record CHECK=1` clean; `make record-owed Q=0359` shows the three units the task names answered.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The page stated a profession no quote gives and a ban the source states as an exemption.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
