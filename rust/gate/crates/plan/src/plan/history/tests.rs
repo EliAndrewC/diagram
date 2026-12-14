@@ -2,7 +2,7 @@
 
 use super::super::sections::{block_digest, digest};
 use super::super::tests::{git, repo};
-use super::{counted, git_dirs, keep, recall, History, CHUNK};
+use super::{batch, counted, git_dirs, keep, recall, History, CHUNK};
 use crate::checks::scratch;
 
 #[test]
@@ -464,4 +464,24 @@ fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
         again.section("T01", &digest(second.as_bytes())).as_deref(),
         Some(second.as_str())
     );
+}
+
+/// A batch whose answers outgrow the pipe while its questions are still being written is read as it is written, never deadlocked
+/// (477 T520: `make plan-delta F=477` sat 8 minutes on 2026-12-14, the gate and its `git cat-file --batch` both blocked writing).
+#[test]
+fn a_batch_larger_than_the_pipe_is_read_whole() {
+    let root = repo();
+    std::fs::write(root.join("big.txt"), "x".repeat(1024)).unwrap();
+    git(&root, &["add", "big.txt"]);
+    git(&root, &["commit", "-q", "-m", "big"]);
+    let input = "HEAD:big.txt\n".repeat(8192);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let dir = root.to_path_buf();
+    std::thread::spawn(move || tx.send(batch(&dir, &input)).unwrap());
+    let got = rx
+        .recv_timeout(std::time::Duration::from_secs(30))
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    assert!(got.len() > 8192 * 1024, "{}", got.len());
 }

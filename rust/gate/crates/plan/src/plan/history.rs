@@ -525,10 +525,16 @@ fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
         .stderr(Stdio::null())
         .spawn();
     let mut child = spawned.ok()?;
-    if let Some(mut pipe) = child.stdin.take() {
-        let _ = pipe.write_all(input.as_bytes());
-    }
+    // written on its own thread while the answers are read: written whole first, a batch past the pipe's buffer deadlocked, git
+    // blocked writing its answers and this blocked writing the rest (477 T520, `make plan-delta F=477` stuck 2026-12-14)
+    let writer = child.stdin.take().map(|mut pipe| {
+        let input = input.to_owned();
+        std::thread::spawn(move || {
+            let _ = pipe.write_all(input.as_bytes());
+        })
+    });
     let done = child.wait_with_output().ok()?;
+    writer.map(std::thread::JoinHandle::join);
     Some(done.stdout)
 }
 

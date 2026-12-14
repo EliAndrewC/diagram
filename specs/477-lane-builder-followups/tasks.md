@@ -75,11 +75,11 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T518 [kind: local/tooling] an arbiter fix marked pending on its task's landing (make arbiter-fix-done LANDING=) never settles when that task's own tick is refused for the same open fix - a deadlock: on 2026-12-14 T476, T480 and T500 reached main in lane-469 with their ticks refused ('the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick'), so four fixes stayed open and refused every 477 tick until settled by hand: a fix pending on a task settles when that task's change reaches main, whatever its tick
       research: rendering
-- [ ] T520 [kind: local/tooling] make record-owed BETWEEN= lists every unit a delta owes, answered or not (owed.rs:672-674 sets done empty, :644 skips the unanswered filter), and reads as '48 unit(s) owed' - the session took that for unanswered and chased answers already in the store (2026-12-14); and the source-reader round-cap guard refused a recording the round arbiter's continue ruling allowed (487 q:0360@6, cap 3 printed) because the ruling sat in the coordinator's untracked arbiter.jsonl - BETWEEN says which are answered; the cap guard reads rulings wherever the feature's arbiter.jsonl stands
-      research: rendering
 - [ ] T521 [kind: local/tooling] a repair's plan section appended to a plan part (plan/NN-*.md) can push it past the md-size bar, and nothing rolls a part over: r514's sections took 477 plan/65-t487-to-t491.md to 21,922 bytes and lane-471's first pass refused the whole batch on it (2026-12-14) - the appender rolls a part over at the bar as plan.md does, or plan/*.md is declared rolling with that roller
       research: rendering
 - [ ] T522 [kind: local/tooling] the runner never re-dispatches a run-list task whose builder stopped with the work uncommitted in a held tree (486 T09 at a BLOCKED review, 486 T16 at its context cap, 2026-12-14): builder-next says 'holds a tree and the queue lists no entry in flight', and each needed the session to brief a fresh builder from the handoff by hand - the runner re-briefs a held tree's task from its handoff (the RESUME a builder report names)
+      research: rendering
+- [ ] T523 [kind: local/tooling] cohort's blobs (rust/gate/crates/cohort/src/cohort.rs:70-84) writes its whole git cat-file --batch input before reading any answer, the deadlock 477 T520 fixed in plan/history.rs's batch (make plan-delta F=477 stuck 8 min, 2026-12-14; red 0 bytes in 30 s at 8,192 asks of a 1,024-byte blob): write it from its own thread as speckit/tasks.rs does
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering

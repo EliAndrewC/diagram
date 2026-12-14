@@ -4548,6 +4548,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T520 (two misreads of 2026-12-14, method: the task line's filing and 487's page-session transcript `040bf2b3`: record-owed BETWEEN's '48 unit(s) owed' read as unanswered; source-reader round 6 on q:0360 refused after the round arbiter's `continue`)": {
+   "sha256": "5d88119f0489386e45737ffa35fc0f32814d3f58b7014b883114c6a76af65f86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T520 Approach (checklist part A)": {
+   "sha256": "95bc54c54b09d6e0f0d44533b15e0da935f27d6bafe4977578505f501db04cdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17484,6 +17496,46 @@
      "summary": "Done when a red-first test (a_prioritized_task_s_hold_is_lifted_and_said) is green and builder-checks is clean; the red exit is recorded and any can't-be-done claim goes to make arbiter-ask",
      "class": "within",
      "why": "The test fails only when the requested behavior (a prioritized task not held) is missing, so it enforces the ask. The exits follow the ordinary procedure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T520 (two misreads of 2026-12-14, method: the task line's filing and 487's page-session transcript `040bf2b3`: record-owed BETWEEN's '48 unit(s) owed' read as unanswered; source-reader round 6 on q:0360 refused after the round arbiter's `continue`)",
+    "### T520 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T520-1 BETWEEN reads the store",
+     "summary": "record-owed BETWEEN= marks answered units [answered], heads 'N owed by the delta, M still unanswered', honors --unanswered; develop's mark (477 T127) and the modal batches' file stay working-tree only",
+     "class": "within",
+     "why": "Exactly the task line's first clause ('BETWEEN says which are answered'), a tooling finding filed into 477 under FR-006. Keeping develop's mark and the batches file to the working tree leaves existing behavior the task did not ask to change; it narrows nothing asked."
+    },
+    {
+     "id": "T520-2 cap arithmetic, not the ruling's place",
+     "summary": "The task line blamed the untracked arbiter.jsonl and asked the guard to read rulings wherever it stands; the plan measures from 487's transcript that the ruling WAS read (cap printed 2 before, 3 after) and fixes the cause instead: the cap is at least the round the last continue names, the next round held again",
+     "class": "within",
+     "why": "The task line is the session's diagnosis, not the GM's words; its goal - a round the arbiter ruled continue on runs, rather than a second ruling being asked - is delivered in full. The departure from the task line's guessed cause rests on a measurement (the printed cap moved with the ruling), and a red test reproduces 487's refusal word for word. Holding the next round again keeps 375 FR-010's cap intact; it implements the binding ruling (FR-011) rather than widening or narrowing it."
+    },
+    {
+     "id": "T520-3 spec-lint check 9: 'repair r<m>' heading is an addendum",
+     "summary": "check 9 read plan/80's '### T488 repair r514' (the form 477 T342 prescribes) as a second copy of T488's section and refused make decide for every 477 section; such headings now count as addenda",
+     "class": "within",
+     "why": "A required fix of a check refusing correct work, found at the stop point and blocking the work; the GM 2026-12-13: a required fix needs no approval. It exempts only the prescribed repair form, red-first pinned."
+    },
+    {
+     "id": "T520-4 plan history batch deadlock",
+     "summary": "plan::history's batch wrote all git cat-file --batch input before reading and hung make plan-delta 8 minutes; input now written from its own thread",
+     "class": "within",
+     "why": "A required fix of a tool that hung, found at the plan review and blocking it; red-first pinned. Within the GM's 2026-12-13 ruling on required fixes."
+    },
+    {
+     "id": "T520-5 cohort.rs blobs: same deadlock filed as T523, ordered before T497",
+     "summary": "The same writing-before-reading pattern in the cohort crate is not fixed here; filed as 477 T523 to land before make land's T497",
+     "class": "within",
+     "why": "Outside T520's asked scope (BETWEEN and the round cap), so leaving it out narrows nothing T520 was asked to do. It is not left as a known bug: it is filed into 477 as FR-006 directs and ordered ahead of the one task that would read the cohort through it, which answers the GM's 2026-12-13 concern about leaving known bugs in place."
     }
    ]
   }

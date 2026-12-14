@@ -77,5 +77,20 @@ fn addendum(title: &str) -> bool {
     let lettered = words.windows(2).any(|w| {
         w[0] == "part" && w[1].len() == 1 && w[1].bytes().all(|b| b.is_ascii_alphabetic())
     });
-    lettered || lower.contains("approach") || lower.contains("performance checklist")
+    lettered
+        || repair(&words)
+        || lower.contains("approach")
+        || lower.contains("performance checklist")
+}
+
+/// Whether a heading's words name a repair's own section, `### T<n> repair r<m> (<why>)` (477 T342's form for an archived task's
+/// repair), which opens no second copy of T<n>'s: 477's `plan/80-t488-repair-r514.md` was named T488's twice, refusing every
+/// `make decide` of the feature (477 T520, observed 2026-12-14).
+fn repair(words: &[&str]) -> bool {
+    words.windows(2).any(|w| {
+        w[0] == "repair"
+            && w[1].len() > 1
+            && w[1].starts_with('r')
+            && w[1][1..].bytes().all(|b| b.is_ascii_digit())
+    })
 }

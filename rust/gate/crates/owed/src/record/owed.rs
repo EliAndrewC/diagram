@@ -641,7 +641,8 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
         Some((a, b)) => units_in(delta, Some(a), Some(b), &FAMILIES, "")?,
         None => units_in(delta, None, None, &FAMILIES, "")?,
     };
-    let mut rows = if between.is_none() && parsed.on("--unanswered") {
+    // 477 T520: BETWEEN filters and marks its answered units as the working tree's listing does
+    let mut rows = if parsed.on("--unanswered") {
         answers::unanswered_in(delta, all.clone())?
     } else {
         all.clone()
@@ -669,7 +670,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
             code: 0,
         });
     }
-    let done: HashSet<String> = if parsed.on("--unanswered") || between.is_some() {
+    let done: HashSet<String> = if parsed.on("--unanswered") {
         HashSet::new()
     } else {
         // the units of this same tree, computed once above: `unanswered` would compute them again (feature 449 T107)
