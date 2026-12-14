@@ -316,10 +316,9 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
     }
     if landing.is_some() {
         return ok(format!(
-            "{label}: {} fix(es) pending - {}: each settles as `make land F={} T={}` pushes, its done row in that landing's tick commit\n",
+            "{label}: {} fix(es) pending - {}: each a pending row naming {}, in this tree's arbiter.jsonl for its filing onto staging; done where that task's hand-in is (486 T11)\n",
             ids.len(),
             ids.join(", "),
-            text(&last, "feature"),
             text(&last, "task")
         ));
     }

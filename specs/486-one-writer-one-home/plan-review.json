@@ -162,6 +162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T11 (a fix's state written in tracked rows: plan D8; spec US2 scenario 5, FR-011)": {
+   "sha256": "d6fcd74b5d68101e6c2b021847dafd588dc28bbd836777e056f9a356fef8419f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "6f0bc48d2feda6ee8eff24e091d7a710f15e676afaeb952eb03186bb10ce047d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1691,6 +1703,313 @@
      "why": "The scaffold is replaced by the real block; no decision is lost."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T11 (a fix's state written in tracked rows: plan D8; spec US2 scenario 5, FR-011)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T11-a ARBITER_FIX= writes the done row alone",
+     "summary": "make builder-done ARBITER_FIX= appends only the DONE row to the fix's home arbiter.jsonl in the pool tree, committed with the work; no pending row beside it",
+     "class": "within",
+     "why": "Departs from D8's and the task line's wording (the session's own text), not from the GM's or FR-011: FR-011 says done is written by the commit that carries the fix, the fix's own hand-in. The premise is that an ARBITER_FIX= hand-in IS that fix's own hand-in, so the commit that pends the fix and the commit that carries it are the same commit. Ejecting it reverts the done row and leaves the fix open (FR-004). This is the stronger form of what was asked."
+    },
+    {
+     "id": "T11-b pending row keeps note and test",
+     "summary": "the LANDING= pending row carries note and test beyond D8's field list",
+     "class": "within",
+     "why": "Additive. With the git-directory entry retired, the row is the one tracked home of the fix's state (the GM's 'all of the state'), and it narrows nothing."
+    },
+    {
+     "id": "T11-c a rerun writes no second done row",
+     "summary": "after a refused first pass, done_here finds the done row standing in the tree for the same trigger and task, and the rerun writes none; the rerun's commit carries the row once",
+     "class": "within",
+     "why": "Idempotence. The row still reaches staging only in the hand-in's own commit, once."
+    },
+    {
+     "id": "T11-d done row written into the pool tree before the first pass",
+     "summary": "pend_at_hand_in writes the done row into the pool tree before the pass; a refused pass leaves it in the tree, uncommitted, like the work",
+     "class": "within",
+     "why": "FR-002 and SC-005 require that a refused hand-in leave staging unchanged and write nothing onto staging. An uncommitted row in the builder's own pool tree, standing with the unlanded work, writes nothing to any branch. The row reaches staging only in the hand-in's commit."
+    },
+    {
+     "id": "T11-e held home's done row rides the clone's next filing",
+     "summary": "for a ruling whose home the pool tree lacks (477 T254's held home), the done row is written to the clone's log and reaches staging by the clone's next filing, not in the hand-in's commit",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This contradicts FR-011 ('the fix's own hand-in for done'), D8 ('written by the fix's own hand-in into its commit'), FR-004 and SC-009 (the eject's revert takes the row out with the work), the block's own goal 1, and the GM's purpose ('an eject reverts work and tick together'; all state through the hand-in's own commit). It fails the purpose test concretely in three ways. (1) The row is written before the pass, so a refused or abandoned hand-in still leaves a done row in the clone, and the next filing carries it onto staging: the fix reads done with no work anywhere. (2) If the clone files first, staging holds the fix as done on a branch that lacks its hand-in, which is the reverse of D8's 'done where its hand-in is, open where it is not'. (3) Ejecting the hand-in does not revert the row, so the fix stays done after its work is gone. Those are the 477 failures this feature exists to end. The two grounds given are 'the one log that holds the ruling' and 'as the landing's row_of wrote it there', which is precedent and preserves existing behavior. The block makes no claim of physical impossibility, and faithful routes plainly exist: hold or refuse the ARBITER_FIX= hand-in until the ruling's home is on staging, or carry the row in the hand-in's commit. The block must put this class's done row in the hand-in's own commit, or bring an impossibility ruling through make arbiter-ask."
+    },
+    {
+     "id": "T11-f interim until T16",
+     "summary": "until T16 lands, the git-directory entry's readers see only old entries, and a LANDING= fix's pending row is open to open_fixes, so its home's ticks hold on it until T16 reads it done where its task is ticked",
+     "class": "within",
+     "why": "D8 itself splits the writers (T11) from the readers (T16), and T16 waits on T11 alone. Nothing is settled at landing in the meantime. The interim hold errs toward holding, not toward passing unfinished work."
+    },
+    {
+     "id": "T11-g held_copy and the landing entry retired",
+     "summary": "landing::add is no longer called; arbiter-fix-landing.json is retired as a write; held_copy (477 T172) goes with its tests and the arbiter crate's dev-dependency on task; the replies and docs in commands.rs and hand_in.rs name the row",
+     "class": "within",
+     "why": "D8 retires the pending entry in the clone's git directory. held_copy only chose the commit that entry named, so it goes with the entry, and the word changes follow from that."
+    },
+    {
+     "id": "T11-h settle_ticked_now's row names its task",
+     "summary": "a ticked task's LANDING= done row gains the task field",
+     "class": "within",
+     "why": "FR-011 and D8: each row names its task."
+    }
+   ],
+   "tasks": [
+    "T11"
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T11 (a fix's state written in tracked rows: plan D8; spec US2 scenario 5, FR-011)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T11-a",
+     "summary": "ARBITER_FIX= appends the done row {fix_of, status: done, note, test, task, utc} to the fix's home arbiter.jsonl in the pool tree before the first pass, so step 7's git add -A commits it with the work",
+     "class": "within",
+     "why": "FR-011 and D8: done is written by the fix's own hand-in into its commit; this is that, on staging with the work."
+    },
+    {
+     "id": "T11-b",
+     "summary": "make arbiter-fix-done LANDING= appends a pending row in the clone, filed onto staging",
+     "class": "within",
+     "why": "D8 names exactly this writer and route; FR-008's normal filing route for state no hand-in carries."
+    },
+    {
+     "id": "T11-c",
+     "summary": "a ticked task's LANDING= (settle_ticked_now) gains task on its done row",
+     "class": "within",
+     "why": "D8: every row names its task; no behavior narrowed."
+    },
+    {
+     "id": "T11-d",
+     "summary": "landing::add no longer called; the git-directory entry arbiter-fix-landing.json retired as a write; held_copy, its tests and the arbiter crate's dev-dependency on task go with it",
+     "class": "within",
+     "why": "D8 retires the entry; held_copy only chose the commit the entry named, so it has nothing left to do. FR-008/the GM's 'all of the state' through staging."
+    },
+    {
+     "id": "T11-e",
+     "summary": "ARBITER_FIX= writes the done row alone, no pending row before it",
+     "class": "within",
+     "why": "FR-011 requires the done state written by the fix's own hand-in; the ARBITER_FIX= hand-in is that hand-in, so a pending row in the same commit would be superseded within it. Readers on any branch see the same state either way; the task line's listing is the session's wording, not the request. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T11-f",
+     "summary": "the pending row keeps note and test beyond D8's fields",
+     "class": "within",
+     "why": "Adds fields to a row; narrows nothing. With the entry retired the row is their one home."
+    },
+    {
+     "id": "T11-g",
+     "summary": "a refused first pass leaves the done row standing in the pool tree uncommitted; a rerun finds it (done_here) and writes none, committing it once",
+     "class": "within",
+     "why": "The row sits uncommitted beside the work it belongs to and reaches a branch only in the hand-in's commit; FR-002's 'nothing written' concerns the tick's checks refusing the hand-in, and no branch gains the row from a refused pass. Idempotence only."
+    },
+    {
+     "id": "T11-h1",
+     "summary": "a ruling whose home the pool tree lacks (477 T254's held home) REFUSES the ARBITER_FIX= hand-in, nothing written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-011 for this class (the done row is not written by the fix's own hand-in). The general rule cannot be met here: the hand-in's commit is built on staging's tree, which holds no such directory, and putting the row there would file a piece of a directory file-staged holds back. Refusing writes nothing, so the fix stays open (the safe state) rather than reading done anywhere the work is not. It is the remedy for round 1's NOT LEGITIMATE T11-e."
+    },
+    {
+     "id": "T11-h2",
+     "summary": "the route the refusal names: hand in without ARBITER_FIX=, then once the task is ticked settle the fix in the clone by make arbiter-fix-done LANDING=<feature>:<task> (477 T250's ticked route), the done row in the held directory's log, filed onto staging with it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is again a done row written to the clone's log and reaching staging by a later filing, not in the hand-in's commit: the mechanism round 1 ruled NOT LEGITIMATE (T11-e), now with only its timing changed. Waiting for the tick answers the first half of the block's own objection (done on a branch lacking the work). The second half, which the block itself gives as the reason to refuse, is left unanswered: the row 'stays done when the hand-in is ejected'. FR-004 and FR-011 require the fix to be open again when its hand-in is ejected. The block does not show that this row is taken out on eject, either while the directory is still held in the clone or after it is filed. That leaves a fix reading done with its work gone, a wrong outcome that sends a later session to hand surgery. To pass, the block must either state how an eject takes this row out (for example, D8's untick removing a done row that names the ejected task, and what happens to the clone's held copy), or name a route that leaves the fix open until its done row can be reverted with its work."
+    },
+    {
+     "id": "T11-i",
+     "summary": "until T16 lands, the git-directory entry's readers read only entries written before T11; a LANDING= pending row is open to open_fixes, so its home's ticks hold on it until T16 reads it done where its task is ticked",
+     "class": "within",
+     "why": "D8 splits writers (T11) from readers (T16), and T16 waits on T11 alone. The interim errs toward holding, not toward passing unfinished work. This is an ordering of the spec's own tasks, not a narrowing of the end state."
+    },
+    {
+     "id": "T11-j",
+     "summary": "commands.rs's LANDING= reply and hand_in.rs's docs and fix-up refusal words say the row in place of settling at make land",
+     "class": "within",
+     "why": "Wording follows the mechanism FR-011 asks for: never settled at landing."
+    },
+    {
+     "id": "T11-k",
+     "summary": "settle_fix's plain done or declined row (a fix built in no task) names no task, unchanged",
+     "class": "within",
+     "why": "Such a row has no task or hand-in to name. It is written by the normal route in the clone and filed (FR-008), so nothing in FR-011 is narrowed."
+    },
+    {
+     "id": "T11-l",
+     "summary": "the writer census (checklist item 7): grep for landing::add|append_jsonl|pend_at_hand_in under rust/*.rs",
+     "class": "within",
+     "why": "The plan states its search space, so the census can be checked. Whether it is the same as US2 scenario 5's search cannot be told from the bundle; this is not a narrowing of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T11 (a fix's state written in tracked rows: plan D8; spec US2 scenario 5, FR-011)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-a",
+     "summary": "a fix's state rows move from the clone's git directory to the fix's home arbiter.jsonl, each row naming its task (\"<feature> <task>\")",
+     "class": "within",
+     "why": "D8 and FR-011 as written; the GM's 'all of the state' through staging (proposal item 1)."
+    },
+    {
+     "id": "T11-b",
+     "summary": "make builder-done ARBITER_FIX= (pend_at_hand_in) appends the DONE row to the home's log in the pool tree, committed with the work by the hand-in's step 7",
+     "class": "within",
+     "why": "FR-011: done written by the fix's own hand-in into its commit; FR-004's eject then reverts it with the work."
+    },
+    {
+     "id": "T11-c",
+     "summary": "make arbiter-fix-done LANDING= appends a PENDING row in the clone, filed onto staging",
+     "class": "within",
+     "why": "D8's pending writer and route, verbatim."
+    },
+    {
+     "id": "T11-d",
+     "summary": "settle_ticked_now (477 T250) gains task on its done row",
+     "class": "within",
+     "why": "D8's row form names the task; no behavior narrowed."
+    },
+    {
+     "id": "T11-e",
+     "summary": "landing::add no longer called; arbiter-fix-landing.json retired as a write; held_copy (477 T172) removed with its tests and the dev-dependency they alone used",
+     "class": "within",
+     "why": "D8 retires pend_fix's git-directory entry; held_copy only chose the commit that entry named, so it has nothing left to do. Readers stay T16's."
+    },
+    {
+     "id": "T11-f",
+     "summary": "commands.rs LANDING= reply and hand_in.rs docs/refusal words say the row instead of 'settles as make land pushes'",
+     "class": "within",
+     "why": "wording follows the mechanism FR-011 asks for."
+    },
+    {
+     "id": "T11-g",
+     "summary": "ARBITER_FIX= writes the done row alone, no pending row before it",
+     "class": "within",
+     "why": "FR-011 assigns the carrying commit (the fix's own hand-in) the done state; a pending row in the same commit is superseded within it and nothing reads it. The task line's listing of ARBITER_FIX= among pending writers is the session's build, not the GM's words."
+    },
+    {
+     "id": "T11-h",
+     "summary": "the pending row keeps note and test beyond D8's {fix_of, status, task, utc}",
+     "class": "within",
+     "why": "additive fields with the retired entry gone; narrows nothing asked."
+    },
+    {
+     "id": "T11-i",
+     "summary": "a rerun after a refused first pass finds its done row standing in the tree (done_here) and writes none",
+     "class": "within",
+     "why": "the row still rides the hand-in's commit; avoids a duplicate row only."
+    },
+    {
+     "id": "T11-j",
+     "summary": "a ruling whose home the pool tree lacks (477 T254's held home) REFUSES the ARBITER_FIX= hand-in, nothing written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged from round 2 (T11-h1, LEGITIMATE): the hand-in's commit physically cannot hold a row in a directory its tree lacks, and a row in the clone instead would read done on a branch lacking the work and survive an eject, defeating FR-011/FR-004. Refusing writes no state outside a branch."
+    },
+    {
+     "id": "T11-k",
+     "summary": "the route the refusal names: the fix stays OPEN until its home stands on staging (make file-staged files it once nothing holds it back), then a hand-in with ARBITER_FIX= writes the done row into its own commit; where the home is held back for this very fix, the session asks the round arbiter (make arbiter-ask), no row written meanwhile",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "round 2's T11-h2 (NOT LEGITIMATE) settled the fix in the clone after the tick, leaving a done row that an eject of the work would not revert. The new route keeps the done row in the very commit that carries the work, so FR-011 (written by the fix's own hand-in, never settled at landing) and FR-004 (reverted with the work) hold in full; it only defers the hand-in until the home is on staging. The circular case writes nothing and goes to the round arbiter rather than carving out a write outside a branch, so no exception to the GM's 'all of the state' through staging survives."
+    },
+    {
+     "id": "T11-l",
+     "summary": "until T16 lands, the git-directory entry's readers read only entries written before; a LANDING= fix's pending row stays open to open_fixes until T16, so its home's ticks hold on it meanwhile",
+     "class": "within",
+     "why": "D8 splits writers (T11) from readers (T16) and T16 waits on T11 alone; the interim hold is conservative (an open fix holds), writes no state outside a branch, and ends with T16."
+    },
+    {
+     "id": "T11-m",
+     "summary": "tests: lane flow case flow/tests/fix.rs (work and done row on staging in one commit, no git-directory entry), arbiter tests/landing.rs, land hand_in/tests/fix.rs",
+     "class": "within",
+     "why": "enforcement of FR-011 and the GM's crucial fix (3), the flow test built alongside; serves the request."
+    },
+    {
+     "id": "T11-n",
+     "summary": "checklist 7's census of a fix row's writers, now from three stated greps: '\"fix_of\"' in Rust, 'arbiter.jsonl' across rust, scripts and the Makefile, and landing::add/append_jsonl/pend_at_hand_in; readers and carriers (closing/landing.rs row_of, file_staged/done_rows.rs, eject_revert/untick.rs) assigned to T16 or noted as writing no new state",
+     "class": "within",
+     "why": "an enumeration with its search space stated, reaching the string form of the file name in scripts and the Makefile as well as the Rust writers; assigns readers to T16 per D8. It decides no scope beyond D8's T11/T16 split."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T11": {
+   "section_sha256": "a134f4529c549718159c8dadcc58023805c526365dc3e991635d38af441258fd",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T11-a ARBITER_FIX= writes the done row alone",
+     "summary": "make builder-done ARBITER_FIX= appends only the DONE row to the fix's home arbiter.jsonl in the pool tree, committed with the work; no pending row beside it",
+     "class": "within",
+     "why": "Departs from D8's and the task line's wording (the session's own text), not from the GM's or FR-011: FR-011 says done is written by the commit that carries the fix, the fix's own hand-in. The premise is that an ARBITER_FIX= hand-in IS that fix's own hand-in, so the commit that pends the fix and the commit that carries it are the same commit. Ejecting it reverts the done row and leaves the fix open (FR-004). This is the stronger form of what was asked."
+    },
+    {
+     "id": "T11-b pending row keeps note and test",
+     "summary": "the LANDING= pending row carries note and test beyond D8's field list",
+     "class": "within",
+     "why": "Additive. With the git-directory entry retired, the row is the one tracked home of the fix's state (the GM's 'all of the state'), and it narrows nothing."
+    },
+    {
+     "id": "T11-c a rerun writes no second done row",
+     "summary": "after a refused first pass, done_here finds the done row standing in the tree for the same trigger and task, and the rerun writes none; the rerun's commit carries the row once",
+     "class": "within",
+     "why": "Idempotence. The row still reaches staging only in the hand-in's own commit, once."
+    },
+    {
+     "id": "T11-d done row written into the pool tree before the first pass",
+     "summary": "pend_at_hand_in writes the done row into the pool tree before the pass; a refused pass leaves it in the tree, uncommitted, like the work",
+     "class": "within",
+     "why": "FR-002 and SC-005 require that a refused hand-in leave staging unchanged and write nothing onto staging. An uncommitted row in the builder's own pool tree, standing with the unlanded work, writes nothing to any branch. The row reaches staging only in the hand-in's commit."
+    },
+    {
+     "id": "T11-e held home's done row rides the clone's next filing",
+     "summary": "for a ruling whose home the pool tree lacks (477 T254's held home), the done row is written to the clone's log and reaches staging by the clone's next filing, not in the hand-in's commit",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This contradicts FR-011 ('the fix's own hand-in for done'), D8 ('written by the fix's own hand-in into its commit'), FR-004 and SC-009 (the eject's revert takes the row out with the work), the block's own goal 1, and the GM's purpose ('an eject reverts work and tick together'; all state through the hand-in's own commit). It fails the purpose test concretely in three ways. (1) The row is written before the pass, so a refused or abandoned hand-in still leaves a done row in the clone, and the next filing carries it onto staging: the fix reads done with no work anywhere. (2) If the clone files first, staging holds the fix as done on a branch that lacks its hand-in, which is the reverse of D8's 'done where its hand-in is, open where it is not'. (3) Ejecting the hand-in does not revert the row, so the fix stays done after its work is gone. Those are the 477 failures this feature exists to end. The two grounds given are 'the one log that holds the ruling' and 'as the landing's row_of wrote it there', which is precedent and preserves existing behavior. The block makes no claim of physical impossibility, and faithful routes plainly exist: hold or refuse the ARBITER_FIX= hand-in until the ruling's home is on staging, or carry the row in the hand-in's commit. The block must put this class's done row in the hand-in's own commit, or bring an impossibility ruling through make arbiter-ask."
+    },
+    {
+     "id": "T11-f interim until T16",
+     "summary": "until T16 lands, the git-directory entry's readers see only old entries, and a LANDING= fix's pending row is open to open_fixes, so its home's ticks hold on it until T16 reads it done where its task is ticked",
+     "class": "within",
+     "why": "D8 itself splits the writers (T11) from the readers (T16), and T16 waits on T11 alone. Nothing is settled at landing in the meantime. The interim hold errs toward holding, not toward passing unfinished work."
+    },
+    {
+     "id": "T11-g held_copy and the landing entry retired",
+     "summary": "landing::add is no longer called; arbiter-fix-landing.json is retired as a write; held_copy (477 T172) goes with its tests and the arbiter crate's dev-dependency on task; the replies and docs in commands.rs and hand_in.rs name the row",
+     "class": "within",
+     "why": "D8 retires the pending entry in the clone's git directory. held_copy only chose the commit that entry named, so it goes with the entry, and the word changes follow from that."
+    },
+    {
+     "id": "T11-h settle_ticked_now's row names its task",
+     "summary": "a ticked task's LANDING= done row gains the task field",
+     "class": "within",
+     "why": "FR-011 and D8: each row names its task."
+    }
+   ],
+   "verdict": "BLOCKED"
+  }
+ }
 }

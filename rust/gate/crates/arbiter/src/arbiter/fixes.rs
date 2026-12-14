@@ -26,13 +26,14 @@ pub(super) struct Landing {
 }
 
 /// THE HAND-IN'S FORM OF `make arbiter-fix-done ... LANDING=` (461 T144; `make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`):
-/// the fix `trigger`, built in the pool tree `root` inside `task` of `feature`, kept pending on that task as [`pend_fix`] keeps
-/// one - the same entry, in the clone's git directory, which the hand-in's first pass excuses and the lane's landing of the task
-/// settles in its tick commit; the entry names `root`, the hand-in's tree, and is that hand-in's alone (461 T151: dropped where the
-/// tree is released with no done commit, settled only by a landing that carries the hand-in's commit). `files` is the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the
-/// tree whole. WHY: a builder makes no commit by hand in a pool tree, so `LANDING=`, which wants the fix committed first, could not
-/// be answered there, and the hand-in's first pass refused the open fix - 461 T125 (2026-11-28) stood built and CLEAR until the
-/// session carried it by hand and landed it with `LAND_HERE_OK`.
+/// the fix `trigger`, built in the pool tree `root` inside `task` of `feature`, DONE by its row in its home's `arbiter.jsonl`,
+/// naming the task (486 T11, plan D8: [`pend_fix`]), written in the tree before the hand-in's first pass, which then holds no open
+/// fix, and committed with the work - so the fix is done where its hand-in is and open where it is not; a tree released with no
+/// commit takes the row with it. A rerun after a refused pass finds its row standing and writes none ([`done_here`]). `files` is
+/// the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the tree whole. WHY: a builder makes no
+/// commit by hand in a pool tree, so `LANDING=`, which wants the fix committed first, could not be answered there, and the hand-in's
+/// first pass refused the open fix - 461 T125 (2026-11-28) stood built and CLEAR until the session carried it by hand and landed it
+/// with `LAND_HERE_OK`.
 ///
 /// # Errors
 /// Each refusal of `fix done ... --landing` but the committed one, in its words: no such open fix, a short note, a test that is no
@@ -44,6 +45,9 @@ pub fn pend_at_hand_in(
     (feature, task): (&str, &str),
     files: &[String],
 ) -> Result<(), String> {
+    if done_here(root, trigger, (feature, task)) {
+        return Ok(());
+    }
     let landing = Landing {
         task: task.to_owned(),
         feature: feature.to_owned(),
@@ -86,42 +90,6 @@ fn git_output(root: &Path, args: &[&str]) -> Option<String> {
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
-}
-
-/// The commit a tier holds the fix's own commit `own` in (477 T172, review f381): `own` where `staging` holds it by ancestry, else the
-/// oldest `file-staged: the clone's <X> filed onto staging` commit of `staging` whose X is `own` or a clone commit after it - the copy
-/// `make file-staged` made of the clone's work, which `builder_done::holds` finds by its author's time and subject on staging, develop
-/// and main, as it never finds `own` (a new subject and author time); `own` where no filing holds it yet. WHY: the fix-commit
-/// `git log -1 HEAD -- <files> <test>` reads in the coordinator's tree is its own commit (d3b7946635 in the incident), filed onto
-/// staging as f84f1fc690, and the entry naming d3b7946635 was carried by no tier.
-fn held_copy(root: &Path, own: &str) -> String {
-    const STAGING: &str = "refs/heads/staging";
-    const FILED: &str = "file-staged: the clone's ";
-    if own.is_empty() || git_output(root, &["merge-base", "--is-ancestor", own, STAGING]).is_some()
-    {
-        return own.to_owned();
-    }
-    let after = git_output(
-        root,
-        &["rev-list", "--ancestry-path", &format!("{own}..HEAD")],
-    )
-    .unwrap_or_default();
-    let clone: Vec<&str> = after.lines().chain([own]).collect();
-    let grep = format!("--grep=^{FILED}");
-    let filed = git_output(
-        root,
-        &["log", "--reverse", "--format=%H %s", &grep, STAGING],
-    )
-    .unwrap_or_default();
-    filed
-        .lines()
-        .find_map(|l| {
-            let (sha, subject) = l.split_once(' ')?;
-            let (x, rest) = subject.strip_prefix(FILED)?.split_once(' ')?;
-            (rest.starts_with("filed onto staging") && clone.iter().any(|c| c.starts_with(x)))
-                .then(|| sha.to_owned())
-        })
-        .unwrap_or_else(|| own.to_owned())
 }
 
 /// `hm_arbiter.committed_here`: committed at HEAD exactly as it stands in the tree.
@@ -341,6 +309,7 @@ fn settle_ticked_now(
         "status": "done",
         "note": format!("{note} (ticked with {} {task})", super::home::name_of(d)),
         "test": test,
+        "task": task_named(&super::home::name_of(d), task),
         "utc": utc_now(),
     });
     append_jsonl(&home.join("arbiter.jsonl"), &row)?;
@@ -353,9 +322,10 @@ fn settle_ticked_now(
     Ok(json!({"settled": said}))
 }
 
-/// A fix that lands with its task (feature 451 T182): its files and test committed here as they stand - or, asked by the task's
-/// hand-in, standing in its tree for the hand-in's commit (461 T144) - its task open, it is kept pending in the clone
-/// ([`landing::add`]) - no done row yet: `make land` of that task writes it into its own tick commit.
+/// A fix that lands with its task (feature 451 T182), its task open: its files and test committed here as they stand, its PENDING
+/// row (`status` `pending`, the task named) appended to its home's log in this tree for the filing onto staging that carries it -
+/// or, asked by the task's hand-in, standing in its tree for the hand-in's commit (461 T144), its DONE row, which that commit
+/// carries (486 T11, plan D8). The row is returned.
 fn pend_fix(
     root: &Rooted,
     home: &Path,
@@ -386,35 +356,56 @@ fn pend_fix(
     if ticked {
         // a hand-in's fix stands uncommitted in its tree: a done row now would run ahead of its work, which no landing yet carries
         if l.hand_in {
-            return Err(Stop::Refused(format!("{task} of {} is ticked - a hand-in's fix is kept on the open task it builds, its landing settling it", super::home::name_of(&d))));
+            return Err(Stop::Refused(format!("{task} of {} is ticked - a hand-in's fix is kept on the open task it builds, its hand-in writing its done row", super::home::name_of(&d))));
         }
         return settle_ticked_now(root, (home, &d), trigger, (note, test), task);
     }
-    let mut entry = json!({
-        "trigger": trigger,
-        "feature": super::home::name_of(&d),
-        "task": task,
-        "home": super::home::name_of(home),
-        "note": note,
-        "test": test,
-        "files": l.files,
-        "utc": utc_now(),
-    });
-    // TIED TO THE HAND-IN THAT ASKED IT (461 T151): its tree, until the hand-in ends in a commit (`landing::kept`) - so a landing
-    // of the task that does not carry this builder's work never settles the fix with this note (`landing`'s module doc)
-    // `LANDING=`'s is tied the same way, to the commit a tier holds its files in ([`held_copy`], 477 T172) - never the coordinator's
-    // HEAD, a file-staged commit made beside staging, which no tier holds, so the lane's first pass never carried it
-    // (ask:t11-held-by-open-fix)
-    if l.hand_in {
-        entry["tree"] = json!(root.to_string_lossy());
-    } else {
-        let mut ask = vec!["log", "-1", "--format=%H", "HEAD", "--"];
-        ask.extend(l.files.iter().map(String::as_str).chain([test]));
-        let own = git_output(root, &ask).unwrap_or_default();
-        entry["commit"] = json!(held_copy(root, &own));
+    // A RULING HELD BACK FROM STAGING (477 T254's held home, the clone's alone) cannot take its done row into the hand-in's commit,
+    // whose tree has no such directory (486 T11's plan review: a row in the clone's log would be done on a branch lacking the work,
+    // and stay done when the hand-in is ejected)
+    if l.hand_in && !home.starts_with(&**root) {
+        return Err(Stop::Refused(format!("{trigger}'s ruling stands in {}, a feature directory make file-staged held back from staging, so its done row cannot ride this hand-in's commit (486 T11): the fix stays open until {0} stands on staging (make file-staged files it once nothing holds it back), then a hand-in with ARBITER_FIX= carries its done row with the work; where {0} is held back for this very fix, the session asks the round arbiter (make arbiter-ask)", super::home::name_of(home))));
     }
-    landing::add(root, entry.clone()).map_err(Stop::Refused)?;
-    Ok(entry)
+    // 486 T11 (plan D8): the fix's state is a ROW of its home's tracked log, written into the commit that carries it - the hand-in's
+    // done row, `LANDING=`'s pending row in the clone for its filing onto staging - never the entry in the clone's git directory
+    // this wrote before (461 T144, T151, 477 T172: retired), which a landing settled and no branch carried
+    let status = if l.hand_in { "done" } else { "pending" };
+    let mut row = Map::new();
+    row.insert("fix_of".to_owned(), json!(trigger));
+    row.insert("status".to_owned(), json!(status));
+    row.insert("note".to_owned(), json!(note));
+    row.insert("test".to_owned(), json!(test));
+    row.insert(
+        "task".to_owned(),
+        json!(task_named(&super::home::name_of(&d), task)),
+    );
+    row.insert("utc".to_owned(), json!(utc_now()));
+    let row = Value::Object(row);
+    append_jsonl(&home.join("arbiter.jsonl"), &row)?;
+    Ok(row)
+}
+
+/// The `task` a fix's row names: `<feature> <task>`, the feature by its number (`486 T11`), as the project names a task (486 T11,
+/// plan D8); a directory with no number, by its whole name.
+fn task_named(feature: &str, task: &str) -> String {
+    let number = feature.split('-').next().unwrap_or(feature);
+    format!("{number} {task}")
+}
+
+/// Is `trigger` already DONE by a row naming `task` of feature `d` in its home's log (486 T11)? A hand-in's first pass that refused
+/// left its done row in the tree, uncommitted, and its rerun asks the fix again: the row stands, so nothing is written twice.
+fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> bool {
+    let named = task_named(feature, task);
+    core::spec_dirs(root, "").into_iter().any(|h| {
+        let rows = std::fs::read_to_string(h.join("arbiter.jsonl")).unwrap_or_default();
+        rows.lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .any(|r| {
+                text(&r, "fix_of") == trigger
+                    && text(&r, "status") == "done"
+                    && text(&r, "task") == named
+            })
+    })
 }
 
 /// `hm_arbiter.nit_answers`: the wording an `accept` ruling asked to fix in passing, made, answers the accepted unit again.

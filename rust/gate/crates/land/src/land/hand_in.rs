@@ -51,8 +51,9 @@
 //!    and committing nothing - the next run resumes at step 5. The tree's builder's kind, from its brief's line of the pool's log
 //!    (`Found::kind`, 461 T44), says what the plan section owes: a build half's asks of it are put off ([`section_of`]), its
 //!    feature-close check with them (461 T60); a measurement owes its section as a fix does, and its record under
-//!    `docs/records/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
-//!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it. AT `staged` NO
+//!    `docs/records/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first writes that
+//!    round-arbiter tooling fix's done row, naming its task, into the tree ([`pass_with`], 461 T144, 486 T11), so the pass does not
+//!    hold on it and the commit carries it. AT `staged` NO
 //!    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list, a measurement's record, the spec files' lint and
 //!    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]); its
 //!    checks are the develop-to-main promotion's, the landing's own first pass;
@@ -213,8 +214,9 @@ pub(super) fn fix_of(var: &dyn Fn(&str) -> String) -> Option<Fix> {
     })
 }
 
-/// Each trigger of `fix` kept pending on the hand-in's first task, through the arbiter's own `fix done ... LANDING=` path
-/// (`l7r_gate_arbiter::arbiter::pend_at_hand_in`), its files the hand-in's delta against the base - all of it staged by now.
+/// Each trigger of `fix` done on the hand-in's first task, through the arbiter's own `fix done ... LANDING=` path
+/// (`l7r_gate_arbiter::arbiter::pend_at_hand_in`): its done row written into the tree's log, its files the hand-in's delta against
+/// the base - all of it staged by now.
 fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
     let diff = ["diff", "--cached", "--name-only", asked.base, "--"];
     let files = lines(&must(asked.tree, &diff)?);
@@ -225,17 +227,16 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
     })
 }
 
-/// THE FIRST PASS OF A HAND-IN THAT CARRIES THE ROUND ARBITER'S TOOLING FIX (461 T144): the fix is kept pending on the hand-in's
-/// task BEFORE the pass is asked, so the tick check's hold of an open fix (feature 379) leaves it out as it does for a landing
-/// (`fix_hold_landing`, 451 T182), and the lane's landing of the task settles it in its tick commit - the entry is the clone's, in
-/// the git directory every tree of it shares. A fix that cannot be kept is the pass's one reason, nothing committed. A decision: a
-/// bundle's fix is pending on its FIRST task (the hand-in's own key), and an entry stays where the pass then refuses - the rerun
-/// needs no `ARBITER_FIX=` again, and it is this tree's hand-in's alone (461 T151: read here until the hand-in ends, then by the
-/// landing that holds its commit; dropped where the tree is released with none).
+/// THE FIRST PASS OF A HAND-IN THAT CARRIES THE ROUND ARBITER'S TOOLING FIX (461 T144): the fix's DONE ROW, naming the hand-in's
+/// task, is written into its home's `arbiter.jsonl` in the tree BEFORE the pass is asked, so the tick check's hold of an open fix
+/// (feature 379) finds it done, and the hand-in's commit carries it with the work (486 T11, plan D8) - done where the hand-in is,
+/// open where it is not. A fix that cannot be written is the pass's one reason, nothing committed. A decision: a bundle's fix is
+/// done on its FIRST task (the hand-in's own key), and the row stays in the tree where the pass then refuses - the rerun needs no
+/// `ARBITER_FIX=` again, and one that gives it finds the row standing; a tree released with no commit takes the row with it.
 pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
-    // a batch's fix-up keeps no done ref a landing reads a pending fix from, and its tasks are the batch's (461 T155)
+    // a batch's fix-up builds no task's work, its tasks the batch's (461 T155): a fix's done row is its own task's hand-in's (486 T11)
     if let Some(f) = fix.filter(|_| asked.kind == repairs::FIXUP) {
-        return vec![format!("ARBITER_FIX={}: a batch's fix-up carries no round arbiter's fix - it fixes the batch's coverage, lint and format and nothing else, and no landing of a task would settle the entry; run make builder-done again without ARBITER_FIX=, and hand the arbiter's fix in from a task's own tree", f.triggers.trim())];
+        return vec![format!("ARBITER_FIX={}: a batch's fix-up carries no round arbiter's fix - it fixes the batch's coverage, lint and format and nothing else, and a fix's done row rides in its own task's hand-in; run make builder-done again without ARBITER_FIX=, and hand the arbiter's fix in from a task's own tree", f.triggers.trim())];
     }
     if let Some(why) = fix.and_then(|f| pended(land, f, asked).err()) {
         return vec![format!("ARBITER_FIX={}: {why} - mend it, then run make builder-done again with ARBITER_FIX=, NOTE= and TEST=", fix.map_or("", |f| f.triggers.trim()))];

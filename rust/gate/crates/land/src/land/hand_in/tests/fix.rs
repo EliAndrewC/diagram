@@ -1,12 +1,12 @@
 //! RED FIRST (461 T144): a builder's task holds the round arbiter's tooling fix, made in `rust/`. Observed 2026-11-28 (461 T125): the
 //! hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` wanted the fix committed, and a builder makes no
-//! commit by hand in a pool tree - so the session carried it by hand. The hand-in takes the fix and keeps it pending on its task.
+//! commit by hand in a pool tree - so the session carried it by hand. The hand-in takes the fix: since 486 T11 its done row rides in
+//! the hand-in's commit.
 
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
 use serde_json::Value;
 
 use super::super::super::tests::{has, Fx};
@@ -32,7 +32,7 @@ fn handed_in_with(fx: &Fx, tree: &Path, test: &str) -> Reply {
 }
 
 #[test]
-fn a_hand_in_given_the_arbiter_s_fix_keeps_it_pending_on_its_task_for_the_landing() {
+fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     let (fx, tree) = at_hand_in("hand-in-fix");
     let open =
         "{\"trigger\": \"ask:449-fix\", \"fix\": \"open\", \"tooling_fix\": \"build the thing\"}\n";
@@ -69,7 +69,8 @@ fn a_hand_in_given_the_arbiter_s_fix_keeps_it_pending_on_its_task_for_the_landin
     // (461 T151) an entry another tree's hand-in of this task wrote and never ended: superseded by the hand-in that ends
     let stale = serde_json::json!([{"trigger": "ask:449-old", "feature": "449-x", "task": "T1", "tree": "/gone/t9"}]);
     put(&fx.root, PENDING, &stale.to_string());
-    // named: pending on the hand-in's task in the clone's git directory, its files the hand-in's delta, and the hand-in commits
+    // named: the hand-in commits the work and the fix's DONE ROW, naming its task, in one commit (486 T11, plan D8) - nothing kept
+    // in the clone's git directory, the stale entry of another tree's unended hand-in of the task superseded as before
     let said = handed_in_with(&fx, &tree, FIX_TEST);
     landed(&said);
     has(
@@ -79,36 +80,25 @@ fn a_hand_in_given_the_arbiter_s_fix_keeps_it_pending_on_its_task_for_the_landin
             tree.display()
         ),
     );
-    let kept = std::fs::read_to_string(fx.root.join(PENDING)).unwrap();
-    let kept: Value = serde_json::from_str(&kept).unwrap();
-    // (461 T151) the one entry, tied to the hand-in's commit and to no tree: the landing that holds that commit settles it
-    assert_eq!(kept.as_array().map(Vec::len), Some(1));
-    let done = git(&fx.root, &["rev-parse", &format!("{REFS_DONE}449-T1")]);
-    assert_eq!(kept[0]["commit"], done.trim());
-    assert!(kept[0].get("tree").is_none(), "{kept}");
-    let read = [&kept[0]["trigger"], &kept[0]["feature"], &kept[0]["task"]];
-    assert_eq!(read, ["ask:449-fix", "449-x", "T1"]);
-    assert_eq!(
-        kept[0]["files"],
-        serde_json::json!(["rust/held.rs", FIX_TEST])
-    );
-    // no done row: the fix is still open on the commit, the landing's to settle
+    assert!(!fx.root.join(PENDING).exists());
+    let done = format!("{REFS_DONE}449-T1");
     let log = git(
         &fx.root,
-        &[
-            "show",
-            &format!("{REFS_DONE}449-T1:specs/449-x/arbiter.jsonl"),
-        ],
+        &["show", &format!("{done}:specs/449-x/arbiter.jsonl")],
     );
-    assert!(!log.contains("fix_of"), "{log}");
+    let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
+    let read = [&row["fix_of"], &row["status"], &row["task"], &row["test"]];
+    assert_eq!(read, ["ask:449-fix", "done", "449 T1", FIX_TEST], "{log}");
+    let changed = git(&fx.root, &["show", "--name-only", "--format=", &done]);
+    assert!(changed.lines().any(|l| l == FIX_TEST), "{changed}");
 }
 
-/// RED FIRST (461 T151, raised by T144's plan review, 2026-11-28): the entry is written before the first pass and kept across a
-/// refusal, so a builder that gave the form and never handed in - its tree released - left an entry the task's NEXT hand-in was
-/// excused by and its landing would settle, with the first builder's note and test, for work that never landed. The entry is the
-/// hand-in's that wrote it: it goes with the tree's release, said in one line, and the next hand-in meets the open fix.
+/// 461 T151's case under 486 T11: the row is written before the first pass and stands across a refusal - in the TREE, uncommitted,
+/// never in the clone's git directory, so no other hand-in or landing reads it; the rerun, `ARBITER_FIX=` given or not, is excused
+/// by it and commits it with the work. (A tree released uncommitted takes the row with its work: the next handout refuses a dirty
+/// tree, `builder_tree`'s `DISCARD=`.)
 #[test]
-fn a_fix_kept_by_a_hand_in_that_never_ends_goes_with_its_tree_s_release() {
+fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     let (fx, tree) = at_hand_in("hand-in-fix-unended");
     let open =
         "{\"trigger\": \"ask:449-fix\", \"fix\": \"open\", \"tooling_fix\": \"build the thing\"}\n";
@@ -119,7 +109,6 @@ fn a_fix_kept_by_a_hand_in_that_never_ends_goes_with_its_tree_s_release() {
     );
     handed_out(&fx.root, &tree);
     put(&tree, FIX_TEST, "fn t() {}\n");
-    // the form given, the pass refusing for another reason: the entry stands, this tree's, and its rerun is excused without the form
     let args = ["T1".to_owned(), "449".to_owned()];
     let fix = Fix {
         triggers: "ask:449-fix".to_owned(),
@@ -133,31 +122,21 @@ fn a_fix_kept_by_a_hand_in_that_never_ends_goes_with_its_tree_s_release() {
     });
     refused_by_the_first_pass(&fx, &refused, "another reason");
     assert!(!refused.stderr.contains("tooling fix is open"));
-    assert!(fx.root.join(PENDING).exists());
-    // the builder never hands in: its tree is released, and the entry goes with it, said
-    let freed = l7r_gate_task::builder_tree::cli(
-        &["release".to_owned(), "T1".to_owned(), "449".to_owned()],
-        &tree,
-    );
-    assert_eq!(freed.code, 0, "{}", freed.stderr);
-    has(
-        &freed.stdout,
-        &format!(
-            "arbiter-fix: ask:449-fix is no longer pending on 449-x T1 - {} was released with the hand-in that asked it never ended; the hand-in that carries the fix names it again (ARBITER_FIX=, NOTE=, TEST=)\n",
-            tree.display()
-        ),
-    );
     assert!(!fx.root.join(PENDING).exists());
-    // the task's next builder, in the tree again, meets the open fix: nothing excuses it
-    let held = builder_pool::Tree {
-        tree: tree.clone(),
-        feature: "449".to_owned(),
-        tasks: vec!["T1".to_owned()],
-        since: String::new(),
-    };
-    super::register(&fx.root, held);
-    let next = handed_in(&fx, &tree);
-    refused_by_the_first_pass(&fx, &next, "the round arbiter's tooling fix is open");
+    let log = std::fs::read_to_string(tree.join("specs/449-x/arbiter.jsonl")).unwrap();
+    let rows = log
+        .lines()
+        .filter(|l| l.contains("ask:449-fix") && l.contains("done"));
+    assert_eq!(rows.count(), 1, "{log}");
+    // the rerun with the form again: the row found standing, none written twice, and the hand-in commits
+    let again = handed_in_with(&fx, &tree, FIX_TEST);
+    landed(&again);
+    let done = format!("{REFS_DONE}449-T1");
+    let log = git(
+        &fx.root,
+        &["show", &format!("{done}:specs/449-x/arbiter.jsonl")],
+    );
+    assert_eq!(log.lines().count(), 2, "{log}");
 }
 
 #[test]
