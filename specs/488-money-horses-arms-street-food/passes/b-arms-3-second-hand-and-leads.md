@@ -27,7 +27,7 @@ This covers all pledges, not arms. The same entry opens with the Utsubo monogata
 
 - Katsu Kokichi, 夢酔独言: a sword-dealing gokenin's own account, likely with buy and sell prices. Not found on Aozora's ム index page 1; later index pages were not tried.
 - 耳嚢 巻之四 (Myochin, 100 ryo) and 牟田 『諸国廻歴日録』 (1853): read the primaries, not Wikipedia.
-- Edo-Tokyo Museum 07200340, 「刀代金書付」 by 本阿, 1763, Inoue Kanryuzaemon papers: a sword price note from the Hon'ami, only catalogued online.
+- Edo-Tokyo Museum 07200340, 「刀代金書付」 by 本阿, 1763, Inoue Kanryuzaemon papers: a sword price note from the Hon'ami, only cataloged online.
 - 欽定軍器則例 (1792): saber life 40 years, major repair at 20 (Mandarin Mansion, second hand); may hold itemized saber labor.
 - Morioka domain 1849 『御支配帳 諸職人抄』, https://komonjokan.net/cgi-bin/komon/kirokukan/kirokukan_view.cgi?mode=details&code_no=80017&class_id=17 (archived 58eabedb67d8): stipends, not fees, of retained polishers, scabbard makers, hilt wrappers, tsuba smiths and armorers. Examples: 「弐両三人扶持 御柄巻師」 (translation) "hilt-wrapper: 2 ryo and rations for 3"; 「八人扶持 御鞘師」 (translation) "scabbard maker: rations for 8".
 - Sesko's sources for the named-smith prices (Yamamura 1974; Sugiyama, Tōken Bijutsu 598): would date them.
