@@ -379,6 +379,10 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .map_err(|e| format!("{p}: {e}"))
     };
     let mut log = open(run_log)?;
+    // the queue's start, from which its own arbiter rulings are read at its end (477 T534)
+    let began_at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64());
     // THE QUEUE MARKED RUNNING (477 T154): held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
     let _held = l7r_gate_core::page_queue::hold(
         Path::new(ctx.root.trim_end_matches('/')),
@@ -457,8 +461,27 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             }
         }
     }
+    ruled(run, &mut log, began_at)?;
     filed(run, &mut log)?;
     say(&mut log, "ALL DONE")
+}
+
+/// THE UNITS THE QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END (477 T534): the gate's `record record-owed --ruled-since
+/// <its start>` run in the tree before the filing - each unit a round-arbiter ACCEPT ruled during the queue closed answered as `make
+/// record-checked REASON=` answers one, the rest said (`l7r_gate_owed`'s `record/owed/ruled.rs`) - its words one `ruled rc=<code>`
+/// line. WHY: 487's queues 1 and 2 ended with the 4 and 22 units their rulings closed unanswered, so the lane's RECORD GATE refused
+/// the next batch until each was recorded by hand (2026-12-14).
+fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
+    let since = format!("{began_at:.3}");
+    let args = [
+        "record",
+        "record-owed",
+        "--root",
+        run.ctx.root.as_str(),
+        "--ruled-since",
+        &since,
+    ];
+    say(log, &gate_line(run, &args, "ruled", false))
 }
 
 /// THE QUEUE'S END FILES ITS TREE (477 T88): once its last session has ended, the gate's `land --file-pages` is run in the tree -
@@ -469,19 +492,29 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
 /// tree then, and a filing moves its checkout. Its call carries `L7R_PAGE_QUEUE_END`, the runner's pid, so the door lets the
 /// queue's own filing through the running mark it refuses a hand filing by (477 T154, `l7r_gate_core::page_queue`).
 fn filed(run: &Run, log: &mut File) -> Result<(), String> {
-    let out = std::process::Command::new(&run.gate)
-        .args(["land", "--file-pages"])
+    say(
+        log,
+        &gate_line(run, &["land", "--file-pages"], "filed", true),
+    )
+}
+
+/// The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line; `end` carries
+/// `L7R_PAGE_QUEUE_END`, the runner's pid, so the filing's door lets the queue's own filing through its mark (477 T154).
+fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
+    let mut cmd = std::process::Command::new(&run.gate);
+    cmd.args(args)
         .current_dir(&run.ctx.root)
         .env_clear()
         .envs(run.environ.iter().map(|(k, v)| (k, v)))
+        .stdin(std::process::Stdio::null());
+    if end {
         // the queue's own filing, let through its mark (477 T154)
-        .env(
+        cmd.env(
             l7r_gate_core::page_queue::END_VAR,
             std::process::id().to_string(),
-        )
-        .stdin(std::process::Stdio::null())
-        .output();
-    let line = match out {
+        );
+    }
+    match cmd.output() {
         Ok(o) => {
             let words = [o.stdout, o.stderr]
                 .iter()
@@ -497,14 +530,13 @@ fn filed(run: &Run, log: &mut File) -> Result<(), String> {
                 .join(" | ");
             let rc = code_of(o.status);
             if words.is_empty() {
-                format!("filed rc={rc}")
+                format!("{label} rc={rc}")
             } else {
-                format!("filed rc={rc}: {words}")
+                format!("{label} rc={rc}: {words}")
             }
         }
-        Err(e) => format!("filed: not run - {}: {e}", run.gate.display()),
-    };
-    say(log, &line)
+        Err(e) => format!("{label}: not run - {}: {e}", run.gate.display()),
+    }
 }
 
 #[cfg(test)]

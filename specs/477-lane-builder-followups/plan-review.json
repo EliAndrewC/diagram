@@ -4715,6 +4715,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T534 (a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1, 4 units, and queue 2, 22 units, each recorded by hand from the rulings, 2026-12-14)": {
+   "sha256": "e1492e405fac6e996b57ef432f1e399e281f70b659767509943dd766dd6ab327",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T534 Approach (checklist part A)": {
+   "sha256": "8b0342ee05fcafbb33bacb220c284c5cc5f4549e3a46ab21fab6634743fa4946",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18241,6 +18253,145 @@
      "summary": "Makefile repair-moot help and the lane crate's CLAUDE.md row name RULING=",
      "class": "within",
      "why": "Documentation of the requested option."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T534 (a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1, 4 units, and queue 2, 22 units, each recorded by hand from the rulings, 2026-12-14)",
+    "### T534 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T534-mechanism",
+     "summary": "A new --ruled-since <epoch> answer mode of record record-owed (owed/ruled.rs), called by the page-session runner at the queue's end, logged as 'ruled rc=<code>' before 'filed'; each unit answered as make record-checked REASON= answers one, the reason in the bypass log.",
+     "class": "within",
+     "why": "The task line (the session's build; request.md holds no GM words on arbiter units, so it is the measure together with the GM's 2026-12-13 'If there is a required fix that must be made before moving forward then why should I ever need to approve it') asks the queue's end to record what the arbiter closed, as record-checked REASON=ask:... does. A record-owed mode called from the runner is that, nothing more."
+    },
+    {
+     "id": "T534-order",
+     "summary": "Runs after the queue's last session and before its filing, under the queue's running mark.",
+     "class": "within",
+     "why": "'At the queue's end' is the task line's own placement; before the filing is forced by the filing moving the tree to staging's tip. No scope change."
+    },
+    {
+     "id": "T534-two-trees",
+     "summary": "Rulings are read from the feature's arbiter.jsonl in the pages tree and in the coordinator's tree, located by the common directory's arbiter-ruled.jsonl at or after the queue's start.",
+     "class": "within",
+     "why": "Both cited rulings say the rulings live in the coordinator's arbiter.jsonl and that record-owed in the pages tree does not read it (ask:487-c2-round3-pages-tree's why). Reading where the rulings are is what the task needs."
+    },
+    {
+     "id": "T534-continue",
+     "summary": "A continue closes nothing; only ACCEPTs close units, though the task line says 'an arbiter ACCEPT or continue closed'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a word of the task line (the session's build, not the GM's words; request.md says nothing of continues). Legitimate on the purpose test: a continue lets a round run, so recording its unit answered would mark as checked a unit whose permitted round has not run - the record gate's purpose gutted. The motivating case confirms no loss: ask:487-source-reader-0360-cap's own why records that the continue on round:source-reader|q:0360@6 did not let round 6 run and the units were closed by the ask's ACCEPT, which this reads; queue 2's twelve rulings are all accept (ask:487-c2-round3-pages-tree's why)."
+    },
+    {
+     "id": "T534-ask-named-triggers",
+     "summary": "An ask's ACCEPT closes only the round:<check>|q:<NNNN>@<n> triggers its words name in full; units named only in prose stay owed and are said.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Reading free prose for units is guessing, and the motivating ask shows the guess going wrong in the unsafe direction: ask:487-c2-round3-pages-tree names ball-1848-tea-cultivation in its prose precisely to say it is NOT closed (condition (d)). The one form that names a unit without guessing is the only safe one; implied by the ruling's own words. (Whether any of queue 2's 22 hand-recorded units are prose-only is the coverage gap raised under T534-edited-by-question.)"
+    },
+    {
+     "id": "T534-answered-before",
+     "summary": "Only a unit that holds an earlier answer (a round ran on it) is answered; a never-answered unit stays owed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As a narrowing it is the safe direction: a unit no round ever answered was not what a round ruling ruled on. Legitimate as a restriction. Whether it is ENOUGH of a guard against over-closing is a separate question, ruled under T534-breadth."
+    },
+    {
+     "id": "T534-breadth",
+     "summary": "An ACCEPT answers 'each unit of that check and question still owed' (subject to answered-before and edited-since), not the units the ruling names.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This narrows the checks the record gate holds owed beyond what any ruling closed: rulings close NAMED units (ask:487-source-reader-0360-cap's what closes two blocks, 0360#gao-shouxian-jiuqing-wuliao and 0360#tiangong-kaiwu-hushi, not every source-reader unit of q:0360; ask:487-c2-round3-pages-tree's what says each of its 15 units closes 'as its own ruling's what left it' and condition (d) says ball-1848-tea-cultivation, a source-reader unit of q:0361 whose round was ACCEPTed, is NOT closed and still owes its dispatch). The plan's only guard for ball-1848 is the claim that it holds no earlier answer, and the block itself says 'Decided by a measurement? no' - the claim is asserted, not measured (an earlier answer at an older digest, then an edit, would leave it owed WITH an answer on record, and this mechanism would close it against the ruling). Closing a unit a ruling expressly left owed marks unchecked work as checked, the exact opposite of 'record every unit an ACCEPT closed'. To clear: either measure (m: key or dated method) that ball-1848 and every other still-owed unit of the ruled checks and questions in 487's queues holds no earlier answer AND pin a test where an answered, still-owed unit a ruling does not name stays owed with a reason a reader can check, or restrict closing to units the ruling's trigger and the round it ruled on actually covered (e.g. units answered BY that round), stated in the block."
+    },
+    {
+     "id": "T534-edited-by-question",
+     "summary": "Any file of a unit's question (page, notes, originals, drawing) changed since the last commit at or before the ruling's utc, uncommitted and untracked included, leaves EVERY unit of that question owed.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "An edit test is required by the rulings ('A later edit to either block owes its checks again'), but they reopen per BLOCK; widening to the whole question reopens units the rulings keep closed. The reason given ('a unit's text at the ruling is not kept') applies equally to the file test the plan chose - the same base commit gives each block's text - so it justifies an edit test, not the coarsening; what remains is ease. Purpose: the task exists so 'nobody records them by hand', and the plan never measured that this test lets 487's units through: the rulings came mid-queue (02:53 and 16:11), each directs the session to go on working (C1's 'commit and handoff', C2's open task), condition (a) directs a hand edit to q:0361's Doolittle words after the ruling, and pre-ruling uncommitted work also counts as 'changed' - any of which reopens every unit of that question. The task heading counts 22 hand-recorded units in queue 2 while checklist item 4 accounts for 15; the other 7 are not accounted for at all. To clear: test edits per block (the unit's block, plus the non-page inputs its check reads if that is the intent, stated), or keep the question test and record a measurement (m: key or dated method) replaying 487's queue 1 and 2 trees at their ends showing how many of the 4 and 22 units it closes and why each one left is left, with the 7 unaccounted units explained."
+    },
+    {
+     "id": "T534-T536-file-pages",
+     "summary": "make file-pages (a stopped queue's end run again by hand) does not run the rulings' answer; filed as T536, not fixed here.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A stopped queue's end run by hand is still a queue's end, so T534 alone leaves that path with the bug. But the work is not dropped: it is filed as its own task (T536) that waits on nothing, with the by-hand command stated meanwhile. Splitting a fix across two filed tasks is not departing from the request; the GM's words set no task boundary here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T534 (a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1, 4 units, and queue 2, 22 units, each recorded by hand from the rulings, 2026-12-14)",
+    "### T534 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T534-continue",
+     "summary": "A continue closes nothing; only ACCEPTs close units, though the task line says 'an arbiter ACCEPT or continue closed'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. A continue lets one more round run and closes no unit; that round's own record-checked answers its units. Recording a continue as a closure would answer units no reviewer and no ruling closed, which defeats the RECORD GATE the task serves. 487's queue-1 continue was in fact closed by the later ask ACCEPT that this does read. request.md holds no GM words on T534, so this is judged against the task line and the cited rulings."
+    },
+    {
+     "id": "T534-ask-named-triggers",
+     "summary": "An ask's ACCEPT closes only the round:<check>|q:<NNNN>@<n> triggers its asked words name in full; units it closes only in prose stay owed and are said on the ruled line.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Re-judged on its measured cost. The ask rulings' unit lists are free prose that carry exclusions as well as inclusions: ask:487-c2-round3-pages-tree names ball-1848-tea-cultivation precisely to say it is NOT closed, so a prose reader that closed every unit an ACCEPT mentions would close a unit the arbiter explicitly kept owed. That defeats the RECORD GATE's purpose, so the literal reading fails the purpose test. Leaving prose-only units owed, said in the run log, is the route the rulings themselves give ('the session cites this ruling and dispatches nothing'). The real cost on 487 is larger than item 4's '3 left'. ask:487-c2-fuzhou-decades says all seven of its units were re-owed by the 16:22 edits, which came after the round-3 ACCEPTs (all recorded by 16:11:41). Under the block's own fingerprint test, the round ACCEPTs therefore do not close the four of those seven that item 4 counts as read (0362#unfootnoted, 0364#doolittle-1865-social-life-1, 0364#perk-arithmetic, source-reader 0364#doolittle-1865-social-life-1). On that replay queue 2 likely leaves 7 of 22 for hand recording, not 3. The fuzhou edits were also uncommitted at its ruling, so the edit test would leave those seven owed even if prose were parsed. Item 4 says the text test cannot be replayed, so it does not overclaim. The cost is real but falls in the safe direction."
+    },
+    {
+     "id": "T534-breadth (round 1 NOT LEGITIMATE, disposed)",
+     "summary": "An ACCEPT now answers only the units of its check and question that the ruled round read (the latest batch of that check's dispatches on that question between the queue's start and the ruling, dispatches within ROUND_GAP_S = 600 s of each other, a GUESS), not every still-owed unit of the check and question.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This cures round 1's T534-breadth finding. A round ACCEPT closes the round it rules, and that round is the units it read. ball-1848-tea-cultivation (read in round 1 at 12:53:53Z, absent from round 2's batch at 15:16:57Z-15:17:26Z) stays owed exactly as round:source-reader|q:0361's condition in ask:487-c2-round3-pages-tree says. Every other condition here errs toward leaving a unit owed; ROUND_GAP_S errs both ways. A round spread over more than 600 s under-closes, which is safe. Two rounds of one check on one question dispatched within 600 s would merge, and a unit read only in the earlier one would close although the ruled round never read it. It is measured only on 487, whose rounds were 2.4 h apart; the plan marks the knob a GUESS. That direction is worth a test or a note when the knob is first moved, but it does not contradict what was asked."
+    },
+    {
+     "id": "T534-edited-by-unit (replaces round 1's NOT LEGITIMATE T534-edited-by-question)",
+     "summary": "A unit is closed only where its fingerprint now equals its fingerprint at the last commit at or before the ruling (owed.rs fingerprints_at); a later edit of its own block owes it again, an edit of another block does not.",
+     "class": "within",
+     "why": "This is the rulings' own wording: 'A later edit to either block owes its checks again' (ask:487-source-reader-0360-cap) and 'A later edit to any of these blocks owes its checks again' (ask:487-c2-round3-pages-tree). It is per block, as they say, and no longer per question, which is what round 1 found wrong."
+    },
+    {
+     "id": "T534-uncommitted-before-ruling",
+     "summary": "An edit uncommitted at the ruling and committed after it reads as edited, leaving the unit owed; a unit ruled before any commit stays owed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text a unit held at the ruling is recoverable only from a commit, so where none matches, whether the unit changed after the ruling cannot be known. Closing it anyway would risk breaking the rulings' own condition that a later edit owes its checks again, so leaving it owed obeys the ruling. The cost: ask:487-c2-fuzhou-decades closed its seven units on 16:22 edits that were uncommitted at its 16:26:01Z ruling, so this leaves those seven owed and said in the run log. That is the same set as in T534-ask-named-triggers. It is the safe direction and the run log says it."
+    },
+    {
+     "id": "T534-queue-window",
+     "summary": "Only rulings arbiter-ruled.jsonl notes at or after the queue's start, and dispatches between the queue's start and the ruling, are read.",
+     "class": "within",
+     "why": "The task is the queue's end recording what its own rulings closed. Rulings from an earlier queue belong to that queue's end."
+    },
+    {
+     "id": "T534-both-trees",
+     "summary": "Rulings are read from the feature's arbiter.jsonl in the pages tree and in the coordinator's tree (rulings_at).",
+     "class": "within",
+     "why": "Both 487 asks name exactly this symptom: record-owed in the pages tree did not read the coordinator's arbiter.jsonl. Reading both trees is needed to see the rulings at all."
+    },
+    {
+     "id": "T534-before-filing",
+     "summary": "The runner's queue end runs record record-owed --ruled-since <start> after its last session and before land --file-pages, logging a 'ruled rc=' line before 'filed'.",
+     "class": "within",
+     "why": "The task line places it at the queue's end. Running before the filing keeps the tree as the sessions left it, which the fingerprints read."
+    },
+    {
+     "id": "T534-T536-file-pages",
+     "summary": "make file-pages (a stopped queue's end run again by hand) does not run the rulings' answer; filed as T536, not fixed here.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. The task names the queue's end, which the runner's call covers. A stopped queue re-filed by hand has a stated one-line manual equivalent and a filed task, nothing is dropped, and no queue has needed it yet."
     }
    ]
   }
