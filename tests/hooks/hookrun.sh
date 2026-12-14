@@ -306,6 +306,10 @@ while IFS="=" read -r name _; do case "$name" in *_OK) unset "$name" 2>/dev/null
 # into `make guard-messages`, and every hook read the suite's fixture session as that agent - test-escalation-hooks.sh 59 of 118
 # red, each armed review passed (r212, 2026-12-04). A case that tests the marker sets its own.
 unset L7R_LANE_AGENT
+# GUARD_EDIT_OK: main r516 - NOR A HEADLESS SESSION'S ENTRYPOINT: 470 T110's idle check passes a `claude -p` Stop at once
+# (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as
+# headless - test-set-down-hooks.sh 15 of 46 red (check-2620, 2026-12-14). A case that tests the entrypoint sets its own.
+unset CLAUDE_CODE_ENTRYPOINT
 # GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running; two when run without it): eight
 # suites of eight parts each hit the containers' shared 10 GB memory cap (2026-10-17). A suite run alone keeps its own count.
 export PARTS_MAX=${PARTS_MAX:-2}
