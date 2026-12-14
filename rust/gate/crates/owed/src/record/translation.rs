@@ -307,14 +307,13 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
     let path = cache_path(delta);
     let mut cache = load_cache(&path);
     let size = cache.len();
-    let then: HashSet<(String, String)> = if base.is_empty() {
-        HashSet::new()
+    let at_base = if base.is_empty() {
+        Vec::new()
     } else {
         record_pairs(delta, Some(&base), &parser, &mut cache)?
-            .into_iter()
-            .map(|(k, _)| k)
-            .collect()
     };
+    let held: HashSet<Place> = at_base.iter().flat_map(places).collect();
+    let then: HashSet<(String, String)> = at_base.into_iter().map(|(k, _)| k).collect();
     let files = record_files(delta, None)?;
     let now = pairs_in(&files, &parser, &mut cache);
     let since = answered::changed(delta, &files, &now, &then, &parser, &mut cache);
@@ -322,13 +321,46 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
         save_cache(&path, &cache);
     }
     let mut rows: Vec<Row> = now
-        .into_iter()
-        .filter(|(k, _)| !then.contains(k))
-        .map(|((q, o), w)| (w[0].0.clone(), w[0].1.clone(), w[0].2.clone(), q, o))
+        .iter()
+        .flat_map(|pair| new_in(pair, &then, &held))
         .chain(since)
         .collect();
     rows.sort();
+    rows.dedup();
     Ok(rows)
+}
+
+/// Where a quotation stands, for telling a new one from one the base holds: (its question, else its notes file; its note's key; its
+/// translation; its original). A question's file renamed keeps its place.
+type Place = (String, String, String, String);
+
+fn place_of((q, o): &(String, String), w: &Where) -> Place {
+    let at = unit_of(&w.0, &w.1).map_or_else(|| w.0.clone(), |(stem, _)| stem);
+    (at, w.1.clone(), q.clone(), o.clone())
+}
+
+fn places((pair, wheres): &Pairs) -> Vec<Place> {
+    wheres.iter().map(|w| place_of(pair, w)).collect()
+}
+
+/// A pair's rows the delta adds (477 T533). A gloss is one across the record, owed once where the base holds it nowhere, at its first
+/// place. A quotation is owed at each place the base did not hold it - copied into another note or question, or standing twice - where
+/// the pair's words alone, its first place listed, missed 487 C2's suzuki passages copied from 0361 into 0362 and 0363.
+fn new_in(pair: &Pairs, then: &HashSet<(String, String)>, held: &HashSet<Place>) -> Vec<Row> {
+    let ((q, o), wheres) = pair;
+    let row = |w: &Where| (w.0.clone(), w.1.clone(), w.2.clone(), q.clone(), o.clone());
+    if wheres.iter().all(|w| w.1 == GLOSS_KEY) {
+        return if then.contains(&pair.0) {
+            Vec::new()
+        } else {
+            wheres.first().map(row).into_iter().collect()
+        };
+    }
+    wheres
+        .iter()
+        .filter(|w| w.1 != GLOSS_KEY && !held.contains(&place_of(&pair.0, w)))
+        .map(row)
+        .collect()
 }
 
 /// FAILURE PARITY ON A ROOT THAT IS NO DIRECTORY (feature 449 T145, the coordinator's ruling on the T145 report): the Python's first

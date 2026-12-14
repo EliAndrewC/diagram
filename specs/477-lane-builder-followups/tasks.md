@@ -57,8 +57,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T532 [kind: local/tooling] 477 T531 must also close a repair the round arbiter has ruled moot by hand (ask:r521-moot, 2026-12-14): r521, a lane-472 fix-up already on staging in substance as T520/T521's repair(), stays open because repair-moot refuses it (no patch-id match, kind not an ended batch's fix-up), so it is pool-held meanwhile - repair-moot takes RULING=ask:<id> and closes the repair on it
       research: rendering
-- [ ] T533 [kind: local/tooling] make translation-owed does not list translated quotations added since the merge base (487 C2 found it on 0362/0363 suzuki #2, #3, #5, read anyway: FAITHFUL; 2026-12-14) - it lists every translated quotation the delta adds
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

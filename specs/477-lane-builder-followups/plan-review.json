@@ -4697,6 +4697,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T533 (make translation-owed did not list translated quotations a delta copies from another note: 487 C2's suzuki #2 and #3 in 0362 and #5 in 0363, added in ba448b5af6, repeat 0361's suzuki-4#4 and #5 word for word; `make translation-owed Q=0362` listed none of them, found by 487 C2 2026-12-14 and checked by hand, FAITHFUL)": {
+   "sha256": "05e32bc1d898afdb03991d3cf7c3a44382f6b679df3d979304fffc113acabcbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T533 Approach (checklist part A)": {
+   "sha256": "9839e17117d08bdcac5ed11eefc66bdf7d7b607fc56b68e0c665063640f99211",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18049,6 +18061,46 @@
      "summary": "After 477 T520; the limit takes effect from the first batch whose snapshot carries the commit; green on the new tests plus the crate under make builder-checks, red recorded and set down or ruled via arbiter-ask",
      "class": "within",
      "why": "Sequencing and exit conditions for the requested fix; they do not narrow it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T533 (make translation-owed did not list translated quotations a delta copies from another note: 487 C2's suzuki #2 and #3 in 0362 and #5 in 0363, added in ba448b5af6, repeat 0361's suzuki-4#4 and #5 word for word; `make translation-owed Q=0362` listed none of them, found by 487 C2 2026-12-14 and checked by hand, FAITHFUL)",
+    "### T533 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T533-place-key",
+     "summary": "A translated quotation is owed at each place (question stem else notes file; note key; translation; original) the base does not hold, rather than once per (translation, original) pair across the record at its first place.",
+     "class": "within",
+     "why": "This is the fix the task line asks for ('it lists every translated quotation the delta adds'): a copy into another note is a quotation the delta adds there, and the old record-wide key both suppressed it and listed it under the first place, so Q=0362 filtered it out."
+    },
+    {
+     "id": "T533-rows-dedup",
+     "summary": "Rows are sorted and deduplicated, so a place that answered::changed also lists appears once.",
+     "class": "within",
+     "why": "Output hygiene for the same fix; it drops no owed place, only a duplicate row of one."
+    },
+    {
+     "id": "T533-answered-changed-unchanged",
+     "summary": "answered::changed (454 T15) is left as is, still reading base pairs by their words.",
+     "class": "within",
+     "why": "The task concerns quotations the delta adds; 454 T15's re-owing of a changed answer is a different reader not named as defective, and leaving it does not shrink what is listed for added quotations."
+    },
+    {
+     "id": "T533-gloss-record-wide",
+     "summary": "A gloss keeps its record-wide identity: owed once, at its first place, where the base holds its (meaning and reading, characters) nowhere; not owed again on each page that repeats it in the same words.",
+     "class": "within",
+     "why": "The task names translated quotations, not glosses; this decision changes nothing about glosses and so takes nothing out of what was asked. A gloss repeated in identical words is the same gloss already owed or checked once, so no wrong outcome (an unchecked translation) is left standing; it is not a defect carried forward."
+    },
+    {
+     "id": "T533-place-is-stem",
+     "summary": "A quotation's place is its question's stem (unit_of), not its notes file's name, so renaming a question page does not owe its every quotation again; a notes file outside any question keeps its file name.",
+     "class": "within",
+     "why": "A rename adds no quotation, so not owing one on rename is the task's own scope ('every translated quotation the delta adds'); it uses the translation-check unit's own identity, the unit the check is owed in."
     }
    ]
   }
