@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-14T12:19:55+00:00",
+ "final_url": "https://web.archive.org/web/20240710070747id_/https://nichibun.repo.nii.ac.jp/record/693/files/nk24004.pdf",
+ "first": "03/032374fee8aa/20261214T121951Z",
+ "gm_copies": [],
+ "keys": [
+  "isoda-2002-tsuyama-chugen"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "03/032374fee8aa/20261214T121951Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "bf0a2dceebf55b920ae5d165299c001238f6c46527561cb092955743ca6c74eb",
+ "url": "https://nichibun.repo.nii.ac.jp/record/693/files/nk24004.pdf"
+}
