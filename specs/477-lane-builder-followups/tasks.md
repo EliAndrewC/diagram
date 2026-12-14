@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T527 [kind: local/tooling] a research feature's briefs/handoff.md, appended to by each write and check session, passes the md-size bar and refuses the page-session queue's filing at its end: 487's reached 28,633 bytes after queue 2 (2026-12-14) and was split by hand - the queue's sessions roll the handoff over by session as tasks-done.md rolls, or it is declared rolling
       research: rendering
+- [ ] T530 [kind: local/tooling] the round arbiter's tooling fix of ask:lane-472-hung: the lane gate's git cat-file --batch child (its 'l7r-gate plan push' step) gets a wall-clock limit that kills it and fails the gate red, naming the stuck command - lane-472's gate hung silently twice in it (2h24m, then 1h26m; about 230 min), because the lane builds its tool from the batch's own snapshot, older than 477 T520's deadlock fix; hand in with ARBITER_FIX=ask:lane-472-hung
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
