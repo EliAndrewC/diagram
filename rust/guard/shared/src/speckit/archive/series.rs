@@ -223,12 +223,7 @@ impl Series {
         if text.len() + adding <= MD_BOUND {
             return None;
         }
-        let listed_parts = self.listed(text);
-        let last = listed_parts
-            .iter()
-            .filter_map(|p| number(p.rsplit('/').next()?.strip_prefix(self.prefix)?))
-            .max()
-            .unwrap_or(0);
+        let last = self.last_number(text);
         let (head, from) = if let (Some(_), Some(end)) = (text.find(self.mark), text.find(self.end))
         {
             (
@@ -247,12 +242,6 @@ impl Series {
             .map(|(a, b)| &text[*a..*b])
             .collect();
         let lead = &text[from..starts.first().copied().unwrap_or(text.len())];
-        let header = |n: usize| {
-            format!(
-                "{PART}{n} of specs/{feature}/{}, {}, whole and in order ({}); {} lists every part -->\n\n",
-                self.file, self.holds, self.task, self.file
-            )
-        };
         // the units to move: the oldest, until what stays stands within KEEP, never the last
         let mut stays = text.len();
         let mut take = 0;
@@ -263,12 +252,39 @@ impl Series {
         if take == 0 {
             return None;
         }
+        let mut index = head;
+        let parts = self.packed(feature, last, lead, &runs[..take]);
+        for (path, _) in &parts {
+            let _ = writeln!(index, "- `{path}`");
+        }
+        let kept: String = runs[take..].concat();
+        Some((format!("{index}{}\n\n{kept}", self.end), parts))
+    }
+
+    /// A part's opening line, part `n` of `feature`'s file.
+    fn header(&self, feature: &str, n: usize) -> String {
+        format!(
+            "{PART}{n} of specs/{feature}/{}, {}, whole and in order ({}); {} lists every part -->\n\n",
+            self.file, self.holds, self.task, self.file
+        )
+    }
+
+    /// `runs` packed in order into new parts numbered after `last`, each within [`FILL`] with its opening line (a unit larger than that
+    /// in a part alone), named for its first and last unit, the first opening with `lead` so the order stands: each part's path,
+    /// feature-relative, and its text.
+    fn packed(
+        &self,
+        feature: &str,
+        last: usize,
+        lead: &str,
+        runs: &[&str],
+    ) -> Vec<(String, String)> {
         let mut packs: Vec<Vec<&str>> = vec![Vec::new()];
-        for run in &runs[..take] {
+        for run in runs {
             let n = last + packs.len();
             let open_pack = &packs[packs.len() - 1];
             let lead_in = if packs.len() == 1 { lead.len() } else { 0 };
-            let size = header(n).len()
+            let size = self.header(feature, n).len()
                 + lead_in
                 + open_pack.iter().copied().map(str::len).sum::<usize>()
                 + run.len();
@@ -278,7 +294,6 @@ impl Series {
             let at = packs.len() - 1;
             packs[at].push(run);
         }
-        let mut index = head;
         let mut parts = Vec::new();
         for (k, pack) in packs.iter().enumerate() {
             let n = last + k + 1;
@@ -290,13 +305,23 @@ impl Series {
                 format!("{first} to {last}")
             };
             let path = format!("{}/{}{n:02}-{}.md", self.dir, self.prefix, slug(&ids));
-            let _ = writeln!(index, "- `{path}`");
             // the first part opens with what stood between the list's end and the first moved unit, so the order stands
             let lead_in = if k == 0 { lead } else { "" };
-            parts.push((path, format!("{}{lead_in}{}", header(n), pack.concat())));
+            parts.push((
+                path,
+                format!("{}{lead_in}{}", self.header(feature, n), pack.concat()),
+            ));
         }
-        let kept: String = runs[take..].concat();
-        Some((format!("{index}{}\n\n{kept}", self.end), parts))
+        parts
+    }
+
+    /// The highest number this series' parts listed in `text` carry, 0 where none.
+    fn last_number(&self, text: &str) -> usize {
+        self.listed(text)
+            .iter()
+            .filter_map(|p| number(p.rsplit('/').next()?.strip_prefix(self.prefix)?))
+            .max()
+            .unwrap_or(0)
     }
 
     /// Split feature directory `d`'s file ([`Self::split_room`]) where `adding` more bytes would carry it past [`MD_BOUND`], its new
@@ -309,12 +334,13 @@ impl Series {
         let at = d.join(self.file);
         let text = io(&at, std::fs::read_to_string(&at))?;
         let feature = d.file_name().unwrap_or_default().to_string_lossy();
+        // a part a section was appended to by hand rolls over first (477 T521), so a split below numbers after its new parts
+        let (text, mut written) = self.roll_parts(d, &feature, text)?;
         let Some((file, parts)) = self.split_room(&feature, &text, adding) else {
-            return Ok(Vec::new());
+            return Ok(written);
         };
         let dir = d.join(self.dir);
         io(&dir, std::fs::create_dir_all(&dir))?;
-        let mut written = Vec::new();
         for (path, body) in parts {
             let part = d.join(&path);
             io(&part, std::fs::write(&part, body))?;
@@ -379,3 +405,5 @@ impl Series {
 
 // GUARD_EDIT_OK: 477 T465 a unit two rolls both moved kept once after a merge ([`Series::once`]), adding no refusal
 mod once;
+// GUARD_EDIT_OK: 477 T521 a part past the bar rolled over into a new part listed after it ([`Series::roll_parts`]), adding no refusal
+mod parts;

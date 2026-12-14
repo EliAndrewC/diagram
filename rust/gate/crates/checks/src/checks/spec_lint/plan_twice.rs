@@ -85,7 +85,8 @@ fn addendum(title: &str) -> bool {
 
 /// Whether a heading's words name a repair's own section, `### T<n> repair r<m> (<why>)` (477 T342's form for an archived task's
 /// repair), which opens no second copy of T<n>'s: 477's `plan/80-t488-repair-r514.md` was named T488's twice, refusing every
-/// `make decide` of the feature (477 T520, observed 2026-12-14).
+/// `make decide` of the feature (477 T520, observed 2026-12-14). A part's roll-over (477 T521, `series/parts.rs`) moves such a
+/// section into a part of its own the same way, pinned by `check_9_a_repair_section_in_another_part_is_no_second_section`.
 fn repair(words: &[&str]) -> bool {
     words.windows(2).any(|w| {
         w[0] == "repair"

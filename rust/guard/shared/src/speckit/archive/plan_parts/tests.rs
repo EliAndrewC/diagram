@@ -355,3 +355,54 @@ fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
     assert!(!(HEAD.left)("**D3** a decision"));
     assert!((SERIES.left)("<!-- plan-archive: T1 -->"));
 }
+
+/// RED FIRST (477 T521): a section appended by hand to a part (r514's repair took 477's `plan/65-t487-to-t491.md` to 21,922 bytes,
+/// 2026-12-14) carries the part past the bar; the roll-over moves its newest sections whole into a new part listed right after it,
+/// so every part stands within the bar and the plan reads back byte for byte.
+#[test]
+fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_after_it() {
+    let (_t, d) = scratch("part-past", &plan(16, 2_400));
+    let first = write(&d).unwrap();
+    let grown = d.join(&first[0]);
+    let mut part = std::fs::read_to_string(&grown).unwrap();
+    for n in 90..=95 {
+        part += &section(n, 2_400);
+    }
+    assert!(part.len() > MD_BOUND, "{}", part.len());
+    std::fs::write(&grown, &part).unwrap();
+    let whole = full(&d);
+    let rolled = write(&d).unwrap();
+    let moved = rolled.len();
+    assert!(moved > 0);
+    let now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    let list = listed(&now);
+    for p in &list {
+        let len = std::fs::read_to_string(d.join(p)).unwrap().len();
+        assert!(len <= MD_BOUND, "{p}: {len}");
+    }
+    // the new parts stand right after the part they came out of, numbered after every part listed
+    assert_eq!(list[1..=rolled.len()].to_vec(), rolled);
+    assert_eq!(list[0], first[0]);
+    let next = format!("plan/{:02}-", first.len() + 1);
+    assert!(rolled[0].starts_with(&next), "{rolled:?}");
+    assert!(std::fs::read_to_string(d.join(&rolled[0]))
+        .unwrap()
+        .starts_with("<!-- Part "));
+    assert_eq!(full(&d), whole);
+    // a second run moves nothing
+    assert!(write(&d).unwrap().is_empty());
+}
+
+/// A part past the bar holding one section alone has nothing to move: it stands, for md-size to name.
+#[test]
+fn a_part_of_one_section_past_the_bar_stands() {
+    let (_t, d) = scratch("part-one", &plan(16, 2_400));
+    let first = write(&d).unwrap();
+    let part = d.join(&first[0]);
+    let head = std::fs::read_to_string(&part).unwrap();
+    let head = head.split_once("\n\n").unwrap().0;
+    std::fs::write(&part, format!("{head}\n\n{}", section(1, MD_BOUND + 100))).unwrap();
+    let whole = full(&d);
+    assert!(write(&d).unwrap().is_empty());
+    assert_eq!(full(&d), whole);
+}
