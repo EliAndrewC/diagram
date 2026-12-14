@@ -296,3 +296,5 @@ N/A: no generator change.
 **Decided by a measurement?** no
 
 ## Review history
+
+- 2026-12-14, round 3: FAITHFUL.
