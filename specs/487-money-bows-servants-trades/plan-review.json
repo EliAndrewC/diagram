@@ -1,0 +1,257 @@
+{
+ "feature": "487-money-bows-servants-trades",
+ "blocks": {
+  "preamble": {
+   "sha256": "687ed7f670bc32183803fcaa34faafb8e638ce589d59e536881e417d03fd6fb0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "b418b211bf4c381b479c89ad1084a5446cbac6521ac2f7ad980a12f79e28e000",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "55b40eaa77d00fbce385f3dab2b14ba16f28ba0e028421be06004667c0d83e79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D1 - #26, bows and bowstrings (US1; FR-001 to FR-008)": {
+   "sha256": "8c8c39797115b2cfa33ea161d442cdf31bc55bef8f542a89cd7356088c3d36d2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D2 - 0263's unconverted wages of 1736 (the flag pass a raised)": {
+   "sha256": "0ea463154d0bba485ddc57f4da492660080c86149004f36b1e75bed11ab06504",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D3 - #27, household servants by rank (US2; FR-001 to FR-009)": {
+   "sha256": "b0a572a52f6dbcc3b3540c403bb20f9fc6d3b4a5bcd9a57afe7fbce249de9c57",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D4 - #28, the trades by grade (US3; FR-001 to FR-008)": {
+   "sha256": "46773153da2f594ad020b4f45bd8e61a2e53b4f48edf0ed67e2def7f052b1533",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D5 - the passes' own ledger notes": {
+   "sha256": "ec095124accdcac905c409dd8142a3d8c6be58e35d31d45f4957bd82ef6c2360",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D6 - the searches' hits": {
+   "sha256": "7346ad1ca2fc4ad7ef0cbb35b540c1b4ae7bf59135c2f48fa2d9e0a4de95f666",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D7 - the implementation check and the replies (FR-001, FR-002, FR-005)": {
+   "sha256": "932e5c35a0827020f8e43ada5abf06c7782333ecffadec2d36ec6e4f0ae097f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "6b39ac73b125c64604d4560e45e9524998546cd802a6add525a35b21401fe66e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "935141ddc8f19aad9a759273706b963a4b0890215e2b48fcd4b2530461c62515",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "8739715a0bf8f70c82612dabe630f732c5470d183ce3bace5bfb482338343284",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "a1ddc3c0564fd8fd74b737d56d8cd79e6230ebb4ff529f3a441fd65be4794692",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "3a9365ac5c2892583f0246d32e0c7c36694020a8d0081caa9f4cb05381c312fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "8490d68f67be70b546244689939a688d8f52bd59e0502c174d8f43d065239a32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "3f67828220498345e452ede05688cc1eb371bfea61daadaab22ca55a7b9d2337",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "a9413a3c9de88bd053abda554f7cc6aab56646fbe4b065dd5c41f8a9bf49bfb6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "## Constitution Check",
+    "## D1 - #26, bows and bowstrings (US1; FR-001 to FR-008)",
+    "## D2 - 0263's unconverted wages of 1736 (the flag pass a raised)",
+    "## D3 - #27, household servants by rank (US2; FR-001 to FR-009)",
+    "## D4 - #28, the trades by grade (US3; FR-001 to FR-008)",
+    "## D5 - the passes' own ledger notes",
+    "## D6 - the searches' hits",
+    "## D7 - the implementation check and the replies (FR-001, FR-002, FR-005)",
+    "## Performance bookends",
+    "## Review history",
+    "## Summary",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary/TC-queues",
+     "summary": "One page-session queue per issue (S1/C1, S2/C2, S3/C3), run one after another in the issues' order; each issue's reply follows its own queue; later briefs name earlier handoffs' keys.",
+     "class": "within",
+     "why": "FR-002 (each issue answered without waiting for the others) and FR-004 (at least three write sessions, which questions go where is the plan's). Sequencing for shared sources narrows nothing asked."
+    },
+    {
+     "id": "Summary-passes",
+     "summary": "The three search passes copied whole into passes/, b and c cut at their own headings into parts under 20,000 bytes that join byte for byte.",
+     "class": "within",
+     "why": "Storage of the search work; drops nothing the issues ask."
+    },
+    {
+     "id": "TC-leads",
+     "summary": "Passes are leads, not citations: each passage read on its page (archive-find/source-pages) before citing; tables re-read from the archive with IMAGES= for the checks; the passes' arithmetic tested by the session.",
+     "class": "within",
+     "why": "FR-003's citation rules; raises the bar, removes nothing asked."
+    },
+    {
+     "id": "TC-other-kinds",
+     "summary": "Novel, newspaper paraphrase and modern sign given as what they are; post-period figures (1869, 1872-73, Meiji, 1918-19) given with date and no verdict; 0252 quoted only as Regency England's ladder.",
+     "class": "within",
+     "why": "FR-006/FR-008 honesty and FR-009's 0252 clause. 'No verdict' attaches to the out-of-period figure, not the asked part: D7 still gives every part its verdict, so nothing asked loses its verdict."
+    },
+    {
+     "id": "TC-saito",
+     "summary": "Saito paper cited by the year the paper itself bears, under the registry's existing key.",
+     "class": "within",
+     "why": "Citation hygiene under FR-003."
+    },
+    {
+     "id": "TC-write-cap",
+     "summary": "Four questions / ten new keys a write session; #27 expected to need S2b/C2b; no finding dropped for the cap; a Japan/China split's extra question goes to the continuation.",
+     "class": "within",
+     "why": "FR-004 and FR-003's split rule, as written; 'no finding is dropped' keeps every part."
+    },
+    {
+     "id": "D1",
+     "summary": "#26 one new question, Japan then China, each part its own verdict; China's ordinary bow held in 0263 named by file not repeated; pass a's new items listed; pass SILENTs (fine bow, string price, bowyer-days, strings a year, Japanese seasoning) stand unless S1 finds the source; wages beside: 0257's Osaka day of 1620-21 beside the 1615 Hirado lot named as another decade, 0250, Gao's 1736 cash.",
+     "class": "within",
+     "why": "Every asked part keeps a verdict (FR-001, FR-006); a held figure named by its fragment file meets FR-001; a SILENT with its leads is FR-006's honest answer, not a dropped part, and S1 is free to find more. The off-decade wage is labeled as such, within FR-008's exception where no same-period wage is found (it should also say the place differs, Osaka vs Hirado - drafting, not fidelity)."
+    },
+    {
+     "id": "D2",
+     "summary": "A task of its own (S1's second item, make research-claim Q=0263): convert 0263's 1736 Beijing wages at Gao 2022's 800 cash a tael where Gao's page bears it, labeled this project's arithmetic; else leave 0263 with the reason; nothing else of 0263 moves.",
+     "class": "within",
+     "why": "Adds work rather than narrowing. It serves the request's own 'each price beside the same place and period's day wages' and FR-008 for the 1736 Beijing bow price (1.2 taels) that #26's China answer rests on, and the laborer-days #26 asks for. 0263 is a research question, not a canon file, so FR-007 is not reached. Bounded to the one conversion."
+    },
+    {
+     "id": "D3.1-3",
+     "summary": "Pass b named as briefed without 0115 read first; S2's brief makes reading 0115 its first step before any neighbor is read or #27 hits sorted; 0115's holdings for Q1/Q4 listed and their sources followed or listed open.",
+     "class": "within",
+     "why": "FR-009 in its own order and the issue's words 'Diagram 0115 ... is the neighbor to read first'."
+    },
+    {
+     "id": "D3.4",
+     "summary": "A comment on #27 naming 0115 and what it holds for Q1 and Q4, posted before queue 2 starts, besides the one answering reply T05 posts (which also names 0115).",
+     "class": "within",
+     "why": "FR-009 requires 0115 named on #27 before any #27 question is written, while FR-001's reply needs fragment files that exist only afterwards; an early comment is the only way to satisfy both. FR-002's purpose - each issue verified and closed on its own - is untouched: the answering reply is still one, after its queue, and nothing in the comment asks gm-assistant to close."
+    },
+    {
+     "id": "D3-held-and-silent",
+     "summary": "0307's holdings named by file; pass b's komono reading of the 1828 contract tested by S2; pass SILENTs (groom's wage, upper maid, dowry/placement, hired yonin's cash, chief clerk, perquisite share, ten-year wage, Qing door-keeper) stand unless S2 finds the source; a groom-for-hire found goes to #28 Q2.",
+     "class": "within",
+     "why": "FR-001/FR-006 keep a verdict per part; cross-routing of grooms follows the request's own '(not a samurai household's live-in groom, asked separately)'."
+    },
+    {
+     "id": "D4",
+     "summary": "#28 four new questions; held neighbors named by file (0275, 0262, 0259, 0255, 0268, 0206, 0260, 0263, 0306 as a lead not re-searched by the pass); pass SILENTs stand unless S3 finds the source; a live-in groom found goes to #27 Q1.",
+     "class": "within",
+     "why": "Describes the pass's state, not a bar on S3: 0306 named as an untried lead is what FR-006 asks a SILENT to carry, and no block says a part goes unanswered. Cross-routing follows the request's own split."
+    },
+    {
+     "id": "D5",
+     "summary": "Ledger hygiene: Yukutake and 欽定軍器則例 re-recorded cited:<key> when cited; the five 488-stamped rows re-recorded under SPECIFY_FEATURE=487 with the 488 rows left standing; Ishiyama re-recorded cited/rejected; Ishiyama and Ueno archived before citing.",
+     "class": "within",
+     "why": "Record-keeping under FR-003; removes nothing the issues ask."
+    },
+    {
+     "id": "D6",
+     "summary": "Each write session sorts its own issue's search hits held/false from the hits' matching lines into its handoff, S2 after reading 0115; the reply names held ones by file.",
+     "class": "within",
+     "why": "The spec's acceptance scenario 5 leaves this to the plan (scenario text not in the bundle; judged on the D6 statement of it and FR-001/FR-009). Ordering after 0115 keeps FR-009."
+    },
+    {
+     "id": "D7",
+     "summary": "Each write session adds its impl-check lines with the grep run (widened to -Ii -E and rust beside l7r pool); each reply part by part, Japan then China, fragment file, verdict, what is open, canon beside; a canon contradiction goes to the GM via escalation-check first; T07 runs make impl-check F=487.",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005 as written; the wider grep searches more, not less; the request's 'Canon beside it' lines are carried in each reply."
+    },
+    {
+     "id": "T01-T07",
+     "summary": "Task approaches: order (queue then reply per issue; T04's comment then briefs then queue), exits via arbiter-ask, done criteria SC-001/SC-002/SC-003, T02's 'nothing else of 0263 moves'.",
+     "class": "within",
+     "why": "Restate D1-D7 and the SCs; no decision beyond them."
+    },
+    {
+     "id": "Perf/Constitution",
+     "summary": "Performance bookends N/A (no generator change); constitution check N/A except XII/XIII/XVI.",
+     "class": "within",
+     "why": "FR-007: no code, map or canon change."
+    }
+   ]
+  }
+ ]
+}
