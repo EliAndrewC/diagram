@@ -1,2 +1,6 @@
 - 0360: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'bowstring|bowyer|yumishi|\byumi\b|弓弦|弓師' l7r pool rust (0 hits, 2026-12-14)
 - 0263: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'bowstring|bowyer|yumishi|\byumi\b|弓弦|弓師' l7r pool rust (0 hits, 2026-12-14); its change is the 1736 wages in silver
+- 0361: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'chugen|wakato|komono|zoritori|betto|manservant' l7r pool rust (16 hits: modal prose, source lists and sheet captions on servants' quarters; none decides a wage)
+- 0362: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'gejo|jochu|maidservant|lady.s maid' l7r pool rust (no hit outside the glossary)
+- 0363: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'yonin|steward|banto|head clerk' l7r pool rust (2 hits: an Ochiba sheet caption and the Ubame notes; neither decides a wage)
+- 0364: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'perquisite|\btips?\b|gratuit' l7r pool rust (2,244 hits, all the page's tooltip code and prose; none decides a wage or a perquisite)
