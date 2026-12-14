@@ -81,6 +81,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T522 [kind: local/tooling] the runner never re-dispatches a run-list task whose builder stopped with the work uncommitted in a held tree (486 T09 at a BLOCKED review, 486 T16 at its context cap, 2026-12-14): builder-next says 'holds a tree and the queue lists no entry in flight', and each needed the session to brief a fresh builder from the handoff by hand - the runner re-briefs a held tree's task from its handoff (the RESUME a builder report names)
       research: rendering
+- [ ] T526 [kind: local/tooling] a queue line's waits= replaces the task line's own (waits: ...) instead of adding to it: make queue-add F=486 T=T17 WAITS=T22 dropped T17's (waits: T01-T16 land), and the runner dispatched 486 T17, the feature's closing audit, before T05-T16 landed (2026-12-14) - a queue line's waits add to the task line's, or queue-add refuses a WAITS that would drop them
+      research: rendering
+- [ ] T527 [kind: local/tooling] a research feature's briefs/handoff.md, appended to by each write and check session, passes the md-size bar and refuses the page-session queue's filing at its end: 487's reached 28,633 bytes after queue 2 (2026-12-14) and was split by hand - the queue's sessions roll the handoff over by session as tasks-done.md rolls, or it is declared rolling
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
