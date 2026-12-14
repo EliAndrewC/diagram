@@ -220,6 +220,7 @@ banshu	Banshu
 banshu's	Banshu
 bansui	bansui
 banta	banta
+banto	banto
 banyuechi	banyuechi
 banyuetang	banyuechi
 baoqing siming	Siming
@@ -552,6 +553,7 @@ chancellors'	chancellor
 chang'an	Chang'an
 chang-chou	Zhangzhou
 changlu	Changlu
+changsui	changsui
 chao	chao
 chaoguan	chaoguan
 charity graveyard	charity graveyard
@@ -1576,10 +1578,10 @@ gazetted	gazetted
 gazetteer	gazetteer
 gazetteers	gazetteer
 gdp deflator	GDP deflator
-gejo	degawari
+gejo	gejo
 gempukku	gempukku
 gempuku	gempukku
-genan	degawari
+genan	genan
 genba	genba
 genba-oke	genba
 genbun	Genbun
@@ -2335,6 +2337,7 @@ jobikeshi	jobikeshi
 jobo	jobo
 jobo system	jobo
 jochi	jochi
+jochu	jochu
 jodan	jodan-no-ma
 jodan-no-ma	jodan-no-ma
 jodo	Jodo
@@ -2588,6 +2591,7 @@ kinoe saru	kinoe-saru
 kinoe-saru	kinoe-saru
 kinsei fuzokushi	Morisada manko
 kiridashi	kiridashi
+kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
@@ -3493,6 +3497,7 @@ okers	okers
 okido	Okido
 okidos	Okido
 oku	oku
+oku jochu	jochu
 oku-agariya	agariya
 oku-muki	oku
 oku-no-ma	oku-no-ma
@@ -4097,6 +4102,8 @@ sand junk	sand junk
 sand junks	sand junk
 sand sluice	sand sluice
 sand-field	shatian
+sandal-bearer	zoritori
+sandal-bearers	zoritori
 sando	sando
 sandō	sando
 sangai banrei	three-worlds-myriad-spirits
@@ -4322,6 +4329,7 @@ shijin-soo	four gods
 shijing	Book of Songs
 shiki-dai	shikidai
 shikidai	shikidai
+shikise	shikise
 shikoku	Shikoku
 shilling	shilling
 shillings	shilling
@@ -5638,6 +5646,7 @@ zone of separated flow	separation zone
 zongjia	zongjia
 zooplankton	zooplankton
 zori	zori
+zoritori	zoritori
 zuiie-chi	jōgōe-chi
 zuku	zuku
 zunjing pavilion	Zunjing pavilion
