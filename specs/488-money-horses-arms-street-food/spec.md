@@ -11,9 +11,9 @@
 **Approved**: the GM, 2026-12-14, "More research tasks will be coming in, so please handle them as they arrive through Github issues."
 
 The GM asked this session to take the research issues he filed (2026-12-14: "I filed a few more research issues in Github so please
-take those research tasks now"); gm-assistant noted on #27, 2026-12-14: "Three more money requests filed at the GM's request
-(2026-12-13), pre-approved like the others". A money research request gm-assistant opens for him is approved by his asking
-(`research/money-requests.md`).
+take those research tasks now"); gm-assistant noted on #27, 2026-12-14, in its words, not the GM's: "Three more money requests
+filed at the GM's request (2026-12-13), pre-approved like the others". A money research request is worked as a `research record`
+feature, which the GM approves as any other (`research/money-requests.md`); his approval is the line above.
 
 **Input**: `request.md` (issues #29, #30 and #31 verbatim) alone. The search passes (one per issue) are running as this spec is written;
 their findings, which sources they try and what they read are the plan's, and this spec holds no finding and no verdict.
@@ -93,6 +93,8 @@ In its own parts, split under the 20,000-byte md-size bar from the start (2026-1
   wage comes from, and no Japanese or Chinese figure rests on a comparative row, as the check rounds read them.
 
 ## Review history
+
+- 2026-12-14, round 1: CHANGES REQUIRED, 1 item (approval sentence matches money-requests.md), applied.
 
 ## Assumptions
 
