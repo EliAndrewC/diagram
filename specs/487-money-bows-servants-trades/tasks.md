@@ -34,6 +34,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
       research: rendering
       verify: `make impl-check F=487` reports nothing missing; the reply is on diagram#28
+- [ ] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
+      research: rendering
 - [ ] GM review (make gm-reviewed F=487) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
