@@ -793,7 +793,9 @@ fn an_archive_the_rule_cannot_read_stops_the_resolution() {
     let note = "specs/451-x/archive/INDEX.md".to_owned();
     let got = super::resolve_all(&root, &[note], "HEAD", Form::Commit).unwrap();
     let stops = got.unwrap_err();
-    assert!(stops[0].starts_with("specs/451-x/archive/index.json (stage 0 is not JSON"));
+    // read as the pick of HEAD (477 T462: the index merged clean), the side not JSON named
+    let want = "specs/451-x/archive/index.json (HEAD's is not JSON";
+    assert!(stops[0].starts_with(want), "{stops:?}");
 }
 
 /// The commit form's clean pick whose own commit fails (a signing program that refuses): an error naming the pick's commit.
