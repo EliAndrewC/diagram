@@ -20559,5 +20559,88 @@
   "variants": [
    "kirimai"
   ]
+ },
+ "red packet": {
+  "def": "In China, a gift of money in red paper, given to a servant at the festivals besides the monthly wage, as a prefect's personal servants had them.",
+  "variants": [
+   "red packet",
+   "red packets"
+  ]
+ },
+ "foot-samurai": {
+  "def": "A retainer of the ranks below full samurai - foot soldiers and the like, called sotsu in some domains - who served on foot for a small stipend; a house of that rank, as against a house of samurai rank.",
+  "variants": [
+   "foot-samurai",
+   "foot samurai"
+  ]
+ },
+ "Unshu": {
+  "def": "Another name for Izumo, a province on the Japan Sea coast of western Japan, whose lord was the Matsudaira daimyo of Matsue.",
+  "variants": [
+   "Unshu"
+  ]
+ },
+ "bozu": {
+  "def": "In a samurai household, a shaven-headed attendant who served tea and ran errands within the house; in the Ikeda house's pay table, ranked and paid with the foot soldiers.",
+  "variants": [
+   "bozu"
+  ]
+ },
+ "lictor": {
+  "def": "In a Qing county office, a uniformed attendant who walked before the magistrate, kept order in his court and carried out his punishments; paid a small yearly wage as one of the office's menials, not as an official.",
+  "variants": [
+   "lictor",
+   "lictors",
+   "lictor's"
+  ]
+ },
+ "churo": {
+  "def": "A lady-in-waiting of middle rank in a great house's inner quarters, who waited on the lord or lady in person; in the Fukui roster of 1869 she had 17 ryo a year.",
+  "variants": [
+   "churo"
+  ]
+ },
+ "joguchi": {
+  "def": "The woman of a great house's inner quarters who kept the locked door between them and the outer, men's side of the house - its gatekeeper; 19 ryo a year in the Fukui roster of 1869.",
+  "variants": [
+   "joguchi"
+  ]
+ },
+ "omotezukai": {
+  "def": "A woman of a great house's inner quarters who carried its business to the outer side of the house and to other houses - its messenger; 16 ryo and 2 of office money in the Fukui roster of 1869.",
+  "variants": [
+   "omotezukai"
+  ]
+ },
+ "tsukaiban": {
+  "def": "An errand woman of a great house's inner quarters, near the bottom of its ranks; 4 ryo and 1 3/4 of service money in the Fukui roster of 1869.",
+  "variants": [
+   "tsukaiban"
+  ]
+ },
+ "hanshita": {
+  "def": "The lowest rank of women servants in a great house's inner quarters, who did its drudgery; 3 ryo a year in the Fukui roster of 1869.",
+  "variants": [
+   "hanshita"
+  ]
+ },
+ "nakai": {
+  "def": "A woman attendant of low-middle rank in a great house's inner quarters, above the errand women; 4 3/4 ryo a year in the Fukui roster of 1869.",
+  "variants": [
+   "nakai"
+  ]
+ },
+ "Tango": {
+  "def": "The Double Fifth festival, on the 5th day of the 5th month, one of the seasons at which lords presented robes to the shogun.",
+  "variants": [
+   "Tango"
+  ]
+ },
+ "Hongloumeng": {
+  "def": "The eighteenth-century Chinese novel of a great household, also called Dream of the Red Chamber; the record uses it for the maids' allowances in such a house, as fiction and not as a recorded wage.",
+  "variants": [
+   "Hongloumeng",
+   "Dream of the Red Chamber"
+  ]
  }
 }

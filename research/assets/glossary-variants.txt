@@ -376,6 +376,7 @@ box coats	box coat
 boxer rebellion	Boxer upheaval
 boxer upheaval	Boxer upheaval
 boxer uprising	Boxer upheaval
+bozu	bozu
 braced frame	braced frame
 braced frames	braced frame
 braced-frame	braced frame
@@ -640,6 +641,7 @@ chuma	chuma
 chumon-zukuri	chumon-zukuri
 chunyou	Chunyou
 chunyou era	Chunyou
+churo	churo
 chō	cho
 chōgin	chogin
 chōtsuke	chōtsuke
@@ -1058,6 +1060,7 @@ drainage ditches	drainage ditch
 draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
+dream of the red chamber	Hongloumeng
 dressed stone	dressed stone
 drift record	drift record
 drift records	drift record
@@ -1401,6 +1404,8 @@ fmr	fair market rent
 fmrs	fair market rent
 foehn	fohn
 fohn	fohn
+foot samurai	foot-samurai
+foot-samurai	foot-samurai
 footing	footing
 footings	footing
 footplank	footplank
@@ -1807,6 +1812,7 @@ hankō	hanko
 hanori	hanori
 hanori type	hanori
 hanori-gata	hanori
+hanshita	hanshita
 hansho	hansho
 hanshō	hansho
 hantei	Hantei
@@ -1994,6 +2000,7 @@ hong merchant	Hong merchant
 hong merchants	Hong merchant
 hongawara	hongawara
 hongawara tile	hongawara
+hongloumeng	Hongloumeng
 hongluo	Hongluo charcoal
 hongluo charcoal	Hongluo charcoal
 hongo	hongo
@@ -2342,6 +2349,7 @@ jodan	jodan-no-ma
 jodan-no-ma	jodan-no-ma
 jodo	Jodo
 jodo shinshu	Jodo Shinshu
+joguchi	joguchi
 jogyo hall	Jogyo hall
 jogyo-do	Jogyo hall
 joint household	joint household
@@ -2852,6 +2860,9 @@ licensed quarter	yukaku
 licensed quarters	yukaku
 licentiate	licentiate
 licentiates	licentiate
+lictor	lictor
+lictor's	lictor
+lictors	lictor
 lifang	lifang
 light bamboo	light bamboo
 lijia	lijia
@@ -3300,6 +3311,7 @@ naka-bori	middle moat
 naka-oku	naka-oku
 naka-shoin	Naka-shoin
 nakaboshi	nakaboshi
+nakai	nakai
 nakamon	nakamon
 nakasendo	Nakasendo
 nakasendo shukuson taigaicho	Nakasendo Shukuson Taigaicho
@@ -3513,6 +3525,7 @@ omote-muki	omote
 omotedana	omotedana
 omoteya	omoteya-zukuri
 omoteya-zukuri	omoteya-zukuri
+omotezukai	omotezukai
 omoya	omoya
 onari-goten	onari-goten
 onari-mon	onari-mon
@@ -3874,6 +3887,8 @@ recharges	recharge
 recoinage	recoinage
 recoinages	recoinage
 red chinquapin	chinquapin
+red packet	red packet
+red packets	red packet
 red pine	red pine
 red pine wood	red pine
 red pine woods	red pine
@@ -4807,6 +4822,7 @@ tang-dynasty	Tang dynasty
 tang-song	Tang dynasty
 tangible cultural properties	Tangible Cultural Property
 tangible cultural property	Tangible Cultural Property
+tango	Tango
 tango-no-kami	Tango-no-kami
 tangpu	tangpu
 tani-ike	valley pond
@@ -5108,6 +5124,7 @@ tsujiban	tsujiban
 tsujido	tsujido
 tsujidos	tsujido
 tsujidō	tsujido
+tsukaiban	tsukaiban
 tsuke-shoin	tsuke-shoin
 tsuke-tsubo	tsuke-tsubo
 tsukigomeya	tsukigomeya
@@ -5212,6 +5229,7 @@ unjo-gura	levy storehouse
 unno	Unno
 unno-juku	Unno
 unseok yugo	Unseok yugo
+unshu	Unshu
 unthinned stand	forest stand
 unveiling	unveiling
 unveilings	unveiling
