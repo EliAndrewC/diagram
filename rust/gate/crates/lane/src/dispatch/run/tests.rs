@@ -131,7 +131,12 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
 fn the_marker_prompt_and_report_are_read_from_the_task_and_its_block() {
     assert_eq!(marker("477 T416"), "run-477-T416");
     assert_eq!(marker("477  T401,T410"), "run-477-T401,T410");
-    assert_eq!(marker("477 T455 (repair r492)"), "run-477-T455-r492");
+    assert_eq!(marker("477 T455 (repair r492)"), "run-477-r492");
+    // 477 T513: a fix-up's 43 tasks named its marker, and so its output file's name past 255 bytes, so its builder never started
+    // (r512, 2026-12-14T02:02:58Z); a repair is named by its repair alone
+    let many: Vec<String> = (400..443).map(|n| format!("477:T{n}")).collect();
+    let name = format!("477 {} (repair r512)", many.join(","));
+    assert_eq!(marker(&name), "run-477-r512");
     let p = prompt(
         "BUILDER-BRIEF 477 T416 KIND=fix\nSTOP POINT x\n\n",
         "477 T416",
@@ -273,9 +278,9 @@ fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
     );
     let said = take_unread(&common);
     assert!(said[0].contains(&format!(
-        "its brief took the pool tree {} but the builder did not start",
+        "its brief took the pool tree {} but the builder did not start (/no/such/claude could not start: ",
         tree.display()
-    )));
+    )), "{}", said[0]);
     assert_eq!(moves_named(&common, REFUSED).len(), 4);
 }
 

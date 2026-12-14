@@ -173,14 +173,27 @@ pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
 /// [`start`] with `cmd` run in the tree `tree` (468 T87: a fix-up builder in its pool tree).
 #[must_use]
 pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
-    let (program, args) = cmd.split_first()?;
+    start_said(common, tree, batch, cmd).ok()
+}
+
+/// [`start_in`], saying why where it failed.
+///
+/// # Errors
+///
+/// WHY A START FAILED, for the lane's line (477 T513): no program, an output file that cannot be made (a name past the file
+/// system's 255 bytes - r512's marker named 43 tasks), a program that cannot start. Read as none, the line said only that the
+/// builder did not start, and lane-468 sat 40 minutes awaiting its fix-up with no line saying why.
+pub fn start_said(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Result<Sent, String> {
+    let (program, args) = cmd.split_first().ok_or("no program to start")?;
     let dir = common.join(log::DIR).join(DIR);
-    std::fs::create_dir_all(&dir).ok()?;
     let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
     let file = dir.join(format!("{batch}-{stamp}.log"));
-    let out = std::fs::File::create(&file).ok()?;
+    let unmade =
+        |e: std::io::Error| format!("its output file {} could not be made: {e}", file.display());
+    std::fs::create_dir_all(&dir).map_err(unmade)?;
+    let out = std::fs::File::create(&file).map_err(unmade)?;
     // 477 T12 (f310): stderr beside, never in the output file the reap reads as the run's end
-    let err = std::fs::File::create(stderr_of(&file)).ok()?;
+    let err = std::fs::File::create(stderr_of(&file)).map_err(unmade)?;
     let mut child = Command::new(program)
         .args(args)
         .current_dir(tree)
@@ -190,11 +203,11 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
         .stderr(err)
         .process_group(0)
         .spawn()
-        .ok()?;
+        .map_err(|e| format!("{program} could not start: {e}"))?;
     let pid = child.id();
     std::thread::spawn(move || child.wait());
     settle(Path::new("/proc"), pid, batch);
-    Some(Sent { pid, log: file })
+    Ok(Sent { pid, log: file })
 }
 
 /// The file beside output file `out` that an agent's stderr goes to (`<out>.err`, 477 T12, f310). WHY: `claude -p` writes a
