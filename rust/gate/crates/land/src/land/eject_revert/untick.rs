@@ -2,8 +2,8 @@
 //! reverted the work and left the box ticked, and the round arbiter's fix the tick settled recorded done (2026-12-10: lane-382
 //! ejected 477 T151's 034e01d555 as r443, T151 ticked by fe913f3c0f and `ask:t151-hold-three-occurrences` done). The revert keeps
 //! the record as the tip has it (D21 step 3) but for this: each task of the change the tip holds ticked, whose tick is a commit
-//! after the change, is unticked in the same revert commit - its own feature's, or another's the change names `<key>:<id>`, in that
-//! feature's spec directory -
+//! after the change or the change itself (486 T08: the hand-in carries its tick), is unticked in the same revert commit - its own
+//! feature's, or another's the change names `<key>:<id>`, in that feature's spec directory -
 //!
 //! - its block put back where the tick took it from (tasks.md or its part, as the tick's parent held it, open), in task order among
 //!   the boxes the tip holds there, and taken out of wherever the tip holds it ticked; an archive part left with no box is removed,
@@ -119,7 +119,8 @@ fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
     })
 }
 
-/// The newest commit after the change that ticked `id` in spec directory `dir` (its parent holding it open).
+/// The newest commit that ticked `id` in spec directory `dir` (its parent holding it open): one after the change, else the change
+/// itself - a hand-in carries its own tick (486 T08, plan D4), which the revert's kept record would otherwise leave standing.
 fn tick_of(
     tree: &Path,
     e: &Ejection,
@@ -129,10 +130,12 @@ fn tick_of(
 ) -> Result<Option<String>, String> {
     let range = format!("{}..{tip}", e.change);
     let spec = format!("specs/{dir}/");
-    for c in lines(&must(
+    let mut commits = lines(&must(
         tree,
         &["rev-list", "--no-merges", &range, "--", &spec],
-    )?) {
+    )?);
+    commits.push(e.change.clone());
+    for c in commits {
         let now = tasks::all_text_at(tree, &c, dir);
         let before = tasks::all_text_at(tree, &format!("{c}^1"), dir);
         if tasks::archived(&now, id) && !tasks::archived(&before, id) {

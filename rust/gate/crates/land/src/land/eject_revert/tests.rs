@@ -676,6 +676,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
 
 mod carry_back;
 mod foreign;
+mod inside;
 mod ledger_readers;
 mod moved;
 mod settled;
