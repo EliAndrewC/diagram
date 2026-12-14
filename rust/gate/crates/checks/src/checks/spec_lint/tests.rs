@@ -770,28 +770,3 @@ fn check_9_a_task_s_plan_section_standing_twice() {
     let want = "plan.md:15: task T6's plan section stands twice, first at plan.md:11";
     assert!(got[1].contains(want), "{got:?}");
 }
-
-/// RED FIRST (477 T522): a repair's own section, `### T<n> repair r<m> (<why>)` (fix.md, 477 T342), is no second section of T<n> -
-/// 477's `plan/80-t488-repair-r514.md`, rolled out of `plan/65-t487-to-t491.md` beside T488's, was named twice and refused every
-/// `make decide` of the feature (2026-12-14).
-#[test]
-fn check_9_a_repair_s_own_section_is_not_its_task_s_again() {
-    let (_root, dir) = feature(GOOD, Some(TASK), None);
-    let mark = l7r_shared::speckit::archive::plan_parts::MARK;
-    let end = l7r_shared::speckit::archive::plan_parts::END;
-    put(
-        &dir,
-        "plan.md",
-        &format!("# Plan\n\n{mark}\n- `plan/01-t1.md`\n- `plan/02-t1-repair.md`\n{end}\n"),
-    );
-    put(
-        &dir,
-        "plan/01-t1.md",
-        "### T1 (one)\n\nx\n\n### T1 Approach (checklist part A)\n",
-    );
-    put(&dir, "plan/02-t1-repair.md", "### T1 repair r514 (red cover)\n\ny\n\n### T1 repair r514 Approach (checklist part A)\n\n### T1 repairs (a section by another name)\n");
-    let got = super::check_plan_twice(&dir);
-    assert_eq!(got.len(), 1, "{got:?}");
-    let want = "plan/02-t1-repair.md:7: task T1's plan section stands twice";
-    assert!(got[0].contains(want), "{got:?}");
-}

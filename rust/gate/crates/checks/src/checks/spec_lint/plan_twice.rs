@@ -42,7 +42,7 @@ pub(super) fn check_plan_twice(spec_dir: &Path) -> Vec<String> {
             }
             let title = line.trim_start_matches('#').trim();
             let led = leading_tasks(title);
-            if led.is_empty() || led == last || addendum(title) || repair(title) {
+            if led.is_empty() || led == last || addendum(title) {
                 continue;
             }
             let here = format!("{name}:{}", n + 1);
@@ -93,16 +93,4 @@ fn repair(words: &[&str]) -> bool {
             && w[1].starts_with('r')
             && w[1][1..].bytes().all(|b| b.is_ascii_digit())
     })
-}
-
-/// Whether `title` heads a lane repair's own section, `T<n> repair r<m> (<why>)` (`scripts/container/builder/fix.md`, 477 T342): a
-/// section of its own, judged and capped from its own first heading, never its task's again (477 T522: 477's T488 repair r514, rolled
-/// into a part of its own, refused every `make decide` of the feature, 2026-12-14).
-fn repair(title: &str) -> bool {
-    let words: Vec<&str> = title.split_whitespace().collect();
-    words.get(1) == Some(&"repair")
-        && words.get(2).is_some_and(|r| {
-            r.strip_prefix('r')
-                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-        })
 }
