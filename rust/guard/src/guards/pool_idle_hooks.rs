@@ -83,7 +83,7 @@
 //! the session - lane-43 held the lane 12 h with no runner's line said.
 //!
 //! THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
-//! the Stop is held naming `make lane-wait` (or `make watchdog`, 477 T398) unless a wait or watchdog of the clone, or an agent or
+//! the Stop is held naming `make watchdog` first (477 T398; first by 477 T488), then `make lane-wait`, unless a wait or watchdog of the clone, or an agent or
 //! background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY:
 //! the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
 //! Stops after it landed passed under a pause.
@@ -768,6 +768,8 @@ mod handover;
 use handover::note_stop;
 // GUARD_EDIT_OK: feature 477 T401 - the pause's reading, its own module, the soft cap's lift beside it
 mod paused;
+// GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
+pub(crate) mod autostart;
 
 #[cfg(test)]
 mod tests;

@@ -255,7 +255,8 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             let ids: Vec<String> = ids.iter().map(|i| format!("#{i}")).collect();
             Some(format!(
                 // GUARD_EDIT_OK: feature 477 T398 - the block names the watchdog as the other wake source to start
-                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no lane-wait, watchdog, agent or background task). Start the wait now, with run_in_background: true:\n  make -C {} lane-wait\nor the watchdog, which wakes it when it sits idle over work:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
+                // GUARD_EDIT_OK: feature 477 T488 - the watchdog named first, the session's standing wake source; the wait second
+                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, lane-wait, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nor the wait:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
                 ids.join(", "),
                 clone.display(),
                 clone.display()
