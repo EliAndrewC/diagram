@@ -1,0 +1,348 @@
+{
+ "feature": "488-money-horses-arms-street-food",
+ "blocks": {
+  "preamble": {
+   "sha256": "bfcaf0677734940f492eb23f1eabebce8d3842edeaf1a444a32f401558c5de74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "211615d18d68882f301c1c5c56dc43f8a9c26dada4801b832b99ee57275f9344",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "d806d9b537a3021de27974cb7dcbaf7ea57f50f03b3640fa5ea48e3c33e8c771",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "0b8d99947b76dadd438faba4ccb14e5d5494e6beb53c6d0f2396972a9845ed0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D1 - The archive searches cut short (all three passes)": {
+   "sha256": "7726a6c7100e755fc45f01415d2fa3dc12f824a0ed9a3204ac56e40748e3731a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D2 - #29, horses (US1; FR-001 to FR-009)": {
+   "sha256": "cc97a2b702b65f39772a855fd6850888beaa44f3983e2ab7644ee6199a0cc5df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D3 - Pass a's ledger corrections": {
+   "sha256": "c139f017555566cfa7a9db364bf02daafd0934a19918c9ef42792546ce8f7c1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D4 - #30, swords and armor (US2; FR-001 to FR-008)": {
+   "sha256": "25bb0643cbed51144baf1673f282378b616ae8f4c5fcdbcecc48bee74c4ca216",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D5 - 0276's 1665 wage (pass b's flag)": {
+   "sha256": "ca0b09d4f6e9b5330c60c9d90f2d7c71ed2246d005ae99701d8d390b44866b60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D6 - #31, street food and fruit sellers (US3; FR-001 to FR-008)": {
+   "sha256": "baf8572eb44e6dd64977841cbacd4fda7304970ffd8358a5079722477803686c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D7 - The searches' hits": {
+   "sha256": "84807c76e5c222befd75cc1accd81a4f7bd478e839301b13a5d6e495e57d0209",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D8 - The implementation check and the replies (FR-001, FR-002, FR-005)": {
+   "sha256": "b67ab4d9ed79f8e5f644f1131274b8ea519b517fdde525a76e090f7598debbf8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## D9 - The queues, after 487's": {
+   "sha256": "0231bff7451b1dbd01119bb9db4e67b24c33802acf5581a425b113e713c2c1ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "c17cea1284fb55c5eab3a910434ca98fadb89ca181fc8c719c786f7c301bd6d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "72e058d457256b4f232583f3ca77dad2da4430b598be2f4021fa7b40e331f6f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "89fe20d04dd52a42de49b0941f676cd78f0ff8567a71318a568999ccbeb807d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "8cb5fe961568317dcac581cbf957c5507ae67cd9565b97488237784af005fadb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "7da788e7b2c3ee160facb3fea86638b53870dda968c94d6979669d928079b1c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "6fde40d3d94a1acd48c149ac3a401d5d398fd106e4acb5d163c3edbe5dd534e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "76edd2d97cf2e105e9fabf63b2d978ffc30176294fc2d564da44af540b796a3d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "bb563d5f4faeabfb5825f1939a15b7390af57e8263bf7989fa2566b3b8c585f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "ba4fd56a858efcb33a67a789bf99533ae58f86563a725744dfef4bffe37f82b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "3ae78a27256bb9ccd3deac16985aeff701f091130003131e8e6d15f2026f0d0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "7a60493605b17fe30ea776b974be45d75de5d4a551911eeeb1f5a0fb9fd08b9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "## Constitution Check",
+    "## D1 - The archive searches cut short (all three passes)",
+    "## D2 - #29, horses (US1; FR-001 to FR-009)",
+    "## D3 - Pass a's ledger corrections",
+    "## D4 - #30, swords and armor (US2; FR-001 to FR-008)",
+    "## D5 - 0276's 1665 wage (pass b's flag)",
+    "## D6 - #31, street food and fruit sellers (US3; FR-001 to FR-008)",
+    "## D7 - The searches' hits",
+    "## D8 - The implementation check and the replies (FR-001, FR-002, FR-005)",
+    "## D9 - The queues, after 487's",
+    "## Decisions",
+    "## Performance bookends",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "### T10 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary: passes in parts",
+     "summary": "The three passes are copied whole into passes/ and cut at their own headings into parts under the 20,000-byte bar, joined byte for byte.",
+     "class": "within",
+     "why": "Housekeeping of the research input; nothing the GM asked is dropped."
+    },
+    {
+     "id": "D1 follow-up batches",
+     "summary": "Each pass's cut-short archive search gets a follow-up batch (T01, T04, T08), run alone, each KEY continued until a batch adds no bearing source or none is left, into a new passes/*-4-archive-followup.md, before that issue's write session.",
+     "class": "within",
+     "why": "Widens the search for every question the issues ask; no question or part is cut."
+    },
+    {
+     "id": "D1 step 1 launch size",
+     "summary": "Where l7r-embed cannot be launched smaller than the size memguard killed, the task is set down and the GM asked, not run as before.",
+     "class": "within",
+     "why": "An escalation to the GM, not a narrowing: the search is not declared done or dropped."
+    },
+    {
+     "id": "D1/D9 batch timing",
+     "summary": "Each follow-up batch runs after the queue before it has landed, T01 after 487's last queue (later than the dispatch requires).",
+     "class": "within",
+     "why": "Scheduling only; every batch still runs before its issue's write session."
+    },
+    {
+     "id": "TC: passes are leads, read on the page image",
+     "summary": "Write sessions re-read every passage from the archive or make source-pages before citing; downloads archived first; scans given with IMAGES=.",
+     "class": "within",
+     "why": "Serves the citation rules FR-003 names; narrows nothing asked."
+    },
+    {
+     "id": "TC: sources of another kind",
+     "summary": "Blogs, estimates, relays, fiction and modern conventions are each given as what they are.",
+     "class": "within",
+     "why": "Faithful to FR-008's 'a figure from one source only says so' and history as found (FR-007)."
+    },
+    {
+     "id": "TC: figures outside the period",
+     "summary": "1597 ration, 1870 ox, Kawato's Sengoku arms, 1921 and 1930 China given with dates and no verdict; late Sengoku is a fallback only for #29 Q2.",
+     "class": "within",
+     "why": "Matches the request: #29 Q2 alone names a late-Sengoku fallback; the others ask Edo/Qing. The out-of-period figures are still given, not dropped."
+    },
+    {
+     "id": "TC: the two Edo wages",
+     "summary": "0250's Mitsui laborer and 0275's Morisada tobi disagree threefold; every Edo price beside a laborer's day states both and picks neither.",
+     "class": "within",
+     "why": "The request names 0250 and 0275 for every issue; FR-008 has disagreeing sources both given."
+    },
+    {
+     "id": "TC: comparative rows",
+     "summary": "Lucca, Marseille and Regency horses quoted as the ledger's comparative rows where #29's canon is quoted, never an answer.",
+     "class": "within",
+     "why": "FR-009 as written; the issue itself calls them comparative rows."
+    },
+    {
+     "id": "TC: #31 Q3 a new question",
+     "summary": "#31 Q3 is a new question, not written into 0272; 0272 named by file and left as it is.",
+     "class": "within",
+     "why": "FR-003 leaves this choice to the plan; the new question carries everything #31 Q3 asks (sellers, season, China), so nothing is narrowed."
+    },
+    {
+     "id": "TC: write cap and keys; S1b/C1b expected",
+     "summary": "Four questions and ten keys a session; #29's twelve guessed keys send S1 to a continuation S1b/C1b rather than splitting #29 by design; no finding dropped for the cap.",
+     "class": "within",
+     "why": "FR-004 leaves session assignment to the plan and states no finding is dropped."
+    },
+    {
+     "id": "D2 canon prices a horse",
+     "summary": "Though the issue says 'none on horse prices', setting/l7r.md lines 6327-6355 price a horse; each question quotes the issue's words as the issue's and the setting's lines as the canon's, the reply says so, nothing edits the canon, a contradiction goes to the GM via escalation-check.",
+     "class": "within",
+     "why": "The issue asks for the canon beside each figure; quoting the setting's lines the pass read (its archived copy) as the canon's, beside the issue's own words as the issue's, serves that purpose. It quotes, states no Rokugani price (FR-007), edits nothing, and a contradiction goes to the GM through escalation-check."
+    },
+    {
+     "id": "D2 Q1 verdict tested; fallbacks own verdict",
+     "summary": "Top-grade horses do not answer Q1 unless S1 rules so; the ox and late-Sengoku fallbacks each get their own verdict and lift nothing.",
+     "class": "within",
+     "why": "FR-006: a nearest figure is not an answer."
+    },
+    {
+     "id": "D2/D4/D6 SILENTs stand unless found",
+     "summary": "The passes' SILENT parts stand unless the write session finds the source, with leads named.",
+     "class": "within",
+     "why": "FR-006's four verdicts with what is still open; the sessions still search (D1, the leads)."
+    },
+    {
+     "id": "D2/D4/D6 named by file",
+     "summary": "Neighbor questions (0260, 0259, 0282, 0250, 0275, 0257; 0205, 0306, 0263, 0276, 0201, 0287; 0315, 0272, 0262, 0259, 0279, 0211) named by file; 0280/0281 opened by S1.",
+     "class": "within",
+     "why": "The issues name these neighbors; the plan opens the ones the pass did not."
+    },
+    {
+     "id": "D3 ledger corrections",
+     "summary": "Two wrongly recorded outcomes recorded again as cited; the 403 rows stand, their copies cited under their own URLs.",
+     "class": "within",
+     "why": "Bookkeeping of the sources ledger; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D4 Tsuyama on page images; mounted or bare",
+     "summary": "S2 reads every cited cell of the 1665 register on its images; bare blades, mounted purchases and the 1840 invoice each given as the source says.",
+     "class": "within",
+     "why": "#30 Q1 asks 'mounted and ready to wear'; giving each figure as its source states it, with the distinction, narrows nothing."
+    },
+    {
+     "id": "D5 0276's 1665 wage",
+     "summary": "A task beyond FR-003's new questions: S2b reads p. 125 of the Tsuyama register on its image and, where it bears the OCR, writes the 1665 day wages into 0276 (text replaced, size checked); else 0276 left with the reason.",
+     "class": "within",
+     "why": "An addition, not a narrowing: it puts Tsuyama's 1665 sword prices beside the same place and period's day wage, which the request asks for every price (FR-008), and corrects a record claim the pass contradicted. It removes nothing asked."
+    },
+    {
+     "id": "D6 Q1-Q3 handling",
+     "summary": "Oishi's rows a reading to test; Morisada read on NDL images; soba by date given as dates; two titles for one account not called a conflict; Timkovski's 1821 prices beside its workman; Ukiyoburo as fiction.",
+     "class": "within",
+     "why": "Each follows FR-006/FR-008 and history as found; no part of #31 is dropped."
+    },
+    {
+     "id": "D6 Q2 vegetable peddler",
+     "summary": "The vegetable peddler held in 0315 (Bunsei to 1848) is ruled a peddler of produce, not a food stall: named by file (0315 is in D6's named-by-file list, so the reply carries it), not repeated in the new Q2 question.",
+     "class": "within",
+     "why": "#31 Q2 is 'The stall keeper's trade' and asks a food stall keeper's or peddler's take after ingredients, charcoal and the stall's rent - prepared food. A produce peddler's takings is at most a neighboring trade, which FR-006 makes a nearest, not an answer; it is still named by file in the reply, so nothing is withheld. For #31 Q3 (who sold fruit, with the GM's grocers addition) the plan keeps the yaoya and senzai-uri and 0315 named, so the produce sellers stay in reach of the fruit question."
+    },
+    {
+     "id": "D7 searches' hits",
+     "summary": "Each write session sorts its own issue's search hits held or false hit into its handoff; the reply names held ones by file.",
+     "class": "within",
+     "why": "The spec's acceptance scenario 5 leaves this to the plan; every hit is classified."
+    },
+    {
+     "id": "D8 impl-check lines and replies",
+     "summary": "Each question's implementation-check line with grep -rnIiE over FR-005's two paths; each reply on its issue after its queue lands, part by part, Japan then China; the last reply's task runs make impl-check F=488.",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005 as written; -IiE widens the match for case and alternation, it does not narrow the search."
+    },
+    {
+     "id": "D9 queue order",
+     "summary": "Three queues, in the issues' order, after 487's have landed, each followed by its reply; later briefs written from the handoffs before them.",
+     "class": "within",
+     "why": "FR-002 has each issue answered on its own; ordering for the container's memory narrows nothing."
+    },
+    {
+     "id": "T01-T10 approaches",
+     "summary": "Each task's order, exits (red exits set down and ruled through make arbiter-ask) and done-measured follow D1-D9 and SC-001 to SC-003.",
+     "class": "within",
+     "why": "They carry the decisions above; no task drops a question, part or figure the issues ask."
+    }
+   ]
+  }
+ ]
+}
