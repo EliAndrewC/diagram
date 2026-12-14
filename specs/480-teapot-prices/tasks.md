@@ -25,6 +25,8 @@ The question task is `research: physical` with its five boxes; the rest are `res
       research: rendering
 - [ ] T07 [kind: docs/map] 0359 leftovers from the round arbiter's accept of quote-check round 3 (2026-12-13): King's 1909 needs a quoted place or the year dropped; Takabe p. 161's circle character recorded unverified until a text layer is read; Oishi 2#5's fullwidth comma confirmed against the p. 70 text layer
       research: rendering
+- [ ] T08 [kind: local/tooling] the pages tree's 480 S2/C2 commits (d5e60e689a and four before it) never reach staging: make file-staged refuses them on md-size - the pages tree is 6 days behind develop and its S2 appended download entry 338 (Otsukawa's 諸品直段書上帳) to research/to-download.md, which develop rolled into research/to-download/part-NNN.md (477 T202) and which now reads 402,335 bytes: sync the pages tree onto develop, carry entry 338 into the list's last part, and file the five commits so 480 T02 (the implementation check and the reply on #25) can run
+      research: rendering
 - [ ] GM review (make gm-reviewed F=480) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
