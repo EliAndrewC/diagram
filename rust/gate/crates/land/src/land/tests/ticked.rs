@@ -158,30 +158,22 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     assert!(!fx.subjects().contains("ticked (make land)"));
 }
 
-/// 468 T148: a landing of the feature's last open boxes with no report.md writes the report and commits it on its own before the first
-/// pass, so its closing check does not refuse the batch for it (lane-155 cut at 471 T26 on 2026-12-04 for that alone).
+/// 486 T15 (plan D2): a landing writes no feature report - the hand-in whose tick closes the feature writes it into its commit
+/// (`hand_in/own_tick.rs`); a hand landing of the last open boxes with none is refused by its first pass's closing check, naming
+/// the command, as before 468 T148, nothing written or committed.
 #[test]
-fn a_landing_of_the_last_boxes_writes_and_commits_the_feature_report_first() {
+fn a_landing_of_the_last_boxes_writes_no_feature_report() {
     let fx = fx("land-closing-report");
     let d = fx.root.join("specs/449-x");
-    assert!(!d.join("report.md").exists());
-    assert_eq!(
-        fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE),
-        Ok(0),
-        "{:?}",
-        fx.said()
-    );
-    let (out, _) = fx.said();
+    assert_eq!(fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE), Ok(2));
+    let (out, err) = fx.said();
     assert!(
-        out.contains(
-            "land: 449-x's feature report written and committed - T1 T2 close the feature"
-        ),
-        "{out}"
+        err.contains("449-x has no report.md - `make feature-report F=449 WRITE=1` writes it"),
+        "{err}"
     );
-    assert!(fx
-        .subjects()
-        .contains("449-x: its feature report, so T1 T2' tick can close the feature"));
-    assert!(git(&fx.root, &["ls-files", "specs/449-x/report.md"]).contains("report.md"));
+    assert!(!out.contains("feature report written"), "{out}");
+    assert!(!d.join("report.md").exists());
+    assert!(!fx.subjects().contains("its feature report"));
 }
 
 /// 477 T227 (the tier review of lane-332's f405): a task ticked and folded into an archive part (`archive/tasks-done/*.md`, the

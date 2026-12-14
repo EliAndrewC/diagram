@@ -13,8 +13,9 @@
 //! - A REFUSED TICK REFUSES THE HAND-IN (FR-002, SC-005): the tree put back as a refused apply leaves it - the work uncommitted on its
 //!   old base, the scratch refs gone, nothing committed, `staging` unmoved - and the tick's words printed.
 //!
-//! The feature report a closing tick asks is not written here (486 T15's): until it lands, the closing check's refusal names `make
-//! feature-report F=<f> WRITE=1`, run in the tree before the hand-in is run again.
+//! - THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where a feature's ticks here close it (its last open boxes, no
+//!   `report.md`), the report is written first by `make feature-report WRITE=1`'s writer (`closing_report::write`) and goes into the
+//!   same commit; a writer's refusal refuses the hand-in as a refused tick does, its words said.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -25,6 +26,7 @@ use l7r_gate_task::tick;
 use l7r_shared::builder_queue::policy::{completes, on_main};
 use l7r_shared::lane_log::own;
 
+use super::super::closing_report;
 use super::super::unfinished::lines;
 use super::{must, rerun, said, staged, stepped, Hand};
 
@@ -47,7 +49,7 @@ pub(super) fn in_commit(
         Ok(String::new())
     } else {
         let pairs = tasks_of(hand.f.feature(), hand.f.tasks(), message);
-        ticked(&hand.tree, &pairs, staged)
+        ticked(&hand.tree, &pairs, staged, &closing_report::write)
     };
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
     let said_ticks = match ticks {
@@ -89,11 +91,14 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
 }
 
 /// Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
-/// said as the hand-in says it; `changed` the tree's changed paths against its base. The tree is left as the ticks wrote it either way: the caller commits it or puts it back.
+/// said as the hand-in says it; `changed` the tree's changed paths against its base; `write` the feature report's writer, run first
+/// where a feature's ticks close it ([`closing_report::written`]). The tree is left as the ticks wrote it either way: the caller
+/// commits it or puts it back.
 pub(super) fn ticked(
     tree: &Path,
     pairs: &[(String, String)],
     changed: &[String],
+    write: closing_report::Writer,
 ) -> Result<String, String> {
     let root = tick::repo_root(tree);
     let at = tree.to_string_lossy().into_owned();
@@ -141,6 +146,20 @@ pub(super) fn ticked(
             );
             continue;
         };
+        // THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where these ticks close the feature, its report is written first, by
+        // `make feature-report WRITE=1`'s writer, so the closing check reads it and the commit's `git add -A` takes it with the ticks
+        let text = l7r_shared::speckit::tasks::all_text(&dir)?;
+        let open: Vec<String> = own
+            .iter()
+            .filter(|t| !l7r_shared::speckit::tasks::archived(&text, t))
+            .cloned()
+            .collect();
+        if let Err(e) = closing_report::written(tree, feature, &open, write) {
+            return Err(format!(
+                "{feature}'s ticks close the feature, and its report could not be written - `make feature-report F={feature} WRITE=1` says why:\n{}",
+                e.trim_end()
+            ));
+        }
         for task in &own {
             let text = l7r_shared::speckit::tasks::all_text(&dir)?;
             if l7r_shared::speckit::tasks::archived(&text, task) {

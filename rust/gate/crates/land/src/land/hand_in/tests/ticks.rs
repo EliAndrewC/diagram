@@ -64,3 +64,23 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     }
     assert!(!l7r_shared::speckit::tasks::archived(&all, "T03"), "{all}");
 }
+
+/// 486 T15 (plan D2, spec US1 scenario 2): a hand-in of a feature's last open task writes the report its closing tick asks (`make
+/// feature-report WRITE=1`'s writer) into its one commit, beside its work and its tick.
+#[test]
+fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
+    let (_dir, root, tree) = super::pool("hand-in-tick-closing");
+    commit(&root, "the tasks", &[(AT, "# Tasks\n\n- [ ] T01 one\n")]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &tree);
+    put(&tree, "rust/a.rs", "fn a() {}\n");
+    landed(&handed(&tree, "staged", &clear));
+    let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
+    assert_eq!(tip, git(&root, &["rev-parse", DONE]));
+    let names = git(&root, &["show", "--name-only", "--format=", &tip]);
+    for path in ["rust/a.rs", AT, "specs/9001-x/report.md"] {
+        assert!(names.lines().any(|l| l == path), "{path}: {names}");
+    }
+    let all = l7r_shared::speckit::tasks::all_text_at(&root, DONE, "9001");
+    assert!(l7r_shared::speckit::tasks::archived(&all, "T01"), "{all}");
+}

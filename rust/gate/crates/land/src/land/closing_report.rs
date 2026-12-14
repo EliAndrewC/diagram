@@ -1,13 +1,13 @@
-//! THE FEATURE REPORT A CLOSING TICK ASKS, WRITTEN BY THE LANE ITSELF (468 T148): a tick of a feature's last open boxes runs the
+//! THE FEATURE REPORT A CLOSING TICK ASKS, WRITTEN BY THE TOOLS (468 T148, 486 T15): a tick of a feature's last open boxes runs the
 //! closing check, which refuses while the feature has no `report.md` ("tick: refused - this tick would close the feature, and: <spec>
 //! has no report.md - `make feature-report F=<f> WRITE=1` writes it (FR-009)"). The lane's landing met it in its first pass, cut the
 //! batch there and held the change for the session, which wrote the report by hand: 471 T26 on 2026-12-04 (lane-155), 474 T51 and 464
 //! T178 the two days before, and the lane's tick of a hand-in main reached by another route met it on every poll of 2026-12-01 (465
 //! T14). So where the tasks about to be ticked are the feature's last open boxes ([`last_boxes`]) and its spec directory holds no
 //! `report.md`, the report is written first, as `make feature-report F= WRITE=1` writes it ([`write`]):
-//! - `make land` ([`committed`], before its first pass, after the done commits are carried): written and committed on its own, the
-//!   commit the session made by hand (`<spec>: its feature report, so <tasks>' tick can close the feature`), so the first pass, the
-//!   gate and the push all read it;
+//! - the hand-in whose tick closes the feature (486 T15, plan D2; `hand_in/own_tick.rs`): written into the tree before its ticks,
+//!   so its one commit holds the work, the ticks and the report together. `make land`'s own writer (`committed`, which wrote and
+//!   committed it on its own before the first pass) went with it: a landing ticks nothing (486 T07);
 //! - the lane's tick commit (`direct::tick_held`'s, [`written`]): written into the tree, which that commit's add of the spec directory
 //!   takes with the ticks.
 //!
@@ -56,52 +56,6 @@ pub fn written(
         write(tree, feature)?;
     }
     Ok(owed)
-}
-
-/// `make land`'s form of [`written`] for the spec directory `d` (its name `<feature>-<slug>`): the report written and committed on its
-/// own in `tree`; the line to say - empty where none was owed.
-#[must_use]
-pub fn committed(tree: &Path, d: &Path, tasks: &[String], write: Writer) -> String {
-    let name = d
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let feature = name.split('-').next().unwrap_or_default();
-    let ticks = tasks.join(" ");
-    match written(tree, feature, tasks, write) {
-        Ok(false) => String::new(),
-        Err(e) => format!("land: {name}'s feature report could not be written ({}) - the closing check says what it owes", e.trim()),
-        Ok(true) => {
-            let report = d.join("report.md");
-            let message = format!("{name}: its feature report, so {ticks}' tick can close the feature (written by the landing, 468 T148)");
-            match commit(tree, &report, &message) {
-                Ok(()) => format!("land: {name}'s feature report written and committed - {ticks} close the feature"),
-                Err(e) => {
-                    let _ = std::fs::remove_file(&report);
-                    format!("land: {name}'s feature report could not be committed ({e}) - removed; the closing check says what it owes")
-                }
-            }
-        }
-    }
-}
-
-/// `report` (and its parts, under the spec directory) added and committed in `tree` with `message`.
-fn commit(tree: &Path, report: &Path, message: &str) -> Result<(), String> {
-    let dir = report
-        .parent()
-        .unwrap_or(report)
-        .to_string_lossy()
-        .into_owned();
-    for args in [
-        &["add", "--", dir.as_str()][..],
-        &["commit", "-q", "-m", message],
-    ] {
-        let (code, said) = super::unfinished::git(tree, args)?;
-        if code != 0 {
-            return Err(said.trim().to_owned());
-        }
-    }
-    Ok(())
 }
 
 #[cfg(test)]

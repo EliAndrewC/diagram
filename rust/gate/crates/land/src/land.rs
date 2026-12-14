@@ -447,15 +447,6 @@ impl Land {
         if !dropped.is_empty() {
             self.landing_tasks.replace(groups::asked(groups));
         }
-        // A CLOSING TICK'S FEATURE REPORT WRITTEN AND COMMITTED FIRST (468 T148, [`closing_report`]): where a group's tasks are its
-        // feature's last open boxes and it has no report.md, so the first pass's closing check does not hold the batch for it
-        for g in groups {
-            let said =
-                closing_report::committed(&self.root, &g.d, &g.tasks, &closing_report::write);
-            if !said.is_empty() {
-                self.say(&said);
-            }
-        }
         let mut claims: Vec<String> = Vec::new();
         let mut stops: Vec<String> = Vec::new();
         self.phase("cheap", || {

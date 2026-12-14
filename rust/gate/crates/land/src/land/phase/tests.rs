@@ -265,10 +265,14 @@ fn a_push_that_merged_is_a_landing_whatever_its_code() {
 }
 
 /// Two tasks landed at once: the `end` names both (T13 and T14 read a landing of a task from it); here the push fails (a refused
-/// tick until 486 T07: a landing ticks nothing).
+/// tick until 486 T07: a landing ticks nothing). The feature report its closing check asks stands committed (a
+/// landing writes none since 486 T15).
 #[test]
 fn a_landing_of_two_tasks_names_both_in_its_end() {
     let fx = fx("phase-two");
+    put(&fx.root, "specs/449-x/report.md", "# r\n");
+    l7r_gate_core::ci::fixtures::git(&fx.root, &["add", "-A"]);
+    l7r_gate_core::ci::fixtures::git(&fx.root, &["commit", "-qm", "449-x: its report"]);
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
     assert_eq!(landing(&fx, &["T1", "T2"]), Ok(1));
     assert_eq!(steps(&fx.root).last(), Some(&s("end", 1)));

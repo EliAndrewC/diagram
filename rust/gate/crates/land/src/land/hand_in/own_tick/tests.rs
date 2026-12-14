@@ -53,8 +53,36 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     for d in ["specs/9001-a", "specs/9001-b", "specs/9002-c"] {
         std::fs::create_dir_all(dir.path().join(d)).unwrap();
     }
-    let why = ticked(dir.path(), &pairs(&[("9001", "T01")]), &[]).unwrap_err();
+    let why = ticked(
+        dir.path(),
+        &pairs(&[("9001", "T01")]),
+        &[],
+        &|_: &std::path::Path, _: &str| Ok(()),
+    )
+    .unwrap_err();
     assert!(why.contains("2 match, so T01' box cannot be told"), "{why}");
-    let said = ticked(dir.path(), &pairs(&[("9003", "T01")]), &[]).unwrap();
+    let said = ticked(
+        dir.path(),
+        &pairs(&[("9003", "T01")]),
+        &[],
+        &|_: &std::path::Path, _: &str| Ok(()),
+    )
+    .unwrap();
     assert_eq!(said, "hand-in: no specs/9003* directory - T01 not ticked\n");
+}
+
+/// 486 T15: where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing
+/// ticked; where they leave a box open, no report is asked.
+#[test]
+fn a_report_the_closing_ticks_cannot_write_refuses_them() {
+    let dir = l7r_shared::tempdir::TempDir::new("own-tick-report");
+    let d = dir.path().join("specs/9001-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
+    let refused = |_: &std::path::Path, _: &str| Err("no ledger rows\n".to_owned());
+    let why = ticked(dir.path(), &pairs(&[("9001", "T01")]), &[], &refused).unwrap_err();
+    assert_eq!(why, "9001's ticks close the feature, and its report could not be written - `make feature-report F=9001 WRITE=1` says why:\nno ledger rows");
+    assert!(std::fs::read_to_string(d.join("tasks.md"))
+        .unwrap()
+        .contains("- [ ] T01 one"));
 }

@@ -174,6 +174,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T15 (plan D2's last clause, spec US1 scenario 2, FR-002: a hand-in whose tick closes its feature was refused for the missing report.md, its feature report still written by the landing)": {
+   "sha256": "de836328133c0746a9dd79cfeede253e9ab83af3a8ac947d83f042dfd8707953",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "d90ae667f19d20c7fe19ac2097b3b501913d45c3ace2553dbc3382f1ec33af54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1949,6 +1961,65 @@
      "summary": "checklist 7's census of a fix row's writers, now from three stated greps: '\"fix_of\"' in Rust, 'arbiter.jsonl' across rust, scripts and the Makefile, and landing::add/append_jsonl/pend_at_hand_in; readers and carriers (closing/landing.rs row_of, file_staged/done_rows.rs, eject_revert/untick.rs) assigned to T16 or noted as writing no new state",
      "class": "within",
      "why": "an enumeration with its search space stated, reaching the string form of the file name in scripts and the Makefile as well as the Rust writers; assigns readers to T16 per D8. It decides no scope beyond D8's T11/T16 split."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T15 (plan D2's last clause, spec US1 scenario 2, FR-002: a hand-in whose tick closes its feature was refused for the missing report.md, its feature report still written by the landing)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-1 write inside ticked",
+     "summary": "The closing report is written inside the hand-in's `ticked`, after the first pass and before the ticks, and `git add -A` takes it into the one commit with the work and ticks.",
+     "class": "within",
+     "why": "This is D2's 'written then, by make feature-report WRITE=1's writer, into the same commit' and the task line's report in 'the hand-in's one commit'. It serves the GM's 'one writer, one home' and 'promotion and landing write nothing of their own'. The reason given cites '(D4)' for the ledger rows the first pass writes, but the bundle's D4 is the eject revert, so the citation looks mis-aimed. That does not block, because D2 alone carries this decision."
+    },
+    {
+     "id": "T15-2 only the last open boxes",
+     "summary": "The writer runs only where the hand-in's still-open tasks are the feature's last open boxes and no report.md already stands.",
+     "class": "within",
+     "why": "D2 covers 'the feature report a closing tick asks' and the task line covers 'where the hand-in's tick closes the feature'. This condition is exactly that case."
+    },
+    {
+     "id": "T15-3 writer refusal refuses the hand-in",
+     "summary": "If the writer refuses, the hand-in is refused the way a refused tick is: the tree is put back, nothing is committed, staging does not move, and the words name make feature-report F=<f> WRITE=1.",
+     "class": "within",
+     "why": "This is FR-002 ('one that refuses refuses the hand-in with nothing written') and D2's refusal path."
+    },
+    {
+     "id": "T15-4 writer as parameter",
+     "summary": "`ticked` takes the writer as a parameter so a test can stand one in.",
+     "class": "within",
+     "why": "This is a design detail that serves the task line's required test. It narrows nothing."
+    },
+    {
+     "id": "T15-5 lane-side writer removed",
+     "summary": "closing_report::committed and its commit, the call in land.rs and their three tests are removed, so no landing writes or commits a report.",
+     "class": "within",
+     "why": "The task line and D2 say exactly this ('the lane-side writer goes with its tests'), and the GM said 'promotion and landing write nothing of their own'. The search space is stated (grep -rn closing_report over the crates)."
+    },
+    {
+     "id": "T15-6 written/write kept for T06",
+     "summary": "closing_report::written and write stay: write for already_built.rs, and written for lane direct.rs's tick_held until T06 removes that tick.",
+     "class": "within",
+     "why": "D2 and the task line remove the lane-side writer, and a lane route to `written` survives T15 only as sequencing. It is removed by T06, a named task of this same feature that removes the tick_held caller. The decision is within ONLY on that basis: if T06 does not remove the direct.rs call, the lane keeps a report writer, contrary to FR-008 and D2. `write` is the make feature-report writer itself, the one writer the GM's request keeps."
+    },
+    {
+     "id": "T15-7 hand make land refused without report",
+     "summary": "A hand `make land` of a feature's last open boxes with no report is refused again by its first pass's closing check, which names make feature-report F=<f> WRITE=1, and the tests are re-pinned to that refusal.",
+     "class": "within",
+     "why": "This follows directly from the GM's 'promotion and landing write nothing of their own' and FR-008: the landing can no longer write the report itself. The refusal is a check doing its job and naming the one writer, not good work refused."
+    },
+    {
+     "id": "T15-8 clone/origin bases still refused at first pass",
+     "summary": "At hand-in-base clone or origin, the first pass asks the closing check before the tick writes the report. A last-task hand-in there is refused naming the command, the builder runs it, and the report still rides in the one commit.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is ruled with the premise 'those bases are not in use' struck, because the bundle does not show that premise as measured. On those bases: the outcome is still one hand-in commit holding work, tick and report; the writer is still the one writer (make feature-report WRITE=1's); and no landing or promotion writes anything. That is the GM's 'one writer, one home' purpose and his 'landing write nothing of their own', intact. FR-002 allows a check's refusal with nothing written, and neither the request, the task line nor FR-002 promises that such a hand-in is never refused. The refusal is a check asking for a missing record and naming how to make it, the same as T15-7, not a wrong outcome. The auto-write in D2 is the plan's own choice of place ('the plan's choice, T15'), not the GM's words. Writing the report before the first pass at those bases would also produce it before the first pass writes the ledger rows it reads. The block's step 12 names the defect as the refusal plus the landing's separate commit, two writers of one record. The two-writer half is gone on every base and the refusal half remains only on these two bases, so 'Found and left? none' is slightly overstated. That does not reach a defect under constitution XIV."
     }
    ]
   }
