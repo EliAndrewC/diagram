@@ -1165,9 +1165,7 @@
  "degawari": {
   "def": "The rotating fixed-term service on which a samurai household hired its live-in menservants (genan) and maidservants (gejo).",
   "variants": [
-   "degawari",
-   "genan",
-   "gejo"
+   "degawari"
   ]
  },
  "delivery ditch": {
@@ -20510,5 +20508,56 @@
    "office of the Commandant"
   ],
   "cased": true
+ },
+ "genan": {
+  "def": "A manservant hired for wages on a fixed term, in a samurai or a townsman's household; a samurai household's komono were also called genan.",
+  "variants": [
+   "genan"
+  ]
+ },
+ "gejo": {
+  "def": "A maidservant hired for wages on a fixed term, who did a household's cooking, cleaning and washing.",
+  "variants": [
+   "gejo"
+  ]
+ },
+ "banto": {
+  "def": "The head clerk of a merchant house, who ran its shop for the master; reached after many years' service, by few of its clerks.",
+  "variants": [
+   "banto"
+  ]
+ },
+ "changsui": {
+  "def": "A Qing official's personal servant, hired and paid by the official himself rather than by the state.",
+  "variants": [
+   "changsui"
+  ]
+ },
+ "zoritori": {
+  "def": "The sandal-bearer who walked behind a samurai carrying his sandals; one of the komono a household hired.",
+  "variants": [
+   "zoritori",
+   "sandal-bearer",
+   "sandal-bearers"
+  ]
+ },
+ "jochu": {
+  "def": "A woman in service in a household; in a great house, the women of its inner quarters who attended the lady, ranked from the elder down to the lowest drudge.",
+  "variants": [
+   "jochu",
+   "oku jochu"
+  ]
+ },
+ "shikise": {
+  "def": "The seasonal clothes an employer gave a servant as part of the pay, besides the coin wage.",
+  "variants": [
+   "shikise"
+  ]
+ },
+ "kirimai": {
+  "def": "A stipend paid out of the lord's storehouse reckoned in koku of rice or in ryo of gold, rather than drawn from a fief of land.",
+  "variants": [
+   "kirimai"
+  ]
  }
 }
