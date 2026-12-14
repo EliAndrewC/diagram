@@ -5,7 +5,7 @@
 Each pass's `make research-search` stopped when memguard killed the archive's meaning-search server (`l7r-embed`) at the container
 memory cap, and none was run again:
 
-- **a**: KEY=488-horses, 3 batches of 20 of 432; KEY=488-horse-keep, 1 batch of 20 of 286; the later batches unread.
+- **a**: KEY=488-horses, 3 batches of 20 of 432; KEY=488-horse-keep, 1 batch of 20 of 286; the later batches unread (observed 2026-12-14, method: pass a's "What was searched" notes read).
 - **b**: KEY=488-arms, 3 batches (the third added nothing); 488-arms-work, 2 batches, the second still adding a bearing source, 194
   sources unprinted; 488-arms-words, 1 batch, 157 unprinted (observed 2026-12-14, method: pass b's "Archive passes" notes read). The pass's stop rule was not met.
 - **c**: 488c-streetfood, 44 sources unprinted; 488c-fruit, 74; 488c-trade, 62 (observed 2026-12-14, method: pass c's last lead read).
