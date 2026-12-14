@@ -14,7 +14,7 @@
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
-   "sha256": "55b40eaa77d00fbce385f3dab2b14ba16f28ba0e028421be06004667c0d83e79",
+   "sha256": "a6ca7495236d71fb9ce0a5d1fe94a957af49f6a9fd2922eea6b6acea8a90c2d5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -50,7 +50,7 @@
    "declared": "spec-fidelity"
   },
   "## D4 - #28, the trades by grade (US3; FR-001 to FR-008)": {
-   "sha256": "46773153da2f594ad020b4f45bd8e61a2e53b4f48edf0ed67e2def7f052b1533",
+   "sha256": "c9f24b121a6c5e6c4d2ddd6ff8fc5db85f3f766cc4053917b024c90faf839214",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -104,19 +104,19 @@
    "declared": "spec-fidelity"
   },
   "### T06 Approach (checklist part A)": {
-   "sha256": "8490d68f67be70b546244689939a688d8f52bd59e0502c174d8f43d065239a32",
+   "sha256": "ef0a2b6cedfad5a5edbc7661a19cc93102d99dc0fc63e32a5eafbcef8659296e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
   },
   "### T07 Approach (checklist part A)": {
-   "sha256": "3f67828220498345e452ede05688cc1eb371bfea61daadaab22ca55a7b9d2337",
+   "sha256": "d5459376afca27c9ae160544b8623653085e8d9ba50d3be1ee45509cd70f8751",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
   },
   "## Review history": {
-   "sha256": "a9413a3c9de88bd053abda554f7cc6aab56646fbe4b065dd5c41f8a9bf49bfb6",
+   "sha256": "b3559510031efc38c840c4ecc31dcd7d85ffff993f73ac884e6b216cbffdfd26",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -129,6 +129,18 @@
   },
   "### T08 Approach (checklist part A)": {
    "sha256": "9689369b1a54c908558bca5730bf4eddbfd34edd83eff258cd37ef2d057ca73c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (spec-fidelity, round 1 of the queue 2 and 3 briefs, 2026-12-14: a live-in groom S3 finds had no step carrying it into #27 Q1, which the spec's edge case and D4 send it to)": {
+   "sha256": "51d824469cd52e037d2645401f3b053e03d5daf5440196d60b9320d9031156e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "48903df10f21f13133264d75b92216ed6b8eead939616712a057849e1bfb24d2",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
@@ -320,6 +332,111 @@
      "summary": "A part is named from its first line's question number to its last's in file order (e.g. 03-0275-to-0037), not sorted by number; the order lives in backfill.md's list.",
      "class": "within",
      "why": "A naming convention for the eye matching tasks parts; it narrows nothing asked and no reader-visible outcome is wrong."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "## D4 - #28, the trades by grade (US3; FR-001 to FR-008)",
+    "## Review history",
+    "## Technical Context",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T09 (spec-fidelity, round 1 of the queue 2 and 3 briefs, 2026-12-14: a live-in groom S3 finds had no step carrying it into #27 Q1, which the spec's edge case and D4 send it to)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC-briefs",
+     "summary": "Technical Context: briefs S2, C2, S3 and C3 written together on 2026-12-14 from queue 1's handoff and checks; S3's brief, written before queue 2 ran, has S3 read queue 2's new keys from the handoff's S2 sections before reserving, in place of the brief naming them.",
+     "class": "within",
+     "why": "Ordering and how the shared-source keys reach S3; FR-004's cap and the one-queue-per-issue choice already settled. Nothing #26, #27 or #28 asks is dropped or narrowed: S3 still sees every key queue 2 wrote before it reserves its own."
+    },
+    {
+     "id": "TC-continuation",
+     "summary": "C2 and C3 each check a continuation's section already in the handoff when they start.",
+     "class": "within",
+     "why": "Makes the checks reach continuation sessions' work (S2b), which FR-003 owes checking for; widens nothing and narrows nothing the request asks."
+    },
+    {
+     "id": "D4-groom",
+     "summary": "A samurai household's live-in groom S3 finds goes to #27 Q1: S3's handoff names it, T09 writes it into #27 Q1's question and checks it.",
+     "class": "within",
+     "why": "#28 Q2 itself says the live-in groom is 'asked separately', and #27 Q1 asks for 'the groom who kept and led the horse (umatori, betto)'. Routing a find to the question that asks for it, and actually writing and checking it there, carries the request rather than narrowing it; the earlier D4 text routed it with no step doing so."
+    },
+    {
+     "id": "T09-cap",
+     "summary": "S3 leaves #27 Q1's question alone because its brief already holds four questions; a separate write session s3c and check c3c add the groom's figure, in the shape of s1-write/c1-check.",
+     "class": "within",
+     "why": "FR-004's cap ('what does not fit goes to a continuation session'); the figure is written and checked by the same rules, so nothing found is dropped."
+    },
+    {
+     "id": "T09-conditional",
+     "summary": "T09 runs only where S3's handoff names a live-in groom under 'For #27 Q1'; where none, it is ticked saying so.",
+     "class": "within",
+     "why": "The request asks for a figure found, not a search beyond what S2 and S3 do; a groom's wage S2 did not find already stands SILENT with leads in #27 Q1 under FR-006 (D3). Nothing found is left out."
+    },
+    {
+     "id": "T07-reply-names-T09",
+     "summary": "T07 runs after T09; the reply on #28 names any change T09 made to #27 Q1, as D2's change to 0263 is named on #26.",
+     "class": "within",
+     "why": "Faced against FR-001 and SC-001 by name: #27's reply, posted when queue 2 lands (FR-002's accepted choice), carries every #27 Q1 figure with its verdict as the record then stands - the groom's own wage SILENT with its leads open where S2 did not find it (D3, FR-006) - so FR-001 and SC-001 are met on #27 at the time of its reply. T09 does not withdraw or narrow any part of #27 Q1; it ADDS a figure #27 Q1 asked for ('the groom who kept and led the horse'), written into #27 Q1's question in the record and checked. The asker of both issues is the same (gm-assistant's money skill), and #28's reply names the change to #27 Q1 with its file, so the figure reaches the one who asked for it; nothing #27 asked is withheld from the asker. This is the pattern D2 already uses (a change to an earlier question, 0263, made by this feature's queue and named on the reply of the issue whose queue made it), accepted at the spec. Naming it on #27 as well would be a courtesy the request does not ask for, not a fidelity requirement."
+    },
+    {
+     "id": "T09-done",
+     "summary": "T09 done when make record-owed names no unit of #27 Q1's question and make record CHECK=1 passes; green also when ticked with no groom named.",
+     "class": "within",
+     "why": "The checks the record change owes (FR-003, SC-002); enforcement of what was asked."
+    },
+    {
+     "id": "T06-T07-order",
+     "summary": "T06's order now cites S3 reading queue 2's keys from the handoff; T07's order puts it after queue 3 and T09.",
+     "class": "within",
+     "why": "Sequencing only, following from TC-briefs and T09."
+    },
+    {
+     "id": "Review-history",
+     "summary": "Rounds 1 and 2 of the queue 2 and 3 briefs recorded (CHANGES REQUIRED applied, then FAITHFUL).",
+     "class": "within",
+     "why": "A record of reviews; decides nothing about the request's scope."
+    },
+    {
+     "id": "TC-leads",
+     "summary": "The passes are leads, not citations: a write session reads every passage on its page before citing, and tests the passes' readings and arithmetic (the 60 monme and 6,500 mon to the ryo, Myoshinji's 1 monme, Kokodo's fee, the yonin's share).",
+     "class": "within",
+     "why": "Unchanged from the CLEAR text; the citation rules FR-003 names. The figures named are the passes' claims to be tested, not this plan's measurements."
+    },
+    {
+     "id": "TC-page-image",
+     "summary": "Each table cited is read again from the archive or make source-pages; scans go to checks with IMAGES=.",
+     "class": "within",
+     "why": "Unchanged; how FR-003's citations are made to hold."
+    },
+    {
+     "id": "TC-other-kinds",
+     "summary": "Hongloumeng, Li Kaizhou 2015 and the Kanazawa sign given as what they are; post-period figures (Fukui 1869, Tsuyama 1869, Ishiyama 1872-1873, Ueno's Meiji years, Gamble 1918-1919) given with their date and no verdict; 0252 as Regency England only.",
+     "class": "within",
+     "why": "Unchanged; the spec's edge case, FR-006 and FR-009 (0252 answers no Japanese or Chinese figure). A post-period figure is still given, not dropped."
+    },
+    {
+     "id": "TC-saito-year",
+     "summary": "The Saito Keizai kenkyu 44-4 paper's year taken from the paper by the citing session.",
+     "class": "within",
+     "why": "Unchanged; a citation-accuracy step."
+    },
+    {
+     "id": "TC-cap-table",
+     "summary": "Three write sessions at least, S2b/C2b expected for #27's keys; each of nine questions its own, one over 20,000 bytes split Japan/China with the extra question to the continuation.",
+     "class": "within",
+     "why": "Unchanged; FR-003 and FR-004 as written."
+    },
+    {
+     "id": "TC-one-queue",
+     "summary": "One queue for each issue, run one after another, each later brief naming the keys earlier handoffs wrote.",
+     "class": "within",
+     "why": "Unchanged; FR-004 leaves the grouping to the plan, and FR-002's choice answers each issue on its own."
     }
    ]
   }
