@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T533 [kind: local/tooling] make translation-owed does not list translated quotations added since the merge base (487 C2 found it on 0362/0363 suzuki #2, #3, #5, read anyway: FAITHFUL; 2026-12-14) - it lists every translated quotation the delta adds
       research: rendering
+- [ ] T534 [kind: local/tooling] a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1 (4 units) and queue 2 (22 units) were each recorded by hand from the rulings (2026-12-14) - the queue's end records every unit an arbiter ACCEPT or continue closed (make record-checked REASON=ask:...)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
