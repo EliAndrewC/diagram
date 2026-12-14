@@ -4482,6 +4482,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T512 (488's pass copies, committed by a spec cycle on 2026-12-13, kept three British spellings in our own prose; lane-467's preflight `make quick` failed on them, its bisection ending on 483 T59 and landing nothing; 33ed389713 and 27f42b8f4c corrected them by hand)": {
+   "sha256": "5ab0d25026858d91befe99dbc2d542179bb8de27027d3a540a91cfd2833e4822",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T512 Approach (checklist part A)": {
+   "sha256": "56157c85c42e9f7ab4a7802f0dca1e70759db2f6fb9d5963d539c0cadff8436c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -17115,6 +17127,59 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged since round 1, which ruled it LEGITIMATE. Such a batch has already been re-formed on develop's tip once, so a second stop is the 'next batch also stops' case the ruling sends to a new arbiter ask."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-14",
+   "blocks": [
+    "### T512 (488's pass copies, committed by a spec cycle on 2026-12-13, kept three British spellings in our own prose; lane-467's preflight `make quick` failed on them, its bisection ending on 483 T59 and landing nothing; 33ed389713 and 27f42b8f4c corrected them by hand)",
+    "### T512 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T512-D1 mechanism",
+     "summary": "The existing spec_commit_hooks guard (467 T32), which already reads every spec-amend and spec-cycle commit, gains a style module that searches the commit's added lines (git diff -U0 vs HEAD, or the index) for the house-style table's words and refuses each one outside a quotation, naming path:line: word -> house form.",
+     "class": "within",
+     "why": "The task line asks that a spec-cycle or spec-amend commit run the house-style check over what it wrote; added lines are what it wrote, and the refusal fixes the defect (a lane preflight red on spec-cycle text). It is filed into 477 under FR-006 as a finding, and a required fix needs no GM approval (request.md, 2026-12-13, answering 477#3)."
+    },
+    {
+     "id": "T512-D2 quotation spans",
+     "summary": "What counts as a quotation is the set checks/house_style_delta.rs already holds (code span, CJK corner brackets, curly quotes, <q>, <blockquote>, a SOURCE: GM NOTES block, a one-line straight quote in prose), read through a new public house_style_hooks::british_outside_quotes.",
+     "class": "within",
+     "why": "The task line says to run the house-style check, and this is that check's own definition of a quotation, so the commit refuses what make quick would refuse. Reusing it carves nothing out of what the check is for, and the check exists so make quick never fails a preflight on this text."
+    },
+    {
+     "id": "T512-D3 request.md not read",
+     "summary": "The GM's request.md and its parts are never searched or corrected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md holds the GM's words verbatim (the bundle MANIFEST says so), and the house style keeps a quotation's own spelling. Applying the check there literally would mean rewriting the GM's quoted words, which goes against the very rule the task enforces ('only text inside quotation marks keeps another's spelling'). The exemption covers that one file and no other prose the session writes."
+    },
+    {
+     "id": "T512-D4 escape",
+     "summary": "SPEC_COMMIT_OK=\"<reason>\" lets a commit through, the same escape the guard already has for its paths rule.",
+     "class": "within",
+     "why": "The guard already has this escape, and it now also reaches the new check. It needs a stated reason, so it is a recorded last resort and not an exemption from the rule. The plan says nothing outside a quotation passes without it."
+    },
+    {
+     "id": "T512-D5 delta check's other holds not taken",
+     "summary": "The delta check also passes a line the base already held and a word in the middle of a proper name. The new check passes neither: a proper name that keeps a British spelling must be quoted or escaped.",
+     "class": "within",
+     "why": "This makes the check stricter, not narrower. It follows the task line's 'only text inside quotation marks keeps another's spelling' literally."
+    },
+    {
+     "id": "T512-D6 order",
+     "summary": "The style check runs after 467 T32's own-paths check, so a commit with a stray path is refused for that first.",
+     "class": "within",
+     "why": "Order within the guard. Every commit within its reach still gets both checks."
+    },
+    {
+     "id": "T512-D7 tests and docs",
+     "summary": "A red-first Rust test, 3 new cases in test-spec-commit-hooks.sh, the refusal message checked by message-check, and step 4 of spec-amend.md naming the check.",
+     "class": "within",
+     "why": "These tests only make sure the requested check exists and keeps working. The doc line tells the spec agent about the check it is now subject to."
     }
    ]
   }

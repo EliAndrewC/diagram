@@ -173,31 +173,32 @@ A DECISION (the record silent): the end runs only on the stop that stays the ses
 A DECISION: "moved past" is develop's tip a strict descendant of the snapshot, so a develop reset elsewhere never ends a batch.
 
 
-### T512 (<why: the finding or measurement that files it>)
+### T512 (488's pass copies, committed by a spec cycle on 2026-12-13, kept three British spellings in our own prose; lane-467's preflight `make quick` failed on them, its bisection ending on 483 T59 and landing nothing; 33ed389713 and 27f42b8f4c corrected them by hand)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the guard that already reads every `spec-amend` and `spec-cycle` commit, `rust/guard/src/guards/spec_commit_hooks.rs` (467 T32, its own-paths rule), reads a commit whose paths are its own once more, in a new module `spec_commit_hooks/style.rs`: the lines it adds (`git diff -U0` against `HEAD`, or the index for a commit with no pathspec and no `-a`) are searched for the house-style table's words, and a word outside a quotation is refused, each named `path:line: word -> house form`. Only a quotation keeps another's spelling: the spans are read by a new public `house_style_hooks::british_outside_quotes` (`rust/guard/shared`), the spans `checks/house_style_delta.rs` holds (code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`, a `SOURCE: GM NOTES` block, a one-line straight quote in a prose file). The GM's `request.md` and its parts are never read. `SPEC_COMMIT_OK="<reason>"` escapes, as for the paths. `spec-amend.md` step 4 names the check. Red-first: the Rust test `a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused`, 1 of 1 failed on the old guard (observed 2026-12-13, method: `make rust-test CRATE=rust/guard ONLY=` on the test before the guard change); the suite `test-spec-commit-hooks.sh` gains 3 cases (observed 2026-12-13, method: counted in its T512 block); the refusal's wording PASS from `message-check` (round 2, after its brevity cuts).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the commit's style check | the Rust test and the suite's T512 cases | n/a (a guard, no map) | none | `SPEC_COMMIT_OK` |
 
 ### T512 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A spec agent's commit never carries a British spelling of its own prose onto a lane, so `make quick` never fails a preflight on one.
+2. **The constraints.** The house style (American spellings; a quotation keeps its own); the GM's request.md is never corrected; 467 T32's own-paths rule stands first.
+3. **Where each comes from.** G: the house style (CLAUDE.md, "both stop at a quotation"); O: lane-467's failed preflight and the two hand fixes 33ed389713, 27f42b8f4c.
+4. **Do they describe the world here?** The 488 pass notes' words (`neighbours`, `catalogue`, `catalogued`) were outside any quotation, which the delta check refused measured 2026-12-13 (`git show 33ed389713 27f42b8f4c`); the new check refuses the same shape (the test's first case is that pass note's line).
+5. **The order.** After the own-paths check: a commit carrying a stray path is refused for that first.
+6. **The exits.** Green: the Rust test, the crate tests and the suite green, the message PASS. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/guard rust/guard/shared"` green (1,093 and 1,255 tests, observed 2026-12-13, method: its `test result` lines), `make guard-messages SUITE=spec-commit-hooks` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect: a lane's preflight red, nothing landed, on text a spec cycle wrote; after it, the cycle's commit is refused naming each word.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none. The delta check's two other holds - a line the base already held and the middle of a proper name - are not taken: the task line says only text inside quotation marks keeps another's spelling, so a name that keeps one is quoted, or escaped with its reason.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
 

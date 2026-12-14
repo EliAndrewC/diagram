@@ -457,3 +457,22 @@ fn a_git_search_is_held_however_git_is_spelled() {
     let other = format!("echo \"$(/tmp/mygit grep -l {WORD})\" >> a.md");
     assert_eq!(run(&other).1.len(), 1);
 }
+
+#[test]
+fn british_outside_quotes_holds_a_quotation_and_the_gm_s_notes() {
+    // 477 T512: the spec agents' commits are read so
+    let upper = WORD.to_uppercase();
+    let text = format!(
+        "{WORD} and {upper}, \"{WORD}\", `{WORD}`, \u{201c}{WORD}\u{201d}\n<!-- SOURCE: GM NOTES -->{WORD}<!-- END SOURCE -->"
+    );
+    let found = super::british_outside_quotes(&text, true);
+    let at = text.find(&upper).unwrap();
+    let want = vec![
+        (0, WORD.to_owned(), WORD_FIXED.to_owned()),
+        (at, upper.clone(), WORD_FIXED.to_uppercase()),
+    ];
+    assert_eq!(found, want);
+    // outside a prose file a straight quote holds nothing
+    let code = super::british_outside_quotes(&text, false);
+    assert_eq!(code.len(), 3, "{code:?}");
+}
