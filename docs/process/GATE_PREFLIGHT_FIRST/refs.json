@@ -386,6 +386,10 @@
     {
       "file": "specs/483-process-ident-format/archive/tasks-done/047-T60-T60.md",
       "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     }
   ]
 }
