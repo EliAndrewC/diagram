@@ -28,7 +28,7 @@
 //! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
 //! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
@@ -49,6 +49,23 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
     // 477 T115: an owed repair whose change origin/main already holds (r329), closed as make repair-moot closes it
     made.extend(on_main(common, now));
+    // 477 T515: a builder the runner started whose transcript stands silent past its bound - ended, and a fix-up builder so ended
+    // started again on its repair (a run-list builder's task is briefed again by the run list's sweep, `dispatch::run::sweep`)
+    let env = |k: &str| l7r_shared::env::opt(k);
+    let home = PathBuf::from(env("HOME").unwrap_or_default());
+    let bound = l7r_shared::lane_wake::silent::bound(&env);
+    made.extend(crate::dispatch::silent::reap(
+        common,
+        now,
+        Path::new("/proc"),
+        &home,
+        bound,
+    ));
+    made.extend(crate::dispatch::silent::restart_fixups(
+        common,
+        &env,
+        Path::new("/proc"),
+    ));
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
     // 468 T87: a fix-up builder the runner started that ended with nothing handed in - the same
@@ -66,7 +83,6 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     ));
     // 477 T05: an agent the runner started that outlives its work (its reply recorded, its commit arrived or its batch ended) -
     // ended past its grace, the reap logged
-    let env = |k: &str| l7r_shared::env::opt(k);
     // 477 T416's run-list sweep is not made here since 477 T453: the runner runs it on a thread of its own every poll
     // (`crate::dispatch::run::beside`), so a batch step's gate holds no free tree idle
     let grace = crate::dispatch::reap::grace(&env);

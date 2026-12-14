@@ -9,7 +9,14 @@
 //! A watchdog stopped by `make watchdog-stop` or ended by an error wakes nothing. WHY: nothing launched the watchdog at a session's
 //! start and the pool-idle Stop named `make lane-wait` first, so the coordinator ran the wait alone and the watchdog stood unstarted
 //! from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251).
+//!
+//! AND RESTARTED AT EACH STOP (477 T515): the watchdog exits once it has woken the session, so a second `asyncRewake` entry, on
+//! `Stop` beside the idle check (what starts the session's waits as its turn ends), runs the same `--watchdog-start`: where the
+//! watchdog woke the session and exited, the turn's end starts it again; where one runs, its lock starts none. The input is
+//! read alike (a `Stop`'s carries the same `session_id` and `cwd`). WHY: on 2026-12-14 the watchdog was down from 01:25Z, its
+//! one report made, so nothing flagged three runner builders hung from ~04:10Z on a DNS outage.
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
+// GUARD_EDIT_OK: feature 477 T515 - adding an operation: the same start run at each Stop, so the watchdog stands again after its wake
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

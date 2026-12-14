@@ -29,6 +29,7 @@ use crate::{log, moves};
 pub mod builder;
 pub mod reap;
 pub mod run;
+pub mod silent;
 
 /// The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
 pub const PROGRAM: &str = "L7R_LANE_CLAUDE";

@@ -315,3 +315,47 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
     };
     assert_eq!(spawns(20), spawns(3));
 }
+
+// GUARD_EDIT_OK: feature 477 T515 - the stall line naming a silent builder, its case
+/// RED FIRST (477 T515): on 2026-12-14 lane-469 owed its fix-up 320 minutes, its builder hung since ~04:10Z on a DNS outage, and
+/// the stall line named the batch alone. A stall whose open batch's fix-up builder lives with its transcript unwritten past the
+/// bound names that builder, its tree, pid and silent minutes.
+#[test]
+fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
+    use std::os::unix::process::CommandExt as _;
+    let t = TempDir::new("heartbeat-silent");
+    let (_main, at) = repo(&t, 0);
+    let mut child = Command::new("sh")
+        .args(["-c", "sleep 300 & wait"])
+        .env(super::super::agent::ENV, "lane-469")
+        .stdin(std::process::Stdio::null())
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let pid = child.id();
+    let proc = Path::new("/proc");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while !super::super::agent::lives(proc, u64::from(pid), "lane-469")
+        && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let home = t.path().join("home");
+    crate::env::set("HOME", &home);
+    let started = utc(at);
+    let batch = json!({"event": "batch", "batch": "lane-469", "changes": ["abcdef1"]});
+    let fixup = json!({"event": "fixup", "batch": "lane-469", "repair": "r515"});
+    let owed = json!({"utc": started, "event": "owed", "batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": pid, "agent_log": "/a/2.log", "builder": "/diagram/.worktrees/b4"});
+    lane(t.path(), &[batch, fixup, owed]);
+    let q = quiet(t.path(), at + 19_200.0, 3600.0).unwrap();
+    let s = standing(t.path(), &q, at + 19_200.0).unwrap();
+    crate::env::unset("HOME");
+    // the test's own child's group, its pid above 1
+    crate::signal::send(crate::signal::Target::Group(pid), crate::signal::SIGKILL);
+    let _ = child.wait();
+    let named = "the runner's builder for the fix-up of lane-469 (repair r515) in /diagram/.worktrees/b4 (pid";
+    let line = s.line();
+    assert!(line.contains(named), "{line}");
+    let minutes = "has written no transcript for 320 minutes";
+    assert!(line.contains(minutes), "{line}");
+}

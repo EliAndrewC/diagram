@@ -2494,6 +2494,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T515": {
+   "section_sha256": "31f9165604a60494d1884b2f73fe58afaf741a52840c56819304ade9f802cf0c",
+   "reviewed": "2026-12-14",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T515-1 tree transcript directory",
+     "summary": "A builder's silence is read from its pool tree's ~/.claude/projects/<tree> directory (newest write three levels down), not from a --session-id added to the launch.",
+     "class": "within",
+     "why": "How silence is measured is the plan's choice. The task line (the session's build; the GM's words on this outage are not in request.md) asks that a builder 'whose transcript is silent' be ended, and either source measures that. The naming was observed 2026-12-14 by ls."
+    },
+    {
+     "id": "T515-2 silence clock",
+     "summary": "Silence counts from the later of the tree directory's newest write and the dispatch.",
+     "class": "within",
+     "why": "This stops an earlier builder's files from counting as this builder's silence. It is a correctness detail of the measurement and narrows nothing."
+    },
+    {
+     "id": "T515-3 covered builders",
+     "summary": "Covered: each open run-dispatch move, and each fix-up batch whose last owing owed line is moved and names a tree, alive by pid and marker.",
+     "class": "within",
+     "why": "The task line names runner builders: lane-469's fix-up r515, 477 T513 and 487 T08. All three are of these two kinds, a dispatched fix-up's owed line names its tree, and a builder not yet started has no transcript to be silent."
+    },
+    {
+     "id": "T515-4 MAKING_S",
+     "summary": "While a make runs under the builder, the 600 s bound grows by MAKING_S (600 s, a GUESS knob).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an except-when on 'ends a builder whose transcript is silent past a bound (agent-stall's 600 s)'. Taken literally, that rule would end healthy builders partway through a guard-held foreground make, which may run 600,000 ms with the transcript unwritten, and re-brief them. The re-briefed builder runs the same make and is ended again, so the work never gets done. That defeats the purpose of ending a builder and re-dispatching it, which is to get hung work done. The exception is bounded: a builder is still ended by 1200 s. The case the task names is a builder that cannot reach its API, with no make running, so that case keeps the 600 s bound."
+    },
+    {
+     "id": "T515-5 hand-in never ended",
+     "summary": "A builder with a hand-in under it (builder::handing_in) is never ended, however long its transcript stands silent.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an unbounded except-when on 'the runner ends a builder whose transcript is silent past a bound'. The block gives no reason for it. MAKING_S's reason (a foreground make legitimately holds the transcript up to 600 s) is bounded and does not stretch to 'never'. The task's purpose is that a hung builder does not stand for 5+ hours with nothing ending it. A builder whose hand-in hangs (stuck on a lock, a review it waits on, or the outage itself) would stand exactly that way, forever. The block does not say whether silent_said names such a builder, so nothing is shown to report it either. Nothing makes the rule physically impossible here, nothing in the request implies the carve-out, and no concrete purpose-defeat is stated. Fix: bound the hand-in case (for example by MAKING_S or a stated, GUESS-labeled hand-in bound, past which it is ended or at least woken on like the RESTARTS case, and named on the stall line), or state the concrete reason ending it would defeat the purpose and bound it all the same."
+    },
+    {
+     "id": "T515-6 RESTARTS cap",
+     "summary": "At most RESTARTS (2, a GUESS knob) silent ends per task or batch. Past them the end wakes the session saying so, instead of briefing the work again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an except-when on 're-dispatches it'. A silent end writes INFO with no wake. With unbounded re-dispatch, a fault that persists (an outage lasting hours, a task that hangs every time) would loop for hours with the coordinator told nothing. That rebuilds the failure the task exists to end: 5+ hours of hang and nobody woken. The cap turns that loop into a wake, which is what the GM asked of these checks on 2026-12-12 ('if it wakes you when the proper conditions are met, then that's great'). The task is not dropped; it goes to the session."
+    },
+    {
+     "id": "T515-7 end logged without a wake, re-brief into the held tree",
+     "summary": "A silent end writes an INFO end with no wake. The run-list task is briefed again into the tree it already holds (the brief now recorded on run-dispatch), and the fix-up through restart_fixups/owe_with.",
+     "class": "within",
+     "why": "This carries out 're-dispatches it'. Logging without a wake follows the GM's 2026-12-12 words on routine wakes, and the wake is kept for the RESTARTS case."
+    },
+    {
+     "id": "T515-8 stall line names the silent builder",
+     "summary": "heartbeat.rs's standing_in adds silent_said, naming each silent builder by work, tree, pid and minutes.",
+     "class": "within",
+     "why": "This is 'the lane's stall line names the silent builder', exactly as asked."
+    },
+    {
+     "id": "T515-9 watchdog restarted by a Stop entry",
+     "summary": "A Stop entry, l7r-hook Watchdog with asyncRewake, runs --watchdog-start beside the idle check. Its lock prevents a second watchdog, and the settings test names it.",
+     "class": "within",
+     "why": "This is 'make watchdog ... is restarted by what starts the session's waits'. The Stop's async entries are what start those waits. The settings test only enforces the request."
+    },
+    {
+     "id": "T515-10 plan_twice.rs fix carried in",
+     "summary": "The fix for spec_lint/plan_twice.rs from 477 T522's hunk (it read the rolled-out T488 repair r514 section as a second T488 section and refused every make decide of 477) lands here with its test.",
+     "class": "within",
+     "why": "This fixes a check that refuses correct work and blocks this very task's decide. It is a required fix under FIX AS WE GO and the GM's 2026-12-13 'If there is a required fix that must be made before moving forward then why should I ever need to approve it'. It adds nothing to the requested behavior and narrows nothing."
+    },
+    {
+     "id": "T515-11 red first only where old behavior exists",
+     "summary": "Red-first cases for the stall line and the Stop entry. The new silent reader and reap carry new cases with no old behavior to fail.",
+     "class": "within",
+     "why": "This is test procedure. It narrows nothing that was asked."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {

@@ -311,6 +311,12 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
     if work.is_empty() {
         return None;
     }
+    // GUARD_EDIT_OK: feature 477 T515 - the stall line names each runner's builder whose transcript stands silent
+    work.extend(silent_said(
+        (r.lane_read(), r.batches()),
+        Path::new("/proc"),
+        now,
+    ));
     let since = arrivals
         .into_iter()
         .reduce(f64::min)
@@ -326,6 +332,22 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
         quiet: q,
         waits_on: work,
     })
+}
+
+// GUARD_EDIT_OK: feature 477 T515 - the silent builders a stall line names
+/// THE SILENT BUILDER NAMED (477 T515): each builder the runner started that lives (`proc`) and whose transcript under `$HOME` has
+/// stood unwritten past `super::silent::bound` at `now`, said in a few words - lane-469 owed its fix-up 320 minutes on 2026-12-14
+/// and its stall line named the batch alone, its builder hung since ~04:10Z on a DNS outage. With no `HOME` no transcript is found,
+/// so silence counts from the dispatch.
+#[must_use]
+pub fn silent_said(lane: (&[Value], &[Batch]), proc: &Path, now: f64) -> Vec<String> {
+    // GUARD_EDIT_OK: feature 477 T515 - HOME read as text, an unset one finding no transcript
+    let home = crate::env::var("HOME");
+    let bound = super::silent::bound(&crate::env::opt);
+    super::silent::silent(lane, proc, Path::new(&home), now, bound)
+        .iter()
+        .map(|s| s.said(now))
+        .collect()
 }
 
 /// The stall standing in the lane under `common` at `now`, the ceiling `bound`: [`quiet`], then [`standing`].
