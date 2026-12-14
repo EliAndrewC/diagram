@@ -21,8 +21,9 @@ No code, map or canon change.
 - **The pass's SILENTs stand** unless the write session finds the source: the noted-workshop pot, ordinary and middle-grade Qing Yixing pots,
   pieces thrown per potter-day, and a kiln-gate price against an Edo retail price for the same pot and years.
 - **The write cap**: one new question; at most ten new registry keys a write session, the eleventh sending the rest to a continuation write
-  session (`make reserve`), and no finding is dropped for the cap. The pass names four sources the registry does not hold (Takabe's papers
-  in vols. 16 and 18, Zhou Gaoqi, Zhang Dai; a grep of `research/sources/` on 2026-12-06); its leads not followed may add more.
+  session (`make reserve`), and no finding is dropped for the cap. The pass names four sources (observed 2026-12-06, method: a grep of
+  `research/sources/` for each source's author and title) the registry does not hold (Takabe's papers in vols. 16 and 18, Zhou Gaoqi,
+  Zhang Dai); its leads not followed may add more.
 
 ## Performance bookends
 
@@ -99,6 +100,7 @@ history. Anything for the GM goes through `escalation-check` first.
 ## Review history
 
 - 2026-12-06, round 1: FAITHFUL.
+- 2026-12-13, round 1: FAITHFUL.
 
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T04 (<why: the finding or measurement that files it>)
