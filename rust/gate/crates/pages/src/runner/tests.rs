@@ -467,7 +467,7 @@ fn the_command_line_s_work_form() {
     );
     assert_eq!(
         std::fs::read_to_string(&log).unwrap(),
-        "ruled rc=0\nfiled rc=0\nALL DONE\n"
+        "filed rc=0\nALL DONE\n"
     );
     assert_eq!(
         cli(

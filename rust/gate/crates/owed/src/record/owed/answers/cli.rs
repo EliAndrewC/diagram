@@ -390,11 +390,6 @@ fn run_answer(root: &Rooted, parsed: &Parsed) -> Result<Reply, Fail> {
 ///
 /// Where what it reads, writes or runs fails: the error says which and why.
 pub fn run_in(root: &Rooted, parsed: &Parsed) -> Result<Reply, Fail> {
-    // 477 T534: a page-session queue's end answers the units its own arbiter ACCEPTs closed
-    let since = parsed.text("--ruled-since", "");
-    if !since.is_empty() {
-        return super::super::ruled::run(root, since);
-    }
     if !parsed.text("--answer", "").is_empty() && !parsed.text("--fixed-by", "").is_empty() {
         return run_fixed(root, parsed);
     }

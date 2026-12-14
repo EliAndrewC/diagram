@@ -55,6 +55,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T531 [kind: local/tooling] make repair-moot (and builder-done ALREADY_BUILT=) refuse a repair whose rule staging already carries in different code: r521's fix-up ae4f3b8b1c and staging's 477 T520/T521 repair() in spec_lint/plan_twice.rs have the same logic and tests but no patch-id match (2026-12-14), so a moot repair stays open - repair-moot takes a REASON naming the commits that carry the rule, as an arbiter-recorded closing
       research: rendering
+- [ ] T534 [kind: local/tooling] a page-session queue's record units closed by the round arbiter's rulings are never recorded as answered at the queue's end, so the lane's RECORD GATE refuses the next batch on them: 487's queue 1 (4 units) and queue 2 (22 units) were each recorded by hand from the rulings (2026-12-14) - the queue's end records every unit an arbiter ACCEPT or continue closed (make record-checked REASON=ask:...)
+      research: rendering
 - [ ] T536 [kind: local/tooling] make file-pages (a stopped page-session queue's end run again by hand, rust/gate/crates/land/src/land/file_staged/pages.rs) does not run T534's rulings answer (record record-owed --ruled-since, rust/gate/crates/owed/src/record/owed/ruled.rs), so a queue stopped before its end leaves the units its round-arbiter ACCEPTs closed owed and the lane's RECORD GATE refuses on them until answered by hand
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]

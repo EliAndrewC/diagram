@@ -5,7 +5,6 @@
 pub mod answers;
 pub mod at_develop;
 pub mod reply;
-pub mod ruled;
 
 use l7r_shared::env::Rooted;
 use std::collections::{HashMap, HashSet};
@@ -386,26 +385,6 @@ pub fn units_in(
     Ok(out)
 }
 
-/// `{slug: fingerprint}` of the record and translation units as they stood at `rev` (477 T534: a unit unedited since its ruling holds
-/// the same fingerprint now): the record family's owed against the merge base at `rev`'s text, the translation pairs owed now
-/// fingerprinted on `rev`'s record. A unit absent here changed since `rev` or was owed only after it.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
-pub fn fingerprints_at(delta: &mut Delta, rev: &str) -> Result<HashMap<String, String>, Fail> {
-    let base = delta.merge_base();
-    let at = read_at_in(delta, Some(rev), None)?;
-    let was = if base.is_empty() {
-        Record::default()
-    } else {
-        read_at_in(delta, Some(&base), None)?
-    };
-    let mut out: Vec<Unit> = units::owed(&at, &was);
-    out.extend(translation_units(delta, &at)?);
-    Ok(out.into_iter().map(|u| (u.slug, u.fingerprint)).collect())
-}
-
 /// The modal class(es) whose `key` is this one (the map's Well and the sheet's), as `make check-bundle KIND=` takes them: the registry's
 /// kinds (feature 449 T149), in the order the lexing of `classes/*.py` then `compound_kinds/*.py` met them, `module.Class` where two match.
 fn modal_classes(key: &str) -> Vec<String> {
@@ -597,7 +576,7 @@ fn touched_of(store_dir: &Path) -> Result<HashMap<String, String>, Fail> {
     super::triage::touched(store_dir)
 }
 
-fn flags() -> [Spec; 16] {
+fn flags() -> [Spec; 15] {
     [
         Spec::value("--root"),
         Spec::value("--q"),
@@ -614,7 +593,6 @@ fn flags() -> [Spec; 16] {
         Spec::value("--reason"),
         Spec::value("--reply"),
         Spec::value("--fixed-by"),
-        Spec::value("--ruled-since"),
     ]
 }
 

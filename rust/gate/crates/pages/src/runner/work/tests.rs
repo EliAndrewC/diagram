@@ -34,9 +34,9 @@ if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
 echo '{"subtype": "success"}'
 "#;
 
-/// The gate's stand-in at the queue's end (477 T88): logs where it ran and its words, says one line - the rulings' answer's
-/// (477 T534) or the filing's.
-const GATE: &str = "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\ncase $1 in record) echo 'ruled: stub';; *) echo 'file-staged: stub filed';; esac\n";
+/// The gate's stand-in at the queue's end (477 T88): logs where it ran and its words, says one line.
+const GATE: &str =
+    "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\necho 'file-staged: stub filed'\n";
 
 struct World {
     _d: l7r_shared::tempdir::TempDir,
@@ -168,7 +168,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         log_of(&log),
         "started <0> w.md\nended <0> rc=0\ncontinued <0> -> <1>\nstarted <1> continue.md\n\
          failed <1> rc=1 - waiting 0 min (reset in 15), then resuming it (limit reached)\nended <1> rc=0\n\
-         planned 1 session(s) from plan.sh\nstarted <2> b.md\nended <2> rc=0\nSTOPPED /missing.md: no such brief\nruled rc=0: ruled: stub\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
+         planned 1 session(s) from plan.sh\nstarted <2> b.md\nended <2> rc=0\nSTOPPED /missing.md: no such brief\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
     );
     let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
     let rows: Vec<Vec<&str>> = calls.lines().map(|l| l.split('|').collect()).collect();
@@ -253,7 +253,7 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     work(&run, queue, &log.to_string_lossy()).unwrap();
     let text = log_of(&log);
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), 14, "{text}");
+    assert_eq!(lines.len(), 13, "{text}");
     assert_eq!(lines[1], "stalled <0> - idle 0 min, resuming it (1 of 8)");
     assert_eq!(
         lines[9],
@@ -294,9 +294,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         1
     );
     assert_eq!(text.matches(" - waiting 0 min ").count(), 44);
-    assert!(text.ends_with(
-        "ended <0> rc=0\nruled rc=0: ruled: stub\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
-    ));
+    assert!(text.ends_with("ended <0> rc=0\nfiled rc=0: file-staged: stub filed\nALL DONE\n"));
 }
 
 /// 474 T03: a usage limit whose reset is days away (the weekly limit, observed 2026-11-24 00:12: "waiting 15 min (reset in 15)", 44
@@ -341,7 +339,7 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     work(&run, queue, &log.to_string_lossy()).unwrap();
     let text = log_of(&log);
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), 7, "{text}");
+    assert_eq!(lines.len(), 6, "{text}");
     assert_eq!(lines[0], "started <0> c.md");
     let (head, stop) = (
         format!("failed <0> rc=1 - the usage limit {reset}, about "),
@@ -354,12 +352,8 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     let stopped_ok = lines[3].starts_with(&stop);
     assert!(stopped_ok, "{text}");
     assert_eq!(
-        (lines[4], lines[5], lines[6]),
-        (
-            "ruled rc=0: ruled: stub",
-            "filed rc=0: file-staged: stub filed",
-            "ALL DONE"
-        )
+        (lines[4], lines[5]),
+        ("filed rc=0: file-staged: stub filed", "ALL DONE")
     );
     // one call: the session was not resumed, and the queue's next brief never started
     let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
@@ -548,17 +542,10 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     work(&run, queue_of(&c, std::slice::from_ref(&b)), &at).unwrap();
     let calls = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
     let here = std::fs::canonicalize(&w.root).unwrap();
-    let (first, second) = calls.split_once('\n').unwrap();
-    let ruled_call = format!(
-        "{} record record-owed --root {} --ruled-since ",
-        here.display(),
-        w.root
+    assert_eq!(calls, format!("{} land --file-pages\n", here.display()));
+    assert!(
+        log_of(&log).ends_with("ended <0> rc=0\nfiled rc=0: file-staged: stub filed\nALL DONE\n")
     );
-    assert!(first.starts_with(&ruled_call), "{calls}");
-    assert_eq!(second, format!("{} land --file-pages\n", here.display()));
-    assert!(log_of(&log).ends_with(
-        "ended <0> rc=0\nruled rc=0: ruled: stub\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
-    ));
     // a refusal's words, both streams, on the one line
     let refusing = w.stub.join("refusing");
     executable(
@@ -573,7 +560,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     work(&run, Vec::new(), &at).unwrap();
     assert_eq!(
         std::fs::read_to_string(&log).unwrap(),
-        "ruled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nfiled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE\n"
+        "filed rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE\n"
     );
     let run = Run {
         gate: PathBuf::from("/no/such/l7r-gate"),
@@ -582,8 +569,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     std::fs::remove_file(&log).unwrap();
     work(&run, Vec::new(), &at).unwrap();
     let text = std::fs::read_to_string(&log).unwrap();
-    let unrun = text.starts_with("ruled: not run - /no/such/l7r-gate: ")
-        && text.contains("\nfiled: not run - /no/such/l7r-gate: ");
+    let unrun = text.starts_with("filed: not run - /no/such/l7r-gate: ");
     assert!(unrun, "{text}");
     assert!(text.ends_with("\nALL DONE\n"), "{text}");
 }
@@ -641,8 +627,7 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
     let held = format!("{} {at}\n", std::process::id());
     let read = |n: &str| std::fs::read_to_string(w.stub.join(n)).unwrap();
     assert_eq!(read("in-session"), held);
-    // the rulings' answer and the filing both run under the mark (477 T534)
-    assert_eq!(read("at-end"), held.repeat(2));
+    assert_eq!(read("at-end"), held);
     assert_eq!(read("end"), format!("{}\n", std::process::id()));
     assert!(!mark.exists());
     // a queue that raises (a `then` step that cannot run) takes its mark down too
