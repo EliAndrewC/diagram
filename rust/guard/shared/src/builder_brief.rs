@@ -183,29 +183,9 @@ pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
 /// the session recounts where it knows better (T162's three questions were briefed `MEASURES=4`).
 #[must_use]
 pub fn measurement(line: &str) -> Option<usize> {
-    let body = line.trim_start_matches(|c: char| c == '-' || c.is_whitespace());
-    let body = body
-        .strip_prefix("[ ]")
-        .or_else(|| body.strip_prefix("[x]"))
-        .unwrap_or(body);
-    let mut rest = body.trim_start();
-    if rest.starts_with('T') {
-        rest = rest.split_once(' ').map_or("", |(_, r)| r);
-    }
-    let mut tagged = false;
-    loop {
-        rest = rest.trim_start();
-        let close = match rest.chars().next() {
-            Some('[') => ']',
-            Some('(') => ')',
-            _ => break,
-        };
-        let end = rest.find(close)?;
-        tagged |= rest
-            .get(..=end)
-            .is_some_and(|t| t.eq_ignore_ascii_case("[measure]"));
-        rest = rest.get(end + 1..).unwrap_or("");
-    }
+    // GUARD_EDIT_OK: feature 477 T539 - the walk past the tags shared with tick_only, the reading unchanged
+    let (tags, rest) = past_tags(line)?;
+    let tagged = tags.iter().any(|t| t.eq_ignore_ascii_case("[measure]"));
     let word = |w: &str| {
         w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')
             .to_lowercase()
@@ -222,6 +202,52 @@ pub fn measurement(line: &str) -> Option<usize> {
         .filter(|w| ["which", "whether", "what", "how"].contains(&w.as_str()))
         .count();
     Some(asks.max(1))
+}
+
+// GUARD_EDIT_OK: feature 477 T539 - adding an operation, a task's line read as a tick of other tasks (the session's)
+/// Whether a task's line is a TICK OF OTHER TASKS (477 T539): its work is `make tick`, which a pool tree may not make (486 T03), so
+/// the session makes it. Kept simple, as [`measurement`] is: a `[tick]` tag, the opening verb `tick` (the first word past the id's
+/// tags and parentheses), or `owed ticks` anywhere - 486 T13's "the owed ticks of hand-ins made before T05". It MISSES a tick task
+/// worded otherwise ("close 477 T421's box"), and a line naming `make tick` as the thing it changes is none.
+#[must_use]
+pub fn tick_only(line: &str) -> bool {
+    // GUARD_EDIT_OK: feature 477 T539 - adding an operation, the tick-only reading
+    if line.to_lowercase().contains("owed ticks") {
+        return true;
+    }
+    let Some((tags, rest)) = past_tags(line) else {
+        return false;
+    };
+    tags.iter().any(|t| t.eq_ignore_ascii_case("[tick]"))
+        || rest
+            .split_whitespace()
+            .next()
+            .is_some_and(|w| w.eq_ignore_ascii_case("tick"))
+}
+
+/// A task's line past its box, its id and the tags and parentheses after it: those tags and the rest; none where a tag is left open.
+fn past_tags(line: &str) -> Option<(Vec<&str>, &str)> {
+    let body = line.trim_start_matches(|c: char| c == '-' || c.is_whitespace());
+    let body = body
+        .strip_prefix("[ ]")
+        .or_else(|| body.strip_prefix("[x]"))
+        .unwrap_or(body);
+    let mut rest = body.trim_start();
+    if rest.starts_with('T') {
+        rest = rest.split_once(' ').map_or("", |(_, r)| r);
+    }
+    let mut tags = Vec::new();
+    loop {
+        rest = rest.trim_start();
+        let close = match rest.chars().next() {
+            Some('[') => ']',
+            Some('(') => ')',
+            _ => return Some((tags, rest)),
+        };
+        let end = rest.find(close)?;
+        tags.push(rest.get(..=end)?);
+        rest = rest.get(end + 1..)?;
+    }
 }
 
 /// The make flags whose argument is the next word (GNU make's manual, "Summary of Options": `-C dir`, `-f file`, `-I dir`, `-o file`,

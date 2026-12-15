@@ -539,11 +539,20 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 continue;
             }
             let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);
+            // GUARD_EDIT_OK: feature 477 T539 - an entry whose every task is a tick of others is the session's make tick
+            let ticks = e
+                .tasks
+                .iter()
+                .all(|t| crate::builder_brief::tick_only(&format!("- [ ] {t} {}", title(t))));
             out.push(Work {
                 key: b.key.clone(),
                 tasks: e.tasks.clone(),
                 source: Source::Entry(e.line),
-                command: e.command(&b.key),
+                command: if ticks {
+                    tick_command(&b.key, &e.tasks)
+                } else {
+                    e.command(&b.key)
+                },
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
@@ -696,6 +705,24 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     out
 }
 
+// GUARD_EDIT_OK: feature 477 T539 - adding an operation, a tick-only task offered with the session's make tick
+/// The NOTE a tick-only task's `make tick` carries (477 T539).
+pub const TICK_NOTE: &str =
+    "<the owed ticks it names, each made first by its make tick line make builder-next lists>";
+
+// GUARD_EDIT_OK: feature 477 T539 - adding an operation, the session's command for a tick-only piece
+/// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE (477 T539, [`crate::builder_brief::tick_only`]): `make tick` of each of its `tasks`
+/// in feature `key`, never a `make builder-brief` - a pool tree may not tick (486 T03), and the lane's runner takes only a brief
+/// (`run::runners`, the lane crate's `dispatch::run::listed`), so the session's offer names it. WHY: on 2026-12-14 the run list
+/// handed 486 T13, the owed ticks of hand-ins made before 486 T05, to a builder, which ticked them inside its hand-in by `ALSO=`.
+fn tick_command(key: &str, tasks: &[String]) -> String {
+    tasks
+        .iter()
+        .map(|t| format!("make tick F={key} T={t} NOTE=\"{TICK_NOTE}\""))
+        .collect::<Vec<_>>()
+        .join(" && ")
+}
+
 /// One unlisted open task as work, briefed by the kind its line implies (split out of [`unlisted_of`] for its length, 479 T21's
 /// repair r316).
 fn unlisted_work(
@@ -721,13 +748,18 @@ fn unlisted_work(
         source: Source::Unlisted(k),
         // GUARD_EDIT_OK: feature 461 T178 - the brief that hands it out, as a READY entry's command is (FR-012's builder
         // tier briefs a task directly; a queue line is written only to quiet one that waits)
-        command: format!("make builder-brief T={id} F={key} KIND={kind}"),
+        // GUARD_EDIT_OK: feature 477 T539 - a tick-only task's the session's make tick, never a brief
+        command: if crate::builder_brief::tick_only(&line) {
+            tick_command(key, std::slice::from_ref(id))
+        } else {
+            format!("make builder-brief T={id} F={key} KIND={kind}")
+        },
         perf: is_perf,
         bugfix: bugfix(title),
         blocking: ranks_blocking(title),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
-        touches: measures
-            .is_none()
+        // GUARD_EDIT_OK: feature 477 T539 - a tick-only task joins no bundle, a bundle being a brief
+        touches: (measures.is_none() && !crate::builder_brief::tick_only(&line))
             .then(|| bundle::touches(&line, &g.known))
             .flatten(),
     }

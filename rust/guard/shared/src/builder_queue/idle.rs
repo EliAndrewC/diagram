@@ -276,6 +276,20 @@ fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::ha
     (named.name(), asked)
 }
 
+// GUARD_EDIT_OK: feature 477 T539 - adding an operation, an unlisted pick's kind read off its command
+/// The kind an unlisted pick's `command` names: the word after its last `KIND=` (461 T237: a measurement's `MEASURES=` after it), or
+/// `tick` for a tick-only task's `make tick`, which names none (477 T539) - never the command's first word.
+#[must_use]
+pub fn kind_of(command: &str) -> String {
+    let Some((_, kind)) = command.rsplit_once("KIND=") else {
+        return "tick".to_owned();
+    };
+    kind.split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_owned()
+}
+
 /// The idle verdict over `pick` and the unlisted work `above` (as [`policy::handout`] made them of `work`, the ranking `r`'s less
 /// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the free
 /// tree `free`.
@@ -299,15 +313,8 @@ fn idle_at(
         .chain(above)
         .map(|w| Unlisted {
             tasks: w.work.name(),
-            kind: w
-                .work
-                .command
-                .rsplit("KIND=")
-                .next()
-                // GUARD_EDIT_OK: feature 461 T237 - the kind is the word after KIND=, a measurement's MEASURES= after it
-                .and_then(|k| k.split_whitespace().next())
-                .unwrap_or_default()
-                .to_owned(),
+            // GUARD_EDIT_OK: feature 477 T539 - the kind read by kind_of, a tick-only task's `tick`
+            kind: kind_of(&w.work.command),
             command: w.work.command.clone(),
         })
         .collect();

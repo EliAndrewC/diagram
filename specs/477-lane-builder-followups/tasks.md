@@ -48,9 +48,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T538 [kind: local/tooling] a closing half's queue entry waits for its own build half's done commit to reach develop, but a build half stays on its task branch until its closing half lands with it - so the runner never dispatches a closing half (486 T06 and T12, 2026-12-14: 'T12 (its done commit b8983762e5 not yet on develop or origin/main)'), and T10, T13, T14, T17 sat behind T06 for hours - a closing-half entry's handout builds on the build half's commit, never waits for it
       research: rendering
-- [ ] T539 [kind: local/tooling] make tick refuses a task 'owed its tick by the lane' (477 T421: its done line on origin/main, its rest T459 closed) though the lane ticks nothing since 486 T07 landed - so no one can tick it (2026-12-15); and the run list hands a builder a task that is a tick of other tasks (486 T13), which a pool tree may not make since 486 T03 - make tick takes a task whose work is on main, and the run list offers tick-only tasks to the session
-      research: rendering
 - [ ] T540 [kind: docs/tooling] the round arbiter's agent file (.claude/agents/round-arbiter.md) names no road for a ruled hand-in, so a ruling past a make builder-done refusal can still say 'commit by hand' (ask:t515-hand-in's route b, 90f1884a89, skipped the audit register's delta check; lane-474 to lane-478 landed nothing, 2026-12-14) - name make builder-done RULED=<trigger> (477 T537, hand_in/waived.rs) as that road, its what naming each file waived by path
+      research: rendering
+- [ ] T541 [kind: mechanism/tooling] make builder-brief still briefs a tick-only task by hand (477 T539 moved only the ranking's offer to the session's make tick: rust/guard/shared/src/builder_queue/policy.rs tick_command, builder_brief.rs tick_only) - a session or queue entry briefing one hands a pool tree a tick it may not make (486 T03); refuse it there, naming make tick
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
