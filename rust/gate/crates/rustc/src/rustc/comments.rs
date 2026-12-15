@@ -1,7 +1,9 @@
 //! A COMMENT-ONLY CHANGE COMPILES NOTHING IN A BUILDER'S TREE (485 T58; the GM 2026-12-15: "if we're only updating comments then we
 //! should probably not even have the builders recompile, since that can happen at the promotion phase"). `l7r-gate rust comments
 //! --base <rev>` reads the tree's delta against `rev` (`changed::delta`: the diff, the work tree and the untracked files) and prints
-//! one line, which `make builder-checks` reads before its build steps:
+//! one line, which `make builder-checks` reads before its build steps. A held pool tree's delta is read from its own start, the
+//! commit the pool's registry records it taken at, in `rev`'s place (485 T69: a tree on `staging`'s tip read against develop's merge
+//! base took other tasks' staged work as its own):
 //!
 //! - `comments`: every change is a comment - a `.rs` file the same once its comments are taken out, doc comments (`///`, `//!`,
 //!   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell file's or a Makefile's
@@ -197,6 +199,15 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     )
 }
 
+/// The commit a held pool tree was taken at, as the pool's registry records it (`builder_pool::started`), none for a tree it
+/// records no start for (the coordinator's, a tree outside the pool). 485 T69: a tree started on `staging`'s tip ahead of `develop`
+/// read against develop's merge base counted the staged work of other tasks as its own (b1 on 2026-12-15, 15 commits past develop:
+/// a one-line comment edit read `code`, 22 of 56 files), so its own start is read first and `--base` stands only where none is.
+fn own_start(root: &Path) -> Option<String> {
+    let common = l7r_gate_core::codeid::common_git_dir(root)?;
+    l7r_shared::builder_pool::started(&common, root).map(|at| at.base)
+}
+
 /// `rust comments --base <rev>`: the verdict on stdout, why on stderr; a usage error exits 2.
 pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
     let base = match args {
@@ -209,7 +220,7 @@ pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
             }
         }
     };
-    let (line, why) = verdict(root, base);
+    let (line, why) = verdict(root, &own_start(root).unwrap_or_else(|| base.clone()));
     crate::Reply {
         stdout: format!("{line}\n"),
         stderr: format!("{why}\n"),

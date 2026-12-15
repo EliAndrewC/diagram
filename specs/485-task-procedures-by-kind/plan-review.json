@@ -790,6 +790,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T69 (485 T58's comment-only skip read a tree on staging's tip against develop's merge base)": {
+   "sha256": "04ae32fddd41bd66f2c975da0be1a66957f603ff55326840da22c9a286497894",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "8307f8e95fd6f2662d8ca4be1e0c6a2477c46b37d9d95872d2f2664405d0cced",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4112,6 +4124,52 @@
      "summary": "After T53 (make process-rule), before T64-T68; exits: the tests, a second sweep stripping 0, builder-checks; done measured as 0 stripped, 171 bare.",
      "class": "within",
      "why": "Order is the task line's (waits on T53). Done-measure counts only summary idents' citations while part A item 1 says 'Every PROCESS: citation reads' bare; the goal line overstates what decision T54-sweep-strips-only-summary builds and should be worded to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T69 (485 T58's comment-only skip read a tree on staging's tip against develop's merge base)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-own-start",
+     "summary": "l7r-gate rust comments reads a held pool tree's delta from the registry's recorded start (builder_pool::started, its base), the same base the hand-in reads",
+     "class": "within",
+     "why": "Exactly the task line's fix (read the delta against the tree's own start, the hand-in base it was taken at), serving the GM's T58 words that a comment-only change not recompile; it makes T58's skip fire where it was failing."
+    },
+    {
+     "id": "T69-fallback",
+     "summary": "The Makefile's --base (develop's merge base) stands only where the registry records no start (coordinator's tree, a tree outside the pool); recipe unchanged",
+     "class": "within",
+     "why": "A tree with no recorded hand-in base has no 'own start' to read; keeping the prior base there leaves T58's rule unchanged for those trees and narrows nothing asked."
+    },
+    {
+     "id": "T69-red-first",
+     "summary": "New test a_held_tree_s_delta_is_read_from_its_own_start, red on old code, green with own_start",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: with the fix deleted the test has nothing left to check."
+    },
+    {
+     "id": "T69-makefile-comment",
+     "summary": "The Makefile recipe comment is not edited (it still accurately names the --base it passes); the rule is stated in the module head and the crate's CLAUDE.md row instead, because touching the Makefile drew 15 pre-existing process-idents refusals",
+     "class": "within",
+     "why": "Where the rule is documented is not part of the GM's request or the task line's behavior; the comment-only skip works either way, so nothing asked is narrowed."
+    },
+    {
+     "id": "T69-other-readers-to-T71",
+     "summary": "builder-checks' other delta readers (test --dependents, spec-lint --touched, process-idents --delta, file-scale --delta) still read develop's merge base; filed as T71, landing after T69 and before any other open task",
+     "class": "within",
+     "why": "The task line names one reader, l7r-gate rust comments, for T58's skip; the other readers are a separate defect, found, recorded with its measurement and filed next in order rather than left, so T69's own scope is not narrowed."
+    },
+    {
+     "id": "T69-performance-no-figure",
+     "summary": "Declared a tooling-speed fix with no minutes-saved figure claimed",
+     "class": "within",
+     "why": "Claims nothing beyond the behavior; no measurement decides the design."
     }
    ]
   }

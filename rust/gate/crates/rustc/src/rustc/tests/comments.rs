@@ -143,3 +143,41 @@ fn the_verb_names_its_base() {
     let reply = crate::rustc::cli(&["comments".to_owned()]);
     assert_eq!(reply.code, 2);
 }
+
+#[test]
+fn a_held_tree_s_delta_is_read_from_its_own_start() {
+    // 485 T69: b1 on 2026-12-15 stood 15 commits past develop on staging's tip, and those commits' code was read as its own
+    let dir = l7r_shared::tempdir::TempDir::new("485-t69-comments");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    std::fs::write(root.join("lib.rs"), "fn f() {}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "develop"]);
+    git(&root, &["branch", "develop"]);
+    // another task's staged work, already on the tree's start
+    std::fs::write(root.join("other.rs"), "fn g() {}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "staged"]);
+    let head = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .unwrap()
+        .stdout;
+    let head = String::from_utf8(head).unwrap();
+    std::fs::write(root.join("lib.rs"), "// why\nfn f() {}\n").unwrap();
+    let args = ["--base".to_owned(), "develop".to_owned()];
+    // no start recorded: develop's merge base, the other task's file read as code
+    assert_eq!(run(&root, &args).stdout, "code\n");
+    let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T69"], "start": "staging", "base": head.trim()}]});
+    let file = root.join(".git").join(l7r_shared::builder_pool::FILE);
+    std::fs::write(file, pool.to_string()).unwrap();
+    let reply = run(&root, &args);
+    assert_eq!(reply.stdout, "comments\n", "{}", reply.stderr);
+    assert!(
+        reply.stderr.contains("the 1 changed file(s)"),
+        "{}",
+        reply.stderr
+    );
+}

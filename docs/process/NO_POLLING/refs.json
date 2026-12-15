@@ -192,16 +192,18 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/032-T53-T53.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/021-T33-T33.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/032-T53-T53.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/041-T54-T54.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan/18-t54-to-t57.md",
+    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/spec.md",
+    "specs/485-task-procedures-by-kind/tasks.md",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
-    "specs/485-task-procedures-by-kind/tasks/02-t54-to-t57.md",
     "specs/485-task-procedures-by-kind/tasks/02-t54.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/485-task-procedures-by-kind/tasks/04-t49-to-t59.md",
@@ -523,6 +525,10 @@
       "rule": "NO_POLLING.busy_waits"
     },
     {
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
       "rule": "NO_POLLING.producer_elsewhere"
     },
@@ -531,11 +537,11 @@
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/041-T54-T54.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan/18-t54-to-t57.md",
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "NO_POLLING.busy_waits"
     },
     {
@@ -544,10 +550,6 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks/02-t54-to-t57.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {
