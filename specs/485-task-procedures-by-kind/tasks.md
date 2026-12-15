@@ -40,6 +40,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T74 [kind: docs/tooling] a behavior no card rule names, outside PLAN_REVIEWED_BEFORE_TICK's code, its owner unsettled (found by 485 T57, not cited to it): rust/gate/crates/land/src/land/hand_in/review_again.rs - a repair's hand-in owes its plan review (or a procedure task's close-out) again when its section is the ejected commit's, unchanged (461 T136, 461 D21 step 3 rule iv; 485 T19) - rule it PLAN_REVIEWED_BEFORE_TICK's (blocks_judged) or another ident's, then cite it
       research: rendering
+- [ ] T75 [kind: docs/tooling] a procedure task (one whose procedure replaces the plan review) cannot tick at its hand-in, so its box is left open: 485 T57 (citation trial 5) handed in with its box open because the hand-in's own tick (486 T05, rust/gate/crates/land/src/land/hand_in/own_tick.rs) refuses a procedure task until its close-out row exists, while the procedure says only 'hand in with make builder-done' - either the procedure says such a task carries 'Leaves open: <task>' (and the close-out ticks it), or own_tick.rs passes over a procedure task whose close-out follows the hand-in; the same gap 485 T27 named for T24
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
