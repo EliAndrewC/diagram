@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T557 [kind: docs/tooling] COORDINATOR_KEPT_AWAKE's lane_wait_running still says the session starts make lane-wait (docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md line 6, why.md lines 6-21): since 477 T548 the watchdog steps the wait and is the session's one wake-up, the pool-idle blocks name make watchdog alone and a lane-wait beside a running watchdog is refused - reword the item, its why and its history row through the process decision's own route; and wake/pair.rs's merge-main line 'checked again by make lane-wait' (the watchdog's step checks it too)
       research: rendering
+- [ ] T558 [kind: local/tooling] make watchdog exits waking the session with its 'act on it - this turn's end starts it again' line alone and no finding line before it (twice on 2026-12-15, ~08:4xZ and ~09:3xZ; each time a run-list task's builder started within the minute) - a wake with nothing named is the routine wake 477 T546 removed: the watchdog wakes only with its finding, and a finding that clears before it prints (a builder started) is no wake
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
