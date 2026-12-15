@@ -217,7 +217,7 @@ In `spec-edge-cases.md` (kept apart for the bar); US9 amends its second bullet.
 - **SC-021** (FR-034): pilot.md lists each 2026-12-12 note's change, answers his questions (the quiz's need too), gives both
   figures and the trial's.
 - **SC-022** (FR-035): the plan names the trial ident with why; its quiz run is stored and judged.
-- **SC-023** (FR-036): after `make process-cite`, no citation `cite::read` finds carries words after its names, and a second run
+- **SC-023** (FR-036): after `make process-cite`, no citation of an ident carries words after its names, and a second run
   changes nothing; the check passes a test ident with a summary cited bare and still refuses its card not opening with it.
 - **SC-024** (FR-037): `make process-rule RULES="NO_POLLING.busy_waits COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"` prints
   each one's card first line, card bullet and why.md bullet word for word; an unknown rule, an unknown ident and an old-layout ident are each refused.
