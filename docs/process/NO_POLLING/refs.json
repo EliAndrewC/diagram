@@ -47,7 +47,9 @@
     "specs/483-process-ident-format/archive/tasks-done/022-T40-T40.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
+    "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
+    "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/request.md"
   ],
   "names": [
