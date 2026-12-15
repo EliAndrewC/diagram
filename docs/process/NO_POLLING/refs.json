@@ -483,6 +483,10 @@
       "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
+      "file": "specs/483-process-ident-format/plan-review.json",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
       "file": "specs/483-process-ident-format/request.md",
       "rule": "NO_POLLING.busy_waits"
     },

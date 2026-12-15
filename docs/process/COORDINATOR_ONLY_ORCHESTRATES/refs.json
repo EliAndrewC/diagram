@@ -1624,6 +1624,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
+      "file": "specs/483-process-ident-format/plan-review.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
       "file": "specs/483-process-ident-format/request.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
