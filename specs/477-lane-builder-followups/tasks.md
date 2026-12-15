@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T568 [kind: mechanism/tooling] specs/*/arbiter.jsonl under merge=union (477 T565): an eject's untick (land/eject_revert/untick.rs) takes a done row out of the file's end, and a merge whose other side appended a row after it hands union a conflict hunk whose union keeps the removed row, so the ejected task's tooling fix reads settled again - reproduce with a git fixture (base [..X], ours [..], theirs [..X,Y]) and, where it holds, have the untick or the merge drop the row again
       research: rendering
+- [ ] T574 [kind: local/tooling] the Rust checks run 'cargo test --doc' for crates that hold no doctest (the GM, 2026-12-15, asking whether a second kind of test should exist): the workspace's 34 doc-comment fences are 17 ```text pairs, which rustdoc never runs, so rustc/run.rs:231 (with("--doc")) and rustc/side.rs:119 ('test --doc --quiet') spend a cargo invocation per crate per check run on zero tests - remove the doc-test step (measure the seconds it took per crate before and after), and have a check refuse a new runnable doctest (a fenced block in a doc comment that is not text) so tests stay one kind, naming the unit-test route
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
