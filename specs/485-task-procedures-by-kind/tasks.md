@@ -69,6 +69,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T94 [kind: local/tooling] close-out-cycle's fix round on a held tree (485 T67's close-out): .claude/agents/close-out-cycle.md step 1 files a task and briefs it by make builder-brief KIND=fix, refused for a line staging lacks and blind to the held tree's uncommitted work - say the trials' route (a builder resumed into the held tree, staging its edits, no commit); its KIND=local/docs, which task-add now refuses; the verdict saved beside the bundle, which the mirror guard refuses (keep it under l7r-close-out/); the ledger rows and figures written in the coordinator's tree once builder-done resets the held tree (figures: docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md)
       research: rendering
+- [ ] T102 [kind: local/tooling] a procedure task cannot host another task built inside it: 485 T64 (a conversion, its procedure replacing the plan review) built 485 T35 and named it 'Built here: T35' in its section, yet T35's tick was refused - T35's section is the unfilled stub and tick/refusal.rs inside_refusal asks the host for a CLEAR section verdict, which a procedure task never has (its close-out row stands for it); 2026-12-15 ~20:2xZ, T35 withdrawn by hand to let T64 hand in - a procedure host's close-out row counts as its verdict for a task built inside it, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
