@@ -37,6 +37,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T105 [kind: structural/tooling] no process ident owns a round-arbiter fix's state in its tracked arbiter.jsonl rows (486 T16, plan D8): the ejection's revert takes out the rows an ejected task's tick added, reopening its fix (rust/gate/crates/land/src/land/eject_revert/untick.rs, reviews closing/landing.rs); TASK_TICK_BRANCH's why.md (eject_unticks) says no ident owns it - name its owner, found by 485 T66
       research: rendering
+- [ ] T111 [kind: local/tooling] TASK_TICK_BRANCH process-format fix round 2 of T66: /diagram/.git/l7r-close-out/485-T66-format2.md, 9 BROKEN; read the source notes /diagram/.git/l7r-handoffs/485-T66-sources.md first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
