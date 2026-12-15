@@ -45,6 +45,7 @@ the default, re-filing it without the tag, with no escape.
   then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
   process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.
+  <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last - The gate begins with the checks that cost seconds, and gives no green on a tree that moved while it ran -->
   - Pitfall: `make quick` went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
     trial's conversion and once in its fix round 1 (477 T409's line); make quick, process-refs and builder-checks took 8.6
     of its minutes (17%).
@@ -59,13 +60,19 @@ the default, re-filing it without the tag, with no escape.
   descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
   rule's own words and by the commands and paths the decision names, never by the ident alone, and write the list into the
   source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
-  gets its citation in a comment, `PROCESS: <IDENT>[/<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python, TOML or YAML
-  file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope holds it.
+  gets its citation in a comment, `PROCESS: <IDENT>[.<rule>] - <its summary>` (`//` in `.rs`, `#` in a shell, Makefile, Python,
+  TOML or YAML file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
+  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, its ident's `ident.json` summary
+  word for word after ` - ` (`check process-idents`, `summary.rs`, refuses a second name on the line or another summary).
+  - Pitfall: a comment with words before `PROCESS:` is no citation (`cite.rs` reads the marker, then `PROCESS:`): 485 T24 found
+    the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
+    read by no check and absent from its `refs.json`; a site already cited is checked in `refs.json`'s `citations`, not by grep.
   - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
     and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
     close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
   - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
-    both, the owner's first (`PROCESS: <OWNER>, <IDENT>`): the close-out's scope holds a file that cites this ident. Where the
+    both, the owner's first, a line each where either has a summary (`summary.rs` refuses `PROCESS: <OWNER>, <IDENT>` then;
+    the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the
     owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
     owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
     scope (the GM 2026-12-13: "we probably will end up with rules recorded across multiple process decisions which are
