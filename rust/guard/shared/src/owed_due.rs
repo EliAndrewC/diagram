@@ -82,6 +82,7 @@ pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
 /// The ids (line numbers) of every open item of the owed list under `common`, due or not (477 T385: an item that waits on an event
 /// needs the session woken when the event comes); none where the list cannot be read. A line that does not parse keeps its number.
 #[must_use]
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub fn open_ids(common: &Path) -> Vec<usize> {
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     text.lines()

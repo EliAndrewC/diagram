@@ -178,6 +178,16 @@
     "quiz": "/diagram/.worktrees/b1/docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/summary.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T39": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-15T10:54:40Z",
+   "evidence": {
+    "format": "/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/ruling-cka-format-run3.json",
+    "quiz": "/diagram/.worktrees/b1/docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/summary.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {

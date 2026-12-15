@@ -173,6 +173,8 @@ pub fn runner_lives(common: &Path) -> bool {
 // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator watchdog's lock, which the Stop reads as a wake source
 /// The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
 /// the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub const WATCHDOG_LOCK: &str = "watchdog.lock";
 
 /// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
@@ -222,6 +224,7 @@ pub fn holds_in(r: &Reading) -> Option<String> {
 /// [`holds`] on the base given, `origin` true from phase 2's base. In phase 1 a lane with no log holds nothing; from phase 2's a
 /// hand-in whose runner never started may have left none, so the hand-ins are read all the same.
 #[must_use]
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
     holds_at_in(&Reading::new(common.to_path_buf()), origin)
 }

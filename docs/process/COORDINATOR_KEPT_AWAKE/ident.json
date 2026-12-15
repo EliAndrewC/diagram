@@ -2,10 +2,10 @@
   "label": "RULED",
   "summary": "The coordinating session never ends a turn with work owed and nothing set to wake it",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a coordinator stop with work owed that no layer woke, found by the GM or a measurement; LANE_WAIT_OK (make guard-log GUARD=pool-idle) in the span of more than 10% of the last 50 landed tasks; or, once the watchdog runs, its correct-wake share under 80% of its last 20 wakes (GUESS)"}],
+  "triggers": [{"kind": "event", "case": "the decision as a whole reopens on any of three: a coordinator stop with work owed that no layer woke, found by the GM or a measurement; `LANE_WAIT_OK` (make guard-log GUARD=pool-idle) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task); or wakes make watchdog-report judges incorrect in the span of more than 20% of the last 50 landed tasks (GUESS; a bound, each incorrect wake taken as a task)"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop held over the lane and the owed list with no wake source running"},
-    {"kind": "tool", "what": "rust/gate/crates/lane/src/wake.rs: make lane-wait, the wake on the lane's owed lines"}
+    {"kind": "tool", "what": "rust/gate/crates/lane/src/wake.rs and watchdog.rs: make lane-wait and make watchdog, the wake on the lane's owed lines and the Stop rules' conditions"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts the lane and owed-list holds, their escapes and the pool's pause passes since 2026-11-27, recorded under measurements/results/"}]
 }

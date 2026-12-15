@@ -1,3 +1,6 @@
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//!
 //! ONE POLL OF THE WAIT (477 T548): `make lane-wait`'s loop body, cut out of [`super::wait`] so the coordinator watchdog
 //! (`crate::watchdog`) steps the same wait once a poll - the lines the wait writes (a dead runner's, a stall's, the heartbeat, a
 //! hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a handout

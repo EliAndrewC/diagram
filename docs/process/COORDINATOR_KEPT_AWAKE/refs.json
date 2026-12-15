@@ -2,8 +2,148 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake/step.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake/step.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog/find.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog/judge.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/heartbeat.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/owed.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/owed.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/owed.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/owed_due.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/wait_for.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/shared/src/wait_for.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
       "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/again.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
@@ -15,7 +155,51 @@
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/launched.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/starting.rs",
@@ -23,14 +207,29 @@
     }
   ],
   "named_by": [
+    "Makefile",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "rust/gate/crates/checks/src/checks/decision_quiz/CLAUDE.md",
+    "rust/gate/crates/lane/src/wake.rs",
+    "rust/gate/crates/lane/src/wake/step.rs",
+    "rust/gate/crates/lane/src/watchdog.rs",
+    "rust/gate/crates/lane/src/watchdog/find.rs",
+    "rust/gate/crates/lane/src/watchdog/judge.rs",
+    "rust/guard/shared/src/lane_wake.rs",
+    "rust/guard/shared/src/lane_wake/heartbeat.rs",
+    "rust/guard/shared/src/lane_wake/owed.rs",
+    "rust/guard/shared/src/owed_due.rs",
+    "rust/guard/shared/src/wait_for.rs",
+    "rust/guard/src/guards/escalation_hooks/owed.rs",
     "rust/guard/src/guards/pool_idle_hooks.rs",
+    "rust/guard/src/guards/pool_idle_hooks/again.rs",
     "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
     "rust/guard/src/guards/pool_idle_hooks/lane.rs",
+    "rust/guard/src/guards/pool_idle_hooks/launched.rs",
     "rust/guard/src/guards/pool_idle_hooks/starting.rs",
     "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
     "specs/477-lane-builder-followups/archive/plan-done/134-T400-T400.md",
@@ -46,24 +245,13 @@
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/026-T45-T45.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/025-T45-T45.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/026-T39-T39.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/request.md"
   ],
   "names": [
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
-      "name": "rust/gate/crates/lane/src/wake.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
-      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
-      "name": "477 T400"
-    },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "docs/process/audits/lane-wake.md"
@@ -78,6 +266,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T51"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T56"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "461 T64"
     },
     {
@@ -86,7 +282,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "464 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "464 T67"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -102,7 +310,51 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T37"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T45"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T78"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T145"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T184"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T185"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T216"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T275"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "470 T33"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "470 T114"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -134,7 +386,55 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T440"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T487"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T488"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T543"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T546"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T547"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T558"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "483 T38"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "486 T12"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -143,12 +443,444 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/grades.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T400"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T488"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+      "name": "483 T38"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/wake.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/wake/step.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/watchdog.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/watchdog/find.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/watchdog/judge.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/lane_wake.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/owed_due.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/wait_for.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/escalation_hooks/owed.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/no_poll_hooks/waiter.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/again.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/autostart.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/lane.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/002-T08-T48.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/001-T01-T59.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/plan.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/022-T160-T160.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/035-T170-T170.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/134-T400-T400.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/361-T488-T488.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/371-T494-T494.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/392-T548-T548.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/172-T385-T385.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/182-T398-T398.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/184-T401-T401.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/320-T515-T515.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/441-T543-T543.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/443-T548-T548.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "461 T21"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "464 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "464 T85"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "464 T160"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "464 T170"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "468 T216"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T323"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T385"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T400"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T401"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T488"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T543"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+      "name": "483 T38"
     }
   ],
   "rules": [
     {
+      "file": "Makefile",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "Makefile",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "Makefile",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_up"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake/step.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/wake/step.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog/find.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog/judge.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/heartbeat.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/owed.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
+    },
+    {
+      "file": "rust/guard/shared/src/owed_due.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "rust/guard/shared/src/wait_for.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/again.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_up"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
@@ -161,6 +893,10 @@
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/launched.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
       "file": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",

@@ -166,6 +166,7 @@ fn short(sha: &str) -> &str {
 /// # Errors
 ///
 /// git did not start, or names an unknown ref or commit.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
     match cond {
         Cond::OnDevelop { feature, tasks } => on_develop(common, feature, tasks),
@@ -306,6 +307,7 @@ pub enum Ended {
 /// THE WAIT: reads `cond` at once and then every `poll` seconds (`sleep` sleeps them, `now` is the clock in seconds), until it
 /// holds or `ceiling` seconds (0: none) have passed. A reading that fails after the first is taken as not yet (a git run beside a
 /// ref's update); the first one failing ends the wait, since the condition names something git does not know.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub fn wait(
     common: &Path,
     cond: &Cond,
