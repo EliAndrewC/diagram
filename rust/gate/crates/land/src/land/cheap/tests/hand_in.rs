@@ -152,14 +152,8 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     // the ledger's rows are no first-pass record since 486 T09: the hand-in writes them before its first pass (`hand_in/rows.rs`)
     *fx.answers.ledger_writes.borrow_mut() =
         Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
-    put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
-    put(&fx.root, "docs/generated/make-targets.html", "stale\n");
-    git(
-        &fx.root,
-        &["add", "Makefile", "docs/generated/make-targets.html"],
-    );
-    put(&fx.root, "docs/generated/claims-index.json", "{}\n");
-    git(&fx.root, &["add", "docs/generated/claims-index.json"]);
+    // nor are the make-targets page, `refs.json` and the claims' moved rows since 486 T10: the hand-in writes them before it too
+    // (`hand_in/page.rs`, `hand_in/generated.rs`)
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 449-x T7\n".to_owned()),
@@ -175,15 +169,9 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     let status = fx.land.dirty(&[]).unwrap();
     assert!(!status.contains("review-ledger"), "{status}");
-    for path in [
-        "docs/generated/make-targets.html",
-        "docs/generated/claims-index.json",
-        "specs/449-x/claims-carried.jsonl",
-        "scripts/work.sh",
-    ] {
+    for path in ["specs/449-x/claims-carried.jsonl", "scripts/work.sh"] {
         has(&status, path);
     }
-    assert_eq!(l7r_gate_cohort::make_docs::check(&fx.root).code, 0);
     // the landing's own pass commits them, as before: the mode is the pass's alone
     let d = fx.root.join("specs/449-x");
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
@@ -276,9 +264,10 @@ fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     assert!(pass(&fx, &["T1"]).is_empty());
     let handed = format!("base={base}\n");
     assert_eq!(fx.log().matches(&handed).count(), 3, "{}", fx.log());
-    // ...and its in-process claims calls are given it too: the rekey, the carry and the known drifts (461 T38)
+    // ...and its in-process claims calls are given it too: the carry and the known drifts (461 T38; the rekey the hand-in's own step
+    // since 486 T10, `hand_in/generated.rs`)
     let given = fx.answers.bases.take();
-    assert_eq!(given, vec![base.clone(); 3]);
+    assert_eq!(given, vec![base.clone(); 2]);
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
     std::fs::remove_file(fx.root.join("scripts/work.sh")).unwrap();
     let d = fx.root.join("specs/449-x");
@@ -286,5 +275,5 @@ fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &Pass::Landing, None)
         .unwrap();
     assert_eq!(fx.log().matches("base=\n").count(), 3, "{}", fx.log());
-    assert_eq!(fx.answers.bases.take(), vec![String::new(); 3]);
+    assert_eq!(fx.answers.bases.take(), vec![String::new(); 2]);
 }

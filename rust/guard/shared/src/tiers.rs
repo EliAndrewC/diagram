@@ -106,8 +106,24 @@ pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 /// takes the run list's next task itself, so the tree is filled without a coordinator wake.
 pub const RUN_DISPATCH: &str = "run-dispatch";
 
+// GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs (plan D9, US4 scenarios 2 and 4)
+/// The seconds within which a dead lane or tier runner is started again by its supervisor (486 T12, US4 scenario 2): five minutes,
+/// unmeasured, a GUESS. The supervisor's own wait is `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), under it.
+///
+/// PROCESS: GUESS
+pub const RESTART_S: &str = "restart-s";
+/// How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once
+/// (486 T12, US4 scenario 4: a runner that dies on start every time would otherwise restart forever): three, unmeasured, a GUESS.
+///
+/// PROCESS: GUESS
+pub const RESTART_MAX: &str = "restart-max";
+/// The window [`RESTART_MAX`] counts restarts in (486 T12, US4 scenario 4): an hour, unmeasured, a GUESS.
+///
+/// PROCESS: GUESS
+pub const RESTART_WINDOW_S: &str = "restart-window-s";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 16] = [
+pub const KNOBS: [Knob; 19] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -229,6 +245,25 @@ pub const KNOBS: [Knob; 16] = [
         takes: Takes::Words(&["session", "runner"]),
         default: "session",
         sets: "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
+    },
+    // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs, US4's GUESSes
+    Knob {
+        name: RESTART_S,
+        takes: Takes::Seconds,
+        default: "300",
+        sets: "the seconds within which a dead lane or correctness-tier runner (its lock free, work waiting, its last line no stop by design) is started again by its supervisor; the supervisor's wait after a death is the lesser of LANE_DEAD_GRACE_S and this",
+    },
+    Knob {
+        name: RESTART_MAX,
+        takes: Takes::Whole,
+        default: "3",
+        sets: "how many restarts of one runner within restart-window-s its supervisor makes before it writes one gave-up line, which wakes the session once, and restarts it no more",
+    },
+    Knob {
+        name: RESTART_WINDOW_S,
+        takes: Takes::Seconds,
+        default: "3600",
+        sets: "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
     },
 ];
 

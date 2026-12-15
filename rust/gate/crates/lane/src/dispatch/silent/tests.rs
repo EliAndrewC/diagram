@@ -55,14 +55,11 @@ fn alive(pid: u32, mark: &str) -> bool {
 }
 
 fn within(done: impl Fn() -> bool) -> bool {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while std::time::Instant::now() < deadline {
-        if done() {
-            return true;
-        }
+    // up to 10 s, a look every 10 ms: no branch of its own, so every line runs whether it holds at once or later
+    (0..1_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(10));
-    }
-    false
+        done()
+    })
 }
 
 /// A run-list dispatch of `task` under run `u`, its output `out`, at 2026-12-14T04:00:00Z.
@@ -143,9 +140,15 @@ fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
     std::fs::create_dir_all(&common).unwrap();
     // a pid no process holds with this marker: ended
     dispatch(&common, "477 T513", 1_999_999_999, "/a/1.log");
-    let reap = json!({"move": REAP, "why": SILENT, "agent_log": "/a/1.log", "signal": "TERM", "pid": 1});
+    let reap =
+        json!({"move": REAP, "why": SILENT, "agent_log": "/a/1.log", "signal": "TERM", "pid": 1});
     log::append(&common, "2026-12-14T09:30:00Z", moves::MOVE, &reap).unwrap();
-    let ends = ended(&common, &|_| None, "2026-12-14T09:31:00Z", Path::new("/proc"));
+    let ends = ended(
+        &common,
+        &|_| None,
+        "2026-12-14T09:31:00Z",
+        Path::new("/proc"),
+    );
     assert_eq!(ends.len(), 2, "{ends:?}");
     let line = ends[0]["line"].as_str().unwrap();
     assert!(line.contains(ENDED_SILENT), "{line}");
@@ -160,7 +163,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
     let t = TempDir::new("t515-restart");
     let common = t.path().join("common");
     std::fs::create_dir_all(&common).unwrap();
-    let env = |_: &str| None;
+    let env = crate::lane::tests::no_env;
     let proc = Path::new("/proc");
     for (utc, event, f) in [
         (

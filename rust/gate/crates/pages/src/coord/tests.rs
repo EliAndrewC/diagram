@@ -306,8 +306,8 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     let whole = part.starts_with("## Session S3\n") && !part.contains("S4");
     assert!(whole);
     let now = std::fs::read_to_string(&head).unwrap();
-    let pointed = now.contains(pointer) && now.contains("`## Session S3` is in [`handoff-3.md`]");
-    assert!(pointed);
+    let rolled = now.contains(pointer) && now.contains("`## Session S3` is in [`handoff-3.md`]");
+    assert!(rolled);
     let own = format!("## Session S4\n{s3}\n{s3}\n{s3}\n{s3}\n");
     assert!(now.ends_with(&own));
     assert!(now.len() <= 20_000);
@@ -344,4 +344,33 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
         0
     );
     assert!(!cwd.join("specs/487-x/notes/handoff-1.md").exists());
+}
+
+/// 477 T527: a roll-over whose part or head cannot be written is an error naming the file - the part where the folder takes no new
+/// file, the head where it is read-only.
+#[test]
+fn a_roll_over_that_cannot_write_names_the_file() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff-unwritable");
+    let briefs = d.join("specs/487-x/briefs");
+    std::fs::create_dir_all(&briefs).unwrap();
+    let head = briefs.join("handoff.md");
+    let fill = "x".repeat(10_000);
+    std::fs::write(
+        &head,
+        format!("## Session S1\n- {fill}\n## Session S2\n- {fill}\n"),
+    )
+    .unwrap();
+    let mode =
+        |p: &Path, m: u32| std::fs::set_permissions(p, std::fs::Permissions::from_mode(m)).unwrap();
+    mode(&briefs, 0o555);
+    let part = super::handoff::roll(&head, "## Session S3");
+    mode(&briefs, 0o755);
+    let why = part.unwrap_err();
+    assert!(why.contains("handoff-1.md: "), "{why}");
+    mode(&head, 0o444);
+    let headed = super::handoff::roll(&head, "## Session S3");
+    mode(&head, 0o644);
+    let why = headed.unwrap_err();
+    assert!(why.contains("handoff.md: "), "{why}");
 }

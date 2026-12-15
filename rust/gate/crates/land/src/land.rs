@@ -59,6 +59,7 @@ mod memory;
 mod named;
 mod parity;
 mod phase;
+mod pool_filed;
 mod process_refs;
 pub mod pull_archive;
 mod ready;
@@ -388,6 +389,10 @@ impl Land {
 
     /// A record the landing writes for itself, committed - but at hand-in left in the tree uncommitted, so the hand-in's own commit
     /// takes it with the work and HEAD stays the base (461 T06, D4): the first pass's commits there would conclude the applied work.
+    /// Its callers since 486 T10 are the carries and the known drifts alone (`cheap.rs`'s `file_carries`, `file_known`, the claims
+    /// wait's too): the make-targets page, the claims' moved rows and `refs.json` are the hand-in's (`hand_in/generated.rs`), and the
+    /// gate's `pool/` is filed onto `staging` (`pool_filed.rs`). The two left commit onto main at landing - a filed task (486 T10's
+    /// report), since the claims gate the landing re-runs reads them in its own tree.
     fn record_commit(&self, cmd: &[&str]) -> Result<(), String> {
         if self.hand_in.borrow().is_none() {
             self.run(cmd, &[])?;
@@ -405,10 +410,6 @@ impl Land {
     /// (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
     /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
     /// their number, and for each group its own rows, records, hold and fixes.
-    #[expect(
-        clippy::too_many_lines,
-        reason = "the landing's passes in their order, each phase line written in place (451 T06, 461 T101)"
-    )]
     fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
         self.landing_tasks.replace(groups::asked(groups));
         self.landing_feature.replace(name_of(&groups[0].d));

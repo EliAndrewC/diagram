@@ -5,8 +5,8 @@
 //! applied commit's" `land.rs` until a comment edit made `land.rs` differ from the base.
 //!
 //! THE ROAD IS THE RESOLVER NAMING IT: `make builder-done ... MOVED="<file>=<the file it moved to> ..."` on the resume. Each named
-//! file is held as a rule-resolved one is (a `<file> (moved by its resolver to <to>)` line in the end's `kept` list, so the commit's
-//! reply names it), where the file is one of the work's own outside `specs/` and the file it went to stands changed in the working
+//! file is held as a rule-resolved one is (a `<file> (moved by its resolver to <to>)` line in the end's `kept` list, kept beside the
+//! stop's base file and printed nowhere), where the file is one of the work's own outside `specs/` and the file it went to stands changed in the working
 //! tree. WHY NAMED, NOT FOUND: the change moved is the resolver's rewrite, not a copy - r325's three added lines of `land.rs` stood
 //! in `verbs.rs` one of three alike (`return` and the root's call rewritten for the new home) - so no reading of the lines tells a
 //! moved change from a dropped one, and a rule that guessed would pass the drop the end exists to catch. A decision.
@@ -51,7 +51,7 @@ pub(super) fn told(fails: &[String]) -> String {
         .iter()
         .any(|f| f.contains(" does not hold the applied commit's "))
     {
-        let _ = write!(said, "\n  a file whose change the resolution moved into another file (its own side taken whole, the base having moved the code): name it on the run again, {VAR}=\"<file>=<the file it moved to>\"; a change dropped is put back in the file");
+        let _ = write!(said, "\n  a file whose change the resolution moved into another file (its own side taken whole, the base having moved the code): name it on the run again, {VAR}=\"<file>=<the file it moved to>\"; a change dropped because the base already holds it in its own form, under a round arbiter's ruling naming the file: run it again with RULED=\"<the ruling's trigger>\"; any other change dropped is put back in the file");
     }
     said
 }

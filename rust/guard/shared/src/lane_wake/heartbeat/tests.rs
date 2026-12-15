@@ -334,12 +334,11 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
         .unwrap();
     let pid = child.id();
     let proc = Path::new("/proc");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while !super::super::agent::lives(proc, u64::from(pid), "lane-469")
-        && std::time::Instant::now() < deadline
-    {
+    // up to 5 s, a look every 5 ms: no branch of its own, so every line runs whether the child stood alive at once or not
+    let _ = (0..1_000).find(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
-    }
+        super::super::agent::lives(proc, u64::from(pid), "lane-469")
+    });
     let home = t.path().join("home");
     crate::env::set("HOME", &home);
     let started = utc(at);

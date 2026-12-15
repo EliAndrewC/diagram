@@ -15,7 +15,7 @@ pub(super) const SAID: &str =
 
 /// Regenerates the page in `tree` where `staged` (the delta's paths against the base) holds the Makefile and the page is stale; the
 /// line to say, or "" where nothing was written. A write that fails (a Makefile the page cannot be read from) writes nothing and is
-/// left to the checks that read the page, as the landing's own regeneration leaves it.
+/// left to the checks that read the page; the landing writes none (486 T10, plan D7).
 pub(super) fn regenerated(tree: &Path, staged: &[String]) -> &'static str {
     if !staged.iter().any(|p| p == "Makefile") || make_docs::check(tree).code == 0 {
         return "";

@@ -1,82 +1,48 @@
-//! THE DIRECT ROUTE'S TICKS (461 T233, `direct.rs` step 4): every hand-in the route put on main ticked in one commit and pushed,
-//! its done refs dropped; a refused tick, a closing tick's report, a spanning hand-in, the ticks' push refused or racing.
+//! THE DIRECT ROUTE TICKS NOTHING (486 T06, plan D3; spec US1 scenario 3, FR-003): a hand-in's commit holds its task's tick (486
+//! T05), so main takes the tick with the work - the route pushes `develop`'s tip, or a pick, and makes no tick commit of its own,
+//! owes the session no tick and leaves the done refs to the step that reads the hand-in landed. Before it the route ticked every
+//! hand-in it put on main (461 T233) in a commit of its own.
 
 use std::cell::Cell;
 
 use super::*;
 
+/// The hand-in's commit ticks its own box (486 T05's hand-in): main is `develop`'s tip itself, its box ticked by that commit, with no
+/// tick commit on it, no `ticked` on the line and no `owed` line; the done ref stands for the step to drop.
 #[test]
-fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs() {
-    let (w, origin) = world("direct-tick");
-    // a blocking hand-in develop carried ahead of the other (468 T199: a non-blocking one is left to the batch), and a box no
-    // hand-in names (left open)
-    let ahead = handed_in(
+fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick() {
+    let (w, origin) = world("direct-no-tick");
+    let ticked_box = BLOCKING.replacen("- [ ]", "- [x]", 1);
+    let s = handed_in(
         &w,
-        "T02",
-        "- [ ] T02 [blocking] [bugfix] an earlier fix\n- [ ] T08 nobody's yet",
+        "T01",
+        &format!("{ticked_box}\n- [ ] T08 nobody's yet"),
         "",
     );
-    not_first(&w, &ahead);
-    let s = handed_in(&w, "T01", BLOCKING, "");
-    done_ref(&w, "T02", &ahead);
     done_ref(&w, "T01", &s);
-    // 463 T155: and T01's handout's task branch, dropped as its done ref is
-    git(&w.root, &["update-ref", "refs/heads/task/77-T01", &s]);
     let mirrored = Cell::new(0);
     let mirror = |_: &Path| {
         mirrored.set(mirrored.get() + 1);
         Ok(())
     };
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
-    // main took develop's tip, then ONE tick commit on it
-    let main = bare_main(&origin);
-    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
-    let boxes = main_boxes(&origin);
+    // main took develop's tip, and nothing on it
+    assert_eq!(bare_main(&origin), s);
+    let boxes = git(&origin, &["show", "refs/heads/main:specs/77-x/tasks.md"]);
     assert!(boxes.contains("- [x] T01 [blocking]"), "{boxes}");
-    assert!(boxes.contains("- [x] T02 [blocking] [bugfix]"), "{boxes}");
     assert!(boxes.contains("- [ ] T08 nobody's yet"), "{boxes}");
     assert_eq!(mirrored.get(), 1);
     let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!(["77 T02", "77 T01"]));
-    assert!(l["tick_why"].is_null(), "{l}");
-    assert_eq!(done_refs_left(&w), "");
-    assert_eq!(git(&w.root, &["for-each-ref", "refs/heads/task/"]), "");
-}
-
-/// 468 T148: the direct route's tick of the feature's last open box, with no report.md, writes the report first and its tick commit
-/// carries it to main (the tick refused "has no report.md" before, the batch's session writing it by hand: 471 T26, 474 T51, 464 T178).
-#[test]
-fn the_direct_routes_tick_of_the_last_box_writes_the_feature_report_into_its_tick_commit() {
-    let (w, origin) = world("direct-tick-report");
-    // a three-digit feature, as `make feature-report` finds a spec directory (`specs/<NNN>-*`)
-    let s = handed_in_to(&w, "770-x", "T01", BLOCKING, "");
-    let done = format!("{}770-T01", l7r_gate_task::builder_done::REFS);
-    git(&w.root, &["update-ref", &done, &s]);
-    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!(["770 T01"]), "{l}");
-    let files = git(
-        &origin,
-        &[
-            "ls-tree",
-            "-r",
-            "--name-only",
-            "refs/heads/main",
-            "specs/770-x/",
-        ],
-    );
-    assert!(files.contains("specs/770-x/report.md"), "{files}");
-    let ticked = git(
-        &origin,
-        &["show", "refs/heads/main:specs/770-x/tasks-done.md"],
-    );
-    assert!(ticked.contains("- [x] T01 [blocking]"), "{ticked}");
+    assert_eq!(l["pushed"], true, "{l}");
+    assert!(l["ticked"].is_null() && l["tick_why"].is_null(), "{l}");
+    assert_eq!(owed_lines(&w), Vec::<Value>::new());
+    assert_ne!(done_refs_left(&w), "");
 }
 
 /// 464 T129: a repair spanning features (`77 T02,78:T01`, filed under 77 once 78's T01 was ejected, 464 T111) is read per
-/// feature on the direct route - its blocking task found in 78's tasks.md, and each task ticked in its own feature's.
+/// feature on the direct route - its blocking task found in 78's tasks.md - and main takes it as it is, no box ticked by the route.
 #[test]
-fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box_and_ticks_each_in_its_own() {
+fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     let (w, origin) = world("direct-spanning");
     // 78's tasks.md on main from the start, its T01 box blocking
     let side = w.root.with_file_name("hand");
@@ -86,7 +52,6 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box_and_ticks_
     );
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     std::fs::create_dir_all(side.join("specs/78-y")).unwrap();
-    // each feature keeps a box open, so neither tick is its feature's last (which owes the closing check)
     std::fs::write(
         side.join("specs/78-y/tasks.md"),
         format!("{BLOCKING}\n- [ ] T08 left open\n"),
@@ -112,200 +77,13 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box_and_ticks_
     .unwrap();
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     let l = &of(&w, direct::EVENT)[0];
-    let main = bare_main(&origin);
-    assert_eq!(
-        git(&origin, &["rev-parse", &format!("{main}^")]),
-        sha,
-        "{l}"
-    );
+    assert_eq!(bare_main(&origin), sha, "{l}");
     assert_eq!(l["tasks"], serde_json::json!(["77 T02,78:T01"]));
-    assert_eq!(l["ticked"], serde_json::json!(["77 T02", "78 T01"]));
-    assert!(l["tick_why"].is_null(), "{l}");
-    assert!(main_boxes(&origin).contains("- [x] T02 [bugfix]"));
-    let done78 = git(
-        &origin,
-        &["show", "refs/heads/main:specs/78-y/tasks-done.md"],
-    );
-    assert!(done78.contains("- [x] T01 [blocking]"), "{done78}");
-}
-
-#[test]
-fn a_tick_refused_is_said_once_and_the_rest_still_tick() {
-    let (w, origin) = world("direct-tick-refused");
-    // the blocking hand-in also names a task with no box: that tick refuses
-    let s = handed_in(
-        &w,
-        "T01,T09",
-        &format!("- [ ] T04 another task's box\n{BLOCKING}"),
-        "",
-    );
-    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
-    let main = bare_main(&origin);
-    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]));
-    let why = l["tick_why"][0].as_str().unwrap();
-    assert!(why.starts_with("77 T09: "), "{why}");
-    let owed = tick_owed(&w);
-    assert_eq!(owed.len(), 1, "{owed:?}");
-    let said = owed[0]["line"].as_str().unwrap();
-    assert!(
-        said.contains("77 T09") && said.contains("make tick"),
-        "{said}"
-    );
-}
-
-#[test]
-fn the_ticks_push_refused_leaves_main_at_the_tip_and_the_done_ref_standing() {
-    let (w, origin) = world("direct-tick-push");
-    // a box left open, so the tick is no feature's last (whose close asks a report.md)
-    let line = format!("- [ ] T08 still open\n{BLOCKING}");
-    let s = handed_in(&w, "T01", &line, "");
-    done_ref(&w, "T01", &s);
-    // the route's push goes; the ticks' push (a commit on the tip) loses a race
-    let push = |tree: &Path, to: &str| {
-        if to == s {
-            direct::push(tree, to)
-        } else {
-            Err("! [rejected] (fetch first)".to_owned())
-        }
-    };
-    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
-    assert_eq!(bare_main(&origin), s);
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["pushed"], true);
-    assert_eq!(l["ticked"], serde_json::json!([]));
-    let why = l["tick_why"][0].as_str().unwrap();
-    assert!(
-        why.contains("did not reach main: ! [rejected]") && why.contains("77 T01"),
-        "{why}"
-    );
-    assert_eq!(tick_owed(&w).len(), 1);
-    assert!(!done_refs_left(&w).is_empty());
-}
-
-/// 468 T69: the ticks' push that LOSES A RACE (main moved by another push between the route's push and the ticks') is not handed
-/// to the session: the tree fetches main, ticks again on the new tip and pushes, so main holds both the racing commit and the ticks,
-/// the done ref is dropped and no `owed` line is written (2026-12-02, after 4e986e34b5: eight ticks handed over as `make tick` calls).
-#[test]
-fn the_ticks_push_that_loses_a_race_is_ticked_again_on_the_new_main_and_pushed() {
-    let (w, origin) = world("direct-tick-race");
-    let line = format!("- [ ] T08 still open\n{BLOCKING}");
-    let s = handed_in(&w, "T01", &line, "");
-    done_ref(&w, "T01", &s);
-    let race = w.root.with_file_name("race");
-    let raced = Cell::new(false);
-    // the route's push goes; before the ticks' first push another push moves main (a racing commit on the route's tip)
-    let push = |tree: &Path, to: &str| {
-        if to != s && !raced.replace(true) {
-            git(
-                &w.root,
-                &[
-                    "worktree",
-                    "add",
-                    "-q",
-                    "--detach",
-                    &race.to_string_lossy(),
-                    &s,
-                ],
-            );
-            commit(&race, "race.txt", "raced\n");
-            git(&race, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
-        }
-        direct::push(tree, to)
-    };
-    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
-    assert!(raced.get());
-    let main = bare_main(&origin);
-    let racing = git(&race, &["rev-parse", "HEAD"]);
-    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), racing);
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]), "{l}");
-    assert!(l["tick_why"].is_null(), "{l}");
-    assert!(main_boxes(&origin).contains("- [x] T01 [blocking]"));
-    assert!(tick_owed(&w).is_empty());
-    assert_eq!(done_refs_left(&w), "");
-}
-
-/// 468 T69: a race lost on every try - main moved before each of the ticks' pushes - is said once the tries run out, naming the
-/// race, and owed as before; the tries are bounded.
-#[test]
-fn the_ticks_push_that_loses_every_race_is_said_naming_the_race() {
-    let (w, origin) = world("direct-tick-races");
-    let line = format!("- [ ] T08 still open\n{BLOCKING}");
-    let s = handed_in(&w, "T01", &line, "");
-    done_ref(&w, "T01", &s);
-    let race = w.root.with_file_name("race");
-    git(
-        &w.root,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &race.to_string_lossy(),
-            &s,
-        ],
-    );
-    let raced = Cell::new(0);
-    let push = |tree: &Path, to: &str| {
-        if to != s {
-            raced.set(raced.get() + 1);
-            commit(&race, "race.txt", &format!("raced {}\n", raced.get()));
-            git(&race, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
-        }
-        direct::push(tree, to)
-    };
-    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
-    assert_eq!(raced.get(), direct::RACE_TRIES);
-    assert_eq!(bare_main(&origin), git(&race, &["rev-parse", "HEAD"]));
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!([]));
-    let why = l["tick_why"][0].as_str().unwrap();
-    assert!(
-        why.contains("did not reach main: ") && why.contains("3 pushes, each lost a race"),
-        "{why}"
-    );
-    assert_eq!(tick_owed(&w).len(), 1);
-    assert!(!done_refs_left(&w).is_empty());
-}
-
-#[test]
-fn a_hand_in_of_no_feature_and_a_tick_commit_refused_are_each_said() {
-    let (w, origin) = world("direct-tick-commit");
-    // a blocking hand-in spanning feature 78, which has no spec directory (468 T199: a non-blocking one would be left to the batch)
-    let ahead = handed_in(
-        &w,
-        "T02,78:T03",
-        "- [ ] T08 still open\n- [ ] T02 [blocking] a fix",
-        "",
-    );
-    not_first(&w, &ahead);
-    let s = handed_in(&w, "T01", BLOCKING, "");
-    // every commit refused by a hook: the route's push goes, the tick commit is never made
-    let hooks = w.root.with_file_name("hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    l7r_gate_core::write_executable(&hooks.join("pre-commit"), "#!/bin/sh\nexit 1\n");
-    git(
-        &w.root,
-        &["config", "core.hooksPath", &hooks.to_string_lossy()],
-    );
-    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
-    assert_eq!(bare_main(&origin), s);
-    let l = &of(&w, direct::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!([]));
-    let why: Vec<&str> = l["tick_why"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter_map(Value::as_str)
-        .collect();
-    assert_eq!(why[0], "78: no single specs/78* directory", "{why:?}");
-    assert!(why[1].contains("77 T02, 77 T01"), "{why:?}");
-    assert!(
-        why[1].contains("the tick commit could not be made"),
-        "{why:?}"
-    );
+    assert!(l["ticked"].is_null(), "{l}");
+    let on77 = git(&origin, &["show", "refs/heads/main:specs/77-x/tasks.md"]);
+    assert!(on77.contains("- [ ] T02 [bugfix]"), "{on77}");
+    let on78 = git(&origin, &["show", "refs/heads/main:specs/78-y/tasks.md"]);
+    assert!(on78.contains("- [ ] T01 [blocking]"), "{on78}");
 }
 
 /// 461 T247: a hand-in whose commit's message cannot be read (no such object) keeps its done line's tasks, as before.
@@ -323,34 +101,21 @@ fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
     assert_eq!(direct::completed(&w.root, &h), h);
 }
 
-/// 468 T69: the ticks' push refused where `origin`'s main cannot be fetched is no race - nothing to tick again on - so the refusal
-/// is said as it came, after one push.
+/// 477 T198: a task the hand-in's message builds inside it (`Built here: T02`) is completed by it though its `Completes:` line names
+/// only T01; a task named by neither line (T03) is not.
 #[test]
-fn the_ticks_push_refused_with_main_unfetchable_is_said_as_it_came() {
-    let (w, _origin) = world("direct-tick-unfetched");
-    let line = format!("- [ ] T08 still open\n{BLOCKING}");
-    let s = handed_in(&w, "T01", &line, "");
-    done_ref(&w, "T01", &s);
-    let tries = Cell::new(0);
-    // the route's push goes; the ticks' push is refused and origin is gone before the fetch that looks for a race
-    let push = |tree: &Path, to: &str| {
-        if to == s {
-            return direct::push(tree, to);
-        }
-        tries.set(tries.get() + 1);
-        git(
-            tree,
-            &["remote", "set-url", "origin", "/nonexistent-origin"],
-        );
-        Err("! [rejected] (fetch first)".to_owned())
+fn a_task_built_inside_the_hand_in_is_completed_by_it() {
+    let (w, _origin) = world("direct-completed-built");
+    let message = "77 T01: work\n\nCompletes: T01\nBuilt here: T02 - its piece\n\nDecisions: none";
+    let commit = git(&w.root, &["commit-tree", "HEAD^{tree}", "-m", message]);
+    let h = crate::log::HandIn {
+        feature: "77".into(),
+        tasks: vec!["T01".into(), "T02".into(), "T03".into()],
+        commit,
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
     };
-    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
-    assert_eq!(tries.get(), 1);
-    let l = &of(&w, direct::EVENT)[0];
-    let why = l["tick_why"][0].as_str().unwrap();
-    assert!(
-        why.contains("did not reach main: ! [rejected]") && !why.contains("lost a race"),
-        "{why}"
-    );
-    assert_eq!(tick_owed(&w).len(), 1);
+    let done = direct::completed(&w.root, &h);
+    assert_eq!(done.tasks, vec!["T01".to_owned(), "T02".to_owned()]);
 }

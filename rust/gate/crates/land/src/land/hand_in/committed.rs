@@ -9,8 +9,8 @@ use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{
-    copied, decisions, direct, late, must, own_tick, page, plan, rerun, rows, said, settled,
-    staged, stepped, Asked, FirstPass, Hand,
+    copied, decisions, direct, generated, late, must, own_tick, page, plan, rerun, rows, said,
+    settled, staged, stepped, Asked, FirstPass, Hand,
 };
 
 /// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
@@ -43,6 +43,8 @@ pub(super) fn committed(
     let rolled = plan::rolled(hand)?;
     // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
     let page = page::regenerated(&hand.tree, &staged);
+    // 486 T10 (plan D7): and the touched idents' refs.json and the claims' moved rows, the landing writing none
+    let generated = generated::written(&hand.tree, &hand.base)?;
     // 486 T09 (plan D7): its ledger rows written into the tree before the first pass reads the ledger, committed with the work
     let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
     // ...and its commit marked where they were, so the landing reads it as no earlier hand-in (`rows_filed.rs`)
@@ -125,7 +127,7 @@ pub(super) fn committed(
     }
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{rows}{flagged}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{generated}{rows}{flagged}{}{}",
         direct.unwrap_or_default(),
         kept.stdout
     );

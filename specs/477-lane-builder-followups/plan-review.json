@@ -4745,6 +4745,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T537 (477 T515's hand filing under ask:t515-hand-in, 90f1884a89, skipped the audit register's delta check; lane-474 to lane-478 landed nothing, 2026-12-14)": {
+   "sha256": "2a0f15e62157cb3571845f1ebbcfdbe658d82919d4a23779477f7450c0e29218",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T537 Approach (checklist part A)": {
+   "sha256": "fb49e7ef84262b36f388a9d38e2d6a2320737b0fa7862c1d1fa0417b9559929d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T539 (make tick refused a task owed its tick by the lane though the lane ticks nothing, and the run list handed a builder 486 T13, a tick of other tasks a pool tree may not make, 2026-12-14)": {
+   "sha256": "0d70d05e029f19c416046d7cf695d992096f292028806c2f126cb27ef1c9816b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T539 Approach (checklist part A)": {
+   "sha256": "d1a12809385a59413a90397ee01d5947c8ac3f11f5617d6d93710d9c5e997c27",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T538 (a closing half queued behind a build half run with no queue line was never READY: 486 T06's and T12's build halves, briefed from the run list, wrote done lines naming no entry, and each ended its closing half's entry, 2026-12-14)": {
+   "sha256": "42b98dd32fbb402affafe76db3aa1aac750485e29a66aa76fdd5587ae0b95dcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T538 Approach (checklist part A)": {
+   "sha256": "7c7fab3389b76c51ec9fc51dda6c1a368d75bfaef088230b7ea4a0617db75b84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18511,6 +18547,310 @@
      "summary": "Red first on the stall line and the Stop entry; the new silent reader and runner modules carry new cases with no old behavior to fail; green after by make builder-checks over the three crates.",
      "class": "within",
      "why": "Verification of the requested behavior only; enforcement of the request, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)",
+    "### T537 (477 T515's hand filing under ask:t515-hand-in, 90f1884a89, skipped the audit register's delta check; lane-474 to lane-478 landed nothing, 2026-12-14)",
+    "### T537 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T515-silence-by-tree",
+     "summary": "A builder's silence is read from its pool tree's transcript directory under ~/.claude/projects (newest write three levels down, counted from the later of that and the dispatch), not from a --session-id added to the launch.",
+     "class": "within",
+     "why": "How silence is detected is a means; the task line asks that a builder whose transcript is silent be ended and does not fix the detection. Counting from the dispatch keeps an earlier builder's files from reading as this one's, and the already-running fix-up builders are covered."
+    },
+    {
+     "id": "T515-bound",
+     "summary": "LANE_RUN_SILENT_S = 600 s, a GUESS knob, ended by reap::Sweep::end (TERM, KILL after 60 s) with a reap move 'its transcript stood silent'.",
+     "class": "within",
+     "why": "The task line's own figure (agent-stall's 600 s) and its 'the runner ends a builder'."
+    },
+    {
+     "id": "T515-making-extension",
+     "summary": "While a make runs under the builder the bound grows by MAKING_S (600 s), so a builder in a guard-held foreground make (up to 600,000 ms with the transcript unwritten) is not ended at 600 s.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's 'silent past a bound' is a proxy for a hung builder; a foreground make writes no transcript until it returns, so the literal 600 s would end healthy builders mid-make and re-dispatch work that was progressing - defeating the rule's purpose, which is to end builders that cannot proceed. The extended bound is still finite (1,200 s), so an outage-hung builder is still ended within minutes, and the stall line names any builder past the bare bound."
+    },
+    {
+     "id": "T515-handing-in-extension",
+     "summary": "While a hand-in runs under the builder the bound grows by HANDING_IN_S (1,800 s); still finite, so a hand-in hung on the outage is ended too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately from the make case: the hand-in's apply, first pass and commit write no transcript, and ending one mid-way leaves the tree half handed in - a wrong outcome the rule exists to prevent, not cause. The bound stays finite (round 1's BLOCKED 'never ended' is answered), the hang is still ended at about 40 minutes rather than 5+ hours, and the stall line names it from the bare 600 s, so the coordinator sees it in minutes. Purpose kept."
+    },
+    {
+     "id": "T515-rebrief-run-list",
+     "summary": "A silently ended run-list task is briefed again by 477 T522's run/resume.rs (at most its RESUMES, 2); this task's own first draft of re-briefing dropped for it, keeping ENDED_SILENT on the end's line.",
+     "class": "within",
+     "why": "The task line's 're-dispatches it', done by one existing mechanism rather than two; the end is still re-dispatched."
+    },
+    {
+     "id": "T515-fixup-restart",
+     "summary": "A silently ended fix-up builder is restarted from its stranded owed line with the brief its dispatch move records; past RESTARTS (2) silent ends a batch, the session is woken saying so.",
+     "class": "within",
+     "why": "'Re-dispatches it' is met (once or twice); past the cap the work is not dropped but handed to the coordinator with the reason, so nothing hangs unseen."
+    },
+    {
+     "id": "T515-stall-line",
+     "summary": "heartbeat.rs's standing_in adds each silent builder ('has written no transcript for <m> minutes') to what the stall line waits on.",
+     "class": "within",
+     "why": "The task line's 'the lane's stall line names the silent builder'."
+    },
+    {
+     "id": "T515-watchdog-stop-entry",
+     "summary": "A Stop entry 'l7r-hook Watchdog' (asyncRewake) beside the idle check runs the same --watchdog-start, whose lock starts none while one runs.",
+     "class": "within",
+     "why": "The task line's 'make watchdog ... is restarted by what starts the session's waits'; the Stop's async entries are what start those waits."
+    },
+    {
+     "id": "T515-found-and-left",
+     "summary": "plan_twice fix carried from T522 then dropped at the merge; builder-done's missing road for a dropped hunk filed as T537, landing before T531.",
+     "class": "within",
+     "why": "A defect found is filed, not left; the order is a drafter's choice with no task waiting on it."
+    },
+    {
+     "id": "T537-ruled-road",
+     "summary": "make builder-done RULED=<trigger> reads the ruling's arbiter.jsonl row and holds at the verified end the files its what names, everything else of the hand-in (first pass incl. the audit register's delta check, commit, release) still run.",
+     "class": "within",
+     "why": "The task line's 'a make target files a ruled hand-in through builder-done's own checks'."
+    },
+    {
+     "id": "T537-D1",
+     "summary": "Files held are only those the ruling's what names, by whole path or a tail of two or more components; a bare file name names nothing.",
+     "class": "within",
+     "why": "Keeps the waiver to the ruling's own scope ('waives one thing only'); stricter matching narrows nothing the GM or task line asked for, and the motivating ruling's two files (a full path and 'spec_lint/tests.rs') both match."
+    },
+    {
+     "id": "T537-D2",
+     "summary": "Only continue and accept rulings waive; process-fault and others, a missing row, or a what naming no file of the work are refused with the stop standing.",
+     "class": "within",
+     "why": "A ruling that does not permit the hand-in cannot be its waiver; refusing leaves the existing guard in force."
+    },
+    {
+     "id": "T537-D3",
+     "summary": "The ruling is read from the tree's arbiter.jsonl, else the coordinator's tree's.",
+     "class": "within",
+     "why": "Implementation of where the ruling stands before its filing; the motivating ruling was acted on before filing."
+    },
+    {
+     "id": "T537-D4",
+     "summary": "The commit message carries a line naming the ruling after the subject.",
+     "class": "within",
+     "why": "Records what a hand commit recorded by hand; the reply prints no kept list, so the message is the record."
+    },
+    {
+     "id": "T537-found-and-left",
+     "summary": "round-arbiter.md not naming RULED= filed as T540 (before T531); relocated.rs header's wrong claim fixed here.",
+     "class": "within",
+     "why": "The defect is filed, not dropped, and the not-verified reply already names the road to the builder; the doc error is fixed in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)",
+    "### T539 (make tick refused a task owed its tick by the lane though the lane ticks nothing, and the run list handed a builder 486 T13, a tick of other tasks a pool tree may not make, 2026-12-14)",
+    "### T539 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T515-silence-by-tree",
+     "summary": "Silence read from the pool tree's transcript directory (newest write three levels down, counted from the later of that and the dispatch), not a --session-id on the launch",
+     "class": "within",
+     "why": "A mechanism choice for 'a builder whose transcript is silent'; it covers run-list and fix-up builders alike (the task line names both kinds among the three hung) and narrows nothing the line asks."
+    },
+    {
+     "id": "T515-bounds",
+     "summary": "LANE_RUN_SILENT_S 600 s (GUESS knob) and KILL_S 60 s TERM-then-KILL of the group and tree",
+     "class": "within",
+     "why": "The 600 s is the task line's own 'agent-stall's 600 s'; TERM then KILL is how 'ends' is carried out."
+    },
+    {
+     "id": "T515-making-extension",
+     "summary": "The silence bound grows by MAKING_S (600 s) while a make runs under the builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A guard-held foreground make runs up to 600,000 ms writing no transcript, so the bare bound would end a healthy builder mid-make and re-dispatch work that was progressing - ending working builders defeats the line's purpose (end HUNG ones). The extension is finite (at most 1,200 s silent), still minutes against the 5+ hours observed, and the stall line names any builder past the bare bound."
+    },
+    {
+     "id": "T515-handin-extension",
+     "summary": "The silence bound grows by HANDING_IN_S (1,800 s) while a hand-in runs under the builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately from the make extension: a hand-in's apply, first pass and commit write no transcript and an end mid-hand-in leaves the tree half handed in, so the bare bound would corrupt trees and re-dispatch onto broken state, defeating the purpose. It stays finite (a hand-in hung on the outage is still ended), and detection is not delayed: the stall line names any builder past the bare 600 s, hand-in or not, which is the line's 'stall line names the silent builder'."
+    },
+    {
+     "id": "T515-restart-cap",
+     "summary": "Re-dispatch capped (RESTARTS 2 per fix-up batch; T522's RESUMES 2 per run-list task), past which the end wakes the session saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's 're-dispatches it' is done, twice; under a lasting outage unbounded re-dispatch would end and re-brief every ~11 minutes forever with nobody told - the very unnoticed hang the task exists to end. Past the cap the work is not dropped: it goes to the session, which serves the purpose (someone notices)."
+    },
+    {
+     "id": "T515-rebrief-via-T522",
+     "summary": "Run-list re-brief left to 477 T522's run/resume.rs; this task's own brief-field draft dropped at the merge, keeping only the ENDED_SILENT line",
+     "class": "within",
+     "why": "One mechanism carrying 're-dispatches it' for run-list tasks, not two; the line's ask is met either way and the ENDED_SILENT wording only names why the end happened."
+    },
+    {
+     "id": "T515-stall-line",
+     "summary": "heartbeat's standing_in adds silent_said naming each silent builder, its work, tree, pid and minutes",
+     "class": "within",
+     "why": "Directly the line's 'the lane's stall line names the silent builder'."
+    },
+    {
+     "id": "T515-watchdog-stop",
+     "summary": "A Stop entry 'l7r-hook Watchdog' (asyncRewake) beside the idle check runs --watchdog-start, idempotent by its lock",
+     "class": "within",
+     "why": "The line asks the watchdog be 'restarted by what starts the session's waits'; the Stop's async entries are what start those waits."
+    },
+    {
+     "id": "T515-found-T537",
+     "summary": "The hand-in's verified end (land crate) filed as T537, landing before T531",
+     "class": "within",
+     "why": "A separate defect found on the way, filed rather than left; not part of what T515's line asks, and its order is stated with its reason."
+    },
+    {
+     "id": "T539-first-half-built",
+     "summary": "make tick's owed-tick refusal not rebuilt: 486 T06 (042a34eff6) removed it and tick/tests/owed.rs pins that a hand make tick of a task whose hand-in main holds goes with no lane line",
+     "class": "within",
+     "why": "The ask ('make tick takes a task whose work is on main') is met by landed work, recorded with commit, test and the ancestor check's date and method; the pinned case (hand-in on main, no lane line) is T421's shape. Not doing work already done narrows nothing."
+    },
+    {
+     "id": "T539-make-tick-command",
+     "summary": "Tick-only pieces get the session's make tick command (one per task, &&), not a new KIND; the runner already passes over a non-brief command",
+     "class": "within",
+     "why": "Is the line's 'the run list offers tick-only tasks to the session': the runner takes only make builder-brief picks, so the session alone is offered it."
+    },
+    {
+     "id": "T539-three-cues",
+     "summary": "Tick-only read from three cues ([tick] tag, opening verb 'tick', 'owed ticks'); other wordings still go to a builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Recognizing every tick-only line from free prose is not mechanically possible; the plan catches the observed case (486 T13's 'owed ticks'), gives filers a declared route that is complete (the [tick] tag), and keeps a line merely naming make tick a brief. What it misses falls back to the prior behavior, not a new failure; the purpose (the session gets the ticks) holds for every line marked or worded as filed."
+    },
+    {
+     "id": "T539-mixed-entry",
+     "summary": "A queue entry is tick-only only where every task of it is; a mixed entry stays a brief",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated on its own: a mixed entry carries builder work, and a pool tree's hand-in that carries work can carry ticks by ALSO= (the bundle's own evidence, 0b3a5c8595); splitting the tick out to the session would separate a tick from the hand-in carrying its work and could tick ahead of that work reaching main, against the first half's 'make tick takes a task whose work is on main'. The failure the line names - a builder handed a piece whose whole job is a tick it may not make - is fixed for every tick-only piece; and a brief that still names a tick-only task is the gap T541 files."
+    },
+    {
+     "id": "T539-kind_of",
+     "summary": "idle.rs kind_of reads an unlisted pick's kind off its command, 'tick' where it names no KIND=",
+     "class": "within",
+     "why": "Makes the offer report the tick-only pick truthfully; serves the line's offer, adds no behavior."
+    },
+    {
+     "id": "T539-found-T541",
+     "summary": "A hand make builder-brief of a tick-only task not refused; filed as T541",
+     "class": "within",
+     "why": "The line asks the run list's offer, not a refusal in the gate crate's brief; the gap is filed, not hidden."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)",
+    "### T538 (a closing half queued behind a build half run with no queue line was never READY: 486 T06's and T12's build halves, briefed from the run list, wrote done lines naming no entry, and each ended its closing half's entry, 2026-12-14)",
+    "### T538 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T515 bound-make",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "The 600 s silence bound grows by MAKING_S (600 s) while a guard-held foreground make runs under the builder.",
+     "why": "The task line asks the runner to end a builder silent past agent-stall's 600 s; its purpose is ending HUNG builders. A foreground make legitimately runs up to 600,000 ms with no transcript write, so the bare bound would end working builders and defeat that purpose. The bound stays finite (1,200 s), so a make hung on an outage is still ended, and the stall line names any builder past the bare bound regardless."
+    },
+    {
+     "id": "T515 bound-hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "The bound grows by HANDING_IN_S (1,800 s) while a hand-in runs under the builder.",
+     "why": "Adjudicated separately from the make case: a hand-in's apply, first pass and commit write no transcript, and an end mid-hand-in leaves the tree half handed in, which would break the 're-dispatches it' half of the ask (the work briefed again onto a broken tree). The bound stays finite, so a hand-in hung on the outage is ended too, and the stall line still names the builder at the bare 600 s, so nothing sits unflagged."
+    },
+    {
+     "id": "T515 restart-caps",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "Re-dispatch is capped: RESTARTS 2 silent ends per fix-up batch, RESUMES 2 (T522's) per run-list task; past the cap the session is woken saying so.",
+     "why": "The task line says 're-dispatches it' with no cap; the cap is a case where the runner stops re-dispatching. It does not drop the work: past the cap the session is woken and owns it. Its purpose is the task's own - a hang that nothing flags (the 5+ hours with the watchdog down); an unbounded silent relaunch of a builder that hangs for a non-network cause would be exactly such an unflagged loop, so the literal reading would defeat the purpose, and the GM's 2026-12-12 words ask that a stopped state wake the coordinator."
+    },
+    {
+     "id": "T515 run-list-rebrief-via-T522",
+     "class": "within",
+     "summary": "Run-list re-briefing is left to 477 T522's run/resume.rs (landed on staging); T515's own first draft of the same was dropped at the merge.",
+     "why": "One mechanism rather than two serves 're-dispatches it'. Premise recorded: a silent reap writes no report, so the end owes the session and the resume re-briefs it in its tree; the block concedes no silent run-list end that is not re-briefed."
+    },
+    {
+     "id": "T515 tree-transcripts",
+     "class": "within",
+     "summary": "Silence is read from the tree's ~/.claude/projects/<tree> directory (newest write three levels down, counted from the later of it and the dispatch), not a --session-id on the launch.",
+     "why": "How 'transcript is silent' is measured; the naming was measured 2026-12-14 by ls, and counting from the dispatch keeps an earlier builder's files from reading as this one's. Covers fix-up builders already started."
+    },
+    {
+     "id": "T515 reap-and-kill",
+     "class": "within",
+     "summary": "Ending by reap::Sweep::end (TERM to group and tree, KILL after KILL_S 60 s), a reap move why 'its transcript stood silent', the end line ENDED_SILENT in place of T509's 'outlived its report'.",
+     "why": "The mechanics and wording of 'the runner ends a builder'."
+    },
+    {
+     "id": "T515 stall-line",
+     "class": "within",
+     "summary": "heartbeat.rs's standing_in adds silent_said, naming each silent builder, its tree, pid and silent minutes.",
+     "why": "The task line's 'the lane's stall line names the silent builder'."
+    },
+    {
+     "id": "T515 watchdog-stop-entry",
+     "class": "within",
+     "summary": "A Stop entry 'l7r-hook Watchdog' (asyncRewake) runs --watchdog-start, whose lock starts none while one runs.",
+     "why": "The task line's 'make watchdog ... is restarted by what starts the session's waits': the Stop's async entries start those waits. Idempotent by its lock, so it adds no wake of its own, fitting the GM's 2026-12-12 'doesn't wake you every time'."
+    },
+    {
+     "id": "T515 found-and-left T537",
+     "class": "within",
+     "summary": "The builder-done gap that left T515's code commit off staging is filed as T537 (another crate's mechanism), ordered before T531; the plan_twice hunk carried then dropped at the merge.",
+     "why": "Not part of T515's ask; filed as a task rather than carried silently, so no defect is left unrecorded. Order is a drafter's choice with no task waiting."
+    },
+    {
+     "id": "T538 re-diagnosis",
+     "class": "within",
+     "summary": "The board's through() read a run-list build half's unentried done line as ending the task's first queue entry (the closing half), so it read Built and was never READY; the quoted 'not yet on develop' wait is T17's and T23's met-rule on T12, left working as meant.",
+     "why": "The task line's ask is that a closing half is dispatched, its handout building on the build half's commit and not waiting for it. The re-diagnosis is measured (pool log 486 T12 lines, queue.txt history 75771e5061/4ce8d73f33, read 2026-12-14) and reproduced by a red test (Built, want Ready); the handout already builds on the uncarried commit (builder-tree builds-on). Every observed case (486 T06, T12) becomes READY; the dependents' waits on T06/T12 landing are correct behavior, not the defect, and clear once the closing half lands."
+    },
+    {
+     "id": "T538 fix-at-board",
+     "class": "within",
+     "summary": "Fixed at the board (Facts::halves, through) not by writing an entry on a run-list build half's done line.",
+     "why": "The one reader; reads the existing 486 log lines right without rewriting them."
+    },
+    {
+     "id": "T538 kind-from-handin-fold",
+     "class": "within",
+     "summary": "A done line's build-half kind is read from the hand-ins' fold (HandIn::build_half, matched by commit), not brief lines.",
+     "why": "Implementation choice: the pool's shared reading keeps only done and moot lines."
+    },
+    {
+     "id": "T538 entry-rule-kept",
+     "class": "within",
+     "summary": "451 T313's entry rule kept for every done line but a build half's; an unentried build-half done still ends up to as many build-half lines of its task as the queue holds.",
+     "why": "Preserves existing behavior outside the defect, which the task line did not ask to change; a queued build half briefed without ENTRY= is ended as before and ends no closing half."
     }
    ]
   }

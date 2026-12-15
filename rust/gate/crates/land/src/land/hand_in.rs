@@ -36,7 +36,9 @@
 //!    on, and the stop is finished there. A scratch ref with no base file in this tree, or a tree no longer at that base, is
 //!    another tree's or a stale one, refused with its `git update-ref -d`, never resumed.
 //!    A file whose change its resolver MOVED into another (the base's side taken whole, the base having moved that code) is named
-//!    `MOVED="<file>=<to>"` on the resume and held as a ruled one (477 T90, `relocated.rs`).
+//!    `MOVED="<file>=<to>"` on the resume and held as a ruled one (477 T90, `relocated.rs`). A file whose change was dropped because
+//!    the base already holds it, under the round arbiter's ruling naming it, is held by `RULED="<trigger>"` on the resume, every
+//!    other check standing (477 T537, `waived.rs`).
 //!    THEN THE BASE IS READ AGAIN (461 T146; [`base_now`], step 2's own reading, so whatever the knob `hand-in-base` names): a resume that
 //!    ends verified on a base that is no longer the hand-in base - other work landed while the builder resolved - is not committed
 //!    there. The work as it stands resolved is committed as a NEW scratch commit on the old base (the first left unreferenced, as
@@ -180,11 +182,17 @@ pub(super) fn cli_with(
         Ok(msg) => msg,
         Err(why) => return said(why, 2),
     };
-    let moved = var(relocated::VAR);
-    run(
+    let (moved, ruled) = (var(relocated::VAR), var(waived::VAR));
+    // 477 T537: a hand-in under the round arbiter's ruling says so in its message
+    let msg = waived::into_msg(&msg, &ruled);
+    run_named(
         args,
         cwd,
-        (&msg, &guard, &moved),
+        (&msg, &guard),
+        Named {
+            moved: &moved,
+            ruled: &ruled,
+        },
         &base(cwd),
         &asking(fix_of(var)),
     )
@@ -451,8 +459,8 @@ struct Hand<'a> {
     tries: usize,
     /// Whether the work standing applied is a carried commit's, its first pass already answered (D17 step 4).
     carried: bool,
-    /// `MOVED=`: each file whose change its resolver moved into another, as `<file>=<to>` (477 T90, `relocated.rs`).
-    moved: &'a str,
+    /// `MOVED=` and `RULED=`: the files its resolver named as held (477 T90, T537).
+    named: Named<'a>,
 }
 
 impl Hand<'_> {
@@ -495,10 +503,34 @@ impl Hand<'_> {
     }
 }
 
+/// What the resolver names on the resume for the verified end to hold: `MOVED=`, each file whose change it moved into another, as
+/// `<file>=<to>` (477 T90, `relocated.rs`); `RULED=`, the round arbiter's trigger whose ruling names the files dropped (477 T537,
+/// `waived.rs`).
+#[derive(Clone, Copy)]
+pub(super) struct Named<'a> {
+    pub moved: &'a str,
+    pub ruled: &'a str,
+}
+
+/// [`run_named`] with no ruling named: the tests' door.
+#[cfg(test)]
 pub(super) fn run(
     args: &[String],
     cwd: &Path,
     (msg, guard, moved): (&str, &str, &str),
+    base: &Result<Base, String>,
+    first: FirstPass,
+) -> Reply {
+    let named = Named { moved, ruled: "" };
+    run_named(args, cwd, (msg, guard), named, base, first)
+}
+
+/// The hand-in, `named` what its resolver named on the resume.
+pub(super) fn run_named(
+    args: &[String],
+    cwd: &Path,
+    (msg, guard): (&str, &str),
+    named: Named,
     base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
@@ -524,7 +556,7 @@ pub(super) fn run(
         // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
         integrate::handed(&f)
     } else {
-        handed(&f, base, first, moved)
+        handed(&f, base, first, named)
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     let told = aside.said();
@@ -624,7 +656,7 @@ pub(super) fn followed_base_of(
     }))
 }
 
-fn handed(f: &Found, base: Base, first: FirstPass, moved: &str) -> Result<Reply, String> {
+fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply, String> {
     let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
@@ -643,7 +675,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, moved: &str) -> Result<Reply,
         knob: base,
         tries: 0,
         carried: false,
-        moved,
+        named,
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);
@@ -762,7 +794,15 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         }
     }
     // each file whose change its resolver moved into another and named (477 T90), held as a ruled one
-    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.moved)?);
+    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.named.moved)?);
+    // each file of the work the round arbiter's ruling named dropped, its change the base's already (477 T537)
+    let homes = waived::homes(hand.f);
+    kept.extend(waived::named(
+        &hand.tree,
+        &hand.sha,
+        &homes,
+        hand.named.ruled,
+    )?);
     let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
@@ -878,6 +918,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+mod generated;
 mod integrate;
 mod late;
 mod page;
@@ -894,6 +935,7 @@ pub(super) use rows::MARK;
 mod since_base;
 mod spec_lint;
 mod staged;
+mod waived;
 mod wording;
 
 #[cfg(test)]

@@ -2,11 +2,12 @@
   "label": "RULED",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "the process review the GM named on 2026-12-08 rules on it, or a promotion's ticks are owed to the session (owed lines promotion-tick) more than once a day"}
+    {"kind": "event", "case": "the process review the GM named on 2026-12-08 rules on it, or a landing says a box still open (its tick owed to make tick) more than once a day"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/lane/src/snapshot/promoted.rs cites it"},
-    {"kind": "tool", "what": "rust/gate/crates/land/src/land/ticks.rs cites it"}
+    {"kind": "tool", "what": "rust/gate/crates/land/src/land/hand_in/own_tick.rs ticks each task a hand-in completes inside its one commit, a refused tick refusing the hand-in (486 T05; it replaced 477 T198's tick at promotion, 486 T14)"},
+    {"kind": "tool", "what": "rust/gate/crates/lane/src/snapshot/promoted.rs cites it: the promotion ticks nothing (486 T06)"},
+    {"kind": "tool", "what": "rust/gate/crates/land/src/land/ticks.rs cites it: a landing ticks nothing (486 T07)"}
   ],
-  "self_assessment": {"none": "no self-assessment checklist yet; the promotion-tick owed lines of the lane's log count the ticks it could not make"}
+  "self_assessment": {"none": "no self-assessment checklist yet; the landing's line naming a box still open counts the ticks no hand-in carried"}
 }

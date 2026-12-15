@@ -100,12 +100,65 @@ retiring the `rust/*/guide/` file tables, and builders' plans naming their reade
 ## Task sections
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/06-t06.md`
-- `plan/10-t10.md`
-- `plan/12-t12.md`
-- `plan/13-t13.md`
-- `plan/14-t14-to-t16.md`
 - `plan/15-t17-to-t21.md`
+- `plan/16-t23-to-t25.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T22 to T22 moved to plan-done.md, 2026-12-14 (feature 375 FR-044) -->
+
+### T12 repair r526 (lane-484's gate red: rust cover on supervise.rs and supervise/tests.rs)
+
+- **Approach**: T12's commit ac2bf52ba0, ejected by lane-484, applied again in this tree with the lane's mend ae8eb18c24
+  (`refs/l7r/fixup-ended/lane-484`: clippy's fixes, `writeln!`, the epsilon compare, `wait()`'s awaiting branch moved to
+  `owe_awaiting`) taken whole; a test for each line the gate's coverage named.
+  - Red on the old tree (2026-12-15, `/diagram/.git/l7r-lane/attempts/lane-484-2.log`, `static: rust cover`): `supervise.rs`
+    lines 261, 276, 277, 284, 394, 420 and `supervise/tests.rs` lines 243, 244, 420 no test reaches.
+  - `supervise.rs` 261, 276-277, 284 (`lane_work`'s hand-in and `develop`-ahead answers, `check_work`'s staging answer): the
+    test `the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches` now moves `develop` and `staging` past
+    `origin/main` in its fixture repo and records a hand-in's done ref and pool-log line, asserting each answer's words.
+  - `supervise.rs` 394 (the lock not taken) and 420 (the tier's work read): a new test
+    `the_tier_s_supervisor_ends_with_no_work_and_leaves_a_runner_another_watches` runs `supervise_cli` for the correctness
+    tier over `/bin/true` - once with nothing on `staging` (it ends, no work waiting), once with its lock held by another
+    process the whole wait (it ends, leaving the runner to that other).
+  - `supervise/tests.rs` 243-244 (a spawn-failure test's own closures never called) and 420 (`wait_for`'s fall-through):
+    the spawn-failure test drives `supervise` through the file's `drive` helper, its `child` now returning the spawn's
+    error, and `wait_for` is one `find_map`.
+  - `revive/tests.rs`'s `a_death_a_live_tier_supervisor_watches_is_left_to_it` waits up to 0.5 s (a GUESS bound of the test) for the tier's lock to
+    read free after its holder drops it: a child another test thread forks in that instant keeps a copy of the lock's fd until
+    its exec (red once in 1,144 under coverage in an earlier run of this repair).
+  - Green: `make crate-checks CRATE="rust/gate/crates/lane"` clean - format, lint, 1,144 tests and cover,
+    266 s (observed 2026-12-15, method: that command in this tree, 03:56:44Z to 04:01:10Z).
+- **Built here**: nothing of another task.
+
+Decisions the task line and plan did not dictate, each with its why:
+- `wake.rs` kept as the mend wrote it. An earlier builder of this repair had folded `owe_awaiting` into `gave_up(..).or_else(..)`;
+  that left the branch's `continue` (line 713) unreached under coverage (this repair's run of 2026-12-15 03:55Z), where the
+  mend's form was covered at the gate, so the mend's form stands.
+- The tests for the reds are the earlier builders' work found in the tree (no commit was ever made: four runs were killed
+  mid-check, observed 2026-12-15, method: the brief's RESUME line), kept as the brief says and checked here against the gate's list by the clean cover run.
+
+**Found and left?** The earlier builders' kills (exit 144 mid `make crate-checks`) set against the runner's silent-builder
+reaper (`SILENT_S` + `MAKING_S`, 1,200 s, observed 2026-12-15, method: the constants of
+`rust/guard/shared/src/lane_wake/silent.rs`). Not fixed here: the reaper is the runner's and the guard's shared crate, outside
+this repair's tests. Filed as 477 T545; lands before T17.
+
+**Performance work?** No.
+
+**Decided by a measurement?** No.
+
+### T12 Approach (checklist part A, repair r526)
+
+1. **The goal, in the world.** T12's runner supervisor on staging with the batch gate's lane coverage clean.
+2. **The constraints.** 100% line coverage of new Rust code from its own tests; the mend's lint fixes kept.
+3. **Where each comes from.** O: the lane-484 gate log (`/diagram/.git/l7r-lane/attempts/lane-484-2.log`); the constitution's
+   coverage rule.
+4. **Do they describe the world here?** Yes: the same crate's cover run in this tree named the lines until each was tested.
+5. **The order.** Before T12 lands again; T23 (its left reader) after it.
+6. **The exits.** Green: `make crate-checks CRATE="rust/gate/crates/lane"` exit 0 (observed 2026-12-15, method: that command
+   in this tree). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The cover line above, red at the gate and clean here.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect is the batch's: T12's new lines had no test reaching them; fixed by tests alone, no
+    behavior changed.

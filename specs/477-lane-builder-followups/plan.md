@@ -28,56 +28,39 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/30-t392.md`
 - `plan/31-t396.md`
 - `plan/34-t403-to-t406.md`
-- `plan/41-t421-to-t425.md`
 - `plan/46-t434.md`
 - `plan/48-t438-to-t443.md`
 - `plan/49-t445-to-t447.md`
-- `plan/50-t450-to-t453.md`
 - `plan/53-t456-to-t459.md`
 - `plan/54-t460-to-t461.md`
 - `plan/55-t462.md`
 - `plan/55-t464-to-t465.md`
 - `plan/56-t468-to-t470.md`
-- `plan/58-t477.md`
 - `plan/59-t479-to-t475.md`
-- `plan/60-t459.md`
-- `plan/61-t461-to-t440.md`
-- `plan/62-t464-to-t480.md`
-- `plan/63-t453-to-t482.md`
-- `plan/64-t484-to-t486.md`
-- `plan/65-t487-to-t491.md`
 - `plan/66-t483.md`
 - `plan/67-t485-to-t492.md`
-- `plan/68-t493.md`
 - `plan/69-t496-to-t499.md`
-- `plan/70-t500-to-t476.md`
 - `plan/71-t495-to-t501.md`
 - `plan/72-t503-to-t502.md`
-- `plan/73-t494.md`
 - `plan/74-t504-to-t507.md`
 - `plan/75-t506-to-t508.md`
-- `plan/76-t509-to-t510.md`
-- `plan/77-t511.md`
-- `plan/78-t512.md`
-- `plan/79-t513.md`
-- `plan/80-t488-repair-r514.md`
 - `plan/81-t514-to-t515.md`
 - `plan/82-t518.md`
 - `plan/83-t521-to-t523.md`
 - `plan/84-t522.md`
 - `plan/85-t525-to-t527.md`
-- `plan/86-t531-to-t537.md`
-- `plan/87-t538.md`
+- `plan/86-t531-to-t536.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T539 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T538 to T538 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
+### T540 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T539 Approach (checklist part A)
+### T540 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -98,14 +81,14 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T542 (<why: the finding or measurement that files it>)
+### T541 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T542 Approach (checklist part A)
+### T541 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -126,14 +109,17 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T543 (<why: the finding or measurement that files it>)
+
+<!-- plan-archive: T539 to T539 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
+
+### T545 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T543 Approach (checklist part A)
+### T545 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

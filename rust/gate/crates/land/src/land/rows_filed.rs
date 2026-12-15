@@ -207,7 +207,7 @@ fn kept_only(
         let kept: String = added
             .lines()
             .filter(|l| names(l, feature, tasks))
-            .map(|l| format!("{l}\n"))
+            .map(|l| [l, "\n"].concat())
             .collect();
         let put = if was.is_empty() && kept.is_empty() {
             std::fs::remove_file(&p)

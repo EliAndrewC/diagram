@@ -717,6 +717,8 @@ mod unqueued;
 mod unpromoted;
 // 477 T344: the run list - only its work offered, in its order, its done line
 mod run;
+// GUARD_EDIT_OK: feature 477 T539 - a tick-only task offered with the session's make tick, never a brief
+mod tick_only;
 
 /// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 /// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,

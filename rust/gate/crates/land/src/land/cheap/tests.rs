@@ -1,4 +1,4 @@
-//! The first pass: each refusal, the records the landing commits for itself, the phase checklist and the Rust stage's open claims.
+//! The first pass: each refusal, the records the landing and a hand-in write, the phase checklist and the Rust stage's open claims.
 
 use std::path::Path;
 
@@ -188,34 +188,19 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
         .is_empty());
 }
 
+/// The landing's first pass files the carries and the known drifts (their own commits) and writes no make-targets page and no claims
+/// rows of its own - RED FIRST (486 T10, plan D7, spec FR-008): it regenerated a stale page and ran `claims rekey`, committing both.
 #[test]
 fn the_first_pass_commits_its_own_records() {
     let fx = fx("cheap-records");
     let d = fx.root.join("specs/449-x");
     *fx.answers.ledger_writes.borrow_mut() =
         Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
-    // a real Makefile and a stale page: the check asked in process finds it stale and the page is written (feature 449 T135)
+    // a real Makefile and a stale page, committed: a landing leaves the page as it stands, the hand-in's to write
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
     put(&fx.root, "docs/generated/make-targets.html", "stale\n");
-    git(
-        &fx.root,
-        &["add", "Makefile", "docs/generated/make-targets.html"],
-    );
-    fx.answers
-        .claims
-        .borrow_mut()
-        .insert("rekey".to_owned(), (0, String::new()));
-    put(&fx.root, "docs/generated/claims-index.json", "{}\n");
-    // the deferred list a port's rekey re-keyed is committed with the rows (feature 449 T166)
-    put(&fx.root, "docs/settings/claims-deferred.json", "{}\n");
-    git(
-        &fx.root,
-        &[
-            "add",
-            "docs/generated/claims-index.json",
-            "docs/settings/claims-deferred.json",
-        ],
-    );
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "a stale page"]);
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
@@ -232,29 +217,32 @@ fn the_first_pass_commits_its_own_records() {
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::land::Pass::Landing, None)
         .unwrap();
     assert!(stops.is_empty());
-    assert!(fx
-        .land
-        .dirty(&["docs/settings/claims-deferred.json"])
-        .unwrap()
-        .is_empty());
     let subjects = fx.subjects();
     // no ledger rows of the landing's own (486 T09, plan D7): they ride in the hand-ins
     assert!(!subjects.contains("ledger rows"), "{subjects}");
     for s in [
-        "docs/generated/make-targets.html regenerated",
-        "claim rows carried",
         "claims findings outside the change filed as a task",
         "known drifts recorded",
     ] {
         assert!(subjects.contains(s), "{s}: {subjects}");
     }
+    for s in ["make-targets.html regenerated", "claim rows carried"] {
+        assert!(!subjects.contains(s), "{s}: {subjects}");
+    }
+    assert!(!fx
+        .answers
+        .asked
+        .borrow()
+        .iter()
+        .any(|a| a == "claims rekey"));
+    let page = std::fs::read_to_string(fx.root.join("docs/generated/make-targets.html")).unwrap();
+    assert_eq!(page, "stale\n");
     // an escape's record is written to the run records' store, never committed (462 T595)
     assert!(!subjects.contains("the landing's escape records"));
     assert!(fx
         .said()
         .0
         .contains("land: claims-carry: 1 filed into 405-engine T7"));
-    assert_eq!(l7r_gate_cohort::make_docs::check(&fx.root).code, 0);
 }
 
 /// The carry of [`the_first_pass_commits_its_own_records`] that names no feature, a test of its own after the one carry that pass filed
@@ -283,35 +271,6 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
 
 /// The second pass of [`the_first_pass_commits_its_own_records`], after a pass that regenerated the stale page, a test of its own
 /// (feature 449 T167).
-#[test]
-fn a_second_pass_regenerates_and_commits_no_current_page() {
-    let fx = fx("cheap-second-pass");
-    let d = fx.root.join("specs/449-x");
-    put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
-    put(&fx.root, "docs/generated/make-targets.html", "stale\n");
-    git(
-        &fx.root,
-        &["add", "Makefile", "docs/generated/make-targets.html"],
-    );
-    fx.land
-        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
-        .unwrap();
-    // the page current now: a second pass regenerates and commits nothing
-    let before = fx
-        .subjects()
-        .matches("docs/generated/make-targets.html regenerated")
-        .count();
-    assert_eq!(before, 1, "the first pass regenerated the stale page");
-    fx.land
-        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
-        .unwrap();
-    assert_eq!(
-        fx.subjects()
-            .matches("docs/generated/make-targets.html regenerated")
-            .count(),
-        before
-    );
-}
 
 #[test]
 fn a_stale_exempt_entry_is_named_and_the_record_s_failure_said() {
@@ -622,35 +581,35 @@ fn an_ident(root: &Path, name: &str) {
 }
 
 #[test]
-fn the_landing_regenerates_and_commits_the_refs_its_delta_moved_and_a_hand_in_none() {
-    // RED FIRST (483 T32; the GM 2026-12-12 settling T09): before this the landing committed no refs.json, so a batch that began to
-    // name an ident left main's copy stale
+fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none() {
+    // RED FIRST (486 T10, plan D7; 483 T32 had it the other way): the hand-in wrote no refs.json and the landing committed it onto main
     let fx = fx("cheap-refs");
     let d = fx.root.join("specs/449-x");
     an_ident(&fx.root, "HELD_RULE");
     an_ident(&fx.root, "OTHER_RULE");
-    // OTHER_RULE is named by a file the delta leaves alone: its refs.json is not written
+    // OTHER_RULE is named by a file the work leaves alone: its refs.json is not written
     put(&fx.root, "docs/other.md", "OTHER_RULE\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the idents"]);
     git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
     git(&fx.root, &["fetch", "-q", "origin"]);
     fx.in_delta("docs/named.md", "held by HELD_RULE\n");
-    // at hand-in nothing is written: the hand-in base set
-    fx.land.hand_in.replace(Some("origin/main".to_owned()));
+    // a landing writes none, its delta moving HELD_RULE
+    let head = git(&fx.root, &["rev-parse", "HEAD"]);
     fx.land
         .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
         .unwrap();
     assert!(!fx.root.join("docs/process/HELD_RULE/refs.json").exists());
-    fx.land.hand_in.replace(None);
-    fx.land
-        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
-        .unwrap();
-    let subjects = fx.subjects();
-    let said = "docs/process/HELD_RULE/refs.json regenerated at landing";
-    assert!(subjects.contains(said), "{subjects}");
-    let stored = git(&fx.root, &["show", "HEAD:docs/process/HELD_RULE/refs.json"]);
+    assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), head);
+    // the hand-in: its work applied uncommitted on the base, an untracked file of it naming the ident too
+    let base = git(&fx.root, &["rev-parse", "HEAD^"]);
+    git(&fx.root, &["reset", "-q", "--soft", &base]);
+    put(&fx.root, "docs/also.md", "and HELD_RULE again\n");
+    let written = super::super::process_refs::written(&fx.root, &base).unwrap();
+    assert_eq!(written, vec!["docs/process/HELD_RULE/refs.json"]);
+    assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), base);
+    let stored = std::fs::read_to_string(fx.root.join("docs/process/HELD_RULE/refs.json")).unwrap();
     assert!(stored.contains("\"docs/named.md\""), "{stored}");
+    assert!(stored.contains("\"docs/also.md\""), "{stored}");
     assert!(!fx.root.join("docs/process/OTHER_RULE/refs.json").exists());
-    assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
 }

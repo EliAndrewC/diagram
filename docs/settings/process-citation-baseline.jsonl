@@ -106,7 +106,6 @@
 {"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"LOCKED","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"UNWRITTEN","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/lane/src/segment/tree_hold.rs","name":"ORDINARY_HOLD","kind":"rust","init":"Duration::from_secs(5)"}
-{"file":"rust/gate/crates/lane/src/snapshot/direct.rs","name":"RACE_TRIES","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/snapshot/red/stuck.rs","name":"MOST","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/lane/src/wake.rs","name":"WAIT_POLL_S","kind":"rust","init":"5.0"}
 {"file":"rust/gate/crates/lane/src/wake.rs","name":"DEAD_GRACE_S","kind":"rust","init":"30.0"}

@@ -192,9 +192,7 @@ pub fn run(root: &Path, since: &str) -> Result<Reply, Fail> {
             .iter()
             .filter(|u| u.check() == c.check && question(u.subject()) == c.q)
         {
-            let left = if !ran.contains(&u.slug) {
-                Some("the ruled round, the latest dispatches of its check on its question before the ruling, did not read it")
-            } else {
+            let left = if ran.contains(&u.slug) {
                 match &then {
                     None => Some("no commit stands at or before the ruling"),
                     Some(fps) if fps.get(&u.slug) != Some(&u.fingerprint) => {
@@ -202,6 +200,8 @@ pub fn run(root: &Path, since: &str) -> Result<Reply, Fail> {
                     }
                     Some(_) => None,
                 }
+            } else {
+                Some("the ruled round, the latest dispatches of its check on its question before the ruling, did not read it")
             };
             if let Some(why) = left {
                 let _ = writeln!(

@@ -210,6 +210,78 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T06 (the lane ticks nothing: plan D3; spec US1 scenario 3, FR-003, SC-008)": {
+   "sha256": "82fae48777ebd9e318536a854cd89c8bcd3cbfdbf34d6b09bbaa687770440514",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "eda9860d1113b3b3b0dc3e47faf2e83e888c1f1e8a74ed3c80c051def0221b43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)": {
+   "sha256": "51511709da623f2e44bbb58f252cb2e0e2ecb822e56ba2745aba78bf0b5402f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "aae2599f490c14112d58d68d8705f935b5aa115d9c3a434a70452fdf7b19bcfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)": {
+   "sha256": "93265173fb3b310afead2579a466109cb420545a763e18f336f9107339f0d4a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "544c5605b2df41b828a5dbec2765ac3ea22f7fa48e063d838693a9148797cdfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T14 (plan D10, spec FR-007 and SC-011: the decision still stated 477 T198's tick at promotion after 486 T05-T07 landed)": {
+   "sha256": "0641a5fd8695efe7c1929d419db6abd749947384f14342d5e76e8b4aae044ebf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "0590a2c3a2063bd1cb6be8061c7f513f44e46b7a34928cabc601c86149d0657c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T10 (plan D7's other records: the landing still regenerated and committed the make-targets page, the touched idents' `refs.json`, the claims' moved rows and the gate's `pool/` onto main; red-first on e736b28864, flow case 3 with a hand-in moving the Makefile and an ident: its commit lacked `docs/process/FLOW_RULE/refs.json`)": {
+   "sha256": "cc318acf3eb246df21b669f74402f4afecc3260f395b86b24830a3e502488631",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "fcdf794e2af0312274bcfdf2c65541d75fb890065b3a850fea47e06f378ce741",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 repair r526 (lane-484's gate red: rust cover on supervise.rs and supervise/tests.rs)": {
+   "sha256": "e0d3c9e2846126bd2ebcd28dad700bbc89ea3594da50860692da8d7f61b69222",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A, repair r526)": {
+   "sha256": "650d2785b40eb5d091f5533fadc72f78d60eda0279f13ef5513e000365400879",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2162,6 +2234,427 @@
      "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T06 (the lane ticks nothing: plan D3; spec US1 scenario 3, FR-003, SC-008)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-promoted-line",
+     "summary": "the promoted line is kept as {id, develop} under its old condition; with_inside goes, so a hand-in owning only Built here: tasks writes no line",
+     "class": "within",
+     "why": "The task line keeps the line without its ticked list; with_inside only widened the tick list, which D3/FR-003 remove. Promotion writing less of its own serves item 1 of the approved proposal (promotion writes nothing of its own); the line is an append-only run log, out of scope per FR-008, and the plan records that no reader reads its fields."
+    },
+    {
+     "id": "T06-direct-route-refs",
+     "summary": "the direct route stops dropping done refs and task branches; the runner's existing landed-on-origin/main step deletes the done ref one step later, pinned by a test",
+     "class": "within",
+     "why": "A cleanup moves from the removed tick code to an existing runner step. It narrows nothing the GM asked: the route still pushes develop's tip or a pick, as D3 says, and only its tick writing goes."
+    },
+    {
+     "id": "T06-task-owed-rs",
+     "summary": "task crate's tick/owed.rs (477 T450) and its call in tick.rs are removed, beyond the lane crate the task line names",
+     "class": "within",
+     "why": "It reads the owed-tick line whose only writer D3 removes, and it would refuse T13's hand make ticks for good (D3 edge case 3, FR-005). Removing it carries FR-003 ('the owed tick goes') and the GM's 'all of the state' through the normal route. This widens the task line toward its own requirement and narrows nothing."
+    },
+    {
+     "id": "T06-repaired-on",
+     "summary": "log.rs's repaired_on is removed as dead code; Repaired stays for make lane",
+     "class": "within",
+     "why": "Its one caller was other_route's step tick, which D3 removes. Removing the dead code follows from that and narrows nothing."
+    },
+    {
+     "id": "T06-carry-T16",
+     "summary": "on the carry onto staging, T16's edits inside the removed tick code are taken as T06's side; other_route.rs and snapshot/tests/direct/fixes.rs are deleted",
+     "class": "within",
+     "why": "T16's own section foresaw that T06 removes this code. D3 removes the direct route's ticks and other_route, so the conflict resolution follows D3."
+    },
+    {
+     "id": "T06-tests-rewritten",
+     "summary": "12 lane tests red on the removed tick assertions are each rewritten to pin no tick commit, no ticked, no owed line, or deleted where they tested only a removed tick; flow case 2 unignored",
+     "class": "within",
+     "why": "The rewritten tests enforce FR-003/SC-008 (no tick written by promotion or landing). Flow case 2 is FR-009's case, which the task line asks to unignore."
+    },
+    {
+     "id": "T06-readers",
+     "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
+     "class": "within",
+     "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T12-supervisor-cli",
+     "summary": "The supervisor is `l7r-gate lane --supervise <lane|check> <launcher> <common>`, the caller's own binary (current_exe), its child the launcher's runner words unchanged; under cfg(test) the runner is spawned bare and supervise_cli tested with a fake runner.",
+     "class": "within",
+     "why": "D9 names the subcommand and the child; the extra arguments and the test seam are mechanism inside it and keep runs_lane's match, narrowing nothing."
+    },
+    {
+     "id": "T12-supervise-lock-readers",
+     "summary": "The supervise-<lane|check>.lock is read as a live runner by wake.rs wait_cli and also by wake/quiet.rs alive.",
+     "class": "within",
+     "why": "D9: while the supervisor lock is held the wait writes no dead-runner line; quiet.rs is the same wait's reader, so a restart and a death line never both wake the session."
+    },
+    {
+     "id": "T12-grace",
+     "summary": "The supervisor waits LANE_DEAD_GRACE_S (30 s, reused, never past restart-s) before judging.",
+     "class": "within",
+     "why": "D9 names LANE_DEAD_GRACE_S as the grace and RESTART_S as the bound; capping the grace at restart-s serves FR-010's bound."
+    },
+    {
+     "id": "T12-error-stop-is-death",
+     "summary": "A stop line whose why is an error is judged a death, restarted while work waits and bounded by the cap.",
+     "class": "within",
+     "why": "D9's stops by design are the four it names (make lane-stop, NOW=1, idle, the hold); US4 scenario 1's own text is not in the bundle, so judged against D9's parenthetical. Counting an error stop as a death restarts more, not less, and the cap bounds it: it widens nothing beyond FR-010 and narrows nothing."
+    },
+    {
+     "id": "T12-work-waiting",
+     "summary": "Work waiting: for the lane runner an open batch, a waiting hand-in, or develop ahead of origin/main; for the tier, staging ahead of develop.",
+     "class": "within",
+     "why": "The plan's definition of D9's 'work waiting'; it carries D9's open batch (edge case 4) and SC-007's waiting hand-in. Completeness against each runner's duties could not be checked from the bundle."
+    },
+    {
+     "id": "T12-cap-count",
+     "summary": "The cap counts the log's restart lines within restart-window-s, so a fresh supervisor counts its predecessor's restarts; past restart-max one gave-up line and exit.",
+     "class": "within",
+     "why": "FR-010's cap as written; counting across supervisors is what makes 'RESTART_MAX restarts within RESTART_WINDOW_S' hold."
+    },
+    {
+     "id": "T12-gave-up-event",
+     "summary": "gave-up added to lane_log EVENTS (51 with 477 T500's carried-past, both kept); wake::gave_up reads it as owed once.",
+     "class": "within",
+     "why": "D9/FR-010: the wait reads the gave-up line as owed once, waking the session once."
+    },
+    {
+     "id": "T12-stop-and-status",
+     "summary": "NOW=1 TERMs the supervisor before the runner's group (supervise::end in runner::stop, check::stop); make lane shows each supervisor and its last restart/gave-up line (the task line's make lane-status reader).",
+     "class": "within",
+     "why": "The task line's readers (make lane-stop and NOW=1 end the supervisor with its runner; make lane-status) carried as named."
+    },
+    {
+     "id": "T12-knobs",
+     "summary": "restart-s 300, restart-max 3, restart-window-s 3600 as GUESS knobs in l7r_shared::tiers::KNOBS (16 -> 19).",
+     "class": "within",
+     "why": "D9/FR-010's values and home exactly."
+    },
+    {
+     "id": "T12-unbuilt",
+     "summary": "Every child is spawned with UNBUILT set; the runner rebuilds and replaces itself under its lock (461 T153).",
+     "class": "within",
+     "why": "Keeps 461 T115 (no build in the lane's tree outside its lock); restarts are unaffected."
+    },
+    {
+     "id": "T12-second-supervisor-race",
+     "summary": "A second supervisor (a hand-in's start during an older one's grace) runs its child anyway; the older one sees another runner on the lock and ends.",
+     "class": "within",
+     "why": "D9: another runner holding the lock ends the supervisor; no start is refused and a runner is always left."
+    },
+    {
+     "id": "T12-spawn-failure",
+     "summary": "A child that cannot be spawned ends the supervisor with its error (exit 1), no restart line - on a restart, the runner stays dead with work waiting, no retry and no gave-up line; the session learns of it only from the wait's dead-runner line once the supervisor lock is released.",
+     "class": "narrowing",
+     "why": "NOT LEGITIMATE. On a restart this carves a case out of FR-010 ('restarts within RESTART_S without the session ... stops restarting past RESTART_MAX ... waking the session once'): the session is woken after zero retries rather than the runner restarting itself. Not physically impossible: a failed spawn can be retried after the grace like any death (a transient EAGAIN/ENOMEM - plausible right after the OOM death the plan's goal names - would succeed), and a persistent one (launcher missing) is exactly what the cap and its one gave-up line already exist for. Not implied by the GM's words ('a dead runner restarts itself'), and the literal reading does not defeat the purpose. Fix: a restart whose spawn fails is a failed restart attempt - logged, counted toward restart-max within the window, retried after the grace, ending in the one gave-up line at the cap. A supervisor's FIRST spawn failing (a runner that never ran, so not a dead runner FR-010 covers) may still exit 1 with its error.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T12-revive-beside-supervisor",
+     "summary": "The tier's 470 T39 revive is kept beside the supervisor: the runner's lock lets one restart win, the other's child leaves and its supervisor ends; revive honors gave-up.",
+     "class": "narrowing",
+     "why": "NOT LEGITIMATE as written. The plan says only that revive honors gave-up; it does not say a restart revive wins writes the restart line the cap counts. If revive restarts a dying tier runner within the 30 s grace each time, the old supervisor sees another runner on the lock and ends with no restart line, so no restart is logged (FR-010 'each restart logged') and restart-max is never reached - the gave-up revive honors is never written, and a tier runner that keeps dying is restarted without bound, defeating the plan's own goal item 1 ('one that keeps dying wakes the session once and is restarted no more') for the tier. Nothing makes logging or counting it impossible. Fix: state either that revive leaves a death to a live tier supervisor (it reads supervise-check.lock as the wait does) or that a restart revive makes writes a restart line counted toward restart-max, and add it to the cap's test. Revive's trigger is not in the bundle; if it can only fire on a hand-in, say so and this is within.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T12-watchdog-deferred-T23",
+     "summary": "The coordinator watchdog (find.rs, judge.rs) and l7r_shared::lane_wake::runner_lives read only the runner's lock, so during the 30 s grace the heartbeat's stall line says the runner is not running and pool-idle Stop / run-dispatch read no runner; not fixed here, filed as T23 in this feature, landing before T17.",
+     "class": "within",
+     "why": "D9 asks of the watchdog only that it restart nothing and 'may' report a restart line; the session's one-wake promise is the lane wait's, which this task carries. The stall line is true during the grace (the runner is down) and the 30 s window is a gap in its wording, not a wrong outcome; the work stays inside 486 as T23 with a stated order. The stated reason (outside the changed modules) is a cost argument and is not what makes this within. T23's text was not in the bundle and could not be confirmed."
+    },
+    {
+     "id": "T12-exits",
+     "summary": "Done measured by SC-007's tests (seam and a real SIGKILLed child), the cap, the Recovery resuming lane-1, the wait's one wake and make lane's line, in make builder-checks for the lane and shared crates.",
+     "class": "within",
+     "why": "SC-007 and edge case 4 tested as the spec asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-supervisor-shape",
+     "summary": "One supervisor per runner (l7r-gate lane --supervise <lane|check>, supervise.rs, the caller's own binary), spawned through setsid by runner::start / check::start in place of the runner; the runner its child with argv unchanged, in its own process group; the supervisor holds supervise-<lane|check>.lock, never the runner's lock, and wake.rs wait_cli and wake/quiet.rs alive read it as a live runner.",
+     "class": "within",
+     "why": "Plan D9 and the task line dictate exactly this shape; keeping the runner's argv unchanged only preserves the stall watchdog's match and the tests' launcher."
+    },
+    {
+     "id": "T12-grace-and-judge",
+     "summary": "On the child's exit the supervisor waits LANE_DEAD_GRACE_S (never past restart-s) and judges by US4 scenario 1: hold, another runner on the lock or a by-design stop line (lane-stop, NOW=1, idle, hold) ends it; a death with work waiting restarts with one restart line; a death with nothing waiting ends it.",
+     "class": "within",
+     "why": "D9 verbatim; the work-waiting predicates (open batch, waiting hand-in, develop ahead of origin/main; staging ahead of develop) are the lane's and the tier's work as they stand."
+    },
+    {
+     "id": "T12-error-stop-is-death",
+     "summary": "A stop on an error counts as a death, restarted and counted toward the cap.",
+     "class": "within",
+     "why": "US4 scenario 1 lists only stop, NOW=1, idle and the hold as by design; treating anything else as a death widens FR-010's restart to every case it names, and the cap bounds a repeating error."
+    },
+    {
+     "id": "T12-cap-from-log",
+     "summary": "Restarts are counted from the log's restart lines within restart-window-s, so a fresh supervisor counts its predecessor's; past restart-max one gave-up line and exit; the wait owes gave-up once (wake::gave_up).",
+     "class": "within",
+     "why": "FR-010 and SC-007: stop restarting past RESTART_MAX within RESTART_WINDOW_S, waking the session once. Counting across supervisors makes the cap hold rather than reset."
+    },
+    {
+     "id": "T12-knobs-and-event",
+     "summary": "restart-s 300, restart-max 3, restart-window-s 3600 as GUESS knobs in l7r_shared::tiers::KNOBS; event gave-up added to lane_log EVENTS, a carry conflict with 477 T500's carried-past resolved by keeping both.",
+     "class": "within",
+     "why": "D9 names the three knobs, values and home; the event is the gave-up line D9 requires."
+    },
+    {
+     "id": "T12-now1-ends-supervisor",
+     "summary": "NOW=1 TERMs the supervisor before its runner's group (supervise::end in runner::stop, check::stop).",
+     "class": "within",
+     "why": "The task line: make lane-stop and NOW=1 end the supervisor with its runner; D9 makes a NOW=1 stop by design."
+    },
+    {
+     "id": "T12-make-lane-line",
+     "summary": "make lane (the task line's make lane-status reader) shows each supervisor and its last restart or gave-up line.",
+     "class": "within",
+     "why": "The task line names make lane-status as a reader; this is that reader updated."
+    },
+    {
+     "id": "T12-test-build-bare",
+     "summary": "Under cfg(test) supervisor() is None and the runner is spawned bare; supervised_by tested pure, supervise_cli with a fake runner, plus SC-007's real-child SIGKILL test.",
+     "class": "within",
+     "why": "A test-harness detail; SC-007's test still kills a real runner child under a real supervisor with no session and no hand-in, as the task line asks."
+    },
+    {
+     "id": "T12-unbuilt",
+     "summary": "Every child is spawned with UNBUILT set; the runner rebuilds and replaces itself under its lock.",
+     "class": "within",
+     "why": "Keeps 461 T115 (no build outside the lock) and 461 T153; does not narrow any restart."
+    },
+    {
+     "id": "T12-second-supervisor-race",
+     "summary": "A second supervisor started during an older one's grace runs its child anyway; the older sees another runner on the lock and ends.",
+     "class": "within",
+     "why": "D9 lists 'another runner holds the lock' as an end; the race leaves exactly one live runner and no refused start."
+    },
+    {
+     "id": "T12-spawn-failure",
+     "summary": "CHANGED. A supervisor's FIRST child that cannot be spawned ends it with exit 1 and no restart line (no runner ever started; the start that spawned it reads no lock and reports it, as today). A RESTART that cannot be spawned is retried after each grace with its own restart line naming the spawn error, each counted toward restart-max, and past it the one gave-up line; tested by a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap.",
+     "class": "within",
+     "why": "Round 1's finding was the restart case: a runner dead with work waiting left with no retry, log line or gave-up. That case now carries FR-010 whole: restarted without the session, each attempt logged, capped, the session woken once (the supervisor's lock held meanwhile, so no duplicate dead-runner wake). The first-spawn case is outside FR-010's own term: FR-010 covers a DEAD runner as US4 scenario 1 defines it, and a runner that was never started has not died; its starter (make lane-start or the hand-in's on_hand_in) reads no lock and says so, as today. No exception is carved: nothing FR-010 reaches is left unrestarted."
+    },
+    {
+     "id": "T12-revive-defers-to-supervisor",
+     "summary": "CHANGED. The tier's 470 T39 revive is kept but asks no start while supervise-check.lock is held, so every restart a live supervisor watches is its own, logged and counted; revive acts only where no supervisor watches (one killed with its runner - the round-3 exception - or one that ended on no work waiting) and honors gave-up; tested by a_death_a_live_tier_supervisor_watches_is_left_to_it.",
+     "class": "within",
+     "why": "Round 1's finding was that revive raced the supervisor, so a restart could go unlogged and uncounted and the cap could be escaped. Now no supervised death is restarted outside FR-010's logging and cap, and gave-up is honored, so the cap's 'restarted no more' holds. Where revive still acts, no supervisor watches: it adds a restart route to cases the round-3 exception and D9's 'no work waiting' left to the next start, which widens what FR-010 asks rather than narrowing it, and a start through check::start now comes under a supervisor of its own. The watchdog-restarts-nothing clause of D9 concerns the coordinator watchdog, not revive."
+    },
+    {
+     "id": "T12-watchdog-stall-line-left",
+     "summary": "Unchanged since round 1: during a supervisor's grace runner_lives reads only the runner's lock, so the heartbeat's stall line and the pool-idle/run-dispatch readers read no runner; not fixed here, filed as 486 T23, landing before T17.",
+     "class": "within",
+     "why": "Not ruled against in round 1 and unchanged. The task line makes the watchdog's report a 'may'; the reader fix is filed in this same feature and ordered before T17, so nothing the request asks is dropped - it is sequenced inside 486."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-route",
+     "summary": "477 T421's owed tick is carried in T13's own hand-in (make builder-done ... ALSO=\"477:T421\", ticked by hand_in/own_tick.rs in the one commit landing on staging) instead of the task line's and plan D3's `make tick F=477 T=T421`, which T03 refuses in a builder's pool tree.",
+     "class": "within",
+     "why": "The request puts all state through staging by the normal hand-in route (proposal item 1; the GM: '`make tick` puts something onto staging through the normal tooling that handles merges'); spec D2 names ALSO= as a task a hand-in's message ticks inside its commit. The tick reaches staging either way and the outcome (every pre-T05 owed box ticked, the owed list empty) is unchanged, so nothing asked is narrowed - only the vehicle differs from the session's own task line, and that line's route is refused in the tree a builder works in. The plan's own deviation is recorded under 'Found and left?'. The 'Built here:' label and the fixed note ('in the commit holding its work') are not literally true for work in ce5dbdd847; the block has the commit body say so, which is a wording difference, not a wrong outcome. On the request's purpose (an eject reverts work and tick together): 477 T421's own hand-in predates T05 and cannot carry its tick, and under either route (make tick or ALSO=) the tick sits in a commit apart from ce5dbdd847, so the ALSO= route loses nothing the make tick route would have kept."
+    },
+    {
+     "id": "T13-census",
+     "summary": "The set to tick is make builder-next's owed list (builder_queue policy/on_main.rs's reader), measured 2026-12-14 at e736b28864: 1 entry, 477 T421, checked by hand (branch --contains, T459's archived box).",
+     "class": "within",
+     "why": "This is the instrument the task line and edge case 3 name; the count is stated with its command and date. Nothing in the request or spec is dropped by it."
+    },
+    {
+     "id": "T13-no-code-no-red",
+     "summary": "No code changes and no red-first test; the count before (1 owed) stands as the red, the empty list after as green.",
+     "class": "within",
+     "why": "The task is a one-off state repair the spec assigns as a tick; the flow tests FR-009 asks for are other tasks'. No requested verification is removed."
+    },
+    {
+     "id": "T13-exit",
+     "summary": "On failure: record it, set the task down, rule a cannot-be-done claim through make arbiter-ask, the tick then left to the session's own `make tick F=477 T=T421` from its tree.",
+     "class": "within",
+     "why": "The fallback is FR-005's route (make tick outside a hand-in files onto staging); it narrows nothing."
+    },
+    {
+     "id": "T13-no-followup",
+     "summary": "No task filed for the task line's refused route: once this tick lands no pre-T05 hand-in is left to tick.",
+     "class": "within",
+     "why": "The mismatch is resolved inside this task; a route for a case that no longer exists is not something the request or spec asks to keep."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T14 (plan D10, spec FR-007 and SC-011: the decision still stated 477 T198's tick at promotion after 486 T05-T07 landed)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-approach",
+     "summary": "decision.md, history.md and ident.json of docs/process/TASK_TICK_BRANCH rewritten, ident kept: decision states the hand-in tick / promotion and landing tick nothing / waits= on develop, keeps the GM's 2026-12-08 words and adds 2026-12-13's; table names the code carrying each rule; history entry records 477 T198's mechanism and why 486 replaced it; ident.json trigger/self-assessment/enforcement updated",
+     "class": "within",
+     "why": "This is FR-007, SC-011 and plan D10 as written, and it carries out the GM's 2026-12-13 words that a builder's commit landing its work includes the tick. The 30-file count and the process-idents exit 0 are labeled one-shot measurements (2026-12-14, with their method)."
+    },
+    {
+     "id": "T14-no-refs-json",
+     "summary": "refs.json not written, though the task line says 'its refs.json regenerated': make process-refs exits 2 on an old-layout ident (483 D10)",
+     "class": "within",
+     "why": "Neither FR-007, SC-011, D10 nor the GM's request asks for a refs.json for this ident. The task line is the session's build and not the GM's words. 483 D10 says an old-layout ident needs no refs.json and the target refuses one. Turning TASK_TICK_BRANCH into a new-layout ident would be rollout work, which the GM gated on his review of the trials (2026-12-13). The task line's clause should be corrected to match, but nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T14-no-summary",
+     "summary": "No summary field added to ident.json",
+     "class": "within",
+     "why": "Nothing in the request or the spec asks for a summary. ident.json only has to note the change (D10, SC-011), and the plan does that."
+    },
+    {
+     "id": "T14-citing-comments-left",
+     "summary": "Code comments citing TASK_TICK_BRANCH (ticks.rs, promoted.rs, on_main.rs, land CLAUDE.md, measure ticked.rs) left unchanged, each read as already stating 486's mechanism",
+     "class": "within",
+     "why": "SC-011's bar is the decision's own files. The plan says it read the citing files and found they already describe the new mechanism, so no file still describes the replaced mechanism as current. That is not a narrowing."
+    },
+    {
+     "id": "T14-gm-rulings-deferred",
+     "summary": "docs/gm-rulings/part-2.md's 2026-12-08 'Applied:' line, which still says promotion ticks on develop, not fixed here; filed as T24, to land before T17",
+     "class": "within",
+     "why": "That file is not one of the decision's files, so SC-011 does not reach it. The defect is not left in place: it is filed inside this feature and scheduled to land before T17. The byte-bar figure carries a dated, method-labeled measurement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T10 (plan D7's other records: the landing still regenerated and committed the make-targets page, the touched idents' `refs.json`, the claims' moved rows and the gate's `pool/` onto main; red-first on e736b28864, flow case 3 with a hand-in moving the Makefile and an ident: its commit lacked `docs/process/FLOW_RULE/refs.json`)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-page",
+     "summary": "The make-targets page is written by the hand-in (hand_in/page.rs, every hand-in including staged); the landing's write and commit in cheap.rs records_on_the_way removed.",
+     "class": "within",
+     "why": "D7 classes the page as compared (push make-docs) and puts it at the hand-in that moves the Makefile; removing the landing's write is FR-008 / the GM's 'promotion and landing write nothing of their own'."
+    },
+    {
+     "id": "T10-refs",
+     "summary": "Touched idents' refs.json written at the hand-in (new hand_in/generated.rs, staged too), the tree diffed against the hand-in base including untracked files, a HELD ident written all the same at hand-in; left uncommitted for the hand-in's one commit; the landing's refreshed(.., origin/main, at landing) removed; touched idents only.",
+     "class": "within",
+     "why": "D7 puts each touched ident's refs.json at the hand-in or filing that touches it, for those idents alone (the 2026-12-12 scope kept by the session's ruling recorded in D7); the filing route already does so. Writing a held ident at hand-in is a mechanism choice about an earlier task's coordinator-draft hold, which the GM's words do not touch, and it moves a write off main rather than leaving one there."
+    },
+    {
+     "id": "T10-claims",
+     "summary": "claims rekey moved from the landing's first pass into the hand-in (in process, --delta-base the hand-in base); the landing runs no rekey and commits no claim rows.",
+     "class": "within",
+     "why": "D7 classes the claims index and deferred list as compared (claims gate reads the keys) and puts the rekey at the hand-in that moves the unit."
+    },
+    {
+     "id": "T10-pool",
+     "summary": "New pool_filed.rs files what the gate regenerated under pool/ onto staging (scratch tree at staging's tip, file_staged::file_rows) and restores the landing's tree so the push carries none; with no staging or a stopped filing the regeneration is discarded with a message (the next gate regenerates it); replaces long_runs.rs commit_regenerated.",
+     "class": "within",
+     "why": "D7 rules pool/ is regenerated at landing and its commit filed onto staging. The failure path discards an uncompared, regenerable output rather than writing it to main, so FR-008 holds on every path."
+    },
+    {
+     "id": "T10-record_commit-deferred",
+     "summary": "record_commit keeps two callers: the claims carries and the known drifts (cheap.rs file_carries, file_known, also from claims_wait.rs) still commit onto main at landing, against FR-008; moving them needs the claims gate to read staging's carried rows, filed as T25, landing before T17 (the closing audit). The stale refresh.rs header line is carried in T25 too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows T10 against its task line ('record_commit goes with its callers') and leaves, for now, landing writes FR-008 forbids. It is not an exception to the GM's rule ('promotion and landing write nothing of their own', 'that seems like it should apply to all of the state'): the requirement is not relaxed or carved out, only scheduled into T25 within this same feature, ordered before T17's closing audit, which re-runs the writer search (SC-008) and would fail on any landing commit left. The plan names the writer, says plainly it is against FR-008, and gives a concrete dependency (the claims gate's reading of carried rows, which D7 did not settle). Legitimate ONLY as a deferral: if T25 does not land before T17, or T17 passes with these commits still on main, that is a NOT LEGITIMATE narrowing of FR-008."
+    },
+    {
+     "id": "T10-exits",
+     "summary": "Flow case 3 gains the page / refs.json / no-regenerated-commit assertions, case 4 kept green unchanged; land tests that asserted landing commits now assert the opposite.",
+     "class": "within",
+     "why": "D11 sets exactly these assertions for T10; SC-002's 'main's tree is develop's snapshot's' is what the new assertions check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A, repair r526)",
+    "### T12 repair r526 (lane-484's gate red: rust cover on supervise.rs and supervise/tests.rs)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-r526-reapply-with-mend",
+     "summary": "T12's ejected commit ac2bf52ba0 is applied again with lane-484's mend ae8eb18c24 taken whole (clippy fixes, writeln!, epsilon compare, wait()'s awaiting branch moved to owe_awaiting).",
+     "class": "within",
+     "why": "Re-lands the already-reviewed FR-010 runner supervisor (round 2 CLEAR) with lint fixes only; no requested behavior is dropped or narrowed."
+    },
+    {
+     "id": "T12-r526-tests-per-red-line",
+     "summary": "One test per line the gate's coverage named: the open-batch test's fixture moves develop and staging past origin/main and records a hand-in's done ref and pool-log line; a new supervise_cli test for the correctness tier covers ending with no work and leaving the runner to another lock holder; the spawn-failure test drives supervise through the drive helper; wait_for becomes one find_map.",
+     "class": "within",
+     "why": "Tests that only make the gate pass on the requested FR-010 code; they enforce, add no behavior. The lock-held and no-work endings are the supervisor's existing behavior, not new reach."
+    },
+    {
+     "id": "T12-r526-revive-test-bound",
+     "summary": "revive/tests.rs's a_death_a_live_tier_supervisor_watches_is_left_to_it waits up to 0.5 s (GUESS bound) for the tier lock to read free, against a forked child's inherited fd.",
+     "class": "within",
+     "why": "A test's flake tolerance; the test itself checks revive leaving a death to the live supervisor, consistent with the round-1 ruling that revive must not run beside the supervisor. No requested behavior changes."
+    },
+    {
+     "id": "T12-r526-wake-rs-mend-form",
+     "summary": "wake.rs kept in the mend's form (owe_awaiting) rather than an earlier builder's gave_up(..).or_else(..) fold, because the fold left line 713's continue unreached under coverage.",
+     "class": "within",
+     "why": "Choice between two equivalent forms of the same behavior, decided by coverage; no scope change."
+    },
+    {
+     "id": "T12-r526-earlier-builders-tests-kept",
+     "summary": "The tests found in the tree from earlier killed builders are kept and checked against the gate's list by a clean cover run.",
+     "class": "within",
+     "why": "Provenance of the tests; verified by the full crate-checks run. No scope effect."
+    },
+    {
+     "id": "T12-r526-reaper-left-filed-477-T545",
+     "summary": "The runner's silent-builder reaper (1,200 s) killing builders mid crate-checks is not fixed here; filed as 477 T545, landing before T17.",
+     "class": "within",
+     "why": "The reaper is 477's lane tooling, not part of what 486's request asks of T12 (FR-010's dead-runner restart). The defect is not left: it is filed with an ordering ahead of T17, so it is not carried unaddressed into the next step."
+    },
+    {
+     "id": "T12-r526-approach-tests-only",
+     "summary": "Checklist: goal is T12 on staging with lane coverage clean; constraint 100% line coverage of new Rust code and the mend's lint fixes kept; fixed by tests alone, no behavior changed; order before T12 lands again, T23 after.",
+     "class": "within",
+     "why": "Restates the repair's scope; narrows nothing of FR-010 or the GM's crucial fix (4), a dead runner restarts itself."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2268,6 +2761,94 @@
      "summary": "Leaves the gate's history comments, tests asserting the file is not written, and the layout cutover's move rule (a no-op for an absent file).",
      "class": "within",
      "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T06": {
+   "section_sha256": "5a31e9c87b04e26f72ddeed7448bec6510f957fd47527afb221889924408c834",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T06-promoted-line",
+     "summary": "the promoted line is kept as {id, develop} under its old condition; with_inside goes, so a hand-in owning only Built here: tasks writes no line",
+     "class": "within",
+     "why": "The task line keeps the line without its ticked list; with_inside only widened the tick list, which D3/FR-003 remove. Promotion writing less of its own serves item 1 of the approved proposal (promotion writes nothing of its own); the line is an append-only run log, out of scope per FR-008, and the plan records that no reader reads its fields."
+    },
+    {
+     "id": "T06-direct-route-refs",
+     "summary": "the direct route stops dropping done refs and task branches; the runner's existing landed-on-origin/main step deletes the done ref one step later, pinned by a test",
+     "class": "within",
+     "why": "A cleanup moves from the removed tick code to an existing runner step. It narrows nothing the GM asked: the route still pushes develop's tip or a pick, as D3 says, and only its tick writing goes."
+    },
+    {
+     "id": "T06-task-owed-rs",
+     "summary": "task crate's tick/owed.rs (477 T450) and its call in tick.rs are removed, beyond the lane crate the task line names",
+     "class": "within",
+     "why": "It reads the owed-tick line whose only writer D3 removes, and it would refuse T13's hand make ticks for good (D3 edge case 3, FR-005). Removing it carries FR-003 ('the owed tick goes') and the GM's 'all of the state' through the normal route. This widens the task line toward its own requirement and narrows nothing."
+    },
+    {
+     "id": "T06-repaired-on",
+     "summary": "log.rs's repaired_on is removed as dead code; Repaired stays for make lane",
+     "class": "within",
+     "why": "Its one caller was other_route's step tick, which D3 removes. Removing the dead code follows from that and narrows nothing."
+    },
+    {
+     "id": "T06-carry-T16",
+     "summary": "on the carry onto staging, T16's edits inside the removed tick code are taken as T06's side; other_route.rs and snapshot/tests/direct/fixes.rs are deleted",
+     "class": "within",
+     "why": "T16's own section foresaw that T06 removes this code. D3 removes the direct route's ticks and other_route, so the conflict resolution follows D3."
+    },
+    {
+     "id": "T06-tests-rewritten",
+     "summary": "12 lane tests red on the removed tick assertions are each rewritten to pin no tick commit, no ticked, no owed line, or deleted where they tested only a removed tick; flow case 2 unignored",
+     "class": "within",
+     "why": "The rewritten tests enforce FR-003/SC-008 (no tick written by promotion or landing). Flow case 2 is FR-009's case, which the task line asks to unignore."
+    },
+    {
+     "id": "T06-readers",
+     "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
+     "class": "within",
+     "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T14": {
+   "section_sha256": "3528d3030ab05a6708560cad4a69faaf5496898f1f1caf7f42fc56b257125226",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T14-approach",
+     "summary": "decision.md, history.md and ident.json of docs/process/TASK_TICK_BRANCH rewritten, ident kept: decision states the hand-in tick / promotion and landing tick nothing / waits= on develop, keeps the GM's 2026-12-08 words and adds 2026-12-13's; table names the code carrying each rule; history entry records 477 T198's mechanism and why 486 replaced it; ident.json trigger/self-assessment/enforcement updated",
+     "class": "within",
+     "why": "This is FR-007, SC-011 and plan D10 as written, and it carries out the GM's 2026-12-13 words that a builder's commit landing its work includes the tick. The 30-file count and the process-idents exit 0 are labeled one-shot measurements (2026-12-14, with their method)."
+    },
+    {
+     "id": "T14-no-refs-json",
+     "summary": "refs.json not written, though the task line says 'its refs.json regenerated': make process-refs exits 2 on an old-layout ident (483 D10)",
+     "class": "within",
+     "why": "Neither FR-007, SC-011, D10 nor the GM's request asks for a refs.json for this ident. The task line is the session's build and not the GM's words. 483 D10 says an old-layout ident needs no refs.json and the target refuses one. Turning TASK_TICK_BRANCH into a new-layout ident would be rollout work, which the GM gated on his review of the trials (2026-12-13). The task line's clause should be corrected to match, but nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T14-no-summary",
+     "summary": "No summary field added to ident.json",
+     "class": "within",
+     "why": "Nothing in the request or the spec asks for a summary. ident.json only has to note the change (D10, SC-011), and the plan does that."
+    },
+    {
+     "id": "T14-citing-comments-left",
+     "summary": "Code comments citing TASK_TICK_BRANCH (ticks.rs, promoted.rs, on_main.rs, land CLAUDE.md, measure ticked.rs) left unchanged, each read as already stating 486's mechanism",
+     "class": "within",
+     "why": "SC-011's bar is the decision's own files. The plan says it read the citing files and found they already describe the new mechanism, so no file still describes the replaced mechanism as current. That is not a narrowing."
+    },
+    {
+     "id": "T14-gm-rulings-deferred",
+     "summary": "docs/gm-rulings/part-2.md's 2026-12-08 'Applied:' line, which still says promotion ticks on develop, not fixed here; filed as T24, to land before T17",
+     "class": "within",
+     "why": "That file is not one of the decision's files, so SC-011 does not reach it. The defect is not left in place: it is filed inside this feature and scheduled to land before T17. The byte-bar figure carries a dated, method-labeled measurement."
     }
    ],
    "verdict": "CLEAR"

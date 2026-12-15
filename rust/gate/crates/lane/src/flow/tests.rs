@@ -124,14 +124,17 @@ impl World {
 
     /// T01's builder writes its work and runs `make builder-done T=T01 F=900 MSG=...`: the real hand-in, its variables its own.
     pub fn hand_in(&self) -> Reply {
+        self.hand_in_guarded("")
+    }
+
+    /// [`World::hand_in`] with `GUARD=` given: a hand-in whose work edits a guard file (the Makefile, 486 T10's case 3).
+    pub fn hand_in_guarded(&self, guard: &str) -> Reply {
         put(&self.tree, WORK, "the flow's work\n");
         let args = ["T01".to_owned(), FEATURE.to_owned()];
-        let var = |name: &str| {
-            if name == "MSG" {
-                MSG.to_owned()
-            } else {
-                String::new()
-            }
+        let var = |name: &str| match name {
+            "MSG" => MSG.to_owned(),
+            "GUARD" => guard.to_owned(),
+            _ => String::new(),
         };
         l7r_gate_land::land::hand_in_with(&args, &self.tree, &var)
     }
