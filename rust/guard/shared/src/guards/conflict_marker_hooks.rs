@@ -152,13 +152,20 @@ fn commits_all(args: &[String]) -> bool {
     })
 }
 
-/// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped.
+/// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped, a short cluster ending in
+/// one (`-am x`) as well.
 fn pathspecs(args: &[String]) -> Vec<&str> {
-    let takes = ["-m", "--message", "-F", "--file", "--author", "--date"];
+    let takes = ["--message", "--file", "--author", "--date"];
+    let takes_next = |a: &str| {
+        takes.contains(&a)
+            || (a.starts_with('-')
+                && !a.starts_with("--")
+                && (a.ends_with('m') || a.ends_with('F')))
+    };
     let dropped: Vec<&String> = args
         .iter()
         .zip(args.iter().skip(1))
-        .filter(|(a, _)| takes.contains(&a.as_str()))
+        .filter(|(a, _)| takes_next(a))
         .map(|(_, v)| v)
         .collect();
     args.iter()
