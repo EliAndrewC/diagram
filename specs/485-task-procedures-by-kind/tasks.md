@@ -44,6 +44,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T76 [kind: local/tooling] the close-out-cycle agent (485 T56) runs in the coordinator's tree but does not bring in the task it closes: on its first run (485 T57, citation trial 5, 2026-12-15 ~17:40Z) the tree lacked T57's commit 020dc6bdcd (on staging and task/485-T57 alone), so claims-bundle IDENT= found 9 claims instead of 54 and the quiz regenerated refs.json from the stale tree; it stopped at step 4 and the session merged staging in by hand - the agent's first step takes staging's tip (or the task's hand-in ref) into its tree, with a test, and its steps allow committing the quiz run it makes
       research: rendering
+- [ ] T77 [kind: local/tooling] hand_in/procedure.rs section_for gives Section::Owed to a hand-in mixing a procedure task with a default one, and refusal.rs then holds the procedure task on its close-out, where PLAN_REVIEWED_BEFORE_TICK's why.md says the hand-in asks nothing of it (process-drift DRIFTED, fix: code; found by 485 T57's close-out, /diagram/.git/l7r-close-out/485-T57-drift.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
