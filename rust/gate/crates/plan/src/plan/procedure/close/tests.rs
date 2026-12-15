@@ -150,7 +150,10 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         )
     };
     assert!(refused(&good_f, &good_q, &good_t).is_empty());
-    // a round arbiter's accept passes; a triage that cleared every claim passes
+    // a round arbiter's accept on the ident's format trigger passes; a triage that cleared every claim passes
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let row = json!({"trigger": "ask:X_Y-format", "ruling": "accept", "why": "w"});
+    std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
     let accept = put(
         "fa",
         r#"{"ruling": "accept", "why": "w", "what": "x", "reviewer": "upheld"}"#,
@@ -411,6 +414,13 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
 #[test]
 fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let rows: String = ["accept", "continue", "process-fault"]
+        .iter()
+        .enumerate()
+        .map(|(i, word)| format!("{}\n", json!({"trigger": format!("ask:X_Y-format{i}"), "kind": "ask", "ruling": word, "why": "w"})))
+        .collect();
+    std::fs::write(dir.join("arbiter.jsonl"), rows).unwrap();
     std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
     std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
     let format_of = |ruling: &str| {
@@ -580,4 +590,50 @@ fn a_waiver_names_its_task_as_a_whole_word() {
     assert!(refused.contains("names no 375 T06"), "{refused}");
     let granted = ruled("ruled 375 T06.").map(|w| w.what).unwrap_or_default();
     assert_eq!(granted, "rust/d.rs");
+}
+
+// 485 T79 (485 T57's close-out, process-drift DRIFTED): a ruling given as FORMAT stands only as the ruling recorded on the
+// ident's format trigger - an ask whose id says `format` and which names the ident, in its id or its `asked` - never a reply
+// recorded on another ask or ident, or recorded nowhere.
+#[test]
+fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
+    std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
+    let reply = r#"{"ruling": "accept", "why": "the fixes stand", "what": "no fourth run"}"#;
+    std::fs::write(root.join("f"), reply).unwrap();
+    let evidence = Evidence {
+        format: "f",
+        quiz: "q",
+        triage: "t",
+    };
+    let format_on = |trigger: &str, asked: &str| {
+        let row = json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": asked, "ruling": "accept", "why": "the fixes stand", "what": "no fourth run"});
+        std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+        refusals(&root, "X_Y", &evidence)
+    };
+    let refused = |got: &[String]| got.len() == 1 && got[0].starts_with("FORMAT=f is a ruling");
+    for (trigger, asked) in [
+        ("ask:t06-close", "375 T06's close-out, X_Y's scope"),
+        ("ask:Z_W-format", "the third run's findings"),
+        ("ask:gpf-format-run3", "Z_W's process-format, run 3"),
+        ("round:spec-fidelity|375-x#1@3", "X_Y's format"),
+    ] {
+        let got = format_on(trigger, asked);
+        assert!(refused(&got), "{trigger}: {got:?}");
+    }
+    for (trigger, asked) in [
+        ("ask:X_Y-format", "the third run's findings"),
+        (
+            "ask:xy-format-run3",
+            "X_Y's process-format under its stopping rule",
+        ),
+    ] {
+        let got = format_on(trigger, asked);
+        assert!(got.is_empty(), "{trigger}: {got:?}");
+    }
+    std::fs::remove_file(dir.join("arbiter.jsonl")).unwrap();
+    let got = refusals(&root, "X_Y", &evidence);
+    assert!(refused(&got), "recorded nowhere: {got:?}");
 }

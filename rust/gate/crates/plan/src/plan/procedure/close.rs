@@ -54,17 +54,20 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
     }
 }
 
-// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `common` (the
-// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply on the format trigger, whatever its ruling
-// ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
+// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `root` (its git
+// common directory's `l7r-process-format/<UTC>/` the bundles): a round arbiter's reply recorded on the ident's format trigger
+// ([`format_ruled`], 485 T79), whatever its ruling ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
 // ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
 // the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
 // on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
 // (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
-fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
-    if serde_json::from_str::<Value>(text).is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
+fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
+    let common = &l7r_shared::checks::common_dir(root);
+    if let Some(reply) = serde_json::from_str::<Value>(text)
+        .ok()
+        .filter(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
     {
-        return None;
+        return (!format_ruled(root, ident, &reply)).then(|| format!("is a ruling recorded on no format trigger of {ident} - give the round arbiter's reply to the one make arbiter-ask SUBJECT={ident}-format, as recorded in arbiter.jsonl (old_text_to_arbiter)"));
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
     let bundle = lines.iter().find_map(|l| l.strip_prefix("BUNDLE: "));
@@ -112,6 +115,28 @@ fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
         })
         .collect();
     (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
+}
+
+// Whether the round arbiter's `reply` is recorded on `ident`'s format trigger (485 T79): a row of some feature's `arbiter.jsonl`
+// under `root` (the home tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`) with its ruling and `why`, whose
+// trigger is an ask whose id says `format` and names the ident as a whole word in its id or its `asked` (`make arbiter-ask
+// SUBJECT=<IDENT>-format`, or an earlier ask such as ask:gpf-format-run3 whose `asked` names its ident).
+fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
+    let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().trim().to_owned();
+    let dirs = std::fs::read_dir(root.join("specs"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path());
+    dirs.flat_map(|d| l7r_shared::checks::arbiter::rulings_at(root, &d))
+        .any(|(trigger, row)| {
+            let on = trigger
+                .strip_prefix("ask:")
+                .is_some_and(|id| id.contains("format"))
+                && (names(&trigger, ident) || names(&text(&row, "asked"), ident));
+            on && text(&row, "ruling") == text(reply, "ruling")
+                && text(&row, "why") == text(reply, "why")
+        })
 }
 
 // Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
@@ -221,7 +246,7 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
     match read(evidence.format) {
         None => why.push(format!("FORMAT={} reads no file - give the last process-format verdict of the stopping rule's runs", evidence.format)),
         Some(t) => {
-            if let Some(w) = format_refusal(&l7r_shared::checks::common_dir(root), ident, &t) {
+            if let Some(w) = format_refusal(root, ident, &t) {
                 why.push(format!("FORMAT={} {w}", evidence.format));
             }
         }

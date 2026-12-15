@@ -1037,6 +1037,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T79 (485 T57's close-out, process-drift DRIFTED on procedure/close.rs: format_refusal passed any ruling JSON without reading its trigger)": {
+   "sha256": "0dfb2e7a233f75d93fc9595512bd16c6fc3b3de30a936cbc2c9076313f56389d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "c1deaeacbb0694814b846faebb6ec6e3ac46388d6af5f5d1b33472b73ffe449c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4878,6 +4890,46 @@
      "summary": "Found and left: none.",
      "class": "within",
      "why": "No defect left for a later step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T79 (485 T57's close-out, process-drift DRIFTED on procedure/close.rs: format_refusal passed any ruling JSON without reading its trigger)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-D1",
+     "summary": "FORMAT= on an arbiter ruling passes only when a row of some feature's arbiter.jsonl (home tree's and the tree's own, via rulings_at) carries the reply's ruling and why under an ask: trigger whose id says 'format' and names the ident; otherwise refused, naming the ask to make.",
+     "class": "within",
+     "why": "This is the task's fix as filed (process-drift DRIFTED, fix: code): PLAN_REVIEWED_BEFORE_TICK's why.md takes a ruling on the format trigger, and the old code took any ruling JSON. Closing a check that passed bad work (constitution XIV) is what T79 is; it narrows nothing in the GM's request, which the conversion close-out (485 T29) still serves."
+    },
+    {
+     "id": "T79-D2",
+     "summary": "The ident may be named as a whole word either in the ask's id (make arbiter-ask SUBJECT=<IDENT>-format) or in its 'asked' text, so the four format asks already ruled (gpf, np, cka, coo-t47) still match.",
+     "class": "within",
+     "why": "Keeps the rulings the GM-approved trials already closed on valid, measured 2026-12-15 against 485's arbiter.jsonl; it widens the match to existing records rather than carving any case out of the rule."
+    },
+    {
+     "id": "T79-D3",
+     "summary": "continue, accept and process-fault all still stand as the format verdict (485 T29), unchanged.",
+     "class": "within",
+     "why": "Preserves an already-accepted rule; the block changes only which ruling counts, not which verdicts do."
+    },
+    {
+     "id": "T79-D4",
+     "summary": "Red-first test a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger (failed 1 of 8 on old code, 8 of 8 on new, measured 2026-12-15 by make rust-test ONLY=procedure::close::tests); the two tests that passed a bare ruling now record it on ask:X_Y-format.",
+     "class": "within",
+     "why": "A test that fails only when the trigger check is absent enforces the fix; updating fixtures to record their ruling on a format trigger is the same fix carried into the tests."
+    },
+    {
+     "id": "T79-D5",
+     "summary": "Exits, budget and done: green on the new test and crate tests, make builder-checks CRATE=rust/gate/crates/plan clean; red recorded and set down with any cannot-be-done claim ruled via make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Standard close for a local tooling fix; narrows nothing."
     }
    ]
   }
