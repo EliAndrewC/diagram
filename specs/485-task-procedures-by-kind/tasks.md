@@ -53,3 +53,5 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T41 [kind: docs/tooling] NO_POLLING's root CLAUDE.md citation (line 87, PROCESS: NO_POLLING.busy_waits, 136 bytes on every session launch) moves to its full-text page docs/process/efficiency-tooling/part-4.md line 46 ('never poll'), by 485 T38's ruling of the conversion procedure's citation step; make process-refs rewrites docs/process/NO_POLLING/refs.json
       research: rendering
+- [ ] T46 [kind: local/tooling] [procedure: process-decision-conversion] citation trial 4 of 5 (the GM's gate, 2026-12-13): `TASK_TICK_BRANCH` (rewritten by 486 T14) run through the conversion procedure with trials 1-3's lessons (485 T32, T37, T38, T44, T45) - the decision passing process-format and matching its code BEFORE its citations (T44), then its rules' sites listed and cited, duplicates noted; MEASURED: wall-clock minutes, tokens, sites found, sites missed (process-drift on its own citations, T28), duplicates, procedure changes (filed for the session, per T32 (c)); a re-conversion, if any, recorded apart (ask:cka-format-run3); results to the GM with trials 1-5
+      research: rendering
