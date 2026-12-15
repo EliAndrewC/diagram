@@ -46,6 +46,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T77 [kind: local/tooling] hand_in/procedure.rs section_for gives Section::Owed to a hand-in mixing a procedure task with a default one, and refusal.rs then holds the procedure task on its close-out, where PLAN_REVIEWED_BEFORE_TICK's why.md says the hand-in asks nothing of it (process-drift DRIFTED, fix: code; found by 485 T57's close-out, /diagram/.git/l7r-close-out/485-T57-drift.md)
       research: rendering
+- [ ] T78 [kind: local/tooling] plan.rs's door bypass-record always records task::push_held rows, but past review-tier builder the push holds on tier_review_owed rows, so an honored PLAN_REVIEW_OK is recorded against holds never applied (process-drift DRIFTED, fix: code; found by 485 T57's close-out, /diagram/.git/l7r-close-out/485-T57-drift.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
