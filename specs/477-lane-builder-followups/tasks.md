@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T557 [kind: docs/tooling] COORDINATOR_KEPT_AWAKE's lane_wait_running still says the session starts make lane-wait (docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md line 6, why.md lines 6-21): since 477 T548 the watchdog steps the wait and is the session's one wake-up, the pool-idle blocks name make watchdog alone and a lane-wait beside a running watchdog is refused - reword the item, its why and its history row through the process decision's own route; and wake/pair.rs's merge-main line 'checked again by make lane-wait' (the watchdog's step checks it too)
       research: rendering
+- [ ] T559 [kind: local/tooling] the Stop hook's STANDING PROMISE hold strips backticked spans from the promise it quotes ('come in  lines, and my  was filtering', from 'come in `lane:` lines, and my `grep "^watchdog: "` was filtering') and then never matches a make promise-ruled record of either wording - on 2026-12-15 it fired three times after two ALREADY-ENFORCED records: the hold and promise-ruled key the promise the same way (backticks kept, or both stripped), with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
