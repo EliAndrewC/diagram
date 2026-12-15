@@ -525,3 +525,20 @@ fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     assert_eq!(open("on-staging").as_deref(), Some("T01"));
     assert_eq!(open("own").as_deref(), Some("T01"));
 }
+
+/// The landing's replay of a carry (486 T25, `land`'s `carry_filed.rs`) through `claims::carry_keys`: a new box where no task is
+/// named, its row in the carry record.
+#[test]
+fn carry_keys_files_a_new_box_and_its_row() {
+    let root = filing("claims-carry-keys");
+    let d = root.join("specs/405-claims");
+    let said = crate::claims::carry_keys(&d, "", &["k#c".to_owned()], "").unwrap();
+    assert!(said.contains("T04"), "{said}");
+    assert_eq!(
+        super::filed(Some(&d))
+            .unwrap()
+            .get("k#c")
+            .map(String::as_str),
+        Some("T04")
+    );
+}

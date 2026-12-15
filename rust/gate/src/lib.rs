@@ -132,8 +132,14 @@ fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
     if verb == "builder-next" {
         l7r_gate_lane::moves::before_next(cwd);
     }
+    // 477 T542: a filing in the coordinator's tree at `staged` committed alone and filed onto `staging` at once, by the lane crate
+    let reply = if verb == "task-add" {
+        l7r_gate_lane::review::at_once::task_add(args, cwd)
+    } else {
+        l7r_gate_task::cli(verb, args, cwd)
+    };
     // 477 T420: a run list set at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in does
-    l7r_gate_lane::dispatch::run::after_verb(verb, l7r_gate_task::cli(verb, args, cwd), cwd, &exe())
+    l7r_gate_lane::dispatch::run::after_verb(verb, reply, cwd, &exe())
 }
 
 /// This binary, which the lane's start runs again as its runner (feature 461 T12).

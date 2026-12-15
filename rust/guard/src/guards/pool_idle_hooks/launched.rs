@@ -73,13 +73,13 @@ fn newest(
 }
 
 /// The newest wanted calls kept (477 T373), oldest first, at most [`NEWEST`]: each call's id, its record's time and its background
-/// task once its result is read - a line a call, `<id> <time|-> <task|->`.
+/// task and its output file once its result is read - a line a call, `<id> <time|-> <task|-> <output|->` (477 T543: the output).
 #[derive(Clone, Default)]
-struct Calls(Vec<(String, Option<String>, Option<String>)>);
+struct Calls(Vec<(String, Option<String>, Option<String>, Option<String>)>);
 
 impl Kept for Calls {
     fn save(&self, out: &mut String) {
-        for (id, at, task) in &self.0 {
+        for (id, at, task, output) in &self.0 {
             let word = |w: &Option<String>| w.clone().unwrap_or_else(|| "-".to_owned());
             // GUARD_EDIT_OK: lane-398 fix-up r454 - clippy format_push_string, the same line pushed in parts
             for part in [
@@ -88,6 +88,8 @@ impl Kept for Calls {
                 word(at),
                 " ".to_owned(),
                 word(task),
+                " ".to_owned(),
+                word(output),
                 "\n".to_owned(),
             ] {
                 out.push_str(&part);
@@ -99,15 +101,43 @@ impl Kept for Calls {
         let word = |w: &str| (w != "-").then(|| w.to_owned());
         let calls = lines.iter().map(|l| {
             let mut w = l.split(' ');
-            let (id, at, task) = (w.next()?, w.next()?, w.next()?);
-            Some((id.to_owned(), word(at), word(task)))
+            let (id, at, task, output) = (w.next()?, w.next()?, w.next()?, w.next()?);
+            Some((id.to_owned(), word(at), word(task), word(output)))
         });
         calls.collect::<Option<Vec<_>>>().map(Self)
     }
 }
 
 /// The kept reading's version: a change to what [`Calls`] keeps, or how, reads every kept file as foreign.
-const VERSION: &str = "launched-1";
+const VERSION: &str = "launched-2";
+
+/// GUESS knob (477 T543): how long after its output file's last write a lane-wait the transcript reads as running, with none in
+/// `/proc`, still counts as running - its notice on its way. 470 T33's notice came 7 s after the make exited; a minute is ample.
+/// PROCESS: GUESS
+pub(crate) const GONE_S: u64 = 60;
+
+/// Whether the needle's launches are held to their output's last write ([`written_lately`]): a `make lane-wait`'s, which every
+/// caller asks only where `/proc` shows none (`lane.rs`'s `waits`, `again.rs`'s `waiter`); never a brief's, which `/proc` does not
+/// read first and which may sit silent at work.
+fn bounded(needle: &str) -> bool {
+    needle == "lane-wait"
+}
+
+// GUARD_EDIT_OK: 477 T543 - fixing a guard that trusted a dead wait: a lane-wait's output stale or gone is no running wait
+/// Whether the background output file `output` was written within [`GONE_S`]; true where the result named none (a harness that
+/// gives no path, read as before). WHY (477 T543): on 2026-12-15 the pool-idle hook named background task bgd1vetek as the
+/// session's running lane-wait, its process gone and its output last written 2026-12-14T10:25Z, so no wait was started (a second
+/// start refused naming it) and the session's wake-up was down unnoticed.
+fn written_lately(output: Option<&str>) -> bool {
+    let Some(path) = output else {
+        return true;
+    };
+    std::fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.elapsed().ok())
+        .is_some_and(|age| age.as_secs() <= GONE_S)
+}
 
 // GUARD_EDIT_OK: 477 T300 - fixing a slow guard: the transcript read from its end, the newest launches asked as before
 // GUARD_EDIT_OK: 477 T373 - a slow guard: the newest calls kept by the transcript's growth, the same ones asked
@@ -145,16 +175,17 @@ fn newest_read(
         let Ok(record) = serde_json::from_str::<Value>(&line) else {
             return;
         };
-        for (id, task) in results(&record) {
+        for (id, task, output) in results(&record) {
             if let Some(call) = calls.0.iter_mut().find(|c| c.0 == id) {
                 call.2 = Some(task);
+                call.3 = output;
             }
         }
         let at = record["timestamp"].as_str().map(str::to_owned);
         calls.0.extend(
             called(&record, wanted)
                 .into_iter()
-                .map(|id| (id, at.clone(), None)),
+                .map(|id| (id, at.clone(), None, None)),
         );
         let past = calls.0.len().saturating_sub(NEWEST);
         calls.0.drain(..past);
@@ -164,12 +195,13 @@ fn newest_read(
             .0
             .iter()
             .rev()
-            .filter(|(_, at, _)| {
+            .filter(|(_, at, _, _)| {
                 !since
                     .zip(at.as_deref())
                     .is_some_and(|(s, at)| before(at, s))
             })
-            .find_map(|(_, _, task)| {
+            .filter(|(_, _, _, output)| !bounded(needle) || written_lately(output.as_deref()))
+            .find_map(|(_, _, task, _)| {
                 task.as_ref()
                     .filter(|t| still_running(transcript, t).unwrap_or(false))
                     .cloned()
@@ -232,19 +264,25 @@ fn called(record: &Value, wanted: &dyn Fn(&Value, &Path) -> bool) -> Vec<String>
         .collect()
 }
 
-/// The background task a record's result gives, by the id of each call its result blocks answer (a call is read after its result).
+/// The background task a record's result gives, by the id of each call its result blocks answer (a call is read after its result),
+/// with the file its output is written to (`backgroundOutputPath`, 477 T543) - none where the result names none, or one with a
+/// space, which [`Calls`]' kept line cannot hold.
 // GUARD_EDIT_OK: 477 T300 - the results read before their calls (from the end): each kept by the id of the call it answers
-fn results(record: &Value) -> Vec<(String, String)> {
+fn results(record: &Value) -> Vec<(String, String, Option<String>)> {
     let Some(task) = record
         .pointer("/toolUseResult/backgroundTaskId")
         .and_then(Value::as_str)
     else {
         return Vec::new();
     };
+    let output = record
+        .pointer("/toolUseResult/backgroundOutputPath")
+        .and_then(Value::as_str)
+        .filter(|p| !p.contains(char::is_whitespace));
     blocks(record)
         .filter(|b| b["type"] == "tool_result")
         .filter_map(|b| b["tool_use_id"].as_str())
-        .map(|id| (id.to_owned(), task.to_owned()))
+        .map(|id| (id.to_owned(), task.to_owned(), output.map(str::to_owned)))
         .collect()
 }
 

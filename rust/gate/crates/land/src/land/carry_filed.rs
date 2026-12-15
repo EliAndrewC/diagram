@@ -32,7 +32,11 @@ impl Land {
             return Ok(());
         }
         let mut rows: Vec<(String, Value)> = Vec::new();
-        for rel in paths.iter().filter(|p| p.ends_with(".jsonl")) {
+        for rel in paths.iter().filter(|p| {
+            std::path::Path::new(p)
+                .extension()
+                .is_some_and(|e| e == "jsonl")
+        }) {
             let now = std::fs::read_to_string(self.root.join(rel)).unwrap_or_default();
             let was = self.at_head(rel)?.unwrap_or_default();
             let before: HashSet<&str> = was.lines().collect();
@@ -73,11 +77,8 @@ impl Land {
         if self.run(&["git", "cat-file", "-e", &spec], &[])?.0 != 0 {
             return Ok(None);
         }
-        let out = self
-            .command(&["git", "show", &spec])
-            .output()
-            .map_err(|e| super::spawn_error("git", &e))?;
-        Ok(Some(super::decode(&out.stdout)?))
+        // `run`, which says a git that cannot start; a blob `cat-file -e` found is shown with nothing on stderr
+        Ok(Some(self.run(&["git", "show", &spec], &[])?.1))
     }
 
     /// Each of `paths` put back as HEAD holds it, removed where HEAD lacks it.

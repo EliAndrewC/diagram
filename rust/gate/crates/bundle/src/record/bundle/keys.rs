@@ -474,7 +474,7 @@ pub fn key_bundle(
     fresh(out)?;
     let rows = key_rows(run, root, (key, &entry), out, read, "pages")?;
     let extra = images_section(out, images, Some(key))? + &since_last_round(root, rows_owed)?;
-    let text = manifest(out, &format!("source {key}"), &rows)?
+    let text = manifest(root, out, &format!("source {key}"), &rows)?
         + owed
         + &claims_read(root, rows_owed)?
         + &extra;
@@ -536,6 +536,7 @@ pub fn keys_bundle(
         )?);
     }
     let text = manifest(
+        root,
         &out,
         &format!("{} sources, for source-applicability", keys.len()),
         &rows,
@@ -611,7 +612,7 @@ pub fn intro_bundle(
     } else {
         format!("{} questions, for intro-check", questions.len())
     };
-    let text = manifest(&out, &title, &rows)?
+    let text = manifest(root, &out, &title, &rows)?
         + &bo::manifest_lines(&rows_owed, "intro-check", not_owed_ok);
     write(&out.join(MANIFEST), &with_earlier(root, &out, &text)?)?;
     run.say(&format!(

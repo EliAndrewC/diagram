@@ -148,6 +148,7 @@ fn a_registry_entry_and_a_fresh_directory() {
     .is_err());
     assert!(manifest(
         &root,
+        &root,
         "t",
         &[("bad.txt".to_owned(), String::new(), String::new())]
     )
@@ -676,4 +677,40 @@ fn a_quote_check_bundle_whose_quote_helper_fails() {
         .code,
         6
     );
+}
+
+/// A tree behind `develop` on a file it bundles is refused, the bundle not left (477 T550: on 2026-12-14 two 0359 bundles were built
+/// before the coordinator's tree took 480 T10's edits, and their checks judged stale text); `develop` ahead elsewhere, or the tree
+/// holding `develop`'s words already, bundles.
+#[test]
+fn a_tree_behind_develop_on_a_bundled_file_is_refused() {
+    use crate::record::testkit::{commit, git, PAGE};
+    let root = scratch("bundle-check-behind");
+    edit_everything(&root);
+    let dev = root.join("dev-tree");
+    let d = dev.to_string_lossy().into_owned();
+    git(
+        &root,
+        &["worktree", "add", "-q", "-b", "develop", &d, "HEAD"],
+    );
+    put(&dev, "README.md", "elsewhere\n");
+    let _ = commit(&dev, "develop moves elsewhere");
+    let o = root.join("out").to_string_lossy().into_owned();
+    let elsewhere = bundle(&root, &["0094", "--out", &o, "--no-quotes"]);
+    assert_eq!((elsewhere.code, elsewhere.stderr.as_str()), (0, ""));
+    let took = "<h2 id=\"t\">Trade routes</h2>\n<p>Develop's words.</p>\n";
+    put(&dev, PAGE, took);
+    let _ = commit(&dev, "develop edits the page");
+    let behind = bundle(&root, &["0094", "--out", &o, "--no-quotes"]);
+    assert_eq!(behind.code, 1);
+    assert!(behind.stderr.contains("check-bundle: REFUSED - this tree lacks develop's tip for 1 file it bundles: research/questions/0094-trade.html"), "{}", behind.stderr);
+    assert!(
+        behind.stderr.contains("git -C ") && behind.stderr.contains(" merge develop"),
+        "{}",
+        behind.stderr
+    );
+    assert!(!root.join("out/MANIFEST.md").exists());
+    put(&root, PAGE, took);
+    let synced = bundle(&root, &["0094", "--out", &o, "--no-quotes"]);
+    assert_eq!(synced.code, 0, "{}", synced.stderr);
 }

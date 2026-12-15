@@ -1,0 +1,96 @@
+//! THE COORDINATOR'S FILING ONTO `staging` AT ONCE (477 T542). `make task-add` in the coordinator's tree left its box and plan stub
+//! uncommitted, for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections
+//! (`land`'s `file_staged/sections.rs`). Beside any other plan.md change the box reached `staging` and the stub stayed behind; the
+//! box's builder, briefed off `staging`, wrote its section in a tree holding no stub, and the stub came after it, beside it - about 4
+//! hand merges on 2026-12-14 (T511, T61, T527 and an archive stub), each `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+//!
+//! So at `hand-in-base` `staged` a filing kept in the coordinator's tree (`task_add::coordinator::at_staged`) commits what it wrote,
+//! and only that, on the tree's HEAD - its box, its stub and its archive step's moves, laid onto HEAD's text by the tier review
+//! carry's [`super::own::commit`] (477 T132, 484 T62), so another writer's uncommitted edit of the same files stays in the tree - and
+//! files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed): the box and its stub
+//! reach `staging` together, before any builder is briefed on it, and the builder's section takes the stub's place (`land`'s
+//! `hand_in/plan/stubs.rs`). A commit its lines cannot lay, or a filing the door refuses, is said with the command that does it.
+
+use std::fmt::Write as _;
+use std::path::Path;
+use std::process::Command;
+
+use l7r_gate_core::Reply;
+use l7r_gate_task::task_add::wrote::Wrote;
+
+use super::own;
+
+/// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then at `staged` in the
+/// coordinator's tree its commit and filing ([`filed`]).
+#[must_use]
+pub fn task_add(args: &[String], cwd: &Path) -> Reply {
+    let title = std::env::var("TASK_TITLE").unwrap_or_default();
+    let (said, wrote) = l7r_gate_task::task_add::cli_kind_wrote(args, cwd, &title);
+    let root = l7r_gate_task::tick::repo_root(cwd);
+    let staged = l7r_gate_task::task_add::coordinator::at_staged(&root);
+    let gate = std::env::current_exe().unwrap_or_default();
+    filed(&root, (said, wrote), staged, &gate)
+}
+
+/// A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
+/// where it was kept and `staged` (the coordinator's tree at `staged`); else the reply as it stands.
+fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate: &Path) -> Reply {
+    if said.code != 0 || !staged {
+        return said;
+    }
+    let mut own = own::Wrote::default();
+    for (path, text) in wrote.inserted {
+        own.add(root, &path, text);
+    }
+    for m in wrote.moved {
+        own.moved(root, m);
+    }
+    // the id the filing names (`task-add: T05 filed in ...`), for its commit's subject
+    let id = said
+        .stdout
+        .lines()
+        .find_map(|l| l.strip_prefix("task-add: ")?.split_once(" filed in "))
+        .map_or_else(|| "a task".to_owned(), |(id, _)| id.to_owned());
+    let message = format!(
+        "{id} filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
+    );
+    match own::commit(root, &own, &message) {
+        Ok(Some(sha)) => {
+            let _ = writeln!(said.stdout, "task-add: {id} committed alone on the coordinator's tree's HEAD as {sha} (477 T542), another writer's edit left in the tree");
+        }
+        Ok(None) => return said,
+        Err(why) => {
+            let _ = writeln!(said.stderr, "task-add: {id} is written but NOT committed ({why}) - file it with make file-staged MSG=\"{message}\" before its builder is briefed (477 T542)");
+            said.code = 1;
+            return said;
+        }
+    }
+    let ran = Command::new(gate)
+        .args(["land", "--file-staged"])
+        .env("COMMITTED", "1")
+        .env_remove("MSG")
+        .env_remove("FILES")
+        .current_dir(root)
+        .output();
+    match ran {
+        Ok(o) if o.status.success() => said.stdout.push_str(&String::from_utf8_lossy(&o.stdout)),
+        ran => {
+            let out = ran.map_or_else(
+                |e| format!("{} could not run: {e}\n", gate.display()),
+                |o| {
+                    format!(
+                        "{}{}",
+                        String::from_utf8_lossy(&o.stdout),
+                        String::from_utf8_lossy(&o.stderr)
+                    )
+                },
+            );
+            let _ = writeln!(said.stderr, "{out}task-add: {id} is committed but NOT filed onto staging - run in {}: make file-staged COMMITTED=1 (477 T542)", root.display());
+            said.code = 1;
+        }
+    }
+    said
+}
+
+#[cfg(test)]
+mod tests;

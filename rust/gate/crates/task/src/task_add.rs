@@ -166,6 +166,15 @@ pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env)
 /// section), none where it kept nothing - what a caller committing only its own lines takes out of the file to find them (477 T132:
 /// the tier review's carry) - and each record its archive step changed, its text before and after, kept or refused (484 T62).
 #[must_use]
+pub fn cli_kind_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
+    // 477 T542: `make task-add`'s own filing (its kind asked), what it wrote kept for the coordinator's commit of it alone
+    let mut wrote = wrote::Wrote::default();
+    let said = cli_into(words, cwd, title, &process_env, &mut wrote, true);
+    (said, wrote)
+}
+
+/// [`cli_kind_wrote`] without the kind tag asked: the tier review's carry (477 T132).
+#[must_use]
 pub fn cli_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     cli_wrote_with(words, cwd, title, &process_env)
 }
@@ -576,27 +585,6 @@ fn ended(
     ended
 }
 
-/// A FILING INTO A CLOSED FEATURE (470 T153): a filing kept (`said` green) into a feature whose spec's `**Status**:` closes it
-/// (`l7r_shared::speckit::CLOSING`) is said unoffered, the filing kept - no walk of the scheduling policy offers such a box
-/// (`l7r_shared::builder_queue::policy::closed`), and on 2026-12-05 four sat unseen (467 T60, T61; 464 T179, T180). A DECISION of T153:
-/// said, not refused - a finding in a closed feature's code is still a defect of that feature - and the spec's Status is not rewritten
-/// here: it is the spec's word, changed by an amendment.
-fn closed(d: &Path, tid: &str, mut said: Reply) -> Reply {
-    let text = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
-    if said.code != 0 || !l7r_shared::speckit::closed_text(&text) {
-        return said;
-    }
-    let status = text
-        .lines()
-        .find_map(|l| l.trim().strip_prefix("**Status**:"))
-        .map(str::trim)
-        .unwrap_or_default();
-    let status: String = status.chars().take(80).collect();
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let _ = writeln!(said.stdout, "task-add: {tid} is filed into {name}, whose spec's Status closes it ({status}): no walk of the scheduling policy offers its box, and make builder-next names it passed over only when it has no pick - reopen the feature's Status (a spec amendment) or move the box to an open feature (470 T153)");
-    said
-}
-
 /// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`) or `make pool-hold FILINGS=on` stands (468
 /// T146): the task held as it is filed, its line after `said`'s; a hold that cannot be written said too, the filing kept.
 fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
@@ -984,7 +972,10 @@ fn file<'a>(
 }
 
 pub mod carried;
+mod closed;
 mod fold;
+use closed::closed;
+pub mod coordinator;
 mod held;
 mod id;
 pub mod in_flight;

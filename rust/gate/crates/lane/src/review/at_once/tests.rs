@@ -1,0 +1,161 @@
+//! 477 T542, RED FIRST: a coordinator's kept filing at `staged` - its box and plan stub - committed alone on the tree's HEAD, beside
+//! another writer's uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Old
+//! code: `make task-add` left both uncommitted, and a later `make file-staged` committed tasks.md but left the plan.md holding a
+//! draft, so the stub reached `staging` after its builder's section, beside it.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::Reply;
+use l7r_gate_task::task_add::wrote::Wrote;
+
+const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
+
+/// A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
+/// uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
+fn world(tag: &str, code: i32) -> (l7r_shared::tempdir::TempDir, Wrote, PathBuf) {
+    let dir = repo(tag);
+    put(
+        &dir,
+        "specs/461-x/tasks.md",
+        "- [ ] T01 a\n- [ ] GM review\n",
+    );
+    put(&dir, "specs/461-x/plan.md", "## T01 a\n");
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "the feature"]);
+    put(
+        &dir,
+        "specs/461-x/plan.md",
+        "## T01 a\n\na draft of the session's\n",
+    );
+    let (tasks, plan) = (
+        dir.join("specs/461-x/tasks.md"),
+        dir.join("specs/461-x/plan.md"),
+    );
+    let boxed = "- [ ] T09 a finding\n".to_owned();
+    put(
+        &dir,
+        "specs/461-x/tasks.md",
+        &format!("- [ ] T01 a\n{boxed}- [ ] GM review\n"),
+    );
+    put(
+        &dir,
+        "specs/461-x/plan.md",
+        &format!("## T01 a\n\na draft of the session's\n{STUB}"),
+    );
+    let wrote = Wrote {
+        inserted: vec![(tasks, boxed), (plan, STUB.to_owned())],
+        moved: Vec::new(),
+    };
+    let gate = dir.join("gate.sh");
+    let log = dir.join("gate.log");
+    l7r_gate_core::write_executable(
+        &gate,
+        &format!("#!/bin/sh\necho \"$* COMMITTED=$COMMITTED MSG=$MSG\" >> {}\necho 'file-staged: the stand-in filed it'\nexit {code}\n", log.display()),
+    );
+    (dir, wrote, gate)
+}
+
+fn kept() -> Reply {
+    Reply {
+        stdout: "task-add: T09 filed in specs/461-x/tasks.md\n".to_owned(),
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+fn shown(dir: &Path, rel: &str) -> String {
+    git(dir, &["show", &format!("HEAD:{rel}")])
+}
+
+#[test]
+fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() {
+    let (dir, wrote, gate) = world("at-once", 0);
+    let said = super::filed(&dir, (kept(), wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&dir, &["log", "-1", "--format=%s"]),
+        "T09 filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
+    );
+    let plan = shown(&dir, "specs/461-x/plan.md");
+    assert!(plan.contains("### T09 (<why: the finding>)"), "{plan}");
+    assert!(!plan.contains("a draft"), "the draft was committed: {plan}");
+    assert!(shown(&dir, "specs/461-x/tasks.md").contains("- [ ] T09 a finding\n"));
+    // the draft stays in the tree, uncommitted
+    let left = git(&dir, &["diff", "HEAD", "--", "specs/461-x/plan.md"]);
+    assert!(left.contains("+a draft of the session's"), "{left}");
+    let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
+    assert_eq!(ran.trim_end(), "land --file-staged COMMITTED=1 MSG=");
+    assert!(
+        said.stdout
+            .contains("committed alone on the coordinator's tree's HEAD"),
+        "{}",
+        said.stdout
+    );
+    assert!(
+        said.stdout.contains("file-staged: the stand-in filed it"),
+        "{}",
+        said.stdout
+    );
+}
+
+/// Off `staged` (or out of the coordinator's tree), a refused filing, and a kept one that wrote nothing: as they stand, nothing
+/// committed or run.
+#[test]
+fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
+    let (dir, wrote, gate) = world("at-once-off", 0);
+    let head = git(&dir, &["rev-parse", "HEAD"]);
+    let said = super::filed(&dir, (kept(), wrote), false, &gate);
+    assert_eq!(said, kept());
+    let refused = || Reply { code: 2, ..kept() };
+    assert_eq!(
+        super::filed(&dir, (refused(), Wrote::default()), true, &gate),
+        refused()
+    );
+    assert_eq!(
+        super::filed(&dir, (kept(), Wrote::default()), true, &gate),
+        kept()
+    );
+    assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
+    assert!(!dir.join("gate.log").exists());
+}
+
+/// A text no longer in its file commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
+/// names `make file-staged COMMITTED=1`.
+#[test]
+fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
+    let (dir, mut wrote, gate) = world("at-once-gone", 0);
+    wrote.inserted[0].1 = "- [ ] T10 not written\n".to_owned();
+    let said = super::filed(&dir, (kept(), wrote), true, &gate);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("T09 is written but NOT committed (")
+            && said
+                .stderr
+                .contains("make file-staged MSG=\"T09 filed from"),
+        "{}",
+        said.stderr
+    );
+    let (dir, wrote, gate) = world("at-once-door", 1);
+    let said = super::filed(&dir, (kept(), wrote), true, &gate);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains("file-staged: the stand-in filed it\ntask-add: T09 is committed but NOT filed onto staging - run in "), "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains(": make file-staged COMMITTED=1 (477 T542)"),
+        "{}",
+        said.stderr
+    );
+    let (dir, wrote, _) = world("at-once-nogate", 0);
+    let said = super::filed(&dir, (kept(), wrote), true, &dir.join("no-such-gate"));
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains("could not run"), "{}", said.stderr);
+}
+
+/// The command's own entry: a filing refused (no feature named) comes back as the task crate says it.
+#[test]
+fn the_entry_answers_a_refused_filing_as_it_stands() {
+    let dir = repo("at-once-entry");
+    let said = super::task_add(&[], &dir);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+}

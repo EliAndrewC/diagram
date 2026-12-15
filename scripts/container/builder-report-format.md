@@ -12,7 +12,7 @@ THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE (464 T104; the GM 2026-11-3
 session, even though it's supposed to be for orchestration, with most of the stuff I'm seeing happening in subagents. Why is
 that?"). On 2026-11-30 each of 30+ builder reports was 40-80 lines, read and relayed in the coordinating session and re-read on its
 every later turn - its largest share of tokens. So the full report below is WRITTEN, with the Write tool, to the file your block's
-REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task; the common dir is
+REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task, a lane repair's id after it, `486-T12-r526.md`, 477 T543; the common dir is
 `git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git` that every worktree shares, beside
 `l7r-handoffs/`; the context cap's exit and its wrap-up band let that Write through as they do the handoff's). Write it after the hand-in, so STATE carries its outcome.
 Your FINAL MESSAGE is then these three lines and nothing else:
