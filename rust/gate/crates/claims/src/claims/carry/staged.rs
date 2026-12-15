@@ -1,8 +1,8 @@
 //! A CARRY OR KNOWN DRIFT ON `staging` ANSWERS THE GATE (486 T25; plan D7, spec FR-008): the landing writes no tracked file onto main,
 //! so the carries and the known drifts its first pass and its claims wait record are filed onto `staging` (`land`'s
-//! `carry_filed.rs`), reaching main with the next batch. The claims gate the landing re-runs reads them there beside its own tree's
-//! - a carry's row in `staging`'s `claims-carried.jsonl` whose task `staging`'s tasks.md holds open, a known drift's row in any
-//! `gm-review.jsonl` of `staging` - as `reviews`' `ledger_passes/on_staging.rs` reads the ledger, else the wait re-met its own
+//! `carry_filed.rs`), reaching main with the next batch. The claims gate the landing re-runs reads them there beside its own tree's:
+//! a carry's row in `staging`'s `claims-carried.jsonl` whose task `staging`'s tasks.md holds open, a known drift's row in any
+//! `gm-review.jsonl` of `staging`, as `reviews`' `ledger_passes/on_staging.rs` reads the ledger, else the wait re-met its own
 //! `carry:` refusal. A repository with no `staging` reads nothing here.
 
 use std::path::Path;

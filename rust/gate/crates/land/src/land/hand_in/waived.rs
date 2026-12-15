@@ -70,7 +70,7 @@ fn row_of(home: &Path, trigger: &str) -> Option<serde_json::Value> {
     text.lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         .filter(|r| r.get("trigger").and_then(serde_json::Value::as_str) == Some(trigger))
-        .last()
+        .next_back()
 }
 
 /// Whether `what` names `file` by its whole path or a tail of two components or more, standing as a word of its own (no path
