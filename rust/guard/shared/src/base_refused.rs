@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
 //! THE HANDOUT'S BASE REFUSED (feature 470 T108): at `start-base` = `develop` a handout merges `origin/main` onto `develop`'s tip
 //! as its tree's own base (`l7r-gate land --merge-main`, the task crate's `builder_tree/base.rs`), and a merge the taking's rules
 //! cannot finish refuses the handout. That refusal stands for the PAIR of commits it was asked of: every handout over the same

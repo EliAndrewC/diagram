@@ -44,9 +44,10 @@ use crate::shared::sha256;
 /// a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838
 /// characters (main-tree's), refusal 1,777 (measure's), block 514, each rounded up; the 90th percentiles, 675 and 967, were priced
 /// and not taken, since a baselined message is not yet known to be needed. A knob, moved by a measurement, never a target to defend.
-/// PROCESS: `GUARD_MESSAGE_TERSE`
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 pub const NOTICE_BUDGET: usize = 900;
 /// A refusal's or a block's budget (see [`NOTICE_BUDGET`]).
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 pub const REFUSE_BUDGET: usize = 1_800;
 
 const HEADER: &str = "key\tverdict\tchars\tguard\tkind\tby\tover\thead";
@@ -272,6 +273,8 @@ fn second_review(
 }
 
 /// What a message owes: None where its row passes it, else the failure's text with its fix.
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+// PROCESS: GUARD_MESSAGE_TERSE
 fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
     let budget = m.budget();
     let over = m.chars > budget;
@@ -648,6 +651,7 @@ fn verdict(
 /// suite that rendered none of its guard's messages - left unreviewed where its review would not repay itself, T177's break-even (one
 /// review, 31,680 characters, against what the wording costs a session). `why` carries that measured figure, a number in it. A wording
 /// with a verdict keeps it, and one past its budget is cut or ruled needed: neither is baselined.
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn baselined(
     found: &BTreeMap<String, Message>,
     mut rows: BTreeMap<String, Row>,

@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 //! THE POOL'S PAUSE AT THE COORDINATOR'S STOP (468 T140; moved out of `pool_idle_hooks.rs` by 477 T401, which grew it): the pause
 //! standing under the coordinator's clone, its pass recorded (`pool-paused`) - and, first, a soft cap's pause whose cap in force has
 //! passed the figure it was made at (`shared::pool_hold::soft_cap`) taken out of the file, said once: at the end of the Stop's block

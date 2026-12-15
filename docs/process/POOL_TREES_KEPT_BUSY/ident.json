@@ -1,19 +1,12 @@
 {
   "label": "RULED",
+  "summary": "A free pool tree is not left idle while a task is ready: the coordinator's Stop holds until it is handed out",
   "values": [],
-  "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
-  ],
+  "triggers": [{"kind": "event", "case": "a `POOL_IDLE_OK` line, passed or held over a pick (make guard-log GUARD=pool-idle), in the span of more than 10% of the last 50 landed tasks, a bound from above (each firing in the span taken as a task of its own), or the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short (GUESS)"}],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop is held over a free tree and a READY entry"
-    }
+    {"kind": "tool", "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the coordinator's Stop is held over a free tree and the policy's pick"},
+    {"kind": "tool", "what": "rust/guard/shared/src/builder_queue.rs cites it: the queue file, each entry's state and the idle rule"},
+    {"kind": "tool", "what": "rust/gate/crates/task/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts each verdict of the guard since 2026-11-28 against main's landed tasks, recorded under measurements/results/"}]
 }

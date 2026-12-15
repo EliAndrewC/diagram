@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PROCESS: WAIT_BOUNDED_BY_PRODUCER.writer_alive
 # writer-alive.sh <path> [stale-seconds] - IS THE PROCESS THAT WRITES <path> STILL THERE?
 #
 # GUARD_EDIT_OK: new file, feature 227 - the proof-of-life half of a wait on a detached run.

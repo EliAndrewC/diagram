@@ -248,6 +248,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
 }
 
 /// 467 T05: the refusal of a worktree removal - each unclean tree with its first few files, and the commit that keeps them, named.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
     let each: Vec<String> = trees
         .iter()
@@ -271,6 +272,7 @@ To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command."
 
 /// The refusal: the files it would discard - the first few and `git status --short` for the rest (451 T170: a `git checkout .` names
 /// every modified file of the tree) - and the two ways on.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal(found: &[String]) -> String {
     let listed = crate::shared::listed::capped(
         &found.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),

@@ -1,5 +1,5 @@
 //! PROCESS: `COORDINATOR_KEPT_AWAKE`
-//! PROCESS: `POOL_TREES_KEPT_BUSY`, `LANE_HOLD_RELEASED`
+// PROCESS: `LANE_HOLD_RELEASED`
 //!
 //! THE LANE RULE of the pool-idle Stop (461 T21, D9; the owed dispatch, 464 T66; the heartbeat, 464 T160; the owed list's wake
 //! source, 477 T385, T398) - the module's doc in `pool_idle_hooks.rs` says each - moved whole out of `pool_idle_hooks.rs` by 477

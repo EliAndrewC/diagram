@@ -1,5 +1,7 @@
 //! PROCESS: `NO_POLLING`
-//! PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
 //! `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
 //! HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
 //! given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
@@ -179,7 +181,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 /// PROCESS: `NO_POLLING.disguised_sleeps`
 /// PROCESS: `NO_POLLING.periodic_reports`
 /// PROCESS: `NO_POLLING.escape_still_corrects`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     // first, so neither POLL_OK nor CRON_OK is a second way past it, and run_in_background no exemption: a `&` inside a
     // backgrounded call still returns before its job ends
@@ -716,7 +719,9 @@ after it covers it - in the same shell, unconditional, not itself backgrounded, 
 
 /// The permitted wait - a file watched - made safe: backgrounded, given a proof of life and a ceiling.
 /// PROCESS: `NO_POLLING.file_waits`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
 /// PROCESS: `NO_POLLING.producer_elsewhere`
 fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     let proof = proof_of_life(&cx.cmd, &cx.helper("writer-alive.sh"));
@@ -763,7 +768,7 @@ waiting for, two words or more>\" in the command."
 }
 
 /// A process pattern that matches `cmd`'s own text refused: the waiting shell finds itself and the wait never ends.
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
 /// PROCESS: `NO_POLLING.producer_elsewhere`
 fn refuse_self_match(cx: &Ctx, cmd: &str) -> Option<Vec<Answer>> {
     let hit = self_matching(cmd).into_iter().next()?;
@@ -781,7 +786,9 @@ run_in_background, never detached (feature 451 D12)."
 /// the rewrite, or a refusal, or None where the command has no such pattern to fix.
 /// PROCESS: `NO_POLLING.patterns_bracketed`
 /// PROCESS: `NO_POLLING.make_waits_scoped`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>> {
     if !grep(&PGREP_F, &cx.scan) {
         return None;

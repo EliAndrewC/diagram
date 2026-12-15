@@ -469,6 +469,7 @@ pub fn refusal_unbatched(triggers: &[String], root: &Path) -> String {
 
 /// A list of triggers as a refusal says it: the first few and the `cat` of a file holding them all where `root` is known and there
 /// are more (451 T170: a tripwire refusal's list reached a session at 1,358 characters, 2026-11-23).
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 fn named(triggers: &[String], root: Option<&Path>) -> String {
     let rest = root
         .filter(|_| triggers.len() > crate::listed::SHOWN)

@@ -105,6 +105,9 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   T= F= ALREADY_BUILT="<commit or evidence>"` - the builder withdraws it onto `staging` and frees its tree from that tree, so the
   session runs no `make builder-tree-release`, `make task-withdraw` or `make file-staged` for it. The standing block holds no room
   for the line (its 2,000-character cap), so the brief's own prose carries it; `common.md` tells every builder.
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_stop -->
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 - THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/<feature>/queue.txt` holds one entry a
   line, in the order to hand out - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>]
   [note=...]` - a lane condition is `lane:<batch|repair>`, which ends on its own when that batch lands (468 T94) - written by `make queue-add` or a plain edit. `make queue` lists it with each state computed (landed, built, in

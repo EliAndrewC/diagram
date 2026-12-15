@@ -1,18 +1,148 @@
-# WAIT_BOUNDED_BY_PRODUCER: history
+## A wait on a detached run: a rule to remember, or the guard adding the proof of life (2026-09-12, 227 FR-009)
 
-Append-only: one dated entry a change.
+- **Weighed**: telling the session to set its waits with a liveness check, or refusing a wait without one, against the guard
+  adding the check to the wait itself, asked of the file the loop watches and not of a process pattern.
+- **Rejected**: telling or refusing: the GM's ruling of 2026-09-12 (227 FR-009,
+  `specs/227-homestead-envelope-first/spec.md` lines 112-118) holds a refusing hook the last resort and a reminder only
+  another way of making the session remember; a 51-minute stall on a `make placement-stages` the OOM killer
+  ended before it flushed its line was the case (227 R4, `specs/227-homestead-envelope-first/research.md` line 108; `oom_kill 36` in the container).
+- **Taken**: `proof_of_life`, built as 227 T09 with the kernel's open-file table and the file's time (`writer_alive`), for
+  the reasons why.md gives; a wait that already carried a liveness part, refused as a busy wait until then, permitted (the
+  exact shape refused on 2026-09-12).
+- **Reopens**: a live run read gone, or a reader or a name taken for a writer, past the share the 451 T61 entry gives.
+- **Measurements**:
+  - `measurements/results/2026-12-15T18-52-00Z/` - this decision's firings since 2026-11-28 over 454 landed tasks (485 T64):
+    no-poll's `proof-of-life` 56, `backgrounded-file-wait` 88, `wait-ceiling` 1, `escaped-ceiling` 185 rewrites and 127
+    `self-match-launch` refusals; finished-run's `waiter-on-a-dead-producer` 16 reports.
 
-## 2026-12-07
+## A waiter on a dead producer: found by hand, held, or reported (2026-09-12, commit 0592142d3d)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "no polling. no-poll refuses a busy-wait and" (line 57) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/no_poll_hooks.rs`.
+- **Weighed**: the session's own census of its shells, against the Stop asking every process's command line and its file,
+  and, for what it finds, holding the turn against reporting it.
+- **Rejected**: the census by hand: three waiters re-grepping every 15 s for eight hours on logs of runs the OOM killer had
+  ended, older than the proof of life, were missed by both of the session's attempts, by process age and by name.
+- **Rejected**: holding the turn: the loop does no harm.
+- **Taken**: `dead_waiter_reported`, its own ancestry set aside by pid, for the reasons why.md gives. Dated to the GM, who
+  found the three in his status line; no feature, task or `docs/gm-rulings.md` entry records his words, the commit's
+  message its one record.
+- **Reopens**: a dead producer's waiter left unreported, or a live one reported.
 
-Extended by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept (the new row's own words have no record found). Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**...AND A WAITER SPINNING ON A DEAD PRODUCER IS REPORTED** " (line 7), and a paragraph of its decision. Cited by `scripts/hooks/finished-run-hooks.sh` beside `rust/guard/src/guards/no_poll_hooks.rs`.
+## A gone writer: ends the loop, or the whole command (2026-09-26, commit b0e7ad3d9f, feature 250)
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+- **Weighed**: the clause ending the loop alone, against ending the command with status 3.
+- **Rejected**: the loop alone: `...; done; echo ticked` then printed a success for a wait that had not succeeded, read as a
+  finished page when it was not.
+- **Taken**: status 3 for the whole command, `proof_of_life` as the card gives it.
+- **Reopens**: a wait whose step after the loop must run when its writer is gone.
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 4 of `docs/process/guards/11-old-claude-md.md`; line 3 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 11-4: cited, both: the row states both; 12-3: cited by finished-run-hooks.sh, all three: the row states all three.
+## A dead waiter in another tree: named, or the session's tree's alone (2026-09-26, commit fa462eb384)
 
-| guard | what it does | escape |
-|---|---|---|
-| the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) | no busy-wait; refuses a make or cargo run the harness cannot track - one detached by a lone `&` no `wait` covers, or under `nohup`, `setsid` or `disown` (451 T15, FR-008; the Bash call's run_in_background is the route; escape `DETACH_OK="<reason>"`); corrects a self-matching `pgrep`, and scopes a wait on a make run to this tree (`l7r-gate own-make`); refuses a pattern that matches its own command (launch-and-wait); a file-watching loop is backgrounded and given a proof of life; every wait loop gets a 90-minute ceiling (WAIT TIMED OUT, exit 4); a backgrounded periodic report is refused with its exact `CronCreate` call | `POLL_OK`, `CRON_OK`, `DETACH_OK`, `SLOW_POLL_OK` (a main-session wait loop checking less often than every `POLL_CHECK_S`, 451 T16) |
-| `finished_run_hooks.rs` | a finished run is reported; a live `make` is not abandoned; a waiter on a dead producer is reported - each only for the session's own working tree | - |
+- **Weighed**: every waiter loop on the machine, as 0592142d3d named them, against the loops whose working directory's nearest
+  enclosing `.git` is the session's tree, whatever file they watch.
+- **Rejected**: every waiter: the remedy is the loop's pid, as why.md gives it. The same commit owned a make run by its
+  nearest tree (`LIVE_RUN_NOT_ABANDONED`'s, `docs/process/LIVE_RUN_NOT_ABANDONED/`); it records no waiter of another tree
+  named. A change in no feature or task, the commit's message its one record.
+- **Taken**: `dead_waiter_reported`'s scope at the Stop, as the card gives it.
+- **Reopens**: a dead waiter of the session's own left unnamed at the Stop because its shell ran from another tree.
+
+## A wait that finds itself, and a wait with no end (2026-09-30, commit 535223b811)
+
+- **Weighed**: the bracket form alone for a process pattern, against refusing a pattern that still matches its own command
+  after every correction.
+- **Rejected**: the bracket alone: a waiter launched `setsid nohup make map GEN=pool/...` and waited on `pgrep -f "[m]ake
+  map GEN=pool/..."` in the same command; the pattern matched the launching shell, and the waiter sat four hours past a
+  roll that had finished.
+- **Taken**: `no_self_match`, with the PID and log forms in the refusal.
+- **Weighed**: the stall checks at a turn's end, against a ceiling in every permitted wait's own condition.
+- **Rejected**: the stall checks alone: they run only at a turn's end, which a session idle on the wait never reaches.
+- **Taken**: `wait_ceiling`, 90 minutes, its size given by no source, a GUESS. The GM approved both that day in no feature,
+  task or `docs/gm-rulings.md` entry, the commit's message their record; the make-run scoping of the same commit is
+  `NO_POLLING`'s.
+- **Reopens**: a wait timed out whose producer was still working toward its line, or a refused pattern that could not have
+  found its own shell.
+
+## The census's watched file: the first path in the command, or a path that is watched (2026-10-02, commit cd7dc8da3e)
+
+- **Weighed**: the first existing path in a waiter's command line, against skipping the harness's shell snapshot and any
+  executable.
+- **Rejected**: the first path: the harness opens every Bash command with `source <shell snapshot>`, old and held by nobody,
+  so every live waiter read as dead: 727 of the 728 reports since 2026-09-01, across 151 sessions.
+- **Taken**: snapshots by their path and executables skipped, `dead_waiter_reported` as why.md gives it.
+- **Reopens**: a waiter reported for a file it does not watch. Every existing path but these is asked, not the watched one
+  alone, which can do so (485 T100, filed by 485 T64).
+
+## The guard's own clause fed back: a busy wait, or still a file wait (2026-11-20, 451 T16)
+
+- **Weighed**: the guard's file-wait rewrite, run again as its ceiling's message invites, read as any other command,
+  against the condition's grammar dropping the guard's own clause as it drops the ceiling's.
+- **Rejected**: read as any other command: the condition stopped being a file watch, so the guard refused its own rewrite as
+  a busy wait (`NO_POLLING.busy_waits`), observed 2026-11-20 during 451 T16's work, whose task was the main session's
+  pace check and which did not cause it (`specs/451-time-retro-and-efficiency/archive/plan-done/002-T12-T20.md` line 116; commit e595724855).
+- **Taken**: the clause dropped from the condition read, and `proof_of_life` adding no second clause, as why.md gives it.
+- **Reopens**: a command fed back from the guard refused, or given a second clause.
+
+## A writer: any holder, the file's time, or the run that writes it (2026-11-21, 451 T61)
+
+- **Weighed**: `fuser`'s any holder of the file and its time, against a descriptor open for writing and then the run's own
+  process, found by pid, and parsing each language's writes.
+- **Rejected**: any holder: the Monitor tool's `tail -f f | grep` held the file read-only, two hours unwritten, and a dead
+  run's wait to its ceiling.
+- **Rejected**: the file's time alone: a run appending between its steps left its summary quiet past the belt; T55's
+  builder's `until grep -q ^total seq.times` ended at 55 s, exit 3, mid-run, and 8 of the 11 firings whose wait's output
+  was still on disk were followed by a write to the file.
+- **Rejected**: parsing each language's writes, so that a run writing through no shell redirection (a Python `open()`,
+  `sort -o f`) reads alive once quiet: priced and not built, accepted by the builder on the measurement, 0 of the 8 measured
+  false firings having that shape (T61's plan section, `specs/451-time-retro-and-efficiency/archive/plan-done/008-T59-T68.md`
+  line 228).
+- **Taken**: `writer_alive` as the card gives it, for the reasons why.md gives, the run's process read on its command line
+  and in the text of the script it was started with, up to `SCRIPT_BYTES`, sized from the repository's largest script,
+  measured that day at 48,086 bytes; 6 of the 8 false "gone"s replayed alive, the other 2 filed as 451 T71.
+- **Reopens**: a live run read gone (outside why.md's stated limit), or a reader or a name read as a writer, in the span of
+  more than 5% of the last 50 landed tasks (main's tick commits), a bound from above: each such wait taken as a task of its
+  own; the share and the window a GUESS.
+
+## A file an agent's own calls write: the agent's life, or a write through an assignment (2026-11-21, 451 T71)
+
+- **Weighed**: reading what stands for the agent's life (its completion notice, its transcript) as the task line proposed,
+  against reading a write through the assignment a command opens with.
+- **Rejected**: the agent's life: the measurement of 2026-11-21 found the task line's premise wrong - the 2 waits it named
+  (`specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md` line 225) each had a live producer, and no
+  traced wait was on a file only its own session's calls write (T71's plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/057-T36-T530.md` line 245; commit f33657c225's message); and
+  reading those calls as life would answer alive over a killed run beside them.
+- **Taken**: the assignment read, `writer_alive` as why.md gives it: 11 of 101 traced waits with a background writer (the
+  same plan section and commit).
+- **Reopens**: a wait on a file only the session's own calls write, ended as gone while the session still wrote it.
+
+## A dead waiter in the idle check: the Stop's report alone, or named there too (2026-11-23, 451 T193)
+
+- **Weighed**: the Stop's report alone, against the idle check reading the same census for the session's background shells.
+- **Rejected**: the Stop alone: 451 T184's builder waited about an hour on a page session that had already ended, its watch
+  never firing, while the idle check stayed silent because a tracked agent counted as running.
+- **Taken**: as T193's line holds it (`specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md` line 94),
+  an agent whose own background work has all ended and whose transcript has not moved past a bound is not counted as running,
+  and the idle check names it with the wake command; the waiter on a dead producer named there with its stop command came
+  with T193's commit 1d4ef72608, its message the record (`SESSION_SET_DOWN_CHECKED`'s check, this rule's census).
+- **Reopens**: a dead waiter named by one and missed by the other.
+
+## The ceiling's clock and place: bash's `$SECONDS` in the loop head, or POSIX shell where a test stands (2026-11-30, 464 T121; 2026-12-05, 467 T60)
+
+- **Weighed**: the clause as first written, `[ "$SECONDS" -ge 5400 ]` in every loop head, against an elapsed count in POSIX
+  shell and a `for` loop's ceiling in its body.
+- **Rejected**: `$SECONDS`: under `sh -c` it is empty, so every test printed `Illegal number` and the ceiling never fired
+  (464 T121).
+- **Rejected**: the `for` header: a clause there is a syntax error, exit 2 (467 T60, a `make tiers` retry).
+- **Taken**: `wait_ceiling` as the card gives it.
+- **Reopens**: a shell in which the clause does not run.
+
+## The guard's other waits: kept here, or `NO_POLLING`'s (2026-12-12, 483 T33; 2026-12-15, 485 T35)
+
+- **Weighed**: this decision carrying the no-poll guard's whole row, as moved from the guard table (481 T06), against holding
+  only how a permitted wait ends and pointing to `NO_POLLING` for which waits stand.
+- **Rejected**: the whole row: since 483 T33's split `NO_POLLING` owns the busy wait, the file wait's form, the bracketing,
+  the make-run scoping and the escape's corrections (`NO_POLLING.producer_elsewhere`), and a second home could drift
+  from it (`docs/process/NO_POLLING/history.md` lines 134-136, 483 T33's split); 485 T35
+  (`specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md` line 24) found this decision still recording those rules.
+- **Taken**: this card's five rules alone; the tooling waiters' ceilings beyond `wait_ceiling` (why.md), make wait-for's
+  5400 s (477 T397) and make verify-wait's, are open in 485 T88 (`specs/485-task-procedures-by-kind/tasks.md`).
+- **Reopens**: a change to the guard one of the two decisions cannot hold alone.

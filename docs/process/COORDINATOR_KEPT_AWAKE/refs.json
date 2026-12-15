@@ -209,8 +209,16 @@
   "named_by": [
     "Makefile",
     "docs/process/NO_POLLING/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
@@ -775,6 +783,46 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -1,0 +1,1 @@
+{"date":"2026-11-21","command":"find scripts -name '*.sh' -printf '%s %p\\n' | sort -n (451 T61, commit ec595d88cd)","value":256,"result":"the repository's largest script 48,086 bytes (scripts/sync-with-main.sh); SCRIPT_BYTES set at 256 KiB, about five times it, a GUESS"}

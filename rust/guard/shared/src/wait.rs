@@ -113,6 +113,8 @@ pattern!(STMT_SEP, r"[;\n]");
 pattern!(LEAVES, r"\b(?:break|exit|return)\b");
 pattern!(BARE_NUMBER, r"(?<![\w./=-])(\d+)(?![\w./])");
 
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
+//
 /// The deadline a wait's ceiling sets (s).
 pub const WAIT_CEILING_S: u64 = 90 * 60;
 const TIMED_OUT: &str = "WAIT TIMED OUT";
@@ -280,7 +282,7 @@ fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
 }
 
 /// `cmd` with a proof-of-life clause added to each file-watching loop that lacks one, or None (`proof_of_life`).
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
 /// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
@@ -305,7 +307,6 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
 
 /// Would `cmd` be the permitted file-watching wait were it backgrounded (`file_watching_loop`)?
 /// PROCESS: `NO_POLLING.file_waits`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn file_watching_loop(cmd: &str) -> bool {
     let heads = heads(cmd);
@@ -343,7 +344,6 @@ pub fn background(tool_input: &Value) -> bool {
 
 /// `cmd` with every literal process-match pattern bracketed, or None (`bracket_pattern`).
 /// PROCESS: `NO_POLLING.patterns_bracketed`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn bracket_pattern(cmd: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -375,7 +375,6 @@ pub fn bracket_pattern(cmd: &str) -> Option<String> {
 
 /// `cmd` with every `pgrep -f "make <target>"` replaced by `<helper> <target>`, or None (`scope_make_waits`).
 /// PROCESS: `NO_POLLING.make_waits_scoped`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -391,7 +390,7 @@ pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
 }
 
 /// Every process-match pattern in `cmd` that matches `cmd`'s own text (`self_matching`); one no dialect compiles is skipped.
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
 /// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn self_matching(cmd: &str) -> Vec<String> {
@@ -405,7 +404,7 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
 }
 
 /// `cmd` with a deadline clause in every loop head, or None where there is no loop or the ceiling is there (`add_ceiling`).
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 /// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
@@ -477,7 +476,6 @@ fn done_of(text: &str, at: usize) -> Option<(usize, usize)> {
 
 /// Does a `sleep` run inside a `while`/`until`/`for` loop of `scan`, a sanitized command (`sleep_in_loop`)?
 /// PROCESS: `NO_POLLING.busy_waits`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn sleep_in_loop(scan: &str) -> bool {
     LOOP_KW.find_iter(scan).map_while(Result::ok).any(|m| {

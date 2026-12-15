@@ -456,7 +456,6 @@
 {"file":"rust/guard/shared/src/tree/program/root.rs","name":"DEPTH","kind":"rust","init":"4"}
 {"file":"rust/guard/shared/src/tree/python.rs","name":"SCRIPT_BYTES","kind":"rust","init":"1 << 20"}
 {"file":"rust/guard/shared/src/tree/quoted.rs","name":"HELD","kind":"rust","init":"0xF_0000"}
-{"file":"rust/guard/shared/src/wait.rs","name":"WAIT_CEILING_S","kind":"rust","init":"90 * 60"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"SHARED","kind":"rust","init":"2000"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"CAP","kind":"rust","init":"65536"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"KEEP","kind":"rust","init":"30"}
@@ -505,8 +504,6 @@
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
 {"file":"rust/guard/src/guards/wake_calls_hooks.rs","name":"BAR","kind":"rust","init":"4"}
-{"file":"rust/guard/src/suite_tools/messages.rs","name":"REFUSE_BUDGET","kind":"rust","init":"1_800"}
-{"file":"rust/guard/src/suite_tools/messages/worst.rs","name":"MANY","kind":"rust","init":"40"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}
 {"file":"scripts/gates/closing-checks.sh","name":"CLOSING_CHECKS_KEEP_MIN","kind":"default","init":"360"}

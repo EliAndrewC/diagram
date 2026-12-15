@@ -1,0 +1,5 @@
+make guard-log GUARD=no-poll SINCE=2026-11-28 > nopoll.log
+make guard-log GUARD=finished-run SINCE=2026-11-28 > finished.log
+awk '$4 ~ /\/(proof-of-life|backgrounded-file-wait|wait-ceiling|escaped-ceiling|self-match-launch)$/ {print "no-poll\t" $4}' nopoll.log | sort | uniq -c
+awk '$4 == "reminded/waiter-on-a-dead-producer" {print "finished-run\t" $4}' finished.log | sort | uniq -c
+git log main --since=2026-11-28 --format=%s | grep -cE '^[0-9]+ T[0-9]+.* ticked'

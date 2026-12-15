@@ -1,0 +1,19 @@
+Every wait the no-poll guard lets through ends: with its writer gone, at its ceiling, and never on its own shell
+
+- `proof_of_life`: a `NO_POLLING.file_waits` loop with no liveness part (`pgrep`, `kill -0`, `ps -p`, `writer-alive.sh`) gets
+  `writer-alive.sh "<the last file its condition reads>" || exit 3`, ORed into an `until` head, ANDed into a `while` one: a
+  gone writer ends the whole command with status 3. A loop with a liveness part keeps its own. A `POLL_OK` wait gets none.
+- `writer_alive`: `writer-alive.sh <file>` answers alive where the file does not exist yet, a process holds it open for
+  writing, it was written within `STALE` (45 s, a GUESS), or a live process other than a waiter or a reader writes it (the
+  forms of a write: why.md); else gone: it says so and exits 1. It never asks a process pattern.
+- `wait_ceiling`: every loop the guard lets through - a file wait, a `POLL_OK` wait, a bracketed process wait - gets a ceiling
+  of `WAIT_CEILING_S` (90 minutes, a GUESS) in its own condition, a `for` loop's in its body: past it the loop prints `WAIT
+  TIMED OUT` and exits 4. A command already holding `WAIT TIMED OUT` is left alone; a longer wait is launched
+  again.
+- `no_self_match`: a `pgrep -f` or `pkill -f` pattern that still matches its own command's text after `NO_POLLING`'s
+  corrections is refused, `POLL_OK` or not, naming the PID and log forms to wait by instead.
+- `dead_waiter_reported`: a loop holding a `sleep` one of whose existing paths `writer_alive` reads gone is named with its pid,
+  to read, then stop: at a Stop with no make run of the session's tree going, each loop run in that tree; at the idle check,
+  each among the shells writing into its `tasks/<id>.output`, whatever tree it runs in.
+
+**Escapes**: none. Which waits stand and how they are corrected are `NO_POLLING`'s (`docs/process/NO_POLLING/`).

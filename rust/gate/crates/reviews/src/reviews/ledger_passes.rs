@@ -437,6 +437,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         return Ok(reply(note, String::new(), 0));
     }
     let mut said = format!("ledger-owed: {} check pass(es) have no row in docs/records/review-ledger.md's measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
+    // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // A COMMIT'S NOTICE IS THE COUNT, THE FIRST ROW AND THE COMMAND FOR THE REST (451 T170, `--brief`, the ledger guard's): every
     // row on each commit was 1,695 characters a notice, 122 times in the coordinator's session, up to 7,547, measured 2026-11-23. The
     // history the notice no longer says: `WRITE=` is feature 385 FR-019's, a row's cost cells (`make review-cost`) feature 371's.

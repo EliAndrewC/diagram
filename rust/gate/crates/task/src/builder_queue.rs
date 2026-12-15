@@ -187,7 +187,7 @@ fn held(e: &queue::Entry, s: &State, since: Option<u64>, now: u64) -> String {
         _ => String::new(),
     }
 }
-
+// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
 fn listing(b: &Board, at: &str, known: &BTreeSet<String>, ages: &[Option<u64>]) -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -496,7 +496,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
         refused: None,
     }
 }
-
+// PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
 /// THE NEXT DISPATCH, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over EVERY queue, repair and
 /// unlisted task of the clone ([`said`], the done task's own feature preferred at the policy's step 3), with what it passed over; or
 /// why there is none: no entry to hand out, the feature's queue malformed or its directory missing (never a refusal: the tree is

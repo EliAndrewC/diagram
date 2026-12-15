@@ -1,3 +1,5 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 //! THE POOL'S HOLD FOR THE GM'S GO (468 T130; the GM 2026-12-03 on the pool-idle Stop: "block only when a decision is new"): picks the
 //! session holds, recorded once, which the scheduling policy passes over until the GM's go. WHY: at ~11:10Z on 2026-12-03 a hand-in
 //! freed a tree and the pool-idle Stop blocked again for 468 T108, a round-two pick held for the GM's go that the session had passed

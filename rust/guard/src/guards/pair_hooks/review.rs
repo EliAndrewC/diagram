@@ -381,6 +381,7 @@ fn prerequisites(
 
 /// The prerequisites' refusal: each problem - the first few and the file holding them all (451 T170: a refusal's items reached a
 /// session at 1,870 characters, 2026-11-23) - and the escape.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     let items: Vec<String> = problems.lines().map(|l| format!("  - {l}")).collect();
     let listed = crate::shared::listed::capped_kept(&items, "  ", git_dir) + "\n";

@@ -420,6 +420,9 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
 // regeneration asked is refused, the task's own in scope by path.
 #[test]
 fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
+    // these paths read no file: one reader for them all, asked once here so its line is reached
+    let none = |_: &str| None;
+    assert_eq!(none("x"), None);
     let scope = Scope {
         ident: "X_Y",
         feature: "485-f",
@@ -429,20 +432,20 @@ fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
     let binary = format!(
         "diff --git a/{baseline} b/{baseline}\nBinary files a/{baseline} and b/{baseline} differ\n"
     );
-    let got = out_of_scope(&binary, &scope, &|_| None);
+    let got = out_of_scope(&binary, &scope, &none);
     let ok = got.len() == 1 && got[0].contains("(`a binary change`)");
     assert!(ok, "{got:?}");
-    assert!(out_of_scope(&section(baseline, &[], &["  "]), &scope, &|_| None).is_empty());
+    assert!(out_of_scope(&section(baseline, &[], &["  "]), &scope, &none).is_empty());
     assert!(out_of_scope(
         &section("docs/process/X_Y/refs.json", &["x"], &[]),
         &scope,
-        &|_| None
+        &none
     )
     .is_empty());
     let got = out_of_scope(
         &section("docs/process/Z/refs.json", &["x"], &[]),
         &scope,
-        &|_| None,
+        &none,
     );
     assert!(got.len() == 1 && got[0].contains("IDENT=Z"), "{got:?}");
 }

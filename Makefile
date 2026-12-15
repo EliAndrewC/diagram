@@ -361,7 +361,8 @@ hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 
 hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
-hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev>] [SUITE=<guard>]
+# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev>] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
 	if [ -n "$(SUITE)" ]; then st=$$("$$root/scripts/hooks/l7r-guard.sh" messages store "$$root") && [ -n "$$st" ] || { echo "hooks-test: no store of rendered messages (l7r-guard messages store $$root said nothing)" >&2; exit 1; }; \
@@ -479,6 +480,7 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	ran=$$(for s in "$$work"/*.s; do [ -f "$$s" ] && printf '%s %s\n' "$$(cat "$$s")" "$$(basename "$$s" .s)"; done | sort -rn | awk '{printf "%s%s %ss", (NR>1?", ":""), $$2, $$1}'); \
 	[ -z "$$ran" ] || printf 'hooks-test: ran %s\n' "$$ran"
 
+# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 guard-messages: ## [tests] the guard messages the suites rendered that owe a review or a cut (451 T170); BUNDLE=1 writes message-check's units; KEY= VERDICT=PASS|FAIL BY="<agent id>" [OVER="<why>"] records a verdict, VERDICT=BASELINE BY="<its measured characters a session>" leaves a newly rendered wording unreviewed under T177's break-even (451 T174); REHEAD=1 writes every stored head again with its paths masked, no other column moved; SUITE=<guard> runs that one guard's suite into the tree's store and judges its wordings alone - a builder's first tier (470 T09) - and with BUNDLE=1 bundles them without a run; it names the recorded wordings no suite renders now, of the guards it ran, and SUITE=<guard> PRUNE=1 drops that guard's once it owes nothing (477 T101)   [BUNDLE=1] [KEY= VERDICT= BY= OVER=] [REHEAD=1] [SUITE=<guard> [PRUNE=1]]
 	@root=$$(git rev-parse --show-toplevel); g="$$root/scripts/hooks/l7r-guard.sh"; c=$$("$$g" messages store "$$root") || exit 1; r="$$root/docs/records/guard-messages.tsv"; \
 	: "EACH TREE'S AND SUITE'S OWN BUNDLE (477 T21): one /tmp/l7r-check/guard-messages/MANIFEST.md for every bundle let a second builder's replace the first's before its message-check read it; a bundle is <that dir>/<tree, - for />/<guard|all>/MANIFEST.md, its path printed"; \
@@ -939,22 +941,29 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # the Stop refusal over them: rust/guard/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
 # lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
 .PHONY: queue queue-add builder-next
+# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
 queue:          ## [project] the builders' queue, specs/<feature>/queue.txt (every queue of the coordinator's tree with no F=), each entry with its state computed: landed (its box ticked), built (its make builder-done commit made - the carry or the landing owed), in flight (a pool tree held for it), waiting on what, READY; a malformed line is an error naming the line (feature 451 T313, T395)   [F=<feature>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" queue "$(or $(F),$(SPECIFY_FEATURE))"
+# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
 queue-add:      ## [project] append one entry to the feature's queue, read back through the queue's own parser before it is written, refused for a task with no box; a plain edit of queue.txt does as well (feature 451 T313)   T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE="<crate dirs>"] [FILES="<paths or prefixes>"] [WAITS="<T<n> GM:<f>#<row> lane:<batch|repair> alone session>"] [NOTE="<a note>"] [PROCEDURE=<name>: the task line's [procedure: <name>], copied as procedure=<name> with none given, refused where it differs, 485 T02]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" queue-add "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$$CRATE" "$$FILES" "$$WAITS" "$(LOAD)" "$(PROCEDURE)"
+# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 pool-hold: export POOL_HOLD_TASKS = $(TASKS)
 pool-hold: export POOL_HOLD_REASON = $(REASON)
 pool-hold: export POOL_HOLD_CLEAR = $(CLEAR)
 pool-hold: export POOL_HOLD_FILINGS = $(FILINGS)
 pool-hold:      ## [project] HOLD PICKS FOR THE GM'S GO, recorded once (pool-hold.json in the git common directory): the scheduling policy passes each held task over - make builder-next, the pool-idle Stop - said as passed with its reason, until CLEAR=1 lifts it (the named tasks, or every one) or a builder's tree is taken for it (its go given); a lane repair is held by its id, TASKS=r<n>, which also frees the memory and count room kept for it (468 T163); each pick a Stop's SCHED_OK line names is kept here too, until the pick changes (468 T163); bare, it lists the hold (feature 468 T130); FILINGS=on holds each task make task-add files as it is filed while handouts run - the pause's filing rule without the pause, so no mid-run filing blocks a Stop - until FILINGS=off (468 T146)   TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]" REASON="<why it waits, two words or more>" | CLEAR=1 [TASKS=...] | FILINGS=on REASON="<why>" | FILINGS=off
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool-hold
+# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 pool-pause: export POOL_PAUSE_REASON = $(REASON)
 pool-pause: export POOL_PAUSE_SOFT_CAP = $(SOFT_CAP)
 pool-pause:     ## [project] PAUSE THE POOL while the GM has stopped the run (pool-hold.json's paused field): the pool-idle Stop says nothing, and each task make task-add files is held as it is filed (make pool-hold's hold, its reason "filed under the pool's pause"), so no filing blocks a Stop; make pool-resume ends it (feature 468 T140); SOFT_CAP=1 is the weekly soft cap's pause, its account, 7-day figure and cap read from this session's usage reading and recorded, so it lifts itself once that account's cap is raised above the figure (477 T401)   REASON="<why the run is stopped, two words or more>" | SOFT_CAP=1 [REASON=]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool-pause
+# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 pool-resume:    ## [project] END THE POOL'S PAUSE (make pool-pause) and any run list (make pool-run): the pool-idle Stop judges again by the scheduling policy; the tasks filed under either stay held for the GM's go, listed with the make pool-hold CLEAR=1 command that lifts them (feature 468 T140, 477 T344)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool-resume
+# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
+# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pool-run: export POOL_RUN_TASKS = $(TASKS)
 pool-run: export POOL_RUN_REASON = $(REASON)
 pool-run: export POOL_RUN_CLEAR = $(CLEAR)
@@ -966,6 +975,7 @@ prioritize: export PRIORITIZE_F = $(or $(F),$(SPECIFY_FEATURE))
 prioritize: export PRIORITIZE_CLEAR = $(CLEAR)
 prioritize:     ## [project] A PRIORITY THE TOOLS CARRY: the task put first with what it waits on pulled ahead of it - its line's (waits: ...), after T<n> and once T<n> lands (another feature's as <F> T<n>), its queue entry's waits=, an open line that lands before it, each with its own waits ahead, a wait with no open box said - and its open follow-ups (<task>'s follow-up) beside it; under a run list (make pool-run) at its head, the rest in order, its follow-ups filed under FOLLOW=1 joining beside it and make pool-run TASKS= keeping it at the head; with none, the scheduling policy ranks it first after an owed repair, nothing passed over, until CLEAR=1 (feature 477 T436)   T=<task> F=<feature> | CLEAR=1
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" prioritize
+# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
 builder-next:   ## [project] the next task to hand a pool tree, the scheduling policy's pick (docs/settings/builder-policy.txt, 461 T82: its classes, then each feature's form, over every queue, lane repair and unlisted task) among the queues' READY entries whose crates and files overlap no task holding a tree, the work no queue line names that it ranks first named before it with its make queue-add (a shared crate or path, or one under the other by whole path components; waits=alone only with no tree held), with its exact make builder-brief command (its ENTRY=, which names the entry on the done line), each READY entry passed over and why, and the pool's count against the builder count (L7R_BUILDERS, else the recorded one, make builders-set, else 4, builder_queue::BUILDERS); with none, why - what make builder-done prints as its first step and the pool-idle Stop guard refuses a turn's end over (feature 451 T313, T297)   [F=<feature>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-next "$(or $(F),$(SPECIFY_FEATURE))"
 lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11); and, where they differ, the commit the running runner was built from beside origin/main's - a runner whose tree's tool moved starts again on that build before its next batch (461 T153)

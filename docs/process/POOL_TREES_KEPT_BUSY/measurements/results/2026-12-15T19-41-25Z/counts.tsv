@@ -1,0 +1,24 @@
+measure	window	value
+firings	since 2026-11-28	5668
+landed tasks	since 2026-11-28	454
+blocked/tree-idle	since 2026-11-28	771
+escaped/POOL_IDLE_OK	since 2026-11-28 (first 2026-11-28T05:05:19, last 2026-12-06T00:50:05)	1208
+blocked/POOL_IDLE_OK-undecided	since 2026-11-28 (2026-12-05T21:16:00 to 23:57:17)	6
+passed/standing-escape (retired)	since 2026-11-28	25
+escaped/SCHED_OK	since 2026-11-28	329
+passed/queue-unread	since 2026-11-28	1188
+passed/handout-refused	since 2026-11-28	497
+passed/pool-paused	since 2026-11-28	278
+passed/base-refused	since 2026-11-28	37
+passed/clone-refused	since 2026-11-28	13
+passed/brief-running	since 2026-11-28	13
+blocked/tree-idle	last 50 landed tasks (from 2026-12-13T07:49:29Z)	26
+escaped/POOL_IDLE_OK	last 50 landed tasks	0
+blocked/POOL_IDLE_OK-undecided	last 50 landed tasks	0
+escaped/SCHED_OK	last 50 landed tasks	17
+passed/queue-unread	last 50 landed tasks	324
+passed/handout-refused	last 50 landed tasks	166
+passed/base-refused	last 50 landed tasks	23
+passed/pool-paused	last 50 landed tasks	20
+passed/brief-running	last 50 landed tasks	9
+passed/clone-refused	last 50 landed tasks	3

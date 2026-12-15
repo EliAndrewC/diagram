@@ -1,0 +1,8 @@
+guard	event/case	count
+no-poll	blocked/self-match-launch	127
+no-poll	rewrote/backgrounded-file-wait	88
+no-poll	rewrote/escaped-ceiling	185
+no-poll	rewrote/proof-of-life	56
+no-poll	rewrote/wait-ceiling	1
+finished-run	reminded/waiter-on-a-dead-producer	16
+main	landed tasks (ticked commits) since 2026-11-28	454
