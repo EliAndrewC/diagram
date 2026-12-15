@@ -242,12 +242,16 @@ fn a_hold_whose_repair_closed_is_freed_clean_whatever_its_end() {
     };
     assert_eq!(repair_of(&pool, &torn), None);
     assert!(!repair_closed(&pool, &torn));
-    // no run-list end read, no report: closed and clean is freed; closed with work in it is the finding
+    // each closure here is called: one never called leaves its line unreached in the cover step (r553)
+    let yes = |_: &Path| true;
     let none = |_: &str| None;
-    assert_eq!(heal((&[], &pool), &b2(), &|_| true, &none), Heal::Release);
+    // an owing run-list end, no report, no closed repair: said, never freed
+    assert_eq!(heal((&run(true), &[]), &b1(), &yes, &none), Heal::Said);
+    // no run-list end read, no report: closed and clean is freed; closed with work in it is the finding
+    assert_eq!(heal((&[], &pool), &b2(), &yes, &none), Heal::Release);
     assert_eq!(heal((&[], &pool), &b2(), &|_| false, &none), Heal::Wake);
     // still open: the finding as before
-    assert_eq!(heal((&[], &pool[..4]), &b2(), &|_| true, &none), Heal::Wake);
+    assert_eq!(heal((&[], &pool[..4]), &b2(), &yes, &none), Heal::Wake);
 }
 
 #[test]
@@ -281,7 +285,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
         brief("b4", "main r521", "r521"),
     ]
     .iter()
-    .map(|l| format!("{l}\n"))
+    .map(|l| l.to_string() + "\n")
     .collect();
     std::fs::write(common.join(l7r_shared::builder_queue::LOG), log).unwrap();
     let freed = std::cell::RefCell::new(Vec::new());
