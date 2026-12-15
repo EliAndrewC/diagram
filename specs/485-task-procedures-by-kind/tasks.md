@@ -76,6 +76,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T123 [kind: local/tooling] a tick's plan-archive takes another, still-open task's repair section: 485 T75's tick (9386f72658, 2026-12-15 ~23:3xZ) archived '### T76 repair r554 (...)' and its Approach out of specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md (-41 lines) into archive/plan-done/062-T75-T76.md while T76's box stood open - the archive moves only the ticked tasks' own sections (a 'T<n> repair' heading is T<n>'s, archived only when T<n> ticks), with a test
       research: rendering
+- [ ] T124 [kind: local/tooling] GUARD_MESSAGE_TERSE process-format fix round of T68's third run (new_ground_fixed, no fourth run): /diagram/.git/l7r-close-out/485-T68-format3.md, 7 BROKEN - six on fix-written text, and behavior_named folded in by the round arbiter's continue on ask:GUARD_MESSAGE_TERSE-format (specs/485-task-procedures-by-kind/arbiter.jsonl: one why.md sentence naming budget_by_kind and review_owed's shared limit and its suite-case fix, no new rule name)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
