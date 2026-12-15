@@ -161,8 +161,9 @@ In `spec-edge-cases.md` (kept apart for the bar); US9 amends its second bullet.
 - **FR-035**: After T29-T31, one more ident is converted to the rules unquizzed, then quizzed blind; a pass drops FR-028's
   roll-out sample; FR-001's exception (US8 scenario 9, its exceptions).
 - **FR-036**: A citation is the bare `PROCESS: <IDENT>` or `PROCESS: <IDENT>.<rule>` (the GM, 2026-12-15: "As opposed to just
-  `<!-- PROCESS: NO_POLLING.busy_waits -->`?"); the check holds none to the summary, which stays the card's first line alone
-  (FR-006, FR-018), and `make process-cite` rewrites every citation bare, amending FR-022 (US9 scenarios 1 to 3, their choices).
+  `<!-- PROCESS: NO_POLLING.busy_waits -->`?"); the check requires the summary of none and refuses one carrying it copied; it
+  stays the card's first line (FR-006, FR-018); `make process-cite` strips the copies, amending FR-022 (US9 scenarios 1-3, their choices and
+  scenario 1's exception).
 - **FR-037**: `make process-rule` prints, for each `<IDENT>.<rule>` given, the decision's title, the rule's CLAUDE.md bullet and
   its why.md bullet, nothing else of either file (US9 scenario 4, its choices).
 
@@ -217,8 +218,8 @@ In `spec-edge-cases.md` (kept apart for the bar); US9 amends its second bullet.
 - **SC-021** (FR-034): pilot.md lists each 2026-12-12 note's change, answers his questions (the quiz's need too), gives both
   figures and the trial's.
 - **SC-022** (FR-035): the plan names the trial ident with why; its quiz run is stored and judged.
-- **SC-023** (FR-036): after `make process-cite`, no citation of an ident carries words after its names, and a second run
-  changes nothing; the check passes a test ident with a summary cited bare and still refuses its card not opening with it.
+- **SC-023** (FR-036): after `make process-cite`, no citation carries its ident's summary, and a second run changes nothing;
+  the check passes a test ident with a summary cited bare, refuses it cited with the copy and its card not opening with it.
 - **SC-024** (FR-037): `make process-rule RULES="NO_POLLING.busy_waits COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"` prints
   each one's card first line, card bullet and why.md bullet word for word; an unknown rule, an unknown ident and an old-layout ident are each refused.
 

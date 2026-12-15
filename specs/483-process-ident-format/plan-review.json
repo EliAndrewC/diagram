@@ -5660,6 +5660,77 @@
      "why": "An old-layout ident has no named rule bullets and no why.md, so the GM's three outputs cannot be printed for it; refusing it, like an unknown name, is the command's failure path rather than a carve-out from anything it can do. The message wording is the plan's choice."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D5-2026-12-15-refusal",
+     "summary": "summary.rs reads each citation, requires the summary of none, and refuses one whose words after its names are word for word the summary of an ident it names, printing the bare line to paste and make process-cite",
+     "class": "within",
+     "why": "FR-036: 'the check requires the summary of none and refuses one carrying it copied'. The refusal only fails when the repetition the GM objected to (2026-12-15: 'Do we really need the whole thing? ... Thus avoiding this repetition') is present, so it enforces the request; the earlier CLEAR text refused nothing, so this is stricter, not narrower."
+    },
+    {
+     "id": "D5-2026-12-15-cited-alone-gone",
+     "summary": "A line naming several idents passes; the cited-alone rule goes with the summary it carried",
+     "class": "within",
+     "why": "The cited-alone rule existed only so a line could carry one ident's summary (US2 scenario 4); with the summary gone from citations (FR-036) it has nothing to protect. Matches the earlier CLEAR text, which read no citation at all."
+    },
+    {
+     "id": "D5-D6-other-words-site-reason",
+     "summary": "Words after a citation's names that are not its ident's summary (a site-specific reason) pass the check and are left by make process-cite",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against the earlier CLEAR text (every citation rewritten to its names alone) and the literal 'just <!-- PROCESS: NO_POLLING.busy_waits -->', this keeps some words. Ruled on its own half: the GM's object was 'the whole thing' he was looking at - the copied summary - and his stated purpose is 'avoiding this repetition while still allowing us to pull exactly the information we need'. A reason particular to one call site is held nowhere else, so it is not that repetition, and stripping it would delete information the purpose wants kept. The exception therefore does not gut the purpose; it is implied by the GM's own stated purpose, not by completing his thought."
+    },
+    {
+     "id": "D5-D6-other-words-inexact-copy",
+     "summary": "The same clause covers an inexact (stale, edited or paraphrased) copy of the summary, which is neither refused nor stripped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately, since an inexact copy IS the repetition the GM objected to. It cannot exist in the tree at strip time: D5's pre-amendment check, in force until this amendment, refused every citation of an ident with a summary that did not carry it word for word, so every copy now present is exact and is cut by --cite-all (SC-023: after make process-cite no citation carries its ident's summary). What remains is a future hand-written paraphrase, which no mechanism can tell from a reason; the request's repetition is removed and the exact-copy refusal keeps the tooling's own paste from returning. Not a defect left."
+    },
+    {
+     "id": "D6-two-modes",
+     "summary": "make process-cite IDENT=<IDENT> (--cite, kept) strips one ident's copies; make process-cite with no IDENT= (--cite-all) strips every ident's with a summary",
+     "class": "within",
+     "why": "FR-036: 'make process-cite strips the copies'. The all-idents mode delivers SC-023; keeping the one-ident mode is interface design that removes nothing asked."
+    },
+    {
+     "id": "D6-citation-source",
+     "summary": "Citations come from the check's own readers, cite::read and the checklists'",
+     "class": "within",
+     "why": "Widens the strip to every citation the check reads, which serves 'no citation carries its ident's summary' (SC-023)."
+    },
+    {
+     "id": "D6-cut-at-names",
+     "summary": "An exact copy is cut at the names' end, the list kept as written (backticks, .<rule>, several idents, HTML closer); a bare line, the bare second line of a US2 scenario 4 split and GUESS/NONE markers are left, so a second run changes nothing",
+     "class": "within",
+     "why": "Yields the bare `PROCESS: <IDENT>` / `<IDENT>.<rule>` form FR-036 names. 'A line split by US2 scenario 4' is left split, not rejoined; its first line carries the summary word for word and is cut by the main clause, so no copy survives. Idempotence is SC-023."
+    },
+    {
+     "id": "D6-exits",
+     "summary": "--cite on an ident with no summary exits 2; --cite-all passes over one; a malformed summary or unreadable ident.json stops it before it writes",
+     "class": "within",
+     "why": "Error handling of the tool; narrows nothing asked."
+    },
+    {
+     "id": "D11-parenthetical",
+     "summary": "D11's '(D5 reads no citation since 2026-12-15)' dropped",
+     "class": "within",
+     "why": "Keeps D11 consistent with the amended D5, which reads citations again; decides nothing."
+    },
+    {
+     "id": "unchanged-D1-D4-D7-D19",
+     "summary": "D1-D4, D7-D19 and D5/D6's pre-2026-12-15 text, unchanged since their CLEAR verdict",
+     "class": "within",
+     "why": "Text identical to the version judged CLEAR (diff of earlier.md against blocks.md). D7's and D9's statements that citations carry the summary record what T03/T06 did before 2026-12-15 and are superseded in effect by D5/D6's amendment; they decide nothing against the 2026-12-15 request."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5694,7 +5765,7 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "cc5a95fcbcef65d3b96f7189562d6f1b08a68060e02edacfbfe238d71e138382",
+   "sha256": "806f1e5950877ea32f004c24c4a3b35131845782db7996f60fa160c7ec7bf505",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
