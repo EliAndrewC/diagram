@@ -151,3 +151,4 @@ asked for, and T02 does not reach it without the GM's approval.
 - 2026-12-06, round 1: CHANGES REQUIRED, 3 items (Why's closing answer measured again; automatic closing removed from reviewer; T02 narrowed to 468 470), applied.
 - 2026-12-06, round 2: FAITHFUL.
 - 2026-12-14, round 1 (477 T515's plan amendment, 43d587bcad): CHANGES REQUIRED, 2 items (T515 section restored from parked; deferral repointed to T537), applied.
+- 2026-12-14, round 2: CHANGES REQUIRED, 1 item (found-and-left and green-after reworded to record), applied.
