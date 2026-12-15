@@ -498,6 +498,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T38 (485 T33's citation trial met site cases the conversion procedure's citation step does not rule)": {
+   "sha256": "0bc7b0c5ad72f61290c7dab4cc9122492e915b213a19e62b252b61ca47d49116",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "34fcac03d915da158c930121c6b5abf1c75acf4e60efba3af426b614c2b87c8b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2845,6 +2857,59 @@
      "summary": "Green when the citation step names the guard files, the trailing marker, make guard-edit and GUARD=, with make builder-checks clean; red recorded and ruled through make arbiter-ask; one landing.",
      "class": "within",
      "why": "The done measure checks exactly the content the task asks the step to carry; nothing requested is left out and no scope is added."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T38 (485 T33's citation trial met site cases the conversion procedure's citation step does not rule)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-placement",
+     "summary": "The three cases go in as sub-bullets of the conversion procedure's citation step, after its DUPLICATE bullet, after 485 T37, in one landing, before the next conversion's brief.",
+     "class": "within",
+     "why": "486 request lines 66-68 and 78: adjust the citation step between trials, the step written into the conversion procedure itself. Where it goes in the file and in what order is how that is done, and nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T38-a-pointer",
+     "summary": "(a) A pointer rule is cited at each site of what it points to, owner first and the pointer rule after, a line each.",
+     "class": "within",
+     "why": "486 line 40: find every place a decision is referenced and add rule references. Every site gets both citations, so nothing goes uncited, and owner first matches the step's DUPLICATE bullet."
+    },
+    {
+     "id": "T38-a-no-dup-note",
+     "summary": "(a) A pointer rule gets no duplicate note or task, since it records nothing twice.",
+     "class": "within",
+     "why": "The accepted refinement (486 lines 78-79) notes a DUPLICATE, meaning a rule recorded twice. A pointer rule names its owner and does not restate it, so it is outside that class, and the cross-reference is already visible on its card. This holds only for a rule that names its owner. One that restates the owner's content is a duplicate, and the DUPLICATE bullet still applies to it."
+    },
+    {
+     "id": "T38-b-own-code",
+     "summary": "(b) A behavior in the decision's own code that no card rule names is cited to the decision's ident and filed. No rule is written during the conversion.",
+     "class": "within",
+     "why": "The site is cited, so refs.json lists it (486 line 40), and naming the rule goes to a filed task, so nothing is exempted from being named. The GM's 'rather than a separate step or process' (line 40) is about not adding a rollout phase; it does not require every behavior found to be named in the same commit. In the case this rule comes from, the owner is contested between two tasks (477 T399 and 485 T34), and 486 line 42 leaves deciding duplicates to the GM's deduplication process."
+    },
+    {
+     "id": "T38-b-outside",
+     "summary": "(b) A behavior outside the decision's code with no settled owner is filed alone, not cited (485 T36's sleep.rs).",
+     "class": "within",
+     "why": "This is a different class from T38-b-own-code: the site is not known to reference this decision, and no ident owns it yet. The GM's words are 'adding rule references where appropriate' (486 line 66). Citing it to an ident would claim an ownership nobody has settled, and filing it keeps the site from being lost."
+    },
+    {
+     "id": "T38-c-root",
+     "summary": "(c) For the root CLAUDE.md: cite the full-text page its section names when that page carries the instruction, and list the root's line in the notes. Cite the root itself only for an instruction no full-text page holds.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the accepted site rule that instructing docs count as sites (486 lines 61-62), because an instructing line in the root goes uncited, and so it is presumed wrong. Judged by purpose: the site rule exists so that every place a rule is written can be found from the rule (486 line 30). (c) keeps that: the instruction's full-text page is cited, and the root's line is listed in the decision's notes, so the root copy can still be reached from the decision's record. It is not dropped. The carve-out covers only root lines whose instruction a full-text page carries, and those lines are index entries pointing to that page. Every other root instruction is still cited. The remaining ground is the GM's own requirement that the citation work stay 'time and token efficient' (486 line 68; 485 request, 'time and tokens'). The root loads at every session launch, and a citation line costs every session it serves. Together, the notes listing and the efficiency words beat the presumption. One figure is ambiguous and does not change the ruling: the task line says '+136 bytes', but the block's command, sed -n 87p | wc -c, measures all of line 87. The two agree only if line 87 is wholly T33's citation line."
+    },
+    {
+     "id": "T38-found-and-left",
+     "summary": "CLAUDE.md line 87's NO_POLLING citation is left in place here and filed as T41, to land before T26.",
+     "class": "within",
+     "why": "It is a change to NO_POLLING's site list and refs.json, which is outside this procedure's text. It is filed with a landing order, so it is not dropped or carried past the next step unrecorded."
     }
    ]
   }

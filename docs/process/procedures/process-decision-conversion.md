@@ -90,6 +90,19 @@ earlier conversion's text, not the citations (`docs/records/measurements/2026-12
     owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
     scope (the GM 2026-12-13: "we probably will end up with rules recorded across multiple process decisions which are
     actually just the same").
+  - A POINTER RULE - a rule saying a behavior is another ident's (`NO_POLLING.producer_elsewhere` names
+    `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
+    the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
+    duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
+  - A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
+    to the ident alone, `PROCESS: <IDENT> - <its summary>`, and filed (`make task-add`) to name its rule or rule it another
+    ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter
+    for a new ident, while 485 T34 named it on `NO_POLLING`'s card), and the conversion captures recorded rules. One found
+    outside the decision's code, its owner unsettled, is not cited to this ident: it is filed alone (`sleep.rs`, 485 T36).
+  - The ROOT `CLAUDE.md` loads on every session launch; each of its sections keeps one line a rule and names its full text
+    (383 D44). Where that full text carries the instruction, cite the full-text page, not the root, and list the root's line
+    in the notes as carried there. Cite the root only for an instruction no full-text page holds. 485 T33's citation of its
+    line 87 added 136 bytes to every launch, although `efficiency-tooling/part-4.md` line 46 says the same ("never poll").
   - Not done here: the `rust/*/guide/` table rows the decision's sites replace retire per cluster, and only once the file index
     built from the module headers exists (the GM 2026-12-13 on the guides: "what the heck is it even for?!?!"); list each such
     row in the source notes for that retirement.
