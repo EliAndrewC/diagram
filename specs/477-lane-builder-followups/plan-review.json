@@ -5178,6 +5178,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T575 (make task-add left plan.md staged without its stub after a roll-over: T569, T59 and T574 on 2026-12-15)": {
+   "sha256": "5ca98b3cd38ac0c6108e223dbe47efa6e0de6e2c688d2ef8573df3bd0ab7b06d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T575 Approach (checklist part A)": {
+   "sha256": "470f568f0bc30125891452558af708259374a87ef1eea28b95a54ed8ac069d8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20517,6 +20529,40 @@
      "summary": "Red-first tests, then module, then call sites; done when no test run makes a --doc call (side, slot, only tests assert it) and the refusal's words are pinned in tests/side.rs; green exit is the crate's tests and builder-checks clean.",
      "class": "within",
      "why": "Order, exits and the tests that make the requested removal and refusal actually happen and keep happening: enforcement of the request, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T575 (make task-add left plan.md staged without its stub after a roll-over: T569, T59 and T574 on 2026-12-15)",
+    "### T575 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T575-fix-site",
+     "summary": "Fix the defect in review/own.rs's index follow (it also takes an entry equal to one of the filing's own archive or roll-over after-texts, a removal standing for no entry) rather than removing the staging in Series::write_room.",
+     "class": "within",
+     "why": "The task line asks that the index be left matching HEAD after task-add's commit so the next file-staged files clean; where the fix lands is an implementation choice that delivers exactly that. Keeping write_room's staging for its other callers (464 T147 pool-tree filing, make plan-split) leaves no defect behind: the wrong outcome (file-staged refused) is what is fixed."
+    },
+    {
+     "id": "T575-other-writers",
+     "summary": "An index entry staged by another writer (not the filing's own step) is still left as theirs.",
+     "class": "within",
+     "why": "Not a narrowing of the request: the defect reported is the filing's OWN rolled plan left staged; the task line asks the index match the filing's commit for the filing's work. Leaving another writer's staging alone is 477 T542's existing commit-alone rule, which the task does not ask to change, and the flow case covers the reported situation (the coordinator's tree, no other writer)."
+    },
+    {
+     "id": "T575-tests",
+     "summary": "Red-first unit case in review/at_once/tests.rs and a flow case in flow/tests/filing.rs (real plan_parts::write_room, the filing's commit, real file_staged::file_committed), done = git diff --cached empty and file_committed exit 0 with the stub on staging's tip.",
+     "class": "within",
+     "why": "Enforces the task line's own clause 'with a test that a task-add then a file-staged files clean'; figures (2 failed of 7, 1168 passed) carry measured dates and their commands."
+    },
+    {
+     "id": "T575-search-space",
+     "summary": "Search smell: write_room and tidy named as the only git adds of the plan and tasks series, both the filing's own step.",
+     "class": "within",
+     "why": "A scoping statement of the fix, consistent with the cause measured (the three holding filings are exactly the three roll-overs, from git show --stat on five filings); narrows nothing the GM or task line asked."
     }
    ]
   }

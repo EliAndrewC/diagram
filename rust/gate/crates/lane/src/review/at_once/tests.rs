@@ -190,3 +190,73 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
         "- [x] T00 archived"
     );
 }
+
+/// 477 T575, RED FIRST: a filing whose roll-over (`Series::write_room`) staged plan.md before the stub went in - T569, T59 and T574
+/// on 2026-12-15 - leaves the index at the commit it made, not at the rolled text without the stub, which held the next
+/// `make file-staged` as unfinished work in the clone until `git restore --staged`.
+#[test]
+fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
+    let dir = repo("at-once-rolled");
+    put(
+        &dir,
+        "specs/461-x/tasks.md",
+        "- [ ] T01 a\n- [ ] GM review\n",
+    );
+    put(&dir, "specs/461-x/plan.md", "## T01 a\n\nits long body\n");
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "the feature"]);
+    let plan = dir.join("specs/461-x/plan.md");
+    // the roll-over: plan.md's body moved into a part, both staged as `write_room` stages them
+    put(
+        &dir,
+        "specs/461-x/plan/01-t01.md",
+        "## T01 a\n\nits long body\n",
+    );
+    put(&dir, "specs/461-x/plan.md", "## T01 a (rolled over)\n");
+    git(
+        &dir,
+        &["add", "-A", "--", "specs/461-x/plan.md", "specs/461-x/plan"],
+    );
+    put(
+        &dir,
+        "specs/461-x/plan.md",
+        &format!("## T01 a (rolled over)\n{STUB}"),
+    );
+    let boxed = "- [ ] T09 a finding\n".to_owned();
+    put(
+        &dir,
+        "specs/461-x/tasks.md",
+        &format!("- [ ] T01 a\n{boxed}- [ ] GM review\n"),
+    );
+    let moved =
+        |path: &str, before: Option<&str>, after: &str| l7r_gate_task::task_add::wrote::Moved {
+            path: dir.join(path),
+            before: before.map(str::to_owned),
+            after: Some(after.to_owned()),
+        };
+    let wrote = Wrote {
+        inserted: vec![
+            (dir.join("specs/461-x/tasks.md"), boxed),
+            (plan, STUB.to_owned()),
+        ],
+        moved: vec![
+            moved(
+                "specs/461-x/plan.md",
+                Some("## T01 a\n\nits long body\n"),
+                "## T01 a (rolled over)\n",
+            ),
+            moved(
+                "specs/461-x/plan/01-t01.md",
+                None,
+                "## T01 a\n\nits long body\n",
+            ),
+        ],
+    };
+    let gate = dir.join("gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let said = super::filed(&dir, (kept(), wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(shown(&dir, "specs/461-x/plan.md").contains("### T09"));
+    assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
+    assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");
+}

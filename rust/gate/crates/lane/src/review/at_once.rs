@@ -34,7 +34,12 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
 
 /// A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
 /// where it was kept and `staged` (the coordinator's tree at `staged`); else the reply as it stands.
-fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate: &Path) -> Reply {
+pub(crate) fn filed(
+    root: &Path,
+    (mut said, wrote): (Reply, Wrote),
+    staged: bool,
+    gate: &Path,
+) -> Reply {
     if said.code != 0 || !staged {
         return said;
     }

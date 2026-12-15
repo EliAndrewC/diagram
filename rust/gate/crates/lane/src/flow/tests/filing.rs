@@ -1,0 +1,76 @@
+//! CASE: THE COORDINATOR'S FILING THEN `make file-staged` (477 T575). `make task-add` in the coordinator's tree at `staged` rolls a
+//! plan.md the stub would carry past the md-size bar over first (`plan_parts::write_room`, which stages plan.md and its parts),
+//! writes its box and stub, and commits them alone (`review::at_once::filed`); the next `make file-staged COMMITTED=1` then files
+//! clean. Red on 9aa2f39060's code: the index kept the rolled plan.md without the stub, staged, and the filing door refused it as
+//! unfinished work in the clone (T569, T59 and T574 on 2026-12-15, each until a `git restore --staged`).
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::Reply;
+use l7r_gate_task::task_add::wrote::{Moved, Wrote};
+use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
+
+use super::{World, SPEC, STAGING};
+
+const STUB: &str = "### T09 (<why: the finding>)\n\nits stub, long as a real one is\n";
+
+#[test]
+fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
+    let w = World::new("flow-filing-rolled");
+    let c = &w.coordinator;
+    let d = c.join(SPEC);
+    // a plan within the bar that the stub's room carries past it
+    let mut plan = "# Plan - feature 900\n\n## Task sections\n\n".to_owned();
+    for n in 1..=8 {
+        plan += &format!(
+            "### T{n} (a finding)\n\n- **Approach**: {}\n\n",
+            "word ".repeat(440)
+        );
+    }
+    assert!(plan.len() < MD_BOUND && plan.len() + 3_000 > MD_BOUND);
+    put(c, &format!("{SPEC}/plan.md"), &plan);
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900: its plan"]);
+    // the filing: the roll-over (staged by it), then its box and stub
+    let parts = plan_parts::write_room(&d, 3_000).unwrap();
+    assert!(!parts.is_empty());
+    let rolled = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let mut moved = vec![Moved {
+        path: d.join("plan.md"),
+        before: Some(plan),
+        after: Some(rolled.clone()),
+    }];
+    for p in &parts {
+        moved.push(Moved {
+            path: d.join(p),
+            before: None,
+            after: Some(std::fs::read_to_string(d.join(p)).unwrap()),
+        });
+    }
+    put(c, &format!("{SPEC}/plan.md"), &format!("{rolled}{STUB}"));
+    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let boxed = "- [ ] T09 a finding\n".to_owned();
+    put(c, &format!("{SPEC}/tasks.md"), &format!("{tasks}{boxed}"));
+    let wrote = Wrote {
+        inserted: vec![
+            (d.join("tasks.md"), boxed),
+            (d.join("plan.md"), STUB.to_owned()),
+        ],
+        moved,
+    };
+    let kept = Reply {
+        stdout: "task-add: T09 filed in specs/900-flow/tasks.md\n".to_owned(),
+        stderr: String::new(),
+        code: 0,
+    };
+    // its own door a stand-in: the filing below is the next `make file-staged COMMITTED=1`'s, run for real
+    let gate = w.root.parent().unwrap().join("gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let said = crate::review::at_once::filed(c, (kept, wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(c, &["diff", "--cached", "--name-only"]), "");
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let tip = w.tip(STAGING);
+    let filed = git(&w.root, &["show", &format!("{tip}:{SPEC}/plan.md")]);
+    assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
+}
