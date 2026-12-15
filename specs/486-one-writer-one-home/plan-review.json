@@ -234,6 +234,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)": {
+   "sha256": "93265173fb3b310afead2579a466109cb420545a763e18f336f9107339f0d4a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "544c5605b2df41b828a5dbec2765ac3ea22f7fa48e063d838693a9148797cdfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2426,6 +2438,46 @@
      "summary": "Unchanged since round 1: during a supervisor's grace runner_lives reads only the runner's lock, so the heartbeat's stall line and the pool-idle/run-dispatch readers read no runner; not fixed here, filed as 486 T23, landing before T17.",
      "class": "within",
      "why": "Not ruled against in round 1 and unchanged. The task line makes the watchdog's report a 'may'; the reader fix is filed in this same feature and ordered before T17, so nothing the request asks is dropped - it is sequenced inside 486."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-route",
+     "summary": "477 T421's owed tick is carried in T13's own hand-in (make builder-done ... ALSO=\"477:T421\", ticked by hand_in/own_tick.rs in the one commit landing on staging) instead of the task line's and plan D3's `make tick F=477 T=T421`, which T03 refuses in a builder's pool tree.",
+     "class": "within",
+     "why": "The request puts all state through staging by the normal hand-in route (proposal item 1; the GM: '`make tick` puts something onto staging through the normal tooling that handles merges'); spec D2 names ALSO= as a task a hand-in's message ticks inside its commit. The tick reaches staging either way and the outcome (every pre-T05 owed box ticked, the owed list empty) is unchanged, so nothing asked is narrowed - only the vehicle differs from the session's own task line, and that line's route is refused in the tree a builder works in. The plan's own deviation is recorded under 'Found and left?'. The 'Built here:' label and the fixed note ('in the commit holding its work') are not literally true for work in ce5dbdd847; the block has the commit body say so, which is a wording difference, not a wrong outcome. On the request's purpose (an eject reverts work and tick together): 477 T421's own hand-in predates T05 and cannot carry its tick, and under either route (make tick or ALSO=) the tick sits in a commit apart from ce5dbdd847, so the ALSO= route loses nothing the make tick route would have kept."
+    },
+    {
+     "id": "T13-census",
+     "summary": "The set to tick is make builder-next's owed list (builder_queue policy/on_main.rs's reader), measured 2026-12-14 at e736b28864: 1 entry, 477 T421, checked by hand (branch --contains, T459's archived box).",
+     "class": "within",
+     "why": "This is the instrument the task line and edge case 3 name; the count is stated with its command and date. Nothing in the request or spec is dropped by it."
+    },
+    {
+     "id": "T13-no-code-no-red",
+     "summary": "No code changes and no red-first test; the count before (1 owed) stands as the red, the empty list after as green.",
+     "class": "within",
+     "why": "The task is a one-off state repair the spec assigns as a tick; the flow tests FR-009 asks for are other tasks'. No requested verification is removed."
+    },
+    {
+     "id": "T13-exit",
+     "summary": "On failure: record it, set the task down, rule a cannot-be-done claim through make arbiter-ask, the tick then left to the session's own `make tick F=477 T=T421` from its tree.",
+     "class": "within",
+     "why": "The fallback is FR-005's route (make tick outside a hand-in files onto staging); it narrows nothing."
+    },
+    {
+     "id": "T13-no-followup",
+     "summary": "No task filed for the task line's refused route: once this tick lands no pre-T05 hand-in is left to tick.",
+     "class": "within",
+     "why": "The mismatch is resolved inside this task; a route for a case that no longer exists is not something the request or spec asks to keep."
     }
    ]
   }
