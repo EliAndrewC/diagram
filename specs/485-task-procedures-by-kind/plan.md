@@ -81,18 +81,18 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/15-t27-to-t41.md`
 - `plan/16-t42-to-t47.md`
 - `plan/17-t49-to-t50.md`
+- `plan/18-t54-to-t57.md`
 - `plan/18-t54-to-t55.md`
-- `plan/19-t56.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T57 (<why: the finding or measurement that files it>)
+### T58 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T57 Approach (checklist part A)
+### T58 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -113,14 +113,14 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T58 (<why: the finding or measurement that files it>)
+### T59 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T58 Approach (checklist part A)
+### T59 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
