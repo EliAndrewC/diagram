@@ -25,7 +25,6 @@ American spellings, hyphens only.
 
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t05-to-t49.md`
-- `tasks/02-t54-to-t57.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T61 [kind: local/tooling] process-format-bundle carries no text for the sources an ident's history.md cites, so reasons_sourced goes unchecked: run 2 on PLAN_REVIEWED_BEFORE_TICK (pf-prbt-2.md) could not check 8 (243 D1-D5 and research R1/R3, 375 Amendment 11, 451 T84's plan section, 461 plan D4, 461 T75's reason, 485 plan D2/D5, 483 T33's brief; 239 T17's line cut off) - bundle each cited task line whole and plan D<n> block (found by 485 T60)
