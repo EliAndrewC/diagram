@@ -706,6 +706,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T58 (the GM 2026-12-15: a builder whose change is comments alone should not recompile - \"that can happen at the promotion phase\")": {
+   "sha256": "b1d9a62aa422bd15041855f6097c49e9dbecea22284cd20a0814db1203ba7c6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "cb3c31cf9f805774018a9228c3530e46f550572119074f6f8ab5a5b390885f36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3484,6 +3496,143 @@
      "summary": "Run 2 could not check reasons_sourced on 8 cited sources because the process-format bundle carries no text for them. This tooling gap is not fixed here; it is filed as T61, which lands before 485 T57.",
      "class": "within",
      "why": "The gap is in the bundle builder, not in the ident's text, so it is outside this docs task's declared scope. It is not dropped: T61 is ordered before T57, so the citation trial still waits on it, which keeps the order the task line set. Nothing the GM asked for is narrowed, and no defect is carried past the step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T58 (the GM 2026-12-15: a builder whose change is comments alone should not recompile - \"that can happen at the promotion phase\")",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T58-verb",
+     "summary": "A new verb `l7r-gate rust comments --base <rev>` reads the tree's delta against develop's merge base and answers comments / docs <crates> / code; make builder-checks asks it first.",
+     "class": "within",
+     "why": "The mechanism by which builder-checks learns that a change is comment-only, which is what the GM's sentence needs; it decides nothing about scope by itself."
+    },
+    {
+     "id": "T58-comments-branch",
+     "summary": "On `comments`, builder-checks runs format (rustfmt), file-scale, spec-lint and process-idents, and no test, dependents' check, dependents' tests or lint, saying why on one line.",
+     "class": "within",
+     "why": "This is the request itself: 'not even have the builders recompile, since that can happen at the promotion phase'. The steps kept compile nothing, so keeping them does not narrow it."
+    },
+    {
+     "id": "T58-docs-branch",
+     "summary": "A change whose only non-plain lines are Rust doc comments (///, //!, /** */, /*! */) answers `docs` and runs format plus `rust lint` (clippy) on each crate holding them, so a doc-comment-only change still compiles at the builder.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'if we're only updating comments then we should probably not even have the builders recompile, since that can happen at the promotion phase'. A doc comment is a comment on any plain reading, and the sentence does not divide comments by kind. clippy is a compile (cargo check plus lints), so this branch keeps a builder recompile on a comment-only change. Its only source is the task line, which is the session's build, and lane-486's r530 (clippy's doc_lazy_continuation on a //! line). r530 shows that a doc line can turn the lint red. The GM's own clause already says where such a red is caught: at the promotion phase, which this plan's item 12 relies on for the heredoc case it cannot read. The plan uses one argument for two cases and does not check the seam. Not physically impossible. Not implied anywhere in the request. Applying the rule literally does not defeat its purpose: the purpose is that builders do not compile for comments and promotion catches what a compile would. That a red found at promotion costs more than clippy at the builder is an efficiency argument, and it completes the GM's thought for him. Fix: a doc-comment-only change takes the comments branch (format and the first tier, no clippy), with the lint left to promotion. Alternatively, put the doc-comment question to the GM (or rule it through `make arbiter-ask`) before building the carve-out."
+    },
+    {
+     "id": "T58-citation-form",
+     "summary": "process-idents part-1's table now says a Rust PROCESS: citation is a plain // comment, never /// or //!; the checker still reads doc-comment citations until 485 T54's sweep.",
+     "class": "within",
+     "why": "It narrows nothing the GM asked. It adds a convention change that exists only so citation edits avoid the docs branch's clippy. If the docs carve-out is struck (T58-docs-branch), citation edits skip the compile in any comment form and this change no longer serves the request. The session should then reconsider it, and T54's dependence on it, rather than keep it by inertia."
+    },
+    {
+     "id": "T58-builder-done",
+     "summary": "builder-done's first pass is left unchanged because at hand-in base `staged` it already compiles nothing (spec-lint, the audit register's delta check, the Decisions list), pinned by land's hand_in/tests.rs.",
+     "class": "within",
+     "why": "The task line asked that this pass read the diff too. If it compiles nothing, the GM's 'no recompile' already holds there and there is nothing to skip. Its premise is cited to a test (hand_in/tests.rs, 'the first pass at hand-in asks no coverage run, nor the gate') that this review read only as the plan quotes it, because the bundle confines the review to the bundle."
+    },
+    {
+     "id": "T58-other-files-code",
+     "summary": "A file not .rs, shell (.sh or a sh/bash #! line), Makefile/.mk or .md, or any file not UTF-8, is read as code, so the change runs every step.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A comment cannot be told from content in a file that cannot be lexed (not UTF-8) or whose comment syntax the tool has no reader for. Treating such a file as code is the only answer that does not guess, so the impossibility test is met for the fallback as a fallback. The formats covered are the ones the task's comment edits (PROCESS: citations, a doc line in a script) live in, per the plan's item 1 and the citation table. Nothing in the bundle shows builders' comment-only tasks editing another format. If one appears whose comment syntax is as plain as shell's (a # line), the request reaches it and it should get a reader."
+    },
+    {
+     "id": "T58-md-and-shell-reading",
+     "summary": "Any .md change counts as plain. Shell, Makefile and .mk files count as comment-only where their non-# lines are unchanged in order, a # after a trailing backslash being code. A # line inside a heredoc is read as a comment, the one case named as unreadable and left to promotion. Rust whitespace outside literals is read as one space.",
+     "class": "within",
+     "why": "These widen the skip rather than narrow the request, so they need no ruling. The .md rule's only stated source is the task line ('the task's words'), not the GM's sentence, which says comments. It is still the same kind of change, one a compile cannot judge, and promotion runs everything. The heredoc and whitespace readings leave the same residue to promotion that the GM's clause accepts."
+    },
+    {
+     "id": "T58-no-answer-fallback",
+     "summary": "When the verb gives no answer (no develop, a usage exit), builder-checks runs every step as before.",
+     "class": "within",
+     "why": "A fail-safe for when the classifier cannot run. It does not narrow which comment-only changes skip the compile."
+    },
+    {
+     "id": "T58-red-first-and-done",
+     "summary": "Red-first: the old binary refused the verb. Done means the 4 rustc::tests::comments tests are green and the recipe's three branches were run in a scratch repository with their calls logged.",
+     "class": "within",
+     "why": "Verification that the requested behavior happens. It tests and enforces the request and adds no scope. Its figures carry dated one-shot labels with their method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T58 (the GM 2026-12-15: a builder whose change is comments alone should not recompile - \"that can happen at the promotion phase\")",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-verb",
+     "summary": "A new verb `l7r-gate rust comments --base <rev>` reads the tree's delta against develop's merge base (diff, work tree, untracked) and answers `comments` or `code`; make builder-checks asks it first.",
+     "class": "within",
+     "why": "The mechanism by which builder-checks knows a change is comments alone, the condition of the GM's sentence (2026-12-15)."
+    },
+    {
+     "id": "T58-comments-path",
+     "summary": "On `comments`, builder-checks runs the format only and no test, dependents' check, dependents' tests or lint, saying why on one line; file-scale, spec-lint and process-idents (which compile nothing) run whatever the answer.",
+     "class": "within",
+     "why": "Exactly the request: a comment-only change does not recompile in the builder, the promotion doing it. The steps kept compile nothing, so they are not the recompile the GM named."
+    },
+    {
+     "id": "T58-docs-are-comments",
+     "summary": "Doc comments (///, //!, /** */, /*! */) are comments like any other: a doc-comment-only change takes the `comments` path and runs no clippy; a doc line clippy refuses goes red at the promotion's lint.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE docs branch is gone. The GM's words separate no comment from another and put the catching at the promotion phase, and this follows them."
+    },
+    {
+     "id": "T58-citation-clause-dropped",
+     "summary": "The task line's clause that a PROCESS: citation is written as a plain // comment is not carried; no citation rule changes and 485 T54's sweep stays as T54 states it.",
+     "class": "within",
+     "why": "The clause was the session's own (the task line), not the GM's words or the spec. It existed only so citing would cost no compile under the docs branch. With every comment form compiling nothing, its purpose is met, and dropping it narrows nothing the GM asked for."
+    },
+    {
+     "id": "T58-rs-lexer",
+     "summary": "A .rs file is judged by comparing its two sides with every comment removed by a small lexer (strings, raw/byte strings, chars vs lifetimes, nested block comments, whitespace outside literals collapsed), so a // inside a string literal reads as code.",
+     "class": "within",
+     "why": "How a comment-only Rust change is recognized. It makes the condition 'only comments' true rather than approximated by a line's look."
+    },
+    {
+     "id": "T58-shell-make-md",
+     "summary": "Shell files (.sh or a sh/bash #! line), Makefiles and .mk are comment-only when their non-# lines match in order (a # line after a trailing \\ kept as code); any .md change is plain; the one case the line reading cannot tell, a # line inside a shell heredoc, is named in the module head and caught at the promotion.",
+     "class": "within",
+     "why": "Same rule as the text round 1 judged, which raised only the docs branch against it; it applies the same comments-only test to the other comment-bearing files builders touch and restricts nothing the GM asked for. What it lets through (a .md change, the heredoc case) reaches the promotion, which the GM said can do the checking."
+    },
+    {
+     "id": "T58-other-files-code",
+     "summary": "Any other file, or a file not UTF-8, is read as code, so the change runs every step.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same text as round 1, which ruled it LEGITIMATE. The GM's sentence is conditioned on the change being ONLY comments. For a file whose comment syntax the verb does not read, or a non-text file, that condition cannot be established, so running everything is not carving a case out of the rule. The rule simply does not apply. The request's purpose (the builder skipping work whose outcome cannot change) is not served by skipping on a change that is not known to be comments."
+    },
+    {
+     "id": "T58-no-answer-fallback",
+     "summary": "When the verb gives no answer (no develop, a usage exit), builder-checks runs every step as before.",
+     "class": "within",
+     "why": "With no answer, the change is not known to be comments alone, so the GM's condition is unmet. This is the same fail-safe as before, not a carve-out from a comment-only change."
+    },
+    {
+     "id": "T58-builder-done-unchanged",
+     "summary": "builder-done's first pass is unchanged, because at the live hand-in base it already compiles nothing (pinned by land's hand_in/tests.rs).",
+     "class": "within",
+     "why": "The GM asked that a comment-only change not recompile in the builder. A pass that compiles nothing already meets that, and the premise is pinned by a named test rather than assumed."
+    },
+    {
+     "id": "T58-order-exits",
+     "summary": "T58 runs before 485 T54; green is builder-checks clean with the two branches' logged calls as measured in a scratch repository and rustc::tests::comments green; red is recorded and set down, a cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Ordering and exit criteria for the requested change. They add no scope."
     }
    ]
   }

@@ -29,3 +29,9 @@ The measurement it answered (2026-12-12, the 483 T33 trial, 50.5 min of wall clo
 > We should be able to run a command line tool which takes a list of process rules like NO_POLLING.busy_waits and COORDINATOR_ONLY_ORCHESTRATES.main_session_alone and then prints: the title of the process decision; the rule summary bullet point from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md - Thus avoiding this repetition while still allowing us to pull exactly the information we need without loading the entire file.
 
 (the GM, 2026-12-15, as 485 T53's task line quotes him)
+
+## 2026-12-15: a builder's comment-only change compiles nothing (485 T58)
+
+> if we're only updating comments then we should probably not even have the builders recompile, since that can happen at the promotion phase
+
+(the GM, 2026-12-15, as 485 T58's task line quotes him: the builder's checks skip the compile for a comment-only change, the promotion running them)
