@@ -160,7 +160,17 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
                 w.common,
                 &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle(), "found": said}),
             )?;
-            return Ok(lines.into_iter().chain([RESTART.to_owned()]).collect());
+            // 477 T558: the lines open `lane:`, so a `watchdog: ` line names them ahead, and a read of those lines alone is
+            // never the restart alone
+            let head = format!(
+                "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\"",
+                lines.len()
+            );
+            return Ok([head]
+                .into_iter()
+                .chain(lines)
+                .chain([RESTART.to_owned()])
+                .collect());
         }
         if now - checked < w.every_s {
             continue;

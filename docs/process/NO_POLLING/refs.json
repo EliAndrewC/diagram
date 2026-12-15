@@ -176,9 +176,10 @@
     "specs/483-process-ident-format/plan-review.json",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/021-T33-T33.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan/14-t36-to-t25.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/485-task-procedures-by-kind/tasks.md",
@@ -444,16 +445,16 @@
       "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan/14-t36-to-t25.md",
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
       "rule": "NO_POLLING.producer_elsewhere"
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
       "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
-      "rule": "NO_POLLING.producer_elsewhere"
     }
   ]
 }

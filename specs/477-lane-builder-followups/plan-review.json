@@ -2654,6 +2654,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T558": {
+   "section_sha256": "3b8e498f3b0f83ac903576a1ca5b2241cdd1c0182bbefe4a78600ae7f5290d44",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T558-diagnosis-and-head",
+     "summary": "The wake is kept as it is (kind lane-owed, measured in watchdog.jsonl for the three 2026-12-15 wakes). The fix adds a head line 'watchdog: woke on the lane's owed line(s) - the <n> below, each opening \"lane:\"' ahead of the lane's lines, so a read of the wake's 'watchdog: ' lines names the finding before RESTART.",
+     "class": "within",
+     "why": "The GM asked for wakes 'when the proper conditions are met' (2026-12-12), not on every check. The measured wakes carried a condition, the lane's owed lines (477 T548), and the defect was that a reader of the 'watchdog: ' lines saw only the restart line. Naming the finding first fixes that wrong outcome and changes no wake condition."
+    },
+    {
+     "id": "T558-no-wake-removed",
+     "summary": "No suppression or re-check is added for 'a finding that clears before it prints' on these grounds: the wait's step never returns an empty list (both Some returns are guarded non-empty), and the measured wakes were lane-owed rather than a find.rs finding that a starting builder clears.",
+     "class": "within",
+     "why": "The clause about a finding that clears is the session's task line, not the GM's words. It rested on reading the builder in ps (38 s old) as the cleared finding. The block measures that each wake was the lane's owed lines about a run-list builder's end, which a later builder starting does not settle, so the clause's premise does not hold for this incident. Nothing in the GM's request or the accepted spec is narrowed."
+    },
+    {
+     "id": "T558-red-first-test",
+     "summary": "watchdog::tests::the_wait_s_step_wakes_it_at_once_between_its_checks asserts the head line and that the first 'watchdog: ' line is not RESTART (1 failed and 9 passed on the old code).",
+     "class": "within",
+     "why": "The test only enforces the fix to the requested behavior: the wake names what it woke on."
+    },
+    {
+     "id": "T558-other-reader",
+     "summary": "grep -rn RESTART found one other reader, the guard's autostart (pool_idle_hooks/autostart.rs), which passes the output through whole, so it needs no change.",
+     "class": "within",
+     "why": "The search space is stated and the result leaves nothing out of scope. No decision narrows the request."
+    },
+    {
+     "id": "T558-order-exits",
+     "summary": "Ordered after 477 T548. The exits are the red-first test passing and make builder-checks for the lane crate coming back clean. One landing.",
+     "class": "within",
+     "why": "These are scheduling and exit mechanics that do not narrow the request."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4981,6 +5019,18 @@
   },
   "### T548 repair r532 (take-main-f77a16de5b: origin/main's r531 fix-up stopped in watchdog.rs against T548's watch)": {
    "sha256": "e8ed6b6cd4b4c1b326697818c4c4e60d421c544131b44fc8599c8eb70d070983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T558 (the watchdog's lane-owed wake read as its restart line alone, 2026-12-15 08:50Z and 09:25Z)": {
+   "sha256": "07c66a112d09e8e7b82c04eb0140b2b98fd71278068002ace68b13c066183709",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T558 Approach (checklist part A)": {
+   "sha256": "55a485db9cad11fef5990b1353e0cfe3e563fe2db16586deda9d4a558815074a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19716,6 +19766,46 @@
      "summary": "T548's Approach (checklist part A) is rewritten for the r532 repair: goal, constraints (T548's one wake-up and r531's lint fix both stand), order, exits, budget; the earlier Approach's design decisions and its found-and-left note (T557) no longer appear in this block.",
      "class": "within",
      "why": "Item 2 states T548's behavior and r531's fix both stand, so the rewrite changes no behavior and reverses none of the decisions earlier judged CLEAR. T557 was filed as its own task, so dropping the note from this block leaves no defect unrecorded. Trimming a landed task's plan text is in line with the request's own concern about plan files carrying detail that is no longer relevant."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T558 (the watchdog's lane-owed wake read as its restart line alone, 2026-12-15 08:50Z and 09:25Z)",
+    "### T558 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T558-diagnosis-and-head",
+     "summary": "The wake is kept as it is (kind lane-owed, measured in watchdog.jsonl for the three 2026-12-15 wakes). The fix adds a head line 'watchdog: woke on the lane's owed line(s) - the <n> below, each opening \"lane:\"' ahead of the lane's lines, so a read of the wake's 'watchdog: ' lines names the finding before RESTART.",
+     "class": "within",
+     "why": "The GM asked for wakes 'when the proper conditions are met' (2026-12-12), not on every check. The measured wakes carried a condition, the lane's owed lines (477 T548), and the defect was that a reader of the 'watchdog: ' lines saw only the restart line. Naming the finding first fixes that wrong outcome and changes no wake condition."
+    },
+    {
+     "id": "T558-no-wake-removed",
+     "summary": "No suppression or re-check is added for 'a finding that clears before it prints' on these grounds: the wait's step never returns an empty list (both Some returns are guarded non-empty), and the measured wakes were lane-owed rather than a find.rs finding that a starting builder clears.",
+     "class": "within",
+     "why": "The clause about a finding that clears is the session's task line, not the GM's words. It rested on reading the builder in ps (38 s old) as the cleared finding. The block measures that each wake was the lane's owed lines about a run-list builder's end, which a later builder starting does not settle, so the clause's premise does not hold for this incident. Nothing in the GM's request or the accepted spec is narrowed."
+    },
+    {
+     "id": "T558-red-first-test",
+     "summary": "watchdog::tests::the_wait_s_step_wakes_it_at_once_between_its_checks asserts the head line and that the first 'watchdog: ' line is not RESTART (1 failed and 9 passed on the old code).",
+     "class": "within",
+     "why": "The test only enforces the fix to the requested behavior: the wake names what it woke on."
+    },
+    {
+     "id": "T558-other-reader",
+     "summary": "grep -rn RESTART found one other reader, the guard's autostart (pool_idle_hooks/autostart.rs), which passes the output through whole, so it needs no change.",
+     "class": "within",
+     "why": "The search space is stated and the result leaves nothing out of scope. No decision narrows the request."
+    },
+    {
+     "id": "T558-order-exits",
+     "summary": "Ordered after 477 T548. The exits are the red-first test passing and make builder-checks for the lane crate coming back clean. One landing.",
+     "class": "within",
+     "why": "These are scheduling and exit mechanics that do not narrow the request."
     }
    ]
   }

@@ -292,6 +292,8 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
 /// at a later check for the other condition.
 /// 477 T548: the wait's step polled every `poll_s` between the checks every `every_s`: its lines wake the watch at once, the
 /// session at work or not, recorded as a wake of kind `lane-owed`; a step that errs is the watch's error.
+/// RED FIRST (477 T558): the lines open `lane:`, so a session reading the wake's `watchdog: ` lines saw its restart line alone
+/// (2026-12-15 08:50Z, 09:25Z): the wake heads them with a `watchdog: ` line naming them.
 #[test]
 fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     let t = TempDir::new("lane-watchdog-lane");
@@ -331,11 +333,18 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     assert_eq!(
         said,
         [
+            "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\"",
             "lane: meanwhile, owing nothing: x",
             "lane: r5 filed",
             RESTART
         ]
     );
+    // 477 T558: a read of its `watchdog: ` lines alone names the finding, never the restart alone
+    let heads: Vec<&String> = said
+        .iter()
+        .filter(|l| l.starts_with("watchdog: "))
+        .collect();
+    assert!(heads.len() == 2 && heads[0] != RESTART, "{heads:?}");
     // steps at 5, 10 and 15 s; the check at 10 s alone
     assert_eq!((steps.get(), finds.get()), (3, 1));
     let wake = lines(common).pop().unwrap();
