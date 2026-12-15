@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T564 [kind: local/tooling] git am in the coordinator's tree is neither a carry (coordinator_hooks.rs carry_of: merge and cherry-pick alone) nor read by git_writes (shared/src/tree/written.rs), so a patch series applied there writes held files unseen, no source giving why; git pull of another revision is no carry either, left unread on 461 T203's count of 4 up-to-date pulls (485 T47's process-format run 3, COORDINATOR_ONLY_ORCHESTRATES.carries) - judge am (and a pull naming a revision) as a carry, or record why not
       research: rendering
+- [ ] T565 [kind: local/tooling] specs/*/arbiter.jsonl merges by hand: an append-only file of round-arbiter rulings with no merge=union line in .gitattributes (its siblings noted.jsonl, deferred-reviews.jsonl have one), so a criss-cross merge of two filings stops on it - three times on 2026-12-15 (the coordinator's sync-in and file-staged, and the runner's tree handout for 485 T53 at ~13:05Z, blocking the run list) - add 'specs/*/arbiter.jsonl merge=union' (and any other append-only specs/*/*.jsonl lacking it: gm-review.jsonl, claims-carried.jsonl, found.jsonl), with a test that a criss-cross of two appended rulings merges clean
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
