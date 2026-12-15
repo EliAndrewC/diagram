@@ -10,14 +10,14 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
-/// Process `pid` named `name` under `proc`, standing in `cwd`, its parent `ppid`.
-fn process(proc: &Path, pid: u32, name: &str, cwd: &Path, ppid: u32) {
+/// Process `pid` named `name` under `proc`, standing in `cwd`, its parent `parent`.
+fn process(proc: &Path, pid: u32, name: &str, cwd: &Path, parent: u32) {
     let dir = proc.join(pid.to_string());
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("comm"), format!("{name}\n")).unwrap();
     std::fs::write(
         dir.join("stat"),
-        format!("{pid} ({name}) S {ppid} {pid} {pid} 0 -1\n"),
+        format!("{pid} ({name}) S {parent} {pid} {pid} 0 -1\n"),
     )
     .unwrap();
     let _ = std::fs::remove_file(dir.join("cwd"));
@@ -218,4 +218,36 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
         (started.start.as_str(), started.base.as_str()),
         ("develop", head.as_str())
     );
+    // a hand release that recorded no start: held again, its start said unrecorded
+    git(&b1, &["checkout", "-q", "--", "."]);
+    let _ = std::fs::remove_file(b1.join("scripts/work.py"));
+    assert_eq!(
+        run(&words(&["release", "T01", "9001-x"]), &root, &e).code,
+        0
+    );
+    put(&b1, "scripts/work.py", "x = 3\n");
+    let was = std::fs::read_to_string(&log).unwrap();
+    let line = serde_json::json!({"utc": "2026-11-26T12:00:00Z", "event": "hand-release", "tree": b1,
+        "detail": "9001 T01"});
+    std::fs::write(&log, format!("{was}{line}\n")).unwrap();
+    let bare = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert!(
+        bare.stderr.contains("its start unrecorded, none restored"),
+        "{}",
+        bare.stderr
+    );
+}
+
+/// A brief names a tree by its path alone: `b1` followed by an end, a space or a slash is named, `b10`, `b1-x` or `b1_x` is a longer
+/// tree's name, not it.
+#[test]
+fn a_brief_names_a_tree_by_its_whole_path() {
+    use crate::builder_tree::occupied::named;
+    let tree = Path::new("/w/b1");
+    let briefs = |b: &[&str]| b.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    assert!(named(&briefs(&["TREE=/w/b1"]), tree));
+    assert!(named(&briefs(&["cd /w/b1 && make"]), tree));
+    assert!(named(&briefs(&["/w/b10 then /w/b1/rust"]), tree));
+    assert!(!named(&briefs(&["/w/b10", "/w/b1-x", "/w/b1_x"]), tree));
+    assert!(!named(&[], tree));
 }

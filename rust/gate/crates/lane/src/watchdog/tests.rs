@@ -108,6 +108,8 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         watch(&w).unwrap(),
         ["watchdog: stopped (waiting on the GM)"]
     );
+    // the watch ended before it stepped the wait, which says nothing here
+    assert!((w.lane)().unwrap().is_none());
     let bare = stop(common, Some("idle"), 1.0);
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
@@ -476,6 +478,26 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
         "{}",
         woke.stdout
     );
-    let wake = lines(&common).pop().unwrap();
-    assert_eq!(wake["found"][0]["kind"], super::find::LANE, "{wake}");
+    let logged = lines(&common).pop().unwrap();
+    assert_eq!(logged["found"][0]["kind"], super::find::LANE, "{logged}");
+}
+
+/// The command: a knob of the wait it steps (`LANE_DEAD_GRACE_S`) that is no number refused, exit 2, as its own knobs are.
+#[test]
+fn the_command_refuses_a_wait_knob_that_is_no_number() {
+    let t = TempDir::new("lane-watchdog-wait-knob");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" => Some("0".to_owned()),
+        "LANE_DEAD_GRACE_S" => Some("soon".to_owned()),
+        _ => None,
+    };
+    let refused = cli(&common, &env);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(
+        refused.stderr.contains("LANE_DEAD_GRACE_S"),
+        "{}",
+        refused.stderr
+    );
 }
