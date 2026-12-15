@@ -139,6 +139,10 @@ pub(super) struct Of<'a> {
     pub(super) name: &'a str,
     pub(super) kind: &'a str,
     pub(super) task: &'a str,
+    /// The git common directory, where `l7r-process-format/<run>/` holds the process-format runs (485 T44).
+    pub(super) common: &'a Path,
+    /// The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's, 477 T410).
+    pub(super) first: bool,
 }
 
 /// The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
@@ -187,6 +191,9 @@ pub(super) fn of(
         for (t, line) in lines {
             p.found = conversion(o, t, line)
                 .map_err(|why| format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}. A conversion reaches no further than one decision's directory and the comment lines citing it (spec US2 scenario 5), so it runs the default: re-file it without the tag, or split it into a conversion task and a default task\n", o.key))?;
+            if let Some(why) = unformatted(o, line) {
+                return Err(format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}, then brief {t} again\n", o.key));
+            }
         }
     }
     Ok(Some(p))
@@ -250,6 +257,52 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     Ok(format!(
         " for `{id}`, so read docs/process/process-format.md whole before the first edit"
     ))
+}
+
+/// The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s
+/// `close.rs`, 485 T29).
+const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
+
+/// THE FORMAT FIRST (485 T44; the procedure's "Before the brief", 485 T32): a first brief of a task on an ident already converted -
+/// its directory at the tree's base holding `CLAUDE.md` and `why.md` and no `decision.md`, so a citation run or a re-conversion -
+/// whose ident has no passing process-format verdict, why it is refused; none where one has passed, the ident is in the old layout
+/// (its conversion's close-out runs process-format), or the brief is a later one (a fix round or a lane repair, whose close-out
+/// has not yet run). A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)`
+/// for the ident with no rule ruled BROKEN, or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
+/// that ident's bundle in a run directory under `l7r-process-format/`. WHY: 485 T39's opening check passed
+/// `COORDINATOR_KEPT_AWAKE` with no bundle ever written for it, so its close-out's three runs judged the earlier conversion's text
+/// beside the citations (T42's findings).
+fn unformatted(o: &Of, line: &str) -> Option<String> {
+    // the one ident `conversion` has already held the line to
+    let id = *backticked(line).first()?;
+    let dir = format!("docs/process/{id}");
+    let at = |f: &str| text_at(o.clone, o.staged, &format!("{dir}/{f}")).is_some();
+    if !o.first || !at("CLAUDE.md") || !at("why.md") || at("decision.md") {
+        return None;
+    }
+    let runs = o.common.join("l7r-process-format");
+    let passed = std::fs::read_dir(&runs)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|run| run.join(format!("{id}.md")).is_file())
+        .filter_map(|run| std::fs::read_to_string(run.join(format!("{id}-verdict.md"))).ok())
+        .any(|text| passes(&text, id));
+    (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
+}
+
+/// Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and
+/// ruling no rule BROKEN.
+fn passes(text: &str, id: &str) -> bool {
+    if serde_json::from_str::<serde_json::Value>(text)
+        .is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
+    {
+        return true;
+    }
+    let mut lines = text.lines().map(str::trim);
+    let zero = format!("process-format: {id} - 0 finding(s)");
+    lines.clone().any(|l| l == zero) && !lines.any(|l| l.ends_with(": BROKEN"))
 }
 
 /// `count` of `word`, its plural an `s` past one.

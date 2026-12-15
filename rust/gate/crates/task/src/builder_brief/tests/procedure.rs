@@ -371,3 +371,114 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     assert!(pool_of(&root).is_empty());
     drop(dir);
 }
+
+/// RED FIRST (485 T44, citation trial 3): the opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task (485 T39) though no
+/// process-format run had passed on the ident, so the close-out judged the earlier conversion's text beside the citations. A task
+/// on an ident already converted (its directory holding `CLAUDE.md` and `why.md`, no `decision.md`) is now refused until a passing
+/// verdict is saved beside one of its bundles; a first conversion (the old layout), a later brief of the same task (its source
+/// notes written) and a lane repair are not held to it.
+#[test]
+fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused() {
+    let (dir, root) = world("brief-procedure-format-first");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    converted(&root);
+    let common = super::common_of(&root);
+    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let held = |r: &l7r_gate_core::Reply| {
+        assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
+        assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
+    };
+    // no bundle at all, as T39 met it
+    held(&ask());
+    // a bundle with no verdict, a verdict with a finding, and a passing verdict on another ident are no pass
+    put(
+        &common,
+        "l7r-process-format/20261215T100000Z/NO_POLLING.md",
+        "BUNDLE: x\n",
+    );
+    held(&ask());
+    put(
+        &common,
+        "l7r-process-format/20261215T100000Z/NO_POLLING-verdict.md",
+        "BUNDLE: x\nprocess-format: NO_POLLING - 1 finding(s)\nhistory_sourced: BROKEN\n",
+    );
+    held(&ask());
+    put(
+        &common,
+        "l7r-process-format/20261215T100000Z/NO_POLLING-verdict.md",
+        "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\nhistory_sourced: BROKEN\n",
+    );
+    held(&ask());
+    put(
+        &common,
+        "l7r-process-format/20261215T110000Z/OTHER.md",
+        "BUNDLE: x\n",
+    );
+    put(
+        &common,
+        "l7r-process-format/20261215T110000Z/OTHER-verdict.md",
+        "BUNDLE: x\nprocess-format: OTHER - 0 finding(s)\n",
+    );
+    held(&ask());
+    // a passing verdict beside no bundle of the ident is none
+    put(
+        &common,
+        "l7r-process-format/20261215T110000Z/NO_POLLING-verdict.md",
+        "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\n",
+    );
+    held(&ask());
+    assert!(pool_of(&root).is_empty());
+    // a later brief of the same task (a fix round, its source notes written) is not held to it
+    put(&common, "l7r-handoffs/9001-T20-sources.md", "- a source\n");
+    let later = ask();
+    assert_eq!(later.code, 0, "{}", later.stderr);
+    drop(dir);
+    for (at, verdict) in [
+        (
+            "20261215T120000Z",
+            "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\nhistory_sourced: HOLDS\n",
+        ),
+        (
+            "20261215T130000Z",
+            "{\"ruling\": \"accept\", \"why\": \"old text\"}\n",
+        ),
+    ] {
+        let (dir, root) = world("brief-procedure-format-passed");
+        let mut e = env(&dir);
+        e.sched = "the fixture's own order".to_owned();
+        e.cap = 3;
+        filed(&root);
+        converted(&root);
+        let common = super::common_of(&root);
+        put(
+            &common,
+            &format!("l7r-process-format/{at}/NO_POLLING.md"),
+            "BUNDLE: x\n",
+        );
+        put(
+            &common,
+            &format!("l7r-process-format/{at}/NO_POLLING-verdict.md"),
+            verdict,
+        );
+        let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        assert!(
+            said.stdout
+                .contains("\nPROCEDURE process-decision-conversion ("),
+            "{}",
+            said.stdout
+        );
+        drop(dir);
+    }
+}
+
+/// The world's `NO_POLLING` in the new layout (485 T44): `CLAUDE.md` and `why.md`, committed.
+fn converted(root: &Path) {
+    put(root, "docs/process/NO_POLLING/CLAUDE.md", "# card\n");
+    put(root, "docs/process/NO_POLLING/why.md", "# why\n");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the decision converted"]);
+}

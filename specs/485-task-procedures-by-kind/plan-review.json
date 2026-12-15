@@ -532,6 +532,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T44 (citation trial 3, 485 T39: the conversion's opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task with no process-format run ever passed on the ident - no bundle under `<git common dir>/l7r-process-format/` named it before T39's close-out, whose first bundle is 20261215T100247Z - so T32 (b)'s format-first step was skipped and the close-out judged the old conversion's text with the citations, T42)": {
+   "sha256": "e534685d99999f549d49960e26de80fcb792b55ebf5d749045081c750344ea74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "5bc1701e6daa93a4c5eb20135d58225f349780d4ddc62c25733d42c009ccf2b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2972,6 +2984,52 @@
      "summary": "Done is measured by the end-to-end test asserting the reader's and control's file lists (red first on old code); a later quiz run's reader citing ident.json is left for the session to observe.",
      "class": "within",
      "why": "A test that fails only when the bundle omits its file list enforces the fix; the plan does not claim more than it measures, and it declares no narrowing of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T44 (citation trial 3, 485 T39: the conversion's opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task with no process-format run ever passed on the ident - no bundle under `<git common dir>/l7r-process-format/` named it before T39's close-out, whose first bundle is 20261215T100247Z - so T32 (b)'s format-first step was skipped and the close-out judged the old conversion's text with the citations, T42)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-a",
+     "summary": "make builder-brief's conversion opening check refuses a task's first brief on a new-layout ident (CLAUDE.md + why.md, no decision.md) unless a passing process-format verdict is saved as <IDENT>-verdict.md beside one of that ident's bundles under l7r-process-format/<run>/; the refusal names the run to make and the save path",
+     "class": "within",
+     "why": "Exactly what the task line asks (refuse a citation task whose ident has no passing process-format verdict, naming the run to make first); it makes the procedure's own format-first step (T32 (b)) hold, an opening check of the conversion kind under FR-005 and D4 (before the tree is taken, no escape). Enforcement of the requested procedure, not new scope."
+    },
+    {
+     "id": "T44-b",
+     "summary": "Passing is make procedure-close's existing reading: 0 finding(s) for the ident with no rule BROKEN, or a round arbiter ruling (continue, accept, process-fault) on the format trigger",
+     "class": "within",
+     "why": "Reuses the close-out's own definition of a passing process-format verdict (485 T13, T29) rather than inventing a laxer or stricter one; the GM's request asks the kind's checks to be its own specialized validation, which this keeps single."
+    },
+    {
+     "id": "T44-c",
+     "summary": "A new durable artifact, the saved verdict file <IDENT>-verdict.md, is what the check reads, because the store held bundles only (measured 2026-12-15, 22 runs, no reply saved)",
+     "class": "within",
+     "why": "The minimum needed for the check to have evidence to read; the measurement is dated with its method. Implementation means for the requested refusal."
+    },
+    {
+     "id": "T44-d",
+     "summary": "Not held: an old-layout ident (a first conversion, whose own close-out runs process-format), a later brief of the task (source notes already written: a fix round), and a lane repair; consequently T46 on TASK_TICK_BRANCH (old-layout on staging/develop) is not refused until 486 T14's rewrite lands",
+     "class": "within",
+     "why": "The task line and T32 (b) concern a citation task on a converted decision; an old-layout ident is not yet converted, and its conversion's close-out already runs process-format, so nothing the request or T32 (b) requires goes unenforced. A later brief and a lane repair are not the opening of a task, and the opening check is by definition (D4, FR-005) before the first edit, which the first brief already passed through. These delimit where an opening check applies rather than carve a case out of it."
+    },
+    {
+     "id": "T44-e",
+     "summary": "The procedure file's 'Before the brief' is updated to say the brief now holds the format-first step",
+     "class": "within",
+     "why": "Keeps the written procedure (FR-001) true to what the tooling now does; no new behavior."
+    },
+    {
+     "id": "T44-f",
+     "summary": "Checklist part A: order before T46 (citation trial 4), one landing, red-first test, red exit through make arbiter-ask",
+     "class": "within",
+     "why": "Serves the GM's priority on the next process-decision trials (2026-12-12); no scope beyond the task line."
     }
    ]
   }
