@@ -470,8 +470,63 @@ fn the_kept_calls_are_read_back_by_a_new_process() {
         .find(|p| p.to_string_lossy().contains("l7r-kept-lane-wait-"))
         .unwrap();
     let text = std::fs::read_to_string(&kept).unwrap();
-    assert!(text.contains("\ntoolu_0 2026-12-10T10:00:00Z b0\ntoolu_1 - -\nend\n"));
+    assert!(text.contains("\ntoolu_0 2026-12-10T10:00:00Z b0 -\ntoolu_1 - - -\nend\n"));
     // a new thread is a new process's memory: the kept file read, no byte folded again
     let again = std::thread::scope(|s| s.spawn(read).join().unwrap());
     assert_eq!((again.0.as_deref(), again.1), (Some("b0"), 0));
+}
+
+/// Its background result naming the file the task's output is written to, as the harness gives it (`backgroundOutputPath`).
+fn result_at(id: &str, task: &str, output: &Path) -> String {
+    json!({"type": "user", "message": {"role": "user", "content": [
+        {"tool_use_id": id, "type": "tool_result", "content": format!("Command running in background with ID: {task}.")}
+    ]}, "toolUseResult": {"stdout": "", "stderr": "", "backgroundTaskId": task, "backgroundOutputPath": output}})
+    .to_string()
+}
+
+/// RED FIRST (477 T543): on 2026-12-15 the pool-idle hook named background task bgd1vetek as the session's running lane-wait,
+/// its process long gone (its output last written 2026-12-14T10:25Z), so no wait was started and the session's wake-up was down
+/// unnoticed. With no wait in `/proc`, a launch the transcript reads as running counts only while its output file was written
+/// within `launched::GONE_S` - the moment 470 T33 kept (the make just exited, its notice on its way); an output file stale or
+/// gone is a dead wait, and the Stop is held. A result naming no output file reads as before.
+#[test]
+fn a_launch_whose_output_is_stale_or_gone_with_no_wait_in_proc_is_no_wait() {
+    let dir = TempDir::new("guard-pool-idle-launched-dead");
+    let clone = dir.join("c");
+    let batch = json!({"event": "batch", "batch": "470-1", "changes": ["abcdef1"]});
+    put(
+        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &format!("{batch}\n"),
+    );
+    let proc = dir.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let output = dir.join("tasks/bgd1vetek.output");
+    let command = format!("make -C {} -s lane-wait", clone.display());
+    let judged = |n: usize| {
+        let transcript = dir.join(format!("t{n}.jsonl"));
+        put(
+            &transcript,
+            &format!(
+                "{}\n{}\n",
+                call("toolu_1", &command, true, Path::new("/elsewhere")),
+                result_at("toolu_1", "bgd1vetek", &output)
+            ),
+        );
+        judge_lane(&stop_in(&transcript), Some(&clone), &proc)
+    };
+    // just written: the wait has just exited, its notice on its way
+    put(&output, "lane: lane-84 owes\n");
+    assert_eq!(judged(1), Lane::Quiet);
+    // last written a day ago
+    let day_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
+    std::fs::File::options()
+        .write(true)
+        .open(&output)
+        .unwrap()
+        .set_modified(day_ago)
+        .unwrap();
+    assert!(matches!(judged(2), Lane::Held { .. }), "{:?}", judged(2));
+    // gone
+    std::fs::remove_file(&output).unwrap();
+    assert!(matches!(judged(3), Lane::Held { .. }));
 }

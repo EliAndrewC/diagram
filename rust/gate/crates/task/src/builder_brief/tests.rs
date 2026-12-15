@@ -824,3 +824,13 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
 }
+
+/// RED FIRST (477 T543): r525 and r526 were both repairs of 486 T12, and their briefs named one report, `486-T12.md` - r526's runner
+/// read r525's `handed in, nothing owed` there for each of its own three empty ends. A repair's report carries its id; a task's own
+/// brief, and a repair whose task is its id (`T=r5 F=main`), keep the name they had.
+#[test]
+fn a_repair_s_report_is_named_for_its_repair() {
+    assert_eq!(super::report_name("486", "T12", "r526"), "486-T12-r526");
+    assert_eq!(super::report_name("486", "T12", ""), "486-T12");
+    assert_eq!(super::report_name("main", "r5", "r5"), "main-r5");
+}

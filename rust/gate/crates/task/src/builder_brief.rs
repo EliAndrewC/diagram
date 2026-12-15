@@ -586,8 +586,21 @@ fn block(
     }
     // 464 T104 (the GM 2026-11-30: "I still see a ton of chatter in this main session, even though it's supposed to be for
     // orchestration"): the full report goes to a file beside the handoffs, the final message a three-line headline
-    let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.\nREPORT to <git common dir>/l7r-reports/{key}-{first}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.");
+    let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.\nREPORT to <git common dir>/l7r-reports/{}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
     out
+}
+
+/// The report file's name (`.md` left off) of a brief of feature `key` whose first task is `first`, serving lane repair `repair`
+/// (empty for none): `<key>-<first>`, a repair's id after it where its task is not that id (`486-T12-r526`). WHY (477 T543): r525
+/// and r526 were both 486 T12's and named one `486-T12.md`, so the runner read r525's `handed in, nothing owed` there as each of
+/// r526's three empty ends.
+#[must_use]
+pub fn report_name(key: &str, first: &str, repair: &str) -> String {
+    if repair.is_empty() || repair == first {
+        format!("{key}-{first}")
+    } else {
+        format!("{key}-{first}-{repair}")
+    }
 }
 
 /// `l7r-gate builder-brief <task(s)> <feature> <kind> [jobs] [measures] [crates] [blocks] [load]` from `cwd`, `SIZING_OK` its escape.

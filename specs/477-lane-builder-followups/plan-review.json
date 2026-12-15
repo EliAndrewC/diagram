@@ -4897,6 +4897,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T543 (r526, 486 T12's re-apply after lane-484's eject, briefed by the runner three times from 03:04Z 2026-12-15, each end read `handed in, nothing owed` from r525's report while r526 stayed open and the correctness tier waited 40+ minutes with no wake; and the pool-idle hook named a dead lane-wait, bgd1vetek, as running)": {
+   "sha256": "c56b0886ebf71c8ea1402b9ff86eadabe83c439813852334d7f3fc7b53101fc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T543 Approach (checklist part A)": {
+   "sha256": "a4834640548c21c11d647ab47611ad5c97fcff693efc1fefc9caaee9657cd326",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19264,6 +19276,77 @@
      "summary": "Exits and done: the red-first tests (land's stub-takes-place test, task's at-once test, lane's at_once tests) green and make builder-checks clean on land and task",
      "class": "within",
      "why": "Tests that only fail when the requested behavior is absent enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T543 (r526, 486 T12's re-apply after lane-484's eject, briefed by the runner three times from 03:04Z 2026-12-15, each end read `handed in, nothing owed` from r525's report while r526 stayed open and the correctness tier waited 40+ minutes with no wake; and the pool-idle hook named a dead lane-wait, bgd1vetek, as running)",
+    "### T543 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T543-stale-report",
+     "summary": "A report written before its dispatch line's utc is another builder's: it times no reap, and the end says STALE and wakes (resumed as a held tree, 477 T522).",
+     "class": "within",
+     "why": "Fixes the defect the task line names (one report path read by two repairs) at the point where it did damage: r526's live builders were reaped on r525's report. A wake for an end with no report of its own serves the GM's 2026-12-12 ask that the tooling wake the coordinator when work is owed. 477 T522 is not in the bundle, so that cross-reference is taken from the block, not checked."
+    },
+    {
+     "id": "T543-report-name",
+     "summary": "A repair's REPORT line carries its repair id (486-T12-r526.md); an ordinary brief keeps <feature>-<first task>.md; a repair whose task is its own id keeps main-r5.",
+     "class": "within",
+     "why": "The task line: two runner builders' reports share one path. Naming each repair's report by its repair id gives each repair its own path. main-r5 already holds the repair id, so it stays unique. An ordinary brief's re-brief of the same task is covered by the stale rule. Nothing the task asked for is left out."
+    },
+    {
+     "id": "T543-empty-test",
+     "summary": "A repair still open (repairs::open) at its builder's end handed nothing in, whatever its report says; its run-ended move is marked empty.",
+     "class": "within",
+     "why": "The task line's trigger is an end reading 'handed in, nothing owed' with no commit while the repair stays in flight. Testing the repair's own open state, not the report, is how that trigger is detected when the report may be another's. The trigger is not narrowed."
+    },
+    {
+     "id": "T543-stall-wake",
+     "summary": "First empty end is said as info; the second and each later empty end is a waking 'lane: STALLED' line naming the repair, the count, the report and output, and make repair-moot R=.",
+     "class": "within",
+     "why": "The task line says two empty hand-ins of one repair make a stall line, and this is exactly that. Keeping the first as info matches the GM's 2026-12-12 words: wake when the conditions are met, not every time. RN-191 and 477 T416 are not in the bundle and were not checked."
+    },
+    {
+     "id": "T543-rebrief-continues",
+     "summary": "The runner still re-briefs the stalled repair; the session decides (mend, brief by hand, close).",
+     "class": "within",
+     "why": "The task asks for the stall to wake the session and does not ask that re-briefing stop. Nothing asked for is held back, and the decision is left to the session, which the wake now reaches."
+    },
+    {
+     "id": "T543-dead-wait",
+     "summary": "A background make lane-wait the transcript reads as running, with no process in /proc, counts only while its output file (backgroundOutputPath, kept with the call, VERSION launched-2) was written within GONE_S; stale or gone it is no wait, so the lane rule holds the Stop and again.rs no longer refuses a new wait naming it.",
+     "class": "within",
+     "why": "The task line: the pool-idle hook named a lane-wait whose process no longer existed, so the wake-up was down unnoticed. This makes such a wait count as no wait. The recency window keeps 470 T33's just-exited wait counted, and 470 T33 is not in the bundle."
+    },
+    {
+     "id": "T543-GONE_S",
+     "summary": "GONE_S = 60 s, a GUESS knob labeled PROCESS: GUESS.",
+     "class": "within",
+     "why": "A tuning value inside the dead-wait rule, labeled as a guess. It narrows nothing asked for. Its basis, '470 T33's notice came 7 s after the make exited', cites the source task but carries no date or method. It is not counted as a reviewability stop, because the knob is declared a guess, but it should carry an observed label."
+    },
+    {
+     "id": "T543-bound-lane-wait-only",
+     "summary": "The output-recency bound applies only to a lane-wait launch; a brief (which may sit silent at work) is not bounded this way.",
+     "class": "within",
+     "why": "The task line names a dead lane-wait only. Bounding briefs by output recency would add behavior nobody asked for, and could take a silent working builder for a dead one."
+    },
+    {
+     "id": "T543-no-output-file",
+     "summary": "A launch result naming no output file reads as before (the /proc check alone).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In this sub-case a dead lane-wait with no /proc process would still be taken as running, so the named defect is left there. The recency rule cannot be applied without a file to stat. Treating every wait with no process and no file as dead would also drop the just-exited wait whose notice is on its way (470 T33), because nothing else bounds when it exited: a lane-wait may run for hours, so its launch time does not. The rule is physically impossible here. Every call recorded under launched-2 carries the path, so the case is limited to results that name none."
+    },
+    {
+     "id": "T543-space-in-path",
+     "summary": "A launch result whose output path contains a space (the kept line's separator) reads as before.",
+     "class": "within",
+     "why": "Not a defect left (constitution XIV v2.36.0: a defect is a wrong outcome that occurs). The harness's output paths here are /tmp/claude-1000/-diagram/<session>/tasks/<id>.output, as the block's observed bgd1vetek path shows, and hold no space, so no dead wait in this project is missed by this guard. If the tooling is moved to a project whose path holds a space, that is then a defect to fix, not an exception approved now."
     }
    ]
   }

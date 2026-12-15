@@ -407,14 +407,39 @@ pub fn ended(
 ) -> Vec<Value> {
     let lines = log::read(common);
     let mut made = Vec::new();
+    let mut entries: Option<Vec<String>> = None;
     for d in open(&lines).into_iter().filter(|d| !lives(proc, d)) {
         let name = d["task"].as_str().unwrap_or_default();
         let out = d["agent_log"].as_str().unwrap_or_default();
         let mut report = d["report"].as_str().unwrap_or_default().to_owned();
-        let text = (!report.is_empty())
+        // 477 T543: a report written before this builder started is another's of the same name, never its own
+        let stale = super::reap::written(&report).is_some_and(|t| t < started_at(d));
+        let text = (!report.is_empty() && !stale)
             .then(|| std::fs::read_to_string(&report).ok())
             .flatten();
-        let mut owed = owes(text.as_deref());
+        let mut owed = if stale {
+            Some(STALE.to_owned())
+        } else {
+            owes(text.as_deref())
+        };
+        // 477 T543: a repair's builder that ends with its entry still open handed nothing in, whatever its report says
+        let empty = repair_of(name).filter(|r| {
+            entries
+                .get_or_insert_with(|| {
+                    l7r_shared::builder_queue::repairs::open(common)
+                        .into_iter()
+                        .map(|e| e.id)
+                        .collect()
+                })
+                .iter()
+                .any(|e| e == r)
+        });
+        let before = empty.map_or(0, |r| {
+            lines
+                .iter()
+                .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
+                .count()
+        });
         let again = match owed {
             Some(_) => resume::again(common, env, now, (&lines, d), text.as_deref()),
             None => resume::Again::No,
@@ -437,22 +462,53 @@ pub fn ended(
         } else {
             String::new()
         };
-        let line = match &owed {
-            None => format!("lane: the runner's run-list builder for {name} handed in, nothing owed (its report {report}{reaped})"),
-            Some(o) => format!(
-                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {}{reaped})",
+        let tree = d[FIELD].as_str().unwrap_or_default();
+        let stalled = empty.filter(|_| before > 0);
+        let line = match (&owed, empty) {
+            // 477 T543: the second empty end of one repair is a stall, said whatever this end's report says
+            _ if stalled.is_some() => format!(
+                "lane: STALLED - the runner's builders of {name} ended {} times with repair {} still open - nothing handed in (this end: {}; its report {report}; {}; its tree {tree}{reaped}); the runner briefs it again each time: read the reports, then mend it, brief it by hand or close it (make repair-moot R={} REASON=)",
+                before + 1,
+                empty.unwrap_or_default(),
+                owed.as_deref().unwrap_or("it said it handed in, nothing owed"),
                 outputs(out),
-                d[FIELD].as_str().unwrap_or_default()
+                empty.unwrap_or_default()
+            ),
+            (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
+            (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed (its report {report}{reaped})"),
+            (Some(o), _) => format!(
+                "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{reaped})",
+                outputs(out)
             ),
         };
         let mut fields = json!({"why": WHY, "task": name, "line": line});
-        if owed.is_none() || rebriefed {
+        if stalled.is_none() && (owed.is_none() || rebriefed) {
             fields[INFO] = json!(true);
         }
-        let mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
+        let mut mv = json!({"move": ENDED, "task": name, "agent_log": out, "owes": owed.is_some()});
+        if let Some(r) = empty {
+            mv["empty"] = json!(r);
+        }
         made.extend(said(common, now, &fields, &mv));
     }
     made
+}
+
+/// What a run builder's end owes where its report file was written before it started (477 T543).
+pub const STALE: &str = "its report predates its start, another builder's of the same name, so it wrote none of its own";
+
+/// When the builder of dispatch line `d` started, in epoch seconds: its line's `utc`, 0 where unread.
+fn started_at(d: &Value) -> f64 {
+    d["utc"]
+        .as_str()
+        .and_then(l7r_shared::iso::parse)
+        .unwrap_or(0.0)
+}
+
+/// The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
+fn repair_of(name: &str) -> Option<&str> {
+    let at = name.find("(repair ")? + "(repair ".len();
+    name[at..].split(')').next()
 }
 
 /// The names of `run`: its listed tasks, then the follow-ups joined.
@@ -634,7 +690,9 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
     for (pid, d) in live {
         let out = d["agent_log"].as_str().unwrap_or_default();
         let report = d["report"].as_str().unwrap_or_default();
+        // 477 T543: a report older than its builder's start is another's: r526's three builders were each ended 900 s in by r525's
         let Some(done) = super::reap::written(report)
+            .filter(|t| *t >= started_at(d))
             .map(|t| (t, REPORTED))
             .or_else(|| super::reap::ran_out(d).map(|t| (t, super::reap::RAN_OUT)))
         else {
