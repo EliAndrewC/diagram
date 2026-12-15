@@ -53,6 +53,26 @@ the default, re-filing it without the tag, with no escape.
   source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`).
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
+- List every SITE of the decision's rules and cite each (485 T23; the GM 2026-12-13, `specs/486-one-writer-one-home/request.md`
+  lines 38-82: "find all of the places where a process decision is referenced and add rule references as well"). A site is code
+  that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
+  descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
+  rule's own words and by the commands and paths the decision names, never by the ident alone, and write the list into the
+  source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
+  gets its citation in a comment, `PROCESS: <IDENT>[/<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python, TOML or YAML
+  file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope holds it.
+  - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
+    and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
+    close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
+  - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
+    both, the owner's first (`PROCESS: <OWNER>, <IDENT>`): the close-out's scope holds a file that cites this ident. Where the
+    owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
+    owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
+    scope (the GM 2026-12-13: "we probably will end up with rules recorded across multiple process decisions which are
+    actually just the same").
+  - Not done here: the `rust/*/guide/` table rows the decision's sites replace retire per cluster, and only once the file index
+    built from the module headers exists (the GM 2026-12-13 on the guides: "what the heck is it even for?!?!"); list each such
+    row in the source notes for that retirement.
 
 The builder hands in with `make builder-done` once its source notes are written; the close-out is the session's, its
 dispatches being ones a builder may not make (483 T36's line).
@@ -86,6 +106,13 @@ once its record below is written (plan D5, D6; 485 T04).
   - Pitfall: a citation whose ident's rule was rewritten stays unjudged where only the directory is reviewed.
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
+- The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
+  decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
+  wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites
+  missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run made to this
+  procedure, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.
+  - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last,
+    and a site found after it is added to the file with what found it.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file> QUIZ=<summary.md>|unsampled
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the

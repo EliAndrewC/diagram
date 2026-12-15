@@ -401,6 +401,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-13",
    "declared": "spec-fidelity"
+  },
+  "### T23 (the GM 2026-12-13, specs/486-one-writer-one-home/request.md lines 38-82: the rollout gains finding every place a process decision is referenced and adding its rule references, trialled on the five converted decisions before any further rollout)": {
+   "sha256": "86787aa8e5476fe8f3cc3631567d9e9d0d8056dd3f99d6c1e934c8774b4c7e4f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "63da52921575612c63501cf941aabd65088a8d21cef584bd46f1d4585fd6f49c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2291,6 +2303,189 @@
      "summary": "Green by make builder-checks on the claims and plan crates; red recorded and set down, a cannot-be-done claim ruled through make arbiter-ask; one landing; the 4 red cases green.",
      "class": "within",
      "why": "Ordinary exits and measures of the fix; decide nothing the request or spec left open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T23 (the GM 2026-12-13, specs/486-one-writer-one-home/request.md lines 38-82: the rollout gains finding every place a process decision is referenced and adding its rule references, trialled on the five converted decisions before any further rollout)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T23-step-place",
+     "summary": "One new working-checklist step, after the reasons step and before the hand-in line, in process-decision-conversion.md; docs only, no red-first.",
+     "class": "within",
+     "why": "The accepted refinement (486 request.md, 2026-12-13) puts the citation step in the conversion procedure itself; where it goes in the checklist and that it is a docs change leave nothing out."
+    },
+    {
+     "id": "T23-site-scope-instructing",
+     "summary": "A SITE is code that enforces or decides a rule, plus instructing docs: agent files, builder rules, skills and procedures.",
+     "class": "within",
+     "why": "The session's answer in 486's request counts instructing docs (agent files, builder rules, skills) as sites. Adding procedures widens the list, and nothing the GM asked for is dropped."
+    },
+    {
+     "id": "T23-site-scope-tests-specs",
+     "summary": "Tests and specs are excluded from a rule's sites.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These are the GM's own words in 486's request: 'I agree that tests and specs should be excluded.'"
+    },
+    {
+     "id": "T23-site-scope-descriptive",
+     "summary": "Descriptive docs are excluded from a rule's sites (the block says 'as the GM ruled').",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the session's answer for the conversion phase in 486's request, not the GM's words, so 'as the GM ruled' overstates it; only tests and specs are his. It is still legitimate on the request's purpose. The GM asked what descriptive docs that restate rules are even for, and he accepted that they be eliminated ('eliminate the rust guard guides'; guide rows retired per cluster). Citing them would keep alive the extra copies the single canonical location exists to remove. The block keeps the guide rows on a list for retirement, so they are not dropped from view. The plan text should credit the descriptive-docs exclusion to the session's answer the GM proceeded on, but that is wording, not grounds to block."
+    },
+    {
+     "id": "T23-search-method",
+     "summary": "Sites are searched by the ident, each rule's own words, and the commands and paths it names, and the list is written into the source notes.",
+     "class": "within",
+     "why": "This is how 'find all of the places' gets carried out. Sites the search misses are recorded as 'sites missed (with what found each)', and the GM asked for missed sites."
+    },
+    {
+     "id": "T23-cite-form",
+     "summary": "Each uncited site is cited 'PROCESS: <IDENT>[/<rule>]' in a comment line.",
+     "class": "within",
+     "why": "This adds the rule references the GM asked for. The optional /rule is the citation grammar, and the step cites a site of the decision's rules, so it names the rule where the site serves one."
+    },
+    {
+     "id": "T23-uncommentable-json",
+     "summary": "A site in a .json file cannot carry a comment-line citation, so it is listed as uncited.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "JSON has no comment syntax, so a comment-line citation is physically impossible there. The site is still found and listed, which keeps the 'find every place' half of the request."
+    },
+    {
+     "id": "T23-uncommentable-toml-yml",
+     "summary": "A site in a .toml or .yml file is listed as uncited because scope.rs's opener reads no comment form for those files.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "TOML and YAML both have '#' comments, so citing these sites is possible. What blocks it is that one tool's comment table (D6 calls its comment forms 'a GUESS') does not list '#' for these extensions. That is the 'would need more of the codebase changed' argument, which does not justify an exception. The GM asked for rule references at every place a decision's rules live (486 request.md: 'find all of the places ... and add rule references as well'), and this step would leave them out by design. The figures (minutes, tokens, found, missed, duplicates, changes) also have no uncited count, so the gap would not reach the GM. The block should either have the opener read '#' in .toml/.yml/.yaml files, so the close-out admits a citation there (and file that as a task T23 or T24 depends on if T23 stays docs only), or cite those sites once that fix lands. Until then the sites are recorded as uncited-pending in the run's figures, not as a standing class the procedure does not cite. Only JSON stays listed as uncited."
+    },
+    {
+     "id": "T23-dup-note-as-task (decision a)",
+     "summary": "A duplicate whose owner is unconverted is cited to the owner's ident, and 'noted there' becomes a make task-add line filed against the owner's conversion, not an edit in docs/process/<OWNER>/.",
+     "class": "within",
+     "why": "The accepted refinement says 'a duplicate whose owner is unconverted cited to the owner's ident and noted there'. 'There' is the owner, and the note's purpose is that whoever converts the owner learns of the duplicate. A task filed against the owner's conversion reaches that person, and so does the PROCESS: <OWNER> citation, which puts the site in the owner's own site list. Both idents are kept. The scope argument is not the justification here: the reading would be fair without it."
+    },
+    {
+     "id": "T23-dup-both-idents",
+     "summary": "Each DUPLICATE is noted with both idents and counted in the figures.",
+     "class": "within",
+     "why": "This matches the GM's 'deduplication ... part of our deduplication process we're on the hook for anyway' and the accepted refinement that each run records duplicates."
+    },
+    {
+     "id": "T23-guide-rows (noted, not done)",
+     "summary": "The rust/*/guide/ rows that the sites replace are listed for retirement per cluster, which waits on the module-header file index; this is noted, not done.",
+     "class": "within",
+     "why": "This is the accepted refinement word for word: 'guide rows retired per cluster, the module-header file index built first.'"
+    },
+    {
+     "id": "T23-scope-admits-citation (decision b)",
+     "summary": "A citation added to an uncited site makes its file cite the ident at the commit, so the close-out scope admits a comment-only change; neither the opening check nor the scope changes.",
+     "class": "within",
+     "why": "This is a mechanism claim and narrows nothing. One seam to watch: D6 admits a touched file that carries 'the ident's PROCESS: <IDENT> citation', meaning the task's own ident. A duplicate site cited only to an unconverted OWNER's ident may not satisfy that, and the trial should report it if it does not."
+    },
+    {
+     "id": "T23-figures (decision c)",
+     "summary": "The session writes the run's figures (minutes, tokens, sites found, sites missed with what found each, duplicates, procedure changes) after the close-out's checks, to docs/records/measurements/<date>/citation-trials/<IDENT>.md.",
+     "class": "within",
+     "why": "This matches the accepted refinement ('each run recording minutes, tokens, missed sites and duplicates') and the GM's gate, under which the results go to him before the rollout. Where they are written and when serves that."
+    },
+    {
+     "id": "T23-order",
+     "summary": "This step lands before T24, the first citation trial (GATE_PREFLIGHT_FIRST).",
+     "class": "within",
+     "why": "This matches the GM's next steps (the first of the five converted items, then adjust and repeat) and the accepted order with GATE_PREFLIGHT_FIRST first."
+    },
+    {
+     "id": "T23-exits",
+     "summary": "Green when check procedures, md-size and house-style-delta are clean; red is recorded, and a claim that it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "These are exit criteria and narrow nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T23 (the GM 2026-12-13, specs/486-one-writer-one-home/request.md lines 38-82: the rollout gains finding every place a process decision is referenced and adding its rule references, trialled on the five converted decisions before any further rollout)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-site-definition",
+     "summary": "A SITE is code that enforces or decides a rule, and instructing docs (agent files, builder rules, skills, procedures), found by the ident, each rule's own words and the commands and paths it names; the list goes in the source notes and each uncited site gets a PROCESS: <IDENT>[/<rule>] comment.",
+     "class": "within",
+     "why": "486 request: 'find all of the places where a process decision is referenced and add rule references'; the session's answer he accepted counts instructing docs as sites. Searching by words, commands and paths as well as the ident serves 'all of the places'."
+    },
+    {
+     "id": "T23-site-scope-tests-specs",
+     "summary": "Tests and specs are excluded from a rule's sites.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words in 486's request: 'I agree that tests and specs should be excluded.'"
+    },
+    {
+     "id": "T23-site-scope-descriptive",
+     "summary": "Descriptive docs are excluded from a rule's sites, now attributed to the session's answer the GM took in accepting that the guides retire.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's acceptance in 486: the session's answer, which he followed with 'Sounds good' and with 'eliminate the rust guard guides', said descriptive docs are excluded and the guides retire. The attribution is corrected from 'as the GM ruled' to the session's answer he accepted."
+    },
+    {
+     "id": "T23-uncommentable-json",
+     "summary": "A .json site cannot carry a comment-line citation, so it is listed uncited, with the reason, and counted in the figures.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "JSON has no comment syntax, so a comment-line citation is not possible. The site is still found, listed and reported, so the GM's 'find all of the places' purpose holds."
+    },
+    {
+     "id": "T23-toml-yaml-citable",
+     "summary": "scope.rs's opener reads '#' in .toml, .yml and .yaml files so those sites can be cited, with its refusal text, header and a red-first test updated. Any file kind the table does not read is mended there and never left uncited.",
+     "class": "within",
+     "why": "This fixes round 1's NOT LEGITIMATE carve-out (TOML/YAML left uncited). The citation step now reaches every file that has a comment form, as the GM asked. D6 calls the comment table a GUESS, so widening it is in scope. The test change only enforces that such sites close out."
+    },
+    {
+     "id": "T23-duplicate-citation",
+     "summary": "A duplicate rule is noted with both idents and cited to both, the owner's first (PROCESS: <OWNER>, <IDENT>), so the close-out's scope, which reads a file citing the task's ident, admits it.",
+     "class": "within",
+     "why": "The refinement he accepted: 'a duplicate whose owner is unconverted cited to the owner's ident'. The site is cited to the owner's ident, and adding the task's own ident takes nothing away. The 486 request leaves deduplication for later."
+    },
+    {
+     "id": "T23-owner-note-as-task",
+     "summary": "Decision (a): 'noted there' for an unconverted owner is a tasks.md line filed by make task-add against the owner's conversion, not an edit in docs/process/<OWNER>/.",
+     "class": "within",
+     "why": "The accepted refinement says 'noted there' and does not say what form the note takes. A task filed against the owner's conversion puts the note with the owner, and it is read by whoever runs that conversion, so the duplicate reaches the owner's conversion as intended. No case is dropped."
+    },
+    {
+     "id": "T23-guide-rows",
+     "summary": "The rust/*/guide/ rows the sites replace are listed for per-cluster retirement, which waits on the module-header file index (noted, not done).",
+     "class": "within",
+     "why": "The refinement he accepted: 'guide rows retired per cluster, the module-header file index built first'. His next-steps list also puts guide elimination 'along the way and/or after this'."
+    },
+    {
+     "id": "T23-figures",
+     "summary": "Each run's figures go to docs/records/measurements/<date>/citation-trials/<IDENT>.md: minutes, tokens, sites found, sites left uncited (with why), sites missed (with what found each), duplicates and procedure changes. The session writes them after the close-out's checks (decision c).",
+     "class": "within",
+     "why": "The GM's gate in 486: the results (minutes, tokens, missed sites, duplicates, the procedure changes made) go to him before the rollout. The extra fields report what he will review. Writing them after the checks is what makes 'missed sites' measurable."
+    },
+    {
+     "id": "T23-scope-change-only-comment-table",
+     "summary": "Decision (b): a citation makes its file cite the ident at the commit, so the close-out admits it as a comment-only change, and the scope needs only its comment table widened.",
+     "class": "within",
+     "why": "This is how the citation step closes out under D4 and D6. It narrows nothing the GM asked for."
+    },
+    {
+     "id": "T23-order",
+     "summary": "This step lands before T24, the first citation trial (GATE_PREFLIGHT_FIRST), which runs it, and the GM's gate holds the rollout until trials 1-5 are reported.",
+     "class": "within",
+     "why": "The 486 next steps and the accepted refinements: the citation step goes into the procedure, GATE_PREFLIGHT_FIRST is first, and the rollout waits for his review of the trials."
     }
    ]
   }

@@ -51,6 +51,8 @@ fn the_scope_by_path_comment_lines_and_citation() {
         section("Makefile", &["# said"], &[]),
         section("tools/t.py", &["# said"], &[]),
         section("tools/r.mk", &["# said"], &[]),
+        section("rust/Cargo.toml", &["# PROCESS: `X_Y`"], &[]),
+        section(".github/w.yml", &["# said"], &[]),
         section("docs/d.md", &["<!-- PROCESS: X_Y -->"], &[]),
         section("rust/decl/b.rs", &["// declared"], &[]),
     ]
@@ -62,7 +64,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
             section("rust/a.rs", &["// c", "let x = 1;"], &[]),
             "rust/a.rs",
         ),
-        (section("conf/a.toml", &["# c"], &[]), "conf/a.toml"),
+        (section("conf/a.json", &["# c"], &[]), "conf/a.json"),
         (
             "diff --git a/img/a.rs b/img/a.rs\nBinary files a/img/a.rs and b/img/a.rs differ\n"
                 .to_owned(),
@@ -146,6 +148,11 @@ fn citations_and_openers() {
     assert_eq!(opener("a/b.rs"), Some("//"));
     assert_eq!(opener("Makefile"), Some("#"));
     assert_eq!(opener("a/README"), None);
+    // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
+    for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
+        assert_eq!(opener(p), Some("#"), "{p}");
+    }
+    assert_eq!(opener("a/b.json"), None);
 }
 
 /// End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.

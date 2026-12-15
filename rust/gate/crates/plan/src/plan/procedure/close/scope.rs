@@ -15,7 +15,7 @@
 //! path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
 //!
 //! ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
-//! commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile or Python file,
+//! commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
 //! `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
 //! binary change, or a file of any other kind, is no comment-only change.
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
@@ -56,7 +56,7 @@ fn opener(path: &str) -> Option<&'static str> {
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
     match ext {
         "rs" => Some("//"),
-        "sh" | "py" | "mk" => Some("#"),
+        "sh" | "py" | "mk" | "toml" | "yml" | "yaml" => Some("#"),
         "md" => Some("<!--"),
         _ if name == "Makefile" => Some("#"),
         _ => None,
@@ -131,7 +131,7 @@ pub(super) fn out_of_scope(
             })
         });
         if !comment {
-            why.push(format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile or Python file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident));
+            why.push(format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile, Python, TOML or YAML file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident));
         }
     }
     why
