@@ -306,6 +306,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T17 (the phase's closing audit: plan D1's rule line and D12's searches, run again once T01-T16 landed)": {
+   "sha256": "53510afd125f25475dddb83bd9e180688881a90de3a1cc1714b1c42d8d4459d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "177426ca814e0273d74e297c7cd4823c86594d85f38412c85ecdf90bd7a77cc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2850,6 +2862,58 @@
      "summary": "Verification: one red test in file_staged/tests/held.rs (a commit adding specs/468-b/ with no spec.md is a stop naming it, staging unmoved; beside a tasks.md change staging takes, that change filed and named), the callers' tests unchanged and green, builder-checks clean; one commit",
      "class": "within",
      "why": "A test whose only effect is to enforce that held rows are not said as filed - enforcement of D7/FR-008, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T17 (the phase's closing audit: plan D1's rule line and D12's searches, run again once T01-T16 landed)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-rule-line",
+     "summary": "US3 scenario 7's rule written as D1 settles it: a paragraph THE FLOW TEST in scripts/container/builder/common.md and a flow.rs / flow/tests/ row in the lane crate's CLAUDE.md",
+     "class": "within",
+     "why": "D1 settles exactly this (one line in common.md asking a change to the lane steps to extend the test, the CLAUDE.md row naming it); it carries the GM's item 3 ('a lane-simulation fixture ... that any lane change extends') and FR-009's 'a later change to those steps extends it'."
+    },
+    {
+     "id": "T17-ignore-and-case5",
+     "summary": "the flow test grepped for #[ignore (none in flow/) and case 5 read for SC-004's ledger rows on the hand-in's commit and each ejected tip",
+     "class": "within",
+     "why": "D1 says T17 refuses to close with an #[ignore left; SC-004 asks the ejected task's ledger rows to stand. Verification of what was asked."
+    },
+    {
+     "id": "T17-searches-at-current-tip",
+     "summary": "D12's three searches re-run at staging's tip 65c5878f64 rather than only at e935ac6d06, with the e935ac6d06 counts kept beside them and every hit gone since named",
+     "class": "within",
+     "why": "SC-008 names the writers found at e935ac6d06 and asks that none still commits onto develop or main after the phase lands; re-running at the landed tip covers every e935ac6d06 hit (the gone ones listed with the task that removed them) and also catches writers added since, so it is wider than the spec, not narrower. The GM's 'all of the state' through staging is the purpose it serves."
+    },
+    {
+     "id": "T17-tests-fixtures-excluded",
+     "summary": "tests and fixtures left out of the three searches' hits",
+     "class": "within",
+     "why": "The GM, 2026-12-13: 'I agree that tests and specs should be excluded.' A test's scratch-repository commits write no branch."
+    },
+    {
+     "id": "T17-kept-hits-classed",
+     "summary": "hits that remain are classed as kept routes: the landing's push of its own merge (a move), make tick / withdrawal tick / ledger rows / pool / carry filed onto staging by file_staged, the hand-in's own commit and tick, readers; the three main-ticking routes (461 T233, T235, 477 T24) named removed",
+     "class": "within",
+     "why": "These are the outcomes the GM's proposal names (a tick inside its hand-in, other state filed onto staging, promotion and landing writing nothing of their own) and FR-003/FR-005/FR-008/FR-011/SC-008 require; a landing's merge that changes no tracked file of its own is a move, which SC-002 permits. Nothing is left committing onto develop or main."
+    },
+    {
+     "id": "T17-closing-report-doc",
+     "summary": "closing_report.rs's stale doc bullet naming direct::tick_held as a feature-report writer restated as history",
+     "class": "within",
+     "why": "A doc naming a writer removed by T06 is a wrong statement a reader would act on, found by the audit's own reading; correcting it is fix-as-we-go inside the audit's scope, no new behavior."
+    },
+    {
+     "id": "T17-no-red-first",
+     "summary": "no red-first run: no code path changes, the audit is a reading plus doc lines",
+     "class": "within",
+     "why": "Nothing in the request or spec asks a red-first for documentation; the tests that hold the behavior are the flow cases D1 assigns to T01-T16."
     }
    ]
   }

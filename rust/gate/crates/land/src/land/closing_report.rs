@@ -7,9 +7,8 @@
 //! `report.md`, the report is written first, as `make feature-report F= WRITE=1` writes it ([`write`]):
 //! - the hand-in whose tick closes the feature (486 T15, plan D2; `hand_in/own_tick.rs`): written into the tree before its ticks,
 //!   so its one commit holds the work, the ticks and the report together. `make land`'s own writer (`committed`, which wrote and
-//!   committed it on its own before the first pass) went with it: a landing ticks nothing (486 T07);
-//! - the lane's tick commit (`direct::tick_held`'s, [`written`]): written into the tree, which that commit's add of the spec directory
-//!   takes with the ticks.
+//!   committed it on its own before the first pass) went with it: a landing ticks nothing (486 T07), nor does the lane's direct
+//!   route, whose tick commit (`direct::tick_held`) wrote it too until 486 T06.
 //!
 //! `make builder-done ALREADY_BUILT=` writes it too before ticking a feature's last boxes (468 T143, `hand_in/already_built.rs`).
 //! A report that cannot be written is said, and nothing else is done: the closing check then refuses as before, naming the command.

@@ -51,6 +51,9 @@ review: read the file whole, work its checklist, hand in with the checks clean; 
 file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the batch's tasks that run one: read
 `docs/process/procedures/<name>.md` and fix those tasks' reds by its Working checklist.
 
+THE FLOW TEST (486 T17, plan D1; spec US3 scenario 7): a change to the lane, the hand-in, the filing, the promotion, the
+landing, the ejection or the tick extends `rust/gate/crates/lane/src/flow/tests/` with the case it changes or adds, in its own commit.
+
 THE KINDS: `fix`, `measurement`, `build-half`, `closing-half` and `fixup` (never chosen by hand), each with its file here. Every
 kind that changes source stops at the FIRST TIER's checks.
 
