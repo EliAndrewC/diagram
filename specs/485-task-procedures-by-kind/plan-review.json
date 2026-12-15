@@ -995,6 +995,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T76 repair r554 (check-2820's rust-changed red: the new `make procedure-take` stood unclassed by the measurement doc)": {
+   "sha256": "850c12b5d6da3bd1d2b40a6f3e10728da495b81b634af08f4ddd568b7f5a077a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (repair r554, checklist part A)": {
+   "sha256": "2299b82933309de42795ac03976214c4d1c95045881778291c5726faaee62605",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4673,6 +4685,34 @@
      "summary": "Card at 2,138 bytes, over terse_card's 'about 1-1.5 KB', left to T122's process-format round to judge",
      "class": "within",
      "why": "Not a defect under constitution XIV (no wrong outcome; 'about' is a soft guideline), and the judgment is routed to the existing process-format round that owns it (T122, the next round of T68's conversion), not dropped. Nothing the GM or the task line asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T76 Approach (repair r554, checklist part A)",
+    "### T76 repair r554 (check-2820's rust-changed red: the new `make procedure-take` stood unclassed by the measurement doc)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76 r554 D1 ruled-out",
+     "summary": "procedure-take is entered in docs/records/measurement-ruled-out.jsonl beside procedure-close, not in the measurement doc's NAMED targets",
+     "class": "within",
+     "why": "Classifying a new Makefile target so the existing measurement-doc check passes; the target reports no figure, as its sibling procedure-close does. Nothing in request.md or the spec is narrowed; T76's procedure-take is kept whole."
+    },
+    {
+     "id": "T76 r554 D2 fix-on-staging",
+     "summary": "The red is fixed by a commit on top of staging rather than by the integrate's stacked revert of fd0b68f209, which was aborted",
+     "class": "within",
+     "why": "A choice of repair route for a gate red; it keeps T76's change rather than dropping it, so no requested behavior is removed. The 2,917-file figure carries a one-shot label (date and method)."
+    },
+    {
+     "id": "T76 r554 approach exits/order",
+     "summary": "Order (ruled-out line, test, builder-checks), green exit (measurement_doc 16/16, builder-checks clean), red exit via make arbiter-ask",
+     "class": "within",
+     "why": "Standard procedure for the repair; decides nothing the GM's request or the spec left open in a narrowing direction."
     }
    ]
   }
