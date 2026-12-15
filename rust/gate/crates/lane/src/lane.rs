@@ -111,7 +111,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::end::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
         }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
-        ["moot"] => in_clone(&|c| moot(c, cwd, env)),
+        ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
         ["tiers"] => in_clone(&crate::tiers::show),
         // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {
@@ -137,6 +137,22 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             None => reply(String::new(), USAGE.to_owned(), 2),
         },
         _ => reply(String::new(), USAGE.to_owned(), 2),
+    }
+}
+
+// `lane moot` ([`moot`]), then the closed repair's clean pool tree freed (477 T582, `watchdog::heal::free_closed`): r521's b2
+// stayed held over 21 hours after its close.
+fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    let closed = moot(c, cwd, env);
+    match env("R").filter(|r| !r.trim().is_empty()) {
+        Some(id) => crate::watchdog::heal::free_closed(
+            c,
+            id.trim(),
+            closed,
+            &crate::watchdog::heal::clean,
+            &crate::watchdog::release,
+        ),
+        None => closed,
     }
 }
 

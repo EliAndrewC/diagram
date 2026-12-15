@@ -331,7 +331,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 
 /// The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree
 /// (477 T547, [`heal`]).
-fn release(common: &Path, t: &l7r_shared::builder_pool::Tree) -> Reply {
+pub(crate) fn release(common: &Path, t: &l7r_shared::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
     let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
     l7r_gate_task::builder_tree::cli(&args, &coordinator)

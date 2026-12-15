@@ -289,3 +289,68 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     assert!(init.success());
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
 }
+
+// 477 T582, r521's b2 (2026-12-14/15): a gone tree held by a repair is freed by the live mend where its run-list builder - its
+// dispatch named `main r521 (repair r521)`, not its holder `main r521` - ended with its report written, and where the repair it
+// was briefed for is closed (a `moot` line of the pool's log), its run-list end or none; it stayed held over 21 hours.
+#[test]
+fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
+    let t = TempDir::new("lane-watchdog-heal-repair");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let tree = t.path().join("b2");
+    let held = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "main".to_owned(),
+        tasks: vec!["r521".to_owned()],
+        since: "2026-12-14T18:32:51Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    let file = t.path().join("s.jsonl");
+    std::fs::write(&file, "").unwrap();
+    let events = t.path().join("events");
+    let live = Live {
+        common: &common,
+        events: &events,
+        transcript: Some(&file),
+    };
+    let late = l7r_shared::iso::parse("2026-12-15T16:00:00Z").unwrap();
+    let at = (late, 600.0, proc.as_path());
+    let release = |_: &std::path::Path, t: &l7r_shared::builder_pool::Tree| l7r_gate_core::Reply {
+        stdout: format!("builder-tree: {} is free\n", t.holder()),
+        stderr: String::new(),
+        code: 0,
+    };
+    let clean = |_: &std::path::Path| true;
+    // the repair's brief, still open: nothing ended, nothing freed
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let brief = json!({"utc": "2026-12-14T18:32:51Z", "event": "brief", "tree": tree.display().to_string(),
+        "detail": "main r521", "kind": "fix", "repair": "r521"});
+    std::fs::write(&pool, format!("{brief}\n")).unwrap();
+    assert!(live.heal(at, &clean, &release).is_empty());
+    // closed by `make repair-moot`: freed
+    let moot = json!({"utc": "2026-12-14T20:31:24Z", "event": "moot", "repair_of": "r521", "moot": "carried in substance"});
+    std::fs::write(&pool, format!("{brief}\n{moot}\n")).unwrap();
+    let freed = live.heal(at, &clean, &release);
+    assert_eq!(freed.len(), 1);
+    assert_eq!(freed[0]["holder"], "main r521");
+    // still open, its run-list builder ended with its report written: freed as a task's is
+    std::fs::write(&pool, format!("{brief}\n")).unwrap();
+    let report = t.path().join("main-r521.md");
+    let out = "/agents/run-main-r521.log";
+    let dispatch = json!({"move": crate::dispatch::run::DISPATCHED, "task": "main r521 (repair r521)", "agent_log": out,
+        "builder": tree.display().to_string(), "report": report.display().to_string()});
+    crate::log::append(
+        &common,
+        "2026-12-14T18:32:45Z",
+        crate::moves::MOVE,
+        &dispatch,
+    )
+    .unwrap();
+    let ended = json!({"move": crate::dispatch::run::ENDED, "task": "main r521 (repair r521)", "agent_log": out, "owes": true});
+    crate::log::append(&common, "2026-12-14T18:34:08Z", crate::moves::MOVE, &ended).unwrap();
+    std::fs::write(&report, "STATE: main r521 moot\n").unwrap();
+    assert_eq!(live.heal(at, &clean, &release).len(), 1);
+}

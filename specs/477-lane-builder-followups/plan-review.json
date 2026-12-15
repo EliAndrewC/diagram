@@ -5220,6 +5220,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T582 (b2 held by `main r521` over 21 hours after r521 closed, 2026-12-14/15)": {
+   "sha256": "7533e066596b37c5a069c6280f47da7af44f3205f21cb9c2c7268eb1b0e4966b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T582 Approach (checklist part A)": {
+   "sha256": "812e66190d40f479b41cb22e1567eeefd694f0320300c4833392808cd9738f80",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20876,6 +20888,60 @@
      "summary": "Tests: red-first closed_tests.rs (2 of 5 failed on old code), plus cases for an unbacked line, a continue that does not direct a close, the escape path and the dated-part fallback; exits, order, budget as stated.",
      "class": "within",
      "why": "Each case only fails when the requested behavior (a closed pass resets the count, and only a backed close does) is absent: enforcement of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T582 (b2 held by `main r521` over 21 hours after r521 closed, 2026-12-14/15)",
+    "### T582 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T582-close-frees",
+     "summary": "make repair-moot R= frees the closed repair's pool tree at the close (lane.rs moot_freeing, heal.rs free_closed)",
+     "class": "within",
+     "why": "The task line's own remedy: 'a repair's tree is released when the repair closes'."
+    },
+    {
+     "id": "T582-watchdog-closed",
+     "summary": "The watchdog's mend frees a gone builder's clean tree whose repair is closed, mapping hold to repair by the pool log's brief line and the repair's done/moot repair_of line",
+     "class": "within",
+     "why": "The task line's second remedy: 'the watchdog frees a held tree whose repair is closed'; the mapping source is a means, not a scope change."
+    },
+    {
+     "id": "T582-ended-in-holder",
+     "summary": "ended_in matches a run-list dispatch '<holder> (repair <id>)' to its holder, so the existing mend also frees a repair's tree on its run-list end with no close",
+     "class": "within",
+     "why": "Fixes the defect the task line names - the orphan reader (477 T547/T487) did not free b2 - by the measured cause (task 'main r521 (repair r521)' never equalled holder 'main r521'); a known bug fixed in place, as FIX AS WE GO asks."
+    },
+    {
+     "id": "T582-clean-only",
+     "summary": "Both paths free only a clean tree (git status --porcelain empty); a closed repair's tree carrying work is named and kept, never freed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'released when the repair closes' without condition, so this narrows it; but the task line frames the remedy as the orphan reader (477 T547) that failed, whose standing rule is clean-only, and the case it records was 'clean and with no process'. Freeing a tree that carries uncommitted work would discard a builder's work, defeating the larger purpose of the pool; the plan surfaces such a tree by name rather than holding it silently, so the clean case the task exists for is fully covered."
+    },
+    {
+     "id": "T582-builder-at-work",
+     "summary": "The close's release is the same call 477 T554 refuses while the tree's builder reads as at work; such a tree is freed later by the watchdog once the builder is gone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's finding was a tree with no process; yanking a tree from a working builder is not what 'released when the repair closes' is for, and the watchdog path still frees it once the builder is gone within LANE_WATCHDOG_ORPHAN_S, so no closed repair's tree stays held indefinitely on this account."
+    },
+    {
+     "id": "T582-ceiling",
+     "summary": "Watchdog frees within its existing ceiling LANE_WATCHDOG_ORPHAN_S (477 T487)",
+     "class": "within",
+     "why": "The task line names no timing; reusing the existing ceiling is a means."
+    },
+    {
+     "id": "T582-done-measured",
+     "summary": "Red-first test the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree in r521's shape plus heal::tests pinning repair_of, repair_closed, holder match and free_closed",
+     "class": "within",
+     "why": "Tests that fail only when the requested release is absent enforce the request (GM 2026-09-20)."
     }
    ]
   }

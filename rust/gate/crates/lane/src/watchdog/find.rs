@@ -191,7 +191,7 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
     ) -> Vec<l7r_shared::builder_pool::Tree> {
-        let lines = crate::log::read(self.common);
+        let (lines, pool) = (crate::log::read(self.common), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
         self.gone(
             now,
@@ -201,14 +201,16 @@ impl Live<'_> {
         )
         .into_iter()
         .filter(|t| {
-            super::heal::heal(&lines, t, &super::heal::clean, &written) != super::heal::Heal::Said
+            super::heal::heal((&lines, &pool), t, &super::heal::clean, &written)
+                != super::heal::Heal::Said
         })
         .collect()
     }
 
     /// THE MEND (477 T547, [`super::heal`]): each tree [`Self::orphans`] would read gone, said or not, whose run-list builder ended
-    /// in it with its report written and nothing left in it, freed by `release` of the clone and the tree (`make
-    /// builder-tree-release`'s own call): one line each to record - the tree, its holder, its `since` and what the release said.
+    // in it with its report written, or whose repair closed (477 T582), and nothing left in it, freed by `release` of the clone and
+    // the tree (`make builder-tree-release`'s own call): one line each to record - the tree, its holder, its `since` and what the
+    // release said.
     #[must_use]
     pub fn heal(
         &self,
@@ -216,11 +218,13 @@ impl Live<'_> {
         clean: &dyn Fn(&Path) -> bool,
         release: &dyn Fn(&Path, &l7r_shared::builder_pool::Tree) -> l7r_gate_core::Reply,
     ) -> Vec<Value> {
-        let lines = crate::log::read(self.common);
+        let (lines, pool) = (crate::log::read(self.common), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
         self.gone(now, ceiling, proc, &[])
             .into_iter()
-            .filter(|t| super::heal::heal(&lines, t, clean, &written) == super::heal::Heal::Release)
+            .filter(|t| {
+                super::heal::heal((&lines, &pool), t, clean, &written) == super::heal::Heal::Release
+            })
             .map(|t| {
                 let r = release(self.common, &t);
                 let said = format!("{}{}", r.stdout, r.stderr);
@@ -228,6 +232,11 @@ impl Live<'_> {
                     "code": r.code, "said": said.trim()})
             })
             .collect()
+    }
+
+    // The pool's log, whose `brief`, `done` and `moot` lines say a hold's repair closed (477 T582, [`super::heal::repair_closed`]).
+    fn pool(&self) -> Vec<Value> {
+        l7r_shared::lane_log::lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
     }
 
     /// The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
