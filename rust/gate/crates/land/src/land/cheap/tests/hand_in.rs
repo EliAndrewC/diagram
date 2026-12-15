@@ -167,7 +167,7 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let before = git(&fx.root, &["rev-parse", "HEAD"]);
     assert!(pass(&fx, &["T1"]).is_empty());
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
-    let status = fx.land.dirty(&[]).unwrap();
+    let status = fx.land.dirty().unwrap();
     assert!(!status.contains("review-ledger"), "{status}");
     for path in ["specs/449-x/claims-carried.jsonl", "scripts/work.sh"] {
         has(&status, path);

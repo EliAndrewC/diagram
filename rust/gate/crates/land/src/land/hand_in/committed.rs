@@ -110,10 +110,27 @@ pub(super) fn committed(
     let mut kept = hand.f.kept(&sha, Some(staged::word(hand.f, hand.knob)));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
-    // a [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`)
+    let direct = landed_direct(hand, &sha, &tick_only, onto && kept.code == 0)?;
+    let moved = staged::said_moved(onto, hand.tries);
+    kept.stdout = format!(
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{generated}{rows}{flagged}{}{}",
+        direct.unwrap_or_default(),
+        kept.stdout
+    );
+    Ok(kept)
+}
+
+/// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`),
+/// asked only where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
+fn landed_direct(
+    hand: &Hand,
+    sha: &str,
+    tick_only: &[String],
+    asked: bool,
+) -> Result<Option<String>, String> {
     let began = SystemTime::now();
-    let direct = if onto && kept.code == 0 {
-        direct::at_hand_in(hand.f, &hand.tree, &sha, &tick_only)?
+    let direct = if asked {
+        direct::at_hand_in(hand.f, &hand.tree, sha, tick_only)?
     } else {
         None
     };
@@ -125,11 +142,5 @@ pub(super) fn committed(
             i32::from(!line.contains("landed on main at once")),
         );
     }
-    let moved = staged::said_moved(onto, hand.tries);
-    kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{generated}{rows}{flagged}{}{}",
-        direct.unwrap_or_default(),
-        kept.stdout
-    );
-    Ok(kept)
+    Ok(direct)
 }

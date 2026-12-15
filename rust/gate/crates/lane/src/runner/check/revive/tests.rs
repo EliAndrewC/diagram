@@ -362,6 +362,9 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
         assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
     }
     assert_eq!(calls.get(), 0);
+    // let go by `flock -u`, not the drop alone: a child another test thread forked keeps a copy of the descriptor a moment past the
+    // drop, so the supervisor still read live (461 T14's reason; lane-485's attempt 1 red on it in the whole crate's run)
+    assert!(l7r_shared::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);
     assert!(look(&w.ask(4.0 * GRACE_S, true, &start), &mut watch).is_some());

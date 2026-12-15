@@ -35,6 +35,7 @@
 //! (2026-12-13, round 3) - and the wait's dead-runner line stands for it as before.
 
 use std::cell::RefCell;
+use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
@@ -236,7 +237,7 @@ pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>
 
 /// This supervisor's `restart` lines of `own` written within `window_s` before `now`.
 #[must_use]
-pub fn recent<'a>(own: &'a [Value], which: Which, now: f64, window_s: f64) -> Vec<&'a Value> {
+pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Value> {
     own.iter()
         .filter(|l| l["event"] == RESTART && l["supervisor"] == which.name())
         .filter(|l| {
@@ -477,7 +478,7 @@ pub fn status_line(common: &Path) -> String {
                 format!("; last restarted at {utc} (pid {died} died: {why})")
             }
         });
-        out.push_str(&format!("lane: {}: {watch}{said}\n", which.said()));
+        let _ = writeln!(out, "lane: {}: {watch}{said}", which.said());
     }
     out
 }

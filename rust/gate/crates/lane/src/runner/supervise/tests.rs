@@ -259,6 +259,9 @@ fn a_child_that_cannot_be_spawned_ends_the_supervisor_with_its_error() {
         work: &work,
     });
     assert_eq!(done.unwrap_err(), "no launcher");
+    // the seams a spawn that failed first never reaches: as the test gave them
+    assert!(take_lock() && !hold() && other().is_none() && work().is_none());
+    sleep(now());
 }
 
 #[test]
@@ -275,7 +278,7 @@ fn the_limits_are_the_knobs_defaults_the_grace_never_past_restart_s() {
         }
     );
     let long = |k: &str| (k == "LANE_DEAD_GRACE_S").then(|| "900".to_owned());
-    assert_eq!(limits(&common, &long).unwrap().grace_s, 300.0);
+    assert!((limits(&common, &long).unwrap().grace_s - 300.0).abs() < f64::EPSILON);
     let bad = |_: &str| Some("soon".to_owned());
     assert!(limits(&common, &bad)
         .unwrap_err()
@@ -410,14 +413,16 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
     assert!(!held(&common, Which::Lane));
 }
 
+/// `f` asked every 20 ms until it answers, for 10 s at most: its last answer.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
-    for _ in 0..500 {
-        if let Some(v) = f() {
-            return Some(v);
+    let until = Instant::now() + Duration::from_secs(10);
+    loop {
+        let got = f();
+        if got.is_some() || Instant::now() >= until {
+            return got;
         }
         std::thread::sleep(Duration::from_millis(20));
     }
-    None
 }
 
 #[test]
@@ -640,4 +645,80 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
     let gave = events(&common, GAVE_UP);
     assert_eq!(gave.len(), 1);
     assert_eq!(gave[0]["why"], spawn);
+}
+
+/// Fix-up r527: the lane's work is a hand-in waiting or `develop` ahead of `origin/main` too, and the tier's a change on `staging`
+/// not promoted to `develop`.
+#[test]
+fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
+    use l7r_gate_core::ci::fixtures::git;
+    let dir = repo("supervise-work-ahead");
+    let common = dir.path().join(".git");
+    git(
+        dir.path(),
+        &["commit", "-q", "--allow-empty", "-m", "the base"],
+    );
+    let base = git(dir.path(), &["rev-parse", "HEAD"]);
+    git(
+        dir.path(),
+        &["update-ref", "refs/remotes/origin/main", &base],
+    );
+    git(dir.path(), &["update-ref", "refs/heads/develop", &base]);
+    git(dir.path(), &["update-ref", "refs/heads/staging", &base]);
+    // develop at origin/main and staging at develop: nothing waits
+    assert_eq!(lane_work(&common), None);
+    assert_eq!(check_work(&common), None);
+    git(
+        dir.path(),
+        &["commit", "-q", "--allow-empty", "-m", "486 T12: one"],
+    );
+    let one = git(dir.path(), &["rev-parse", "HEAD"]);
+    git(dir.path(), &["update-ref", "refs/heads/develop", &one]);
+    git(dir.path(), &["update-ref", "refs/heads/staging", &one]);
+    assert_eq!(
+        lane_work(&common),
+        Some("develop 1 commit(s) ahead of origin/main".to_owned())
+    );
+    git(
+        dir.path(),
+        &["commit", "-q", "--allow-empty", "-m", "486 T12: two"],
+    );
+    let two = git(dir.path(), &["rev-parse", "HEAD"]);
+    git(dir.path(), &["update-ref", "refs/heads/staging", &two]);
+    assert_eq!(
+        check_work(&common),
+        Some("1 change(s) on staging not promoted".to_owned())
+    );
+    // a hand-in waiting on the lane, by its done ref and its pool line
+    git(dir.path(), &["update-ref", "refs/l7r/done/486-T12", &two]);
+    let done = json!({"event": "done", "handed_in": true, "detail": "486 T12", "commit": two, "utc": "2026-12-14T04:00:00Z"});
+    std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
+    assert_eq!(lane_work(&common), Some("1 hand-in(s) waiting".to_owned()));
+}
+
+/// Fix-up r527: a supervisor whose lock another holds as it starts runs its child all the same; and the tier's supervisor, its
+/// child gone with no work on `staging`, ends.
+#[test]
+fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
+    let dir = repo("supervise-cli-held");
+    let common = dir.path().join(".git");
+    let lock = lock_path(&common, Which::Lane);
+    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let none = |_: &str| None;
+    let r = supervise_cli(
+        Which::Lane,
+        &dir.path().join("no-such-launcher"),
+        &common,
+        &none,
+    );
+    assert_eq!(r.code, 1);
+    // let go by `flock -u`, not the drop alone (461 T14's reason)
+    assert!(l7r_shared::tool::flock(&held, "-u"));
+    drop(held);
+    let exe = dir.path().join("gone.sh");
+    l7r_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");
+    let quick = |k: &str| (k == "LANE_DEAD_GRACE_S").then(|| "0.1".to_owned());
+    let r = supervise_cli(Which::Check, &exe, &common, &quick);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("with no work waiting"), "{}", r.stdout);
 }
