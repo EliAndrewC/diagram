@@ -69,6 +69,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T554 [kind: local/tooling] make builder-tree-release frees a tree whose builder is still running in it: on 2026-12-15 05:31Z the coordinator released 486 T17's tree b4 (meaning the stale b1) while T17's runner resume worked there, and T17's finished, CLEAR hand-in was then refused (holds no pool tree); re-holding was refused by the memory and builder-count gates though no compile was owed, so the pool file was restored by hand - release refuses while a process stands in the tree or a running agent's brief names it (the watchdog's own test), naming the escape; and builder-tree re-holding a tree for the task that held it skips the memory gate
       research: rendering
+- [ ] T556 [kind: local/tooling] the runner double-launched one brief: repair r530 (lane-486's fix-up) ran as two claude -p processes on /diagram/.worktrees/b6 at once (pids 4127475 and 4177026, 2026-12-15 ~05:45Z, the second launched as 'the run list's next task' about 14 s after the first) - both worked the same tree; earlier, 'the run list's next task' path also re-briefed r526 while a builder stood on it - a brief whose task (or repair) already has a live builder process, or whose tree is held by a live one, is never launched again; the runner's launch takes the pool's turn lock and re-reads who works the tree
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
