@@ -75,7 +75,6 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/12-t30-to-t25.md`
 - `plan/12-t30-to-t34.md`
 - `plan/13-t26.md`
-- `plan/13-t35.md`
 - `plan/14-t36-to-t25.md`
 - `plan/15-t27-to-t40.md`
 - `plan/15-t27-to-t41.md`
