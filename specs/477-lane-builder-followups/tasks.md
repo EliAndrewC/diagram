@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T569 [kind: local/tooling] 477 T560's fix does not hold: after it landed (lane-499, ~10:50Z 2026-12-15) the pool-idle Stop hold still found 'no watchdog of this clone runs' with a batch open at least four times (~11:3xZ lane-502, ~12:0xZ, ~13:1xZ, ~13:3xZ lane-508), each needing a hand start - a defect in T560's restart (find whether the Stop's watchdog entry runs at all after a wake, whether the coordinator's hooks run a build without T560, or whether the async-rewake entry exits before starting it), with a test of the wake-then-Stop sequence on the built hook
       research: rendering
+- [ ] T570 [kind: local/tooling] evidence for 477 T569: a freshly started make watchdog (13:3xZ 2026-12-15) woke at once on lane-508's plan-gate line the session had already read and acted on (twice before), and exited - so the watchdog re-delivers an owed line already shown, exits, and (T569) is not restarted: a lane line the watchdog has delivered once is not a wake again until it changes, and the restart follows every exit; fold into T569
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
