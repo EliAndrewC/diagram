@@ -425,6 +425,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T32 (citation trial 1's lessons, `docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`, \"Procedure changes\" 4-8)": {
+   "sha256": "91a0d7838ac2ab49fa7b545b7d4c7b0454f257dd85dbb109cad1a1046f58bae3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "9305c140dfd2c1abcd1768e2401527b61e1991baf1e2c1da9a3373a5c197fae0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2562,6 +2574,46 @@
      "summary": "Done before 485 T24's tick. The exits are green (new tests plus the crate's suite) or red (recorded, and an arbiter-ask for a cannot-be-done). Budget: one landing.",
      "class": "within",
      "why": "Sequencing and exits only. Nothing is narrowed. It is within."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T32 (citation trial 1's lessons, `docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`, \"Procedure changes\" 4-8)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T32-prose-only",
+     "summary": "The three changes are prose edits to process-decision-conversion.md alone; no parser or check code changes.",
+     "class": "within",
+     "why": "The task line asks for lessons written into the procedure file; the GM's request is for each kind to have its own written checklist with pitfalls (FR-001, FR-005). Nothing asked is left out."
+    },
+    {
+     "id": "T32-a-checklist-step",
+     "summary": "(a) becomes a Working-checklist step (not a close-out line) covering the conversion and a fix round alike: write no other decision's rule or behavior, point to the owning ident or name that none owns it and the task filed; pitfall carries trial 1's figures.",
+     "class": "within",
+     "why": "Carries the task line's (a) whole (point to owner, or say none owns it with the task filed); placing it in the Working checklist so a fix round's builder sees it, and covering the conversion as well as the fix round, widens its reach rather than narrowing it, and is the 'checklist with specific instructions for avoiding pitfalls' the GM asked for."
+    },
+    {
+     "id": "T32-b-opening-paragraph",
+     "summary": "(b) is a prose paragraph closing the Opening check part, the session's before the brief: a decision with no process-format run since conversion gets one run (and its fix round) before the citation task is briefed; prose rather than a list item because list items are what make builder-brief checks.",
+     "class": "within",
+     "why": "Carries the task line's (b) (process-format once before the citation step so the close-out judges the citations). Adding the run's fix round follows from the run's purpose. The prose-vs-list choice is a placement decision that drops no part of the rule."
+    },
+    {
+     "id": "T32-c-handin-figures",
+     "summary": "(c) the hand-in paragraph and close-out figures step say the figures file and any procedure change are the session's own commit, never the hand-in (scope.rs by_path holds neither path); the figures step lists 'each change the run shows this procedure needs' instead of 'each change the run made'.",
+     "class": "within",
+     "why": "Carries the task line's (c) directly; the figures-step rewording is the same rule stated where the builder reads it (a run records needed changes, the session makes them)."
+    },
+    {
+     "id": "T32-order-exits-done",
+     "summary": "Lands before T33 (trial 2), one landing; exits are check procedures, house-style-delta, md-size, process-idents green; done is the three rules in the file, with T33's figures to show whether BROKEN counts fall and no target set; rollout decision left to the GM after trials 1-5.",
+     "class": "within",
+     "why": "Matches the GM's ordering (the conversion kind and the next trial prioritized; single trial before batches) and SC-004's no-target measurement; leaves the rollout decision with the GM."
     }
    ]
   }

@@ -32,6 +32,12 @@ the default, re-filing it without the tag, with no escape.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 
+Before the brief, the session's (485 T32): a citation run (the working checklist's site list and citations, 485 T23) on a
+decision that has passed no `process-format` run since its conversion first runs `process-format` once on its directory, as the
+close-out does, its BROKEN findings fixed by a fix round, and the citation task is briefed after; the close-out's runs then
+judge the citations, not the earlier conversion's text. Pitfall: 485 T24's first close-out run found 7 BROKEN, all in the
+earlier conversion's text, not the citations (`docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
+
 ## Working checklist
 
 - Read each source once, and write the source notes as you go: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
@@ -81,8 +87,18 @@ the default, re-filing it without the tag, with no escape.
     built from the module headers exists (the GM 2026-12-13 on the guides: "what the heck is it even for?!?!"); list each such
     row in the source notes for that retirement.
 
+- Write no other decision's rule or behavior into the directory, in the conversion and in a fix round alike (485 T32): where
+  the text needs one, it names the owning ident and points to `docs/process/<OWNER>/`; where no ident owns it yet, it says so
+  and names the task filed for that owner (`make task-add`).
+  - Pitfall: 485 T24's close-out ran `process-format` three times, 7, 7 and 13 BROKEN; 9 of the third run's 13 fell on text its
+    fix rounds wrote, five of them statements of the gate-write guard's behavior, which no ident owns yet (485 T25).
+
 The builder hands in with `make builder-done` once its source notes are written; the close-out is the session's, its
-dispatches being ones a builder may not make (483 T36's line).
+dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
+(`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
+`make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
+`docs/records/measurements/` in a conversion's diff (485 T32; 485 T24's procedure changes were ruled to ride with it once,
+ask:t24-procedure-close).
 
 ## Close-out
 
@@ -116,8 +132,9 @@ once its record below is written (plan D5, D6; 485 T04).
 - The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
   decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
   wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites
-  missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run made to this
-  procedure, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.
+  missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run shows this
+  procedure needs, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.
+  The session commits the file, and each procedure change, in its own commit, never in the task's hand-in (485 T32).
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last,
     and a site found after it is added to the file with what found it.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file> QUIZ=<summary.md>|unsampled
