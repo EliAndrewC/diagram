@@ -39,14 +39,11 @@ fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps[0]["snapshot"], b.as_str(), "{snaps:?}");
     assert_eq!(snaps[0]["first"], "77 T01");
-    // main took it by the direct route at once - a pick of it alone, the change before it left to the batch (468 T199), its tick
-    // commit on top - and nothing after it
+    // main took it by the direct route at once - a pick of it alone, the change before it left to the batch (468 T199), no tick commit on
+    // top (486 T06) - and nothing after it
     let main = bare_main(&origin);
     let landed = &of(&w, direct::EVENT)[0];
-    assert_eq!(
-        git(&origin, &["rev-parse", &format!("{main}^")]),
-        landed["picked"].as_str().unwrap()
-    );
+    assert_eq!(main, landed["picked"].as_str().unwrap());
     assert_eq!(landed["develop"], b.as_str());
     assert_eq!(landed["pushed"], true);
     assert_eq!(landed["left"], serde_json::json!(["78 T02"]));

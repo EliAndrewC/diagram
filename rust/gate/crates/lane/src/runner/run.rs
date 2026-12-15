@@ -256,9 +256,7 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     let on_main = log::landed_on(&l.coordinator_tree(), "origin/main", &hand_ins, &lane);
-    other_route::at_step(l, &hand_ins, &on_main)?;
-    // and every other task `make builder-next` lists owed its tick (477 T24, [`owed_tick`])
-    owed_tick::at_step(l, &hand_ins, &on_main)?;
+    // a hand-in main holds is ticked by its own commit (486 T05): the step ticks nothing (486 T06, plan D3)
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
@@ -502,7 +500,6 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         b.tree.clone_from(&tree);
         let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
         let on_main = log::landed_on(&tree, "HEAD", &set, &log::read(l.common));
-        other_route::tick(l, &tree, id, &set, &on_main)?;
         // read landed ONCE: a halving asks again for a change read landed beside a red sibling (repair r11 of 461 T77/T79)
         let fresh = |s: &&String| on_main.contains(*s) && !b.landed.contains(*s);
         let fresh: Vec<String> = shas.iter().filter(fresh).cloned().collect();
@@ -862,8 +859,6 @@ mod gm_later;
 mod held;
 mod landed;
 mod names;
-mod other_route;
-mod owed_tick;
 pub(crate) mod snapshot;
 mod spec_taken;
 mod stream;

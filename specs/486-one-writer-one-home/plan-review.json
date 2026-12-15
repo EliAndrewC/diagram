@@ -210,6 +210,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T06 (the lane ticks nothing: plan D3; spec US1 scenario 3, FR-003, SC-008)": {
+   "sha256": "82fae48777ebd9e318536a854cd89c8bcd3cbfdbf34d6b09bbaa687770440514",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "eda9860d1113b3b3b0dc3e47faf2e83e888c1f1e8a74ed3c80c051def0221b43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2162,6 +2174,58 @@
      "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T06 (the lane ticks nothing: plan D3; spec US1 scenario 3, FR-003, SC-008)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-promoted-line",
+     "summary": "the promoted line is kept as {id, develop} under its old condition; with_inside goes, so a hand-in owning only Built here: tasks writes no line",
+     "class": "within",
+     "why": "The task line keeps the line without its ticked list; with_inside only widened the tick list, which D3/FR-003 remove. Promotion writing less of its own serves item 1 of the approved proposal (promotion writes nothing of its own); the line is an append-only run log, out of scope per FR-008, and the plan records that no reader reads its fields."
+    },
+    {
+     "id": "T06-direct-route-refs",
+     "summary": "the direct route stops dropping done refs and task branches; the runner's existing landed-on-origin/main step deletes the done ref one step later, pinned by a test",
+     "class": "within",
+     "why": "A cleanup moves from the removed tick code to an existing runner step. It narrows nothing the GM asked: the route still pushes develop's tip or a pick, as D3 says, and only its tick writing goes."
+    },
+    {
+     "id": "T06-task-owed-rs",
+     "summary": "task crate's tick/owed.rs (477 T450) and its call in tick.rs are removed, beyond the lane crate the task line names",
+     "class": "within",
+     "why": "It reads the owed-tick line whose only writer D3 removes, and it would refuse T13's hand make ticks for good (D3 edge case 3, FR-005). Removing it carries FR-003 ('the owed tick goes') and the GM's 'all of the state' through the normal route. This widens the task line toward its own requirement and narrows nothing."
+    },
+    {
+     "id": "T06-repaired-on",
+     "summary": "log.rs's repaired_on is removed as dead code; Repaired stays for make lane",
+     "class": "within",
+     "why": "Its one caller was other_route's step tick, which D3 removes. Removing the dead code follows from that and narrows nothing."
+    },
+    {
+     "id": "T06-carry-T16",
+     "summary": "on the carry onto staging, T16's edits inside the removed tick code are taken as T06's side; other_route.rs and snapshot/tests/direct/fixes.rs are deleted",
+     "class": "within",
+     "why": "T16's own section foresaw that T06 removes this code. D3 removes the direct route's ticks and other_route, so the conflict resolution follows D3."
+    },
+    {
+     "id": "T06-tests-rewritten",
+     "summary": "12 lane tests red on the removed tick assertions are each rewritten to pin no tick commit, no ticked, no owed line, or deleted where they tested only a removed tick; flow case 2 unignored",
+     "class": "within",
+     "why": "The rewritten tests enforce FR-003/SC-008 (no tick written by promotion or landing). Flow case 2 is FR-009's case, which the task line asks to unignore."
+    },
+    {
+     "id": "T06-readers",
+     "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
+     "class": "within",
+     "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2268,6 +2332,56 @@
      "summary": "Leaves the gate's history comments, tests asserting the file is not written, and the layout cutover's move rule (a no-op for an absent file).",
      "class": "within",
      "why": "None is a defect: no wrong outcome follows from a comment, a test that the file is absent, or a move rule over a file that no longer exists; SC-008's 'no writer still writes' is unaffected since none of these writes it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T06": {
+   "section_sha256": "5a31e9c87b04e26f72ddeed7448bec6510f957fd47527afb221889924408c834",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T06-promoted-line",
+     "summary": "the promoted line is kept as {id, develop} under its old condition; with_inside goes, so a hand-in owning only Built here: tasks writes no line",
+     "class": "within",
+     "why": "The task line keeps the line without its ticked list; with_inside only widened the tick list, which D3/FR-003 remove. Promotion writing less of its own serves item 1 of the approved proposal (promotion writes nothing of its own); the line is an append-only run log, out of scope per FR-008, and the plan records that no reader reads its fields."
+    },
+    {
+     "id": "T06-direct-route-refs",
+     "summary": "the direct route stops dropping done refs and task branches; the runner's existing landed-on-origin/main step deletes the done ref one step later, pinned by a test",
+     "class": "within",
+     "why": "A cleanup moves from the removed tick code to an existing runner step. It narrows nothing the GM asked: the route still pushes develop's tip or a pick, as D3 says, and only its tick writing goes."
+    },
+    {
+     "id": "T06-task-owed-rs",
+     "summary": "task crate's tick/owed.rs (477 T450) and its call in tick.rs are removed, beyond the lane crate the task line names",
+     "class": "within",
+     "why": "It reads the owed-tick line whose only writer D3 removes, and it would refuse T13's hand make ticks for good (D3 edge case 3, FR-005). Removing it carries FR-003 ('the owed tick goes') and the GM's 'all of the state' through the normal route. This widens the task line toward its own requirement and narrows nothing."
+    },
+    {
+     "id": "T06-repaired-on",
+     "summary": "log.rs's repaired_on is removed as dead code; Repaired stays for make lane",
+     "class": "within",
+     "why": "Its one caller was other_route's step tick, which D3 removes. Removing the dead code follows from that and narrows nothing."
+    },
+    {
+     "id": "T06-carry-T16",
+     "summary": "on the carry onto staging, T16's edits inside the removed tick code are taken as T06's side; other_route.rs and snapshot/tests/direct/fixes.rs are deleted",
+     "class": "within",
+     "why": "T16's own section foresaw that T06 removes this code. D3 removes the direct route's ticks and other_route, so the conflict resolution follows D3."
+    },
+    {
+     "id": "T06-tests-rewritten",
+     "summary": "12 lane tests red on the removed tick assertions are each rewritten to pin no tick commit, no ticked, no owed line, or deleted where they tested only a removed tick; flow case 2 unignored",
+     "class": "within",
+     "why": "The rewritten tests enforce FR-003/SC-008 (no tick written by promotion or landing). Flow case 2 is FR-009's case, which the task line asks to unignore."
+    },
+    {
+     "id": "T06-readers",
+     "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
+     "class": "within",
+     "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
     }
    ],
    "verdict": "CLEAR"

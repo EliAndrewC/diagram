@@ -19,7 +19,6 @@
 
 pub mod briefed;
 mod late;
-mod owed;
 pub mod refusal;
 pub mod text;
 
@@ -693,13 +692,7 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     if landing && !l7r_shared::py_text::split(&ticks).contains(&task.as_str()) {
         return reply(String::new(), format!("tick: refused - --landing is `make land`'s, for a task it names in L7R_LAND_TICKS; {task} is not one - make land F={feature} T={task}\n"), 2);
     }
-    // 477 T450: a hand tick of a task the lane owes its tick on main, refused until the lane says it cannot make it
-    if let Some(why) = (!landing)
-        .then(|| owed::refused(&root, &dir, feature, task))
-        .flatten()
-    {
-        return reply(String::new(), format!("{why}\n"), 2);
-    }
+    // 486 T06: no hand tick waits on the lane (477 T450's refusal went with the lane's owed tick: the lane ticks nothing)
     tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing)
 }
 

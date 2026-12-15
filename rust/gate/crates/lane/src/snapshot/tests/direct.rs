@@ -1,4 +1,4 @@
-//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
+//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `deveop` over a `[blocking]` task's hand-in
 //! fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
 //! bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; a
 //! non-blocking change main lacks, or main moved ahead (no ancestor), makes it a pick of the blocking change alone (468 T199), one
@@ -194,9 +194,9 @@ fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone()
     };
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
     assert_eq!(w.tip(DEVELOP), s);
-    // main: its old tip, the blocking change picked onto it, its tick commit
+    // main: its old tip and the blocking change picked onto it, no tick commit of the route's own (486 T06)
     let main = bare_main(&origin);
-    let picked = git(&origin, &["rev-parse", &format!("{main}^")]);
+    let picked = main.clone();
     assert_ne!(picked, s);
     assert_eq!(git(&origin, &["rev-parse", &format!("{picked}^")]), before);
     let files = git(&origin, &["ls-tree", "-r", "--name-only", &main]);
@@ -210,7 +210,7 @@ fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone()
     assert_eq!(l["develop"], s.as_str());
     assert_eq!(l["picked"], picked.as_str());
     assert_eq!(l["left"], serde_json::json!(["78 T02"]));
-    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]));
+    assert!(l["ticked"].is_null(), "{l}");
     // the change left is the batch's: main does not hold it by the carried rule, and its box stays open
     let held = l7r_gate_task::builder_done::held_by(&w.root, MAIN, &[ahead, s]);
     assert_eq!(held.len(), 1, "{held:?}");
@@ -272,7 +272,7 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     assert_eq!(w.tip(DEVELOP), s);
     let moved = moved.take();
     let main = bare_main(&origin);
-    let picked = git(&origin, &["rev-parse", &format!("{main}^")]);
+    let picked = main.clone();
     assert_eq!(git(&origin, &["rev-parse", &format!("{picked}^")]), moved);
     let files = git(&origin, &["ls-tree", "-r", "--name-only", &main]);
     assert!(
@@ -284,7 +284,7 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     assert_eq!(l["main"], moved.as_str());
     assert_eq!(l["picked"], picked.as_str());
     assert_eq!(l["left"], serde_json::json!([]));
-    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]));
+    assert!(l["ticked"].is_null(), "{l}");
     assert!(l["why"].is_null(), "{l}");
 }
 
@@ -359,9 +359,8 @@ fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
     );
     let mirror = |_: &Path| Err("mirror busy".to_owned());
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
-    // main took the tip, then its tick commit (461 T233)
-    let main = bare_main(&origin);
-    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
+    // main took the tip, and no tick commit on it (486 T06)
+    assert_eq!(bare_main(&origin), s);
     let l = &of(&w, direct::EVENT)[1];
     assert_eq!(l["pushed"], true);
     assert_eq!(l["mirror"], false);
@@ -441,17 +440,6 @@ fn the_production_push_and_mirror_say_their_failures() {
     );
 }
 
-/// Feature 77's open boxes and its ticked ones (archived in tasks-done.md by the tick) as origin's main holds them.
-fn main_boxes(origin: &Path) -> String {
-    let at = |f: &str| {
-        git(
-            origin,
-            &["show", &format!("refs/heads/main:specs/77-x/{f}")],
-        )
-    };
-    format!("{}\n{}", at("tasks.md"), at("tasks-done.md"))
-}
-
 /// A done ref for `task` at `sha`.
 fn done_ref(w: &World, task: &str, sha: &str) {
     let name = format!("{}77-{task}", l7r_gate_task::builder_done::REFS);
@@ -469,22 +457,16 @@ fn done_refs_left(w: &World) -> String {
     )
 }
 
-/// The `owed` lines of the direct route's ticks.
-fn tick_owed(w: &World) -> Vec<Value> {
+/// Every `owed` line of the lane's log: the route owes the session no tick (486 T06).
+fn owed_lines(w: &World) -> Vec<Value> {
     of(w, "owed")
-        .into_iter()
-        .filter(|l| l["why"] == direct::TICK_OWED)
-        .collect()
 }
 
-/// The route's ticks (461 T233): each hand-in put on main ticked, a refusal said, the ticks' push and its races.
+/// The route ticks nothing (486 T06): main takes each hand-in's own tick with its work, a fast-forward's or a pick's.
 mod ticks;
 
-/// A picked hand-in whose box main lacks, ticked on develop (468 T278).
+/// A picked hand-in whose box main lacks (468 T278): picked, and ticked by no one but its own hand-in (486 T06).
 mod carried;
-
-/// The ticks' round-arbiter fixes pending on a hand-in (464 T161, 468 T167, 468 T171) and their undo (465 T01).
-mod fixes;
 
 /// THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
 /// then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through

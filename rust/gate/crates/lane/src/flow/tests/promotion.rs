@@ -8,7 +8,6 @@ use l7r_gate_core::ci::fixtures::git;
 use super::{handed, World, DEVELOP, STAGING};
 
 #[test]
-#[ignore = "red until 486 T06: the promotion ticks the box on develop in a commit of its own, the hand-in's commit holding no tick"]
 fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick() {
     let w = World::new("flow-promotion");
     handed(&w.hand_in());

@@ -16,18 +16,10 @@
 //!    line: `tier`, `id`, `develop` (`to`), `main` (what it stood at), `tasks` (`<feature> <tasks>` a blocking hand-in), `pushed`,
 //!    and `why` where it did not push, `mirror` (whether the refresh ended clean) where it did.
 //!
-//! 4. THE TICKS (461 T233): once the push went out, every hand-in it put on main - a fast-forward's of the move's chain, less those
-//!    superseded or ejected, or the blocking ones a pick took - has each task the tree still holds open ticked in the tier's tree
-//!    by the tick `make land` ticks with (`l7r_gate_task::tick::tick`, `--landing`: the landed check left out, as main holds the work),
-//!    no gate (the tier's checks ran green on `to`), ONE tick commit on `to` pushed to main the same way, its done refs deleted, and
-//!    THEN the mirror refreshed. The `direct` line gains `ticked` (`<feature> <task>`, chain order) and, where any tick or the ticks'
-//!    push did not go, `tick_why` and ONE `owed` line (`why` [`TICK_OWED`]) naming the `make tick` to run. WHY: the develop-to-main
-//!    batch drops every change `origin/main` already holds (`runner/run/snapshot.rs` step 1), so before this a hand-in the route put on
-//!    main was never ticked and its done ref stood (the hand direct routes of 2026-11-29/30 left the same gap, 464 T97).
-//!    A round arbiter's tooling fix pending on a ticked task is settled by nothing here (486 T16, plan D8: its state is its tracked
-//!    row, done where its task's hand-in is; 464 T161's settling in the tick commit is gone). A fix made in one feature's task for
-//!    another's ruling is excused for its HOME's hold only once its carrier's tick has gone in this move (468 T167): a home refused
-//!    by that hold alone is ticked again after the move's other ticks, and one whose carrier is refused stays held.
+//! NO TICKS (486 T06, plan D3; spec US1 scenario 3, FR-003): a hand-in's commit holds its task's tick (486 T05), so main takes
+//! the tick with the work, whether it takes `develop`'s tip or a pick of the hand-in. Before 486 T06 the route ticked every hand-in it
+//! put on main in a tick commit of its own pushed after it (461 T233), and a pick's task whose box main lacked on `develop` (468
+//! T278): the `direct` line's `ticked`, `tick_why` and `carried` and its `direct-tick` owed line are gone with them.
 //!
 //! AN OPEN BATCH AWAITING ITS FIX-UP does not hold the route (468 T61, `docs/process/process-decisions.md`, "The direct route lands over a
 //! batch awaiting its fix-up"): main takes `develop`'s tip, the lane ends that batch as superseded, and the next fix-up it asks
@@ -38,7 +30,7 @@
 //! `origin/main..<to>` (as a develop-to-main batch forms, less those superseded, ejected or held by main by the carried rule) is
 //! blocking - and main is an ancestor of the tip. Else main takes THE BLOCKING CHANGES ALONE: each such blocking hand-in picked onto
 //! `origin/main` in chain order (`git cherry-pick`, which keeps the author's time and subject, so `builder_done::held_by` reads main
-//! as holding it and the next batch drops it), that pick pushed and ticked, the `direct` line naming it `picked` and the changes it
+//! as holding it and the next batch drops it), that pick pushed, the `direct` line naming it `picked` and the changes it
 //! left `left` - those stay on `develop` for the next develop-to-main batch, its gate and its tier review. A pick that stops (the
 //! blocking change built on a change it left) pushes nothing: `why` says so and the batch lands it. WHY: on 2026-12-05 468 T198's
 //! hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
@@ -53,23 +45,12 @@
 //! 477 T30 names it the base's (`runner/run/snapshot/red.rs`'s `base_red`: one repair keyed `main-<tip>`, no batch blamed). Gating the route
 //! on coverage would be the GM's to rule, as it reverses that acceptance: a coverage run of the picked changes' crates on the pick,
 //! before the push, at each blocking hand-in's cost in minutes.
-//!
-//! A PICK'S TASK WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in's box a spec-only filing put on `develop` (468 T192) is not on
-//! the pick, so the tick on main has nothing to tick. Such a task is ticked on `develop`'s tip instead, by the same tick, and that
-//! commit carried onto `develop` under `staging` as a spec-only filing goes (`fast_track::carried`), its done ref dropped; the `direct`
-//! line names it `carried`, a refusal joins `tick_why` and the `owed` line. Main takes the box and its tick together at the next
-//! develop-to-main batch. The filing is never picked with the change: the route rule takes onto main the blocking changes alone, and a
-//! filing below one can sit under non-blocking hand-ins and commits no tier ran in that place. WHY: check-1384 (2026-12-06) picked
-//! 468 T275's 7e0db4ddf3 onto main as bbffb1a8d4 without cb7ceedb3b, which filed its box, and its tick refused "no open task T275
-//! in tasks.md", owed to the session, which ticked it by hand on `staging` (e9e255616c).
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_land::land::branches::{self, short, MAIN};
-use l7r_gate_land::land::closing_report;
 use l7r_gate_land::land::pick_copy;
-use l7r_gate_reviews::reviews::closing::landing;
 use l7r_shared::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
@@ -78,8 +59,6 @@ use crate::log;
 
 /// The lane log's event of a direct landing (data-model.md's row).
 pub const EVENT: &str = "direct";
-/// The `why` of the `owed` line a tick the route could not make writes.
-pub const TICK_OWED: &str = "direct-tick";
 
 /// git in `tree`: its exit 0 and its stdout and stderr joined.
 pub(super) fn git(tree: &Path, args: &[&str]) -> (bool, String) {
@@ -209,47 +188,6 @@ pub(super) fn on_chain<'h>(
         .collect()
 }
 
-/// A refused tick's reason on one line: from its `tick: refused` head to the end of the output holding it (stderr read first), each
-/// non-empty line trimmed and joined by ` | `; an output with no such head, its last non-empty line. WHY (477 T208, lane-331's f399):
-/// the last line alone named 484 T34's open arbiter fix as just "overhaul: make arbiter-fix-declined ID=...", no trigger, no cause.
-pub(crate) fn refusal_of(stdout: &str, stderr: &str) -> String {
-    for out in [stderr, stdout] {
-        let lines: Vec<&str> = out.lines().map(str::trim).collect();
-        if let Some(at) = lines.iter().position(|l| l.starts_with("tick: refused")) {
-            let kept: Vec<&str> = lines[at..]
-                .iter()
-                .copied()
-                .filter(|l| !l.is_empty())
-                .collect();
-            return kept.join(" | ");
-        }
-    }
-    let all = format!("{stdout}\n{stderr}");
-    let last = all.lines().rev().find(|l| !l.trim().is_empty());
-    last.unwrap_or("the tick failed").trim().to_owned()
-}
-
-/// One task ticked in `tree` by the landing's tick, in process; `Err` its refusal ([`refusal_of`]).
-fn tick_one(
-    tree: &Path,
-    dir: &Path,
-    task: &str,
-    (own, batch): (&[String], &[landing::Ticked]),
-    note: &str,
-) -> Result<(), String> {
-    let at = tree.to_string_lossy().into_owned();
-    // nothing of the runner's environment (a session's PLAN_REVIEW_OK) reaches the tick: its tools are the tier's tree's
-    let env = move |k: &str| (k == "L7R_GATE_TREE").then(|| at.clone());
-    let mut ask = l7r_gate_task::tick::Ask::with_env(tree, dir, task, note, &env);
-    ask.landing = own.to_vec();
-    ask.batch = batch.to_vec();
-    let said = l7r_gate_task::tick::tick(&ask, false, true);
-    if said.code == 0 {
-        return Ok(());
-    }
-    Err(refusal_of(&said.stdout, &said.stderr))
-}
-
 /// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land::land::hand_in_completed`): a measurement's
 /// `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before. A
 /// task the message builds inside it (`Built here: T<n>`, 451 T307's form, which `make builder-done ALSO=` writes, 468 T161) is
@@ -302,424 +240,6 @@ fn open_ids(dir: &Path, key: &str) -> Vec<String> {
         .filter_map(l7r_shared::speckit::tasks::line_id)
         .map(str::to_owned)
         .collect()
-}
-
-/// THE TICKS OF HAND-INS MAIN HOLDS, made in `tree` (at main's tip) by the landing's tick, no gate: each of `hand_ins`' tasks still open
-/// at `tree`'s HEAD and [`completed`] by its message (461 T247) ticked, ONE commit (`<what> ticked (<how>)`) pushed by `push`, the tree reset where that did not go - what was
-/// ticked (`<feature> <task>`), why any was not, and the commits whose ticks reached main (every hand-in's whose spec directory was
-/// found, where the push went). Step 4's (461 T233) and the lane runner's for a hand-in main reached by another route (461 T235).
-pub(crate) fn tick_held(
-    tree: &Path,
-    hand_ins: &[&log::HandIn],
-    note: &str,
-    how: &str,
-    push: &dyn Fn(&Path, &str) -> Result<(), String>,
-) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let (done, why, commits) = tick_held_by(tree, hand_ins, note, how, push);
-    (done, why.into_iter().map(|(w, _)| w).collect(), commits)
-}
-
-/// Each refusal with the commits of the hand-ins that gave it ([`tick_held_by`]).
-pub(crate) type Gave = Vec<(String, Vec<String>)>;
-
-/// [`tick_held`] with each refusal carrying the commits of the hand-ins that gave it: a refusal of one hand-in's ticks its commit
-/// alone, the push's or the fixes' that no tick of one hand-in gave every hand-in's (465 T18, lane-56's tier review, f92: the lane's
-/// tick of a hand-in main reached by another route keys each refusal it says on the hand-ins that gave it, not on the step's whole set).
-///
-/// A PUSH THAT LOSES A RACE (468 T69) is not handed on: where the push is refused and `origin`'s main has moved on from the tree's
-/// base, the tree is reset to that new main and the ticks made again there (a task main now ticks is ticked no more), up to
-/// [`RACE_TRIES`] pushes in all; only where every one is refused is the refusal said, naming the race. WHY: on 2026-12-02, after the
-/// direct push 4e986e34b5, one lost race handed 470 T34 T37, 471 T07 T08 T09 T20 T22 and 472 T23 to the session as eight `make tick`
-/// calls (git's "Note about fast-forwards" hint), work the lane could redo in one fetch.
-pub(crate) fn tick_held_by(
-    tree: &Path,
-    hand_ins: &[&log::HandIn],
-    note: &str,
-    how: &str,
-    push: &dyn Fn(&Path, &str) -> Result<(), String>,
-) -> (Vec<String>, Gave, Vec<String>) {
-    let side = Side {
-        name: "main",
-        moved: &main_moved,
-    };
-    tick_held_on(tree, hand_ins, (note, how), push, &side)
-}
-
-/// The branch a tick goes to and how a race lost there is seen (468 T280): its name, as the refusal says it, and the tip it moved
-/// on to from the tree's base (a descendant of it), or `None` where it did not move - no race, the refusal said as it came.
-pub(crate) struct Side<'a> {
-    pub(crate) name: &'a str,
-    pub(crate) moved: &'a dyn Fn(&Path, &str) -> Option<String>,
-}
-
-/// [`tick_held_by`] on `side`: a push lost to a race there is made again on its new tip, up to [`RACE_TRIES`] pushes, and every
-/// refusal names `side`. WHY (468 T280, lane-233's tier review, f304): the pick's ticks carried onto `develop` (468 T278) went
-/// through the main side's retry, which looked only at origin's main, so a filing that moved `develop` meanwhile handed the tick to
-/// the session as "did not reach main".
-pub(crate) fn tick_held_on(
-    tree: &Path,
-    hand_ins: &[&log::HandIn],
-    (note, how): (&str, &str),
-    push: &dyn Fn(&Path, &str) -> Result<(), String>,
-    side: &Side,
-) -> (Vec<String>, Gave, Vec<String>) {
-    let every: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let mut tries = 0;
-    loop {
-        let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
-        let (done, mut gave, commits, lost) =
-            tick_attempt(tree, hand_ins, (note, how, side.name), push, &every);
-        let Some(e) = lost else {
-            return (done, gave, commits);
-        };
-        tries += 1;
-        let _ = git(tree, &["reset", "-q", "--hard", &base]);
-        if tries < RACE_TRIES {
-            if let Some(tip) = (side.moved)(tree, &base) {
-                let _ = git(tree, &["reset", "-q", "--hard", &tip]);
-                continue;
-            }
-        }
-        let name = side.name;
-        let race = if tries > 1 {
-            format!(" ({name} moved under them: {tries} pushes, each lost a race)")
-        } else {
-            String::new()
-        };
-        gave.push((
-            format!(
-                "the ticks of {} did not reach {name}: {e}{race}",
-                done.join(", ")
-            ),
-            every,
-        ));
-        return (Vec::new(), gave, Vec::new());
-    }
-}
-
-/// How many pushes [`tick_held_on`] makes of its ticks, each after its branch moved under the last (468 T69): a race lost twice in
-/// a row is rare (the 2026-12-02 one was one lost race), and a third try bounds the step's time where main moves without rest.
-pub(crate) const RACE_TRIES: usize = 3;
-
-/// `origin`'s main, fetched into `FETCH_HEAD` in `tree`, where it moved on from `base` (a descendant of it): a race lost, worth a
-/// try on the new tip. A fetch that fails, or a main that did not move, is no race: the refusal is said as it came.
-fn main_moved(tree: &Path, base: &str) -> Option<String> {
-    if !git(tree, &["fetch", "-q", "origin", "main"]).0 {
-        return None;
-    }
-    moved_to(tree, base, "FETCH_HEAD")
-}
-
-/// `rev`'s commit where it holds `base` and is not it - the tip a branch moved on to - else `None`.
-fn moved_to(tree: &Path, base: &str, rev: &str) -> Option<String> {
-    let tip = git(tree, &["rev-parse", rev]).1.trim().to_owned();
-    (tip != base && git(tree, &["merge-base", "--is-ancestor", base, &tip]).0).then_some(tip)
-}
-
-/// One feature's tasks of one hand-in, ticked together: the hand-in's place in the move, the feature, its spec directory (none:
-/// no single one, said and never ticked) and its tasks.
-struct Group {
-    at: usize,
-    feature: String,
-    dir: Option<PathBuf>,
-    own: Vec<String>,
-}
-
-/// What a [`Group`]'s runs gave: the tasks ticked (`<feature> <task>`), its last run's refusals, whether a tick of its last run was refused, and how many of the move's ticks had gone when it ran.
-#[derive(Default)]
-struct Ran {
-    done: Vec<String>,
-    why: Vec<String>,
-    refused: bool,
-    seen: usize,
-}
-
-/// The groups of `hs`, in the move's order and each hand-in's features' order, and the commits of the hand-ins whose every feature
-/// has its spec directory.
-fn groups(tree: &Path, hs: &[log::HandIn]) -> (Vec<Group>, Vec<String>) {
-    let (mut out, mut commits) = (Vec::<Group>::new(), Vec::new());
-    for (at, h) in hs.iter().enumerate() {
-        // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
-        let owned = h.owned();
-        let mut found = true;
-        for feature in owned.iter().fold(Vec::<&String>::new(), |mut fs, (f, _)| {
-            if !fs.contains(&f) {
-                fs.push(f);
-            }
-            fs
-        }) {
-            let dir = l7r_gate_task::tick::spec_dir(tree, feature);
-            found &= dir.is_some();
-            let own = owned
-                .iter()
-                .filter(|(f, _)| f == feature)
-                .map(|(_, t)| t.clone())
-                .collect();
-            out.push(Group {
-                at,
-                feature: feature.clone(),
-                dir,
-                own,
-            });
-        }
-        if found {
-            commits.push(h.commit.clone());
-        }
-    }
-    (out, commits)
-}
-
-/// One run of `g`'s ticks: each task still open ticked, those that go added to `gone`. A fix pending on another feature's task is
-/// excused for its home's hold only once that task's tick has gone (`gone`, 468 T167): the home of a fix whose carrier is refused
-/// stays held (379).
-fn run_group(
-    tree: &Path,
-    g: &Group,
-    dir: &Path,
-    gone: &mut Vec<landing::Ticked>,
-    note: &str,
-) -> Ran {
-    let mut ran = Ran::default();
-    let name = l7r_gate_reviews::reviews::gm_review::name(dir);
-    let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", &g.feature);
-    let open: Vec<&String> = g
-        .own
-        .iter()
-        .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
-        .filter(|x| !gone.contains(&(name.clone(), (*x).clone())))
-        .collect();
-    let batch = gone.clone();
-    // A CLOSING TICK'S FEATURE REPORT WRITTEN FIRST (468 T148, `land::closing_report`): the tick commit's add of the spec
-    // directory takes it; one that cannot be written leaves the closing check's refusal to say what is owed
-    let ticking: Vec<String> = open.iter().map(|t| (*t).clone()).collect();
-    let _ = closing_report::written(tree, &g.feature, &ticking, &closing_report::write);
-    for task in open {
-        match tick_one(tree, dir, task, (&g.own, &batch), note) {
-            Ok(()) => {
-                ran.done.push(format!("{} {task}", g.feature));
-                gone.push((name.clone(), task.clone()));
-            }
-            Err(e) => {
-                ran.refused = true;
-                ran.why.push(format!("{} {task}: {e}", g.feature));
-            }
-        }
-    }
-    ran.seen = gone.len();
-    ran
-}
-
-/// Each group of the move run ([`run_group`]), a refused group run again while ticks went since its last run - so a home whose
-/// ticks a fix pending on a later hand-in's task held goes once that task's tick has (468 T167) - until a round runs none; each
-/// group's ticks and last refusals, in group order.
-///
-/// THE MOVE'S TASKS ALREADY TICKED AT `tree`'s HEAD START AS GONE (468 T171, f236): such a task is never ticked again, so it would
-/// never enter `gone`, and a fix it carries for another feature's home would hold that home on every later step though its carrier
-/// is on main (an over-refusal the parent code excused); counted gone, the home's hold is excused.
-fn run_groups(tree: &Path, groups: &[Group], note: &str) -> Vec<Ran> {
-    let mut gone: Vec<landing::Ticked> = Vec::new();
-    for g in groups {
-        let Some(dir) = &g.dir else { continue };
-        let name = l7r_gate_reviews::reviews::gm_review::name(dir);
-        let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", &g.feature);
-        for t in g
-            .own
-            .iter()
-            .filter(|t| l7r_shared::speckit::tasks::archived(&text, t))
-        {
-            let ticked = (name.clone(), t.clone());
-            if !gone.contains(&ticked) {
-                gone.push(ticked);
-            }
-        }
-    }
-    let mut ran: Vec<Option<Ran>> = groups.iter().map(|_| None).collect();
-    loop {
-        let mut moved = false;
-        for (g, r) in groups.iter().zip(ran.iter_mut()) {
-            if r.as_ref()
-                .is_some_and(|r| !r.refused || r.seen == gone.len())
-            {
-                continue;
-            }
-            let Some(dir) = &g.dir else {
-                let why = vec![format!(
-                    "{}: no single specs/{}* directory",
-                    g.feature, g.feature
-                )];
-                *r = Some(Ran {
-                    why,
-                    ..Ran::default()
-                });
-                continue;
-            };
-            moved = true;
-            let mut now = run_group(tree, g, dir, &mut gone, note);
-            if let Some(before) = r.take() {
-                now.done.splice(0..0, before.done);
-            }
-            *r = Some(now);
-        }
-        if !moved {
-            return ran.into_iter().flatten().collect();
-        }
-    }
-}
-
-/// One try of [`tick_held_by`] at `tree`'s HEAD: what was ticked, each refusal with its hand-ins, the commits whose ticks reached
-/// main, and the push's refusal where the tick commit was made but its push did not go (the tree left for the caller to reset).
-fn tick_attempt(
-    tree: &Path,
-    hand_ins: &[&log::HandIn],
-    (note, how, onto): (&str, &str, &str),
-    push: &dyn Fn(&Path, &str) -> Result<(), String>,
-    every: &[String],
-) -> (Vec<String>, Gave, Vec<String>, Option<String>) {
-    let hs: Vec<log::HandIn> = hand_ins.iter().map(|h| completed(tree, h)).collect();
-    let (groups, commits) = groups(tree, &hs);
-    let ran = run_groups(tree, &groups, note);
-    let (mut done, mut gave, mut dirs) = (Vec::new(), Gave::new(), Vec::<PathBuf>::new());
-    for (g, r) in groups.iter().zip(ran) {
-        done.extend(r.done);
-        gave.extend(
-            r.why
-                .into_iter()
-                .map(|w| (w, vec![hs[g.at].commit.clone()])),
-        );
-        if let Some(d) = g.dir.as_ref().filter(|d| !dirs.contains(d)) {
-            dirs.push(d.clone());
-        }
-    }
-    if done.is_empty() {
-        return (done, gave, commits, None);
-    }
-    let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
-    add.extend(dirs.iter().map(|d| d.to_string_lossy().into_owned()));
-    let add: Vec<&str> = add.iter().map(String::as_str).collect();
-    let message = format!("{} ticked ({how})", done.join(", "));
-    let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
-    let head = git(tree, &["rev-parse", "HEAD"]).1;
-    if !committed {
-        let base = git(tree, &["rev-parse", "HEAD"]).1;
-        let _ = git(tree, &["reset", "-q", "--hard", base.trim()]);
-        gave.push((
-            format!(
-                "the ticks of {} did not reach {onto}: the tick commit could not be made",
-                done.join(", ")
-            ),
-            every.to_vec(),
-        ));
-        return (Vec::new(), gave, Vec::new(), None);
-    }
-    if let Err(e) = push(tree, head.trim()) {
-        return (done, gave, commits, Some(e));
-    }
-    (done, gave, commits, None)
-}
-
-/// The done refs and task branches under `common` that name one of `commits` (463 T155, the runner's `done_refs`), deleted.
-pub(crate) fn drop_refs(common: &Path, commits: &[String]) {
-    for (name, sha) in crate::runner::run::done_refs(common) {
-        if commits.contains(&sha) {
-            let _ = git(common, &["update-ref", "-d", &name, &sha]);
-        }
-    }
-}
-
-/// Step 4 (the module's doc): the ticks of the hand-ins `on` the push put on main made at `tree`'s HEAD, committed and pushed; what
-/// was ticked, and why any was not.
-fn ticks(
-    t: &Tier,
-    tree: &Path,
-    id: &str,
-    on: &[&log::HandIn],
-    note: &str,
-) -> (Vec<String>, Vec<String>) {
-    let how = format!("the direct route, {id}");
-    let (done, why, commits) = tick_held(tree, on, note, &how, &|tr, c| (t.push)(tr, c));
-    if !done.is_empty() {
-        drop_refs(t.common, &commits);
-    }
-    (done, why)
-}
-
-/// A PICK'S HAND-INS BY WHERE EACH TASK'S BOX STANDS (468 T278): each of `on` narrowed to the tasks whose box the pick (`tree`'s
-/// HEAD) holds, ticked on main, and to those it lacks and `to` holds, ticked on develop ([`on_develop`]) - each list without a
-/// hand-in left no task. WHY: a box a spec-only filing put on `develop` (468 T192) is not picked with the blocking change, so its
-/// tick on main refused (check-1384, 468 T275: "no open task T275 in tasks.md"); picking the filing too would take onto main
-/// commits no tier ran in that place, beside the non-blocking hand-ins between them (T257's measurement there).
-fn by_box(tree: &Path, to: &str, on: &[&log::HandIn]) -> (Vec<log::HandIn>, Vec<log::HandIn>) {
-    let (mut main, mut develop) = (Vec::new(), Vec::new());
-    for h in on {
-        let lacks = |t: &String| {
-            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
-            let at = |rev: &str| l7r_shared::speckit::tasks::all_text_at(tree, rev, f);
-            entry(&at("HEAD"), id).is_none() && entry(&at(to), id).is_some()
-        };
-        let (off, kept): (Vec<String>, Vec<String>) = h.tasks.iter().cloned().partition(lacks);
-        for (tasks, side) in [(kept, &mut main), (off, &mut develop)] {
-            if !tasks.is_empty() {
-                side.push(log::HandIn {
-                    tasks,
-                    ..(*h).clone()
-                });
-            }
-        }
-    }
-    (main, develop)
-}
-
-/// THE TICKS OF A PICK'S TASKS MAIN HAS NO BOX FOR (468 T278, [`by_box`]): made in `tree` at `develop`'s tip `to` by the same tick
-/// and carried onto `develop` under `staging` ([`ticked_on_develop`]), their done refs dropped; main takes the ticks with the filing
-/// at the next develop-to-main batch. What was ticked, and why any was not.
-fn on_develop(
-    t: &Tier,
-    tree: &Path,
-    (id, to): (&str, &str),
-    on: &[log::HandIn],
-) -> (Vec<String>, Vec<String>) {
-    if on.is_empty() {
-        return (Vec::new(), Vec::new());
-    }
-    let note = format!(
-        "landed on main by the correctness tier's direct route ({id}) without the filing that put its box on develop - ticked on develop {}",
-        short(to)
-    );
-    let how = format!("the direct route, {id}, on develop");
-    let on: Vec<&log::HandIn> = on.iter().collect();
-    let (done, why, commits) = ticked_on_develop(tree, to, &on, (&note, &how));
-    if !done.is_empty() {
-        drop_refs(t.common, &commits);
-    }
-    (done, why)
-}
-
-/// The ticks of `on` made in `tree` at `develop`'s tip `to` by the landing's tick, ONE commit (`<what> ticked (<how>)`) carried onto
-/// `develop` under `staging` (`fast_track::carried`, as a spec-only filing goes), a swap lost to a filing made again on `develop`'s
-/// new tip ([`tick_held_on`]): what was ticked, why any was not, and the commits whose ticks went. The pick's ticks (468 T278) and
-/// the promotion's (477 T198, `promoted.rs`).
-pub(super) fn ticked_on_develop(
-    tree: &Path,
-    to: &str,
-    on: &[&log::HandIn],
-    (note, how): (&str, &str),
-) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let _ = git(tree, &["reset", "-q", "--hard"]);
-    let _ = git(tree, &["checkout", "-q", "--detach", to]);
-    // the tip the carry's swap expects: `to`, then the tip a filing moved develop on to (468 T280)
-    let at = std::cell::RefCell::new(to.to_owned());
-    let carry = |tr: &Path, c: &str| l7r_gate_land::land::fast_track::carried(tr, &at.borrow(), c);
-    let moved = |tr: &Path, base: &str| {
-        let tip = moved_to(tr, base, branches::DEVELOP)?;
-        at.replace(tip.clone());
-        Some(tip)
-    };
-    let side = Side {
-        name: "develop",
-        moved: &moved,
-    };
-    let (done, why, commits) = tick_held_on(tree, on, (note, how), &carry, &side);
-    (done, why.into_iter().map(|(w, _)| w).collect(), commits)
 }
 
 /// The hand-ins `to` holds that `main` lacks (`git rev-list --topo-order --reverse main..to`, as a develop-to-main batch forms), less
@@ -816,69 +336,30 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     let tasks: Vec<&str> = found.iter().map(|(t, _)| t.as_str()).collect();
     let mut fields = json!({"id": id, "develop": to, "main": main, "tasks": tasks});
     let refused = |e: String| format!("the push was refused or failed: {e} - left to the batch");
-    // what main took, the hand-ins the push put there and the ticks' note
+    // what main took: `develop`'s tip, or a pick of its blocking changes
     let pushed = if main.is_empty() {
         Err(format!(
             "{MAIN} names no commit - nothing to fast-forward; left to the batch"
         ))
     } else if left.is_empty() && ancestor(&main, to) {
-        let note = format!(
-            "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
-            short(to)
-        );
-        let on = on_chain(t.common, &chain(tree, from, to), &hand_ins);
-        (t.push)(tree, to)
-            .map_err(refused)
-            .map(|()| (on, note, false))
+        (t.push)(tree, to).map_err(refused)
     } else {
         fields["left"] = json!(named(&left));
-        let note = format!(
-            "landed on main by the correctness tier's direct route ({id}): picked onto {MAIN} {} alone from develop {}, its checks green, the change(s) develop holds ahead of it left to the batch",
-            short(&main),
-            short(to)
-        );
         pick(tree, &main, &picks)
             .map_err(|e| format!("{e} - left to the batch"))
             .and_then(|head| {
                 fields["picked"] = Value::from(head.as_str());
                 (t.push)(tree, &head).map_err(refused)
             })
-            .map(|()| (picks, note, true))
     };
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
-        Ok((on, note, picked)) => {
-            // a pick's tasks whose box main lacks are ticked on develop (468 T278), after main's ticks and the mirror's refresh
-            let (main_on, develop_on) = if *picked {
-                by_box(tree, to, on)
-            } else {
-                (on.iter().map(|h| (*h).clone()).collect(), Vec::new())
-            };
-            let main_on: Vec<&log::HandIn> = main_on.iter().collect();
-            let (ticked, mut why) = ticks(t, tree, id, &main_on, note);
-            fields["ticked"] = json!(ticked);
+        // each hand-in's commit holds its tick (486 T05): main takes it with the work, and the route ticks nothing (486 T06)
+        Ok(()) => {
             let refreshed = (t.mirror)(tree);
             fields["mirror"] = Value::from(refreshed.is_ok());
             if let Err(e) = refreshed {
                 fields["mirror_why"] = Value::from(e);
-            }
-            let (carried, also) = on_develop(t, tree, (id, to), &develop_on);
-            if !carried.is_empty() {
-                fields["carried"] = json!(carried);
-            }
-            why.extend(also);
-            if !why.is_empty() {
-                fields["tick_why"] = json!(why);
-                let said = format!(
-                    "lane: the direct route ({id}) landed on main from develop {}, but not every hand-in's tick: {} - tick each by `make tick F= T= NOTE=`",
-                    short(to),
-                    why.join("; ")
-                );
-                line(
-                    t.common,
-                    "owed",
-                    &json!({"id": id, "why": TICK_OWED, "line": said}),
-                )?;
             }
         }
         Err(why) => fields["why"] = Value::from(why.as_str()),

@@ -371,8 +371,7 @@ impl Reading {
         let (held, subjects) =
             l7r_gate_task::builder_done::held_and_subjects(cwd, "origin/main", &asked);
         // AN EJECTED HAND-IN ITS REPAIR LANDED IS HISTORY (468 T128): `state` reads it ejected before landed (461 T136), so it
-        // read `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179); the step ticks it by the same
-        // reading (T127)
+        // read `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179)
         let repaired = repairs_of.on(&held);
         let hand_ins: Vec<_> = hand_ins
             .into_iter()

@@ -10,8 +10,8 @@
 //!    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool
 //!    tree its fix-up's brief took KEPT HELD (468 T38: its builder may still be at work there; the line names the carry and
 //!    `make builder-tree-release` for the tasks and feature of the pool's `brief` line naming the repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
-//!    fix-up), and the next step reads the changes landed - their done refs deleted, any task they leave open ticked
-//!    (`other_route`). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
+//!    fix-up), and the next step reads the changes landed - their done refs deleted (each
+//!    hand-in's commit holds its own tick since 486 T05; the step ticks nothing, 486 T06). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
 //!    cherry-picked ends the batch too; on lane-43 both read the same (its changes are ancestors of 94976b7fd1).
 //! 2. UNBUILT ([`reowe`]): a fix-up owed past [`FIXUP_UNBUILT_S`] with no commit on the ref, counted from the later of its `fixup`
 //!    line and the newest pool `brief` line naming its repair (a builder briefed within the ceiling is read as alive), writes an

@@ -82,29 +82,11 @@ pub fn landed_given(
     l7r_shared::lane_log::less_ejected(out, log)
 }
 
-/// THE EJECTED HAND-INS OF `hand_ins` THEIR REPAIR LANDED ON `rev` (468 T127), each with that repair's id: ejected by `log` (the
-/// lane's), whose last `eject` line names a repair a `done` line of `pool` (the pool's log) answers (`repair_of`) with a commit `rev`
-/// holds (`builder_done::held_by`) - whatever route the repair took: forward over the change or in place of it, handed in or an
-/// integrate repair with no `handed_in` and no done ref. WHY: such an answer is no change of any batch (`snapshot::review_only`, never
-/// ticked), so 468 T93's hand-in 1160ebd1a2, repaired forward by r179's 9da3564294 and landed with it by lane-129, stayed
-/// `ejected -> repair r179` and unticked on main until the session ticked it by hand. One git walk, asked only where one is ejected.
-#[must_use]
-pub fn repaired_on(
-    dir: &Path,
-    rev: &str,
-    hand_ins: &[HandIn],
-    log: &[Value],
-    pool: &[Value],
-) -> BTreeMap<String, String> {
-    let r = Repaired::of(hand_ins, log, pool);
-    if r.answers.is_empty() {
-        return BTreeMap::new();
-    }
-    let held = l7r_gate_task::builder_done::held_by(dir, rev, &r.commits());
-    r.on(&held)
-}
-
-/// [`repaired_on`] read in two steps (470 T97): the ejected hand-ins and their repairs' answering commits first, from the logs
+/// THE EJECTED HAND-INS OF A HAND-IN LIST THEIR REPAIR LANDED (468 T127), each with that repair's id: ejected by the lane's log,
+/// whose last `eject` line names a repair a `done` line of the pool's log answers (`repair_of`) with a commit the rev holds
+/// (`builder_done::held_by`) - whatever route the repair took: forward over the change or in place of it. `make lane` reads such a
+/// hand-in landed, not `ejected -> repair <r>` for good (468 T128); the step's tick of its task (468 T127's `repaired_on`) went
+/// with 486 T06. Read in two steps (470 T97): the ejected hand-ins and their repairs' answering commits first, from the logs
 /// alone; then, given the commits a rev holds ([`Repaired::on`]), those answered there - so `make lane` asks git once for these and
 /// its hand-ins together.
 pub struct Repaired<'a> {

@@ -24,8 +24,8 @@
 //!    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
 //!    new tools build begins as it moves, not at the next gate call in the clone or a runner's query.
 //!
-//!    After the direct route (step 5), each move ticks its promoted hand-ins' boxes on `develop` (477 T198, [`promoted`]): a task's
-//!    box ticks when it reaches `develop`, never at the develop-to-main batch's landing.
+//!    After the direct route (step 5), each move writes its `promoted` line ([`promoted`]) and ticks nothing (486 T06, plan D3): a
+//!    task's box is ticked inside the hand-in that carries its work (486 T05), so `develop` holds the tick with the work.
 //!
 //! 3a. Beside the checks, the snapshot is asked for a task id on a second task line that `develop` did not have (464 T131,
 //!    `l7r_gate_land::land::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
@@ -433,8 +433,8 @@ fn moved_to(
             line(t.common, "moved", &said)?;
             (t.refresh)(t.common);
             direct::after(t, tree, id, d, &to)?;
-            // the moved hand-ins' boxes ticked on develop (477 T198, `promoted.rs`)
-            promoted::ticks(t, tree, id, (d, &to)).map(|()| false)
+            // the promotion's line, no tick (486 T06, `promoted.rs`)
+            promoted::said(t, tree, id, (d, &to)).map(|()| false)
         }
         Err(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
