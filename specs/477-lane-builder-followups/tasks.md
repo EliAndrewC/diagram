@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T562 [kind: local/tooling] coordinator_hooks/archive_merge.rs's feature_of matches only ['specs', dir, 'archive', _, ..], so a git write naming the directory specs/<f>/archive itself is not seen during a merge and falls to other_writes: 'COORDINATOR_EDIT_OK=... git checkout --theirs specs/<f>/archive' (or a bare discard of it) hand-merges the archive, which archive_merge refuses with no escape (process-drift DRIFTED, fix: code, 485 T47's citation trial 4, 2026-12-15) - the directory itself is held, with a red-first test
       research: rendering
+- [ ] T565 [kind: local/tooling] specs/*/arbiter.jsonl merges by hand: an append-only file of round-arbiter rulings with no merge=union line in .gitattributes (its siblings noted.jsonl, deferred-reviews.jsonl have one), so a criss-cross merge of two filings stops on it - three times on 2026-12-15 (the coordinator's sync-in and file-staged, and the runner's tree handout for 485 T53 at ~13:05Z, blocking the run list) - add 'specs/*/arbiter.jsonl merge=union' (and any other append-only specs/*/*.jsonl lacking it: gm-review.jsonl, claims-carried.jsonl, found.jsonl), with a test that a criss-cross of two appended rulings merges clean
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
