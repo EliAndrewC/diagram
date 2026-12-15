@@ -23,6 +23,7 @@
     }
   ],
   "named_by": [
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
