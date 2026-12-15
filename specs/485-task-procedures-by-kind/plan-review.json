@@ -1007,6 +1007,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T122 Approach (checklist part A)": {
+   "sha256": "78d2863a98172ffb8d11aa0b2a615b3bd569702c68bcfd4a41ee00259d1323fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4715,6 +4721,61 @@
      "why": "Standard procedure for the repair; decides nothing the GM's request or the spec left open in a narrowing direction."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T122 (GUARD_MESSAGE_TERSE's process-format round 2 of 485 T68, /diagram/.git/l7r-close-out/485-T68-format2.md: its six BROKEN findings beside the three tested_behaviors_stated ones 485 T113 answered)",
+    "### T122 Approach (checklist part A)",
+    "### T122 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T122 (1)",
+     "summary": "history.md's 'The knobs' record' (481 T15) entry cut rather than reworded; the 485 T68 entry's 'at the move' names 481 T15",
+     "class": "within",
+     "why": "Answers round 2's decisions_weighed finding on a process decision conversion (FR-005's close-out runs process-format); the entry recorded another ident's move, and rewording it would invent a Rejected option no source holds. Removes nothing the GM asked kept."
+    },
+    {
+     "id": "T122 (2)",
+     "summary": "commits e07af84ec9 and ca5f3dd922 named as the sources of the set-down and discard worst cases where the task lines are silent, found by git log -S on worst.rs",
+     "class": "within",
+     "why": "Sources the reasons_sourced/history_on_change findings as the finding's FIX asks; adds no scope."
+    },
+    {
+     "id": "T122 (3)",
+     "summary": "the set-down disagreement (451 T177's line vs its commit) settled by stating both, the open-task blocks bounded per worst.rs's header",
+     "class": "within",
+     "why": "Records what the sources say rather than choosing one; documentation of the record, inside the conversion's process-format close-out."
+    },
+    {
+     "id": "T122 (4)",
+     "summary": "no_duplication: why.md keeps one figure and points to history.md for the rest; worst_case_held keeps the rule and points to history.md for the reason",
+     "class": "within",
+     "why": "Direct answer to three no_duplication findings; no content dropped, only de-duplicated."
+    },
+    {
+     "id": "T122 (5)",
+     "summary": "no red-first test; done measured by check process-idents clean, the prose left to T68's next process-format round",
+     "class": "within",
+     "why": "Docs-only change with no behavior; FR-005's close-out for the conversion kind is process-format under its stopping rule, which the next round supplies."
+    },
+    {
+     "id": "T122 Approach part A#2",
+     "summary": "a second, unfilled copy of the checklist part A template",
+     "class": "within",
+     "why": "Decides nothing: every field is still the template's placeholder. Not a fidelity finding; the session may delete it as a leftover stub."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "(removed) ### T122 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
   }
  ]
 }

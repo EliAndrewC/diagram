@@ -74,8 +74,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T121 [kind: local/tooling] close-out-cycle changes TASK_TICK_BRANCH's close-out (485 T66) shows: (a) .claude/agents/close-out-cycle.md step 1's KIND=local/docs is refused by make task-add (kind/domain: local/tooling); (b) the cycle cannot brief a fix round's builder - builder-brief refuses on the scheduling policy and the builder count, and builder-next says the lane's runner takes a filed fix task - so each fix round cost a main-session resume, plus a hand merge of staging into the coordinator's tree (an uncommitted arbiter.jsonl aborted the session's); (c) make decision-quiz AGENTS= after the writer alone is refused ('no open run to record') - AGENTS= belongs on the closing run only; (d) a round-arbiter continue ruling serves as FORMAT= but procedure-close's RULED= waiver takes only an accept whose asked/why/what holds the literal '<F> T<n>' - the step 5 text should say so, the ask's WHY naming it; (e) make ledger-owed AGENT= with 10 check dispatches wrote 3 rows; (f) process-format run 3 found more than run 2 (16 against 9), the third run in four conversions (T65 31-29-17, T67 15-7-9) to find a new gap in text earlier runs passed
       research: rendering
-- [ ] T122 [kind: local/tooling] GUARD_MESSAGE_TERSE process-format fix round 2 of T68: /diagram/.git/l7r-close-out/485-T68-format2.md, 9 BROKEN (the three tested_behaviors_stated review cases are 485 T113's)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

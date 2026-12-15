@@ -152,9 +152,12 @@
     "rust/guard/src/suite_tools/messages/worst.rs",
     "scripts/container/builder/common.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/058-T117-T117.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/058-T117-T117.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
@@ -334,11 +337,11 @@
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md",
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     }
   ]

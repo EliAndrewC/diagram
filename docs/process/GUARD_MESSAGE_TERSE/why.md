@@ -22,9 +22,9 @@ written; the length is held by a check that reads the text the guard suites rend
   at 2.2 characters a token (the median over 703 guard refusals builders read), both measured 2026-11-23. The check asks only
   that a baseline's reason hold a number, never that the number is right, and refuses one past its budget.
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
-  times its budget: static-runs' refusal at 7,909 characters over 25 crates, review-round's stale-term refusal at 10,345 over
-  25 candidates, blocked-fetch's attempts notice at 6,077 over one URL's earlier attempts (measured 2026-11-23 over the
-  coordinator's transcript and its subagents'). `SHOWN` is 2, a GUESS: three of the longest items measured that day,
+  times its budget (history.md's entry on a list inside a message gives the longest two), blocked-fetch's attempts notice at
+  6,077 characters over one URL's earlier attempts among them (measured 2026-11-23 over the coordinator's transcript and its
+  subagents'). `SHOWN` is 2, a GUESS: three of the longest items measured that day,
   review-round's candidates at about 385 characters and a prerequisite's at 511, put those refusals past their budget; what a
   session does with the rest is unmeasured. Ledger-owed's commit notice and blocked-fetch's attempts notice show one item
   where the rest show two; no source says why. The rule covers what reaches a session unasked - a hook's message, and a gate
@@ -34,7 +34,7 @@ written; the length is held by a check that reads the text the guard suites rend
   the items' SHA-256 so two sessions writing one list write one file, and the message names its `cat`; where that file cannot
   be written, every item is said, since a `cat` of no file would lose the rest. An item is never cut, since it may end in its
   own fix command. A cap that would not shorten the list says every item, since it would only hide them. The pop-ups' batch
-  refusal is never capped: its list is its fix command's argument, so a capped list would leave a command that does not run.
+  refusal is said whole: its list is the argument `make modal-bundle KIND=` bundles (history.md's entry on it).
 - **`worst_case_held`: a list-growing message is checked at many items.** Such a message's length grows with its list, and a
   suite renders it at the few items its fixtures hold, so a suite's rendering says nothing of the length a session meets. So
   each is rendered again at `MANY` items, 40, a GUESS past `SHOWN` many times over (the longest lists measured on 2026-11-23:
@@ -42,8 +42,7 @@ written; the length is held by a check that reads the text the guard suites rend
   kind, and static-runs' at every crate of the tree, its list's real bound. The set is a census of 2026-11-23: every wording of
   the coordinator's transcript and its subagents' whose longest rendering was past 600 characters and 1.5 times its shortest,
   confirmed from its source as joining a collection - eight; the cut's reason is unexplained. The pop-ups' batch refusal,
-  set-down's builder-slot block and discard's worktree-removal refusal were added since. A message that comes to grow with a
+  set-down's builder-slot block and discard's worktree-removal refusal were added since, each weighed in history.md. A message that comes to grow with a
   list after the census is held only once it is added here. A worst case's kept list is written under the common git
   directory, as a session's is; the worst cases are checked in the tree that holds the record, and a check of one guard's
-  suite holds that guard's worst cases alone, since another guard's unreviewed worst case is not the work of the session that
-  changed this one.
+  suite holds that guard's worst cases alone, the full check every one (history.md's entry on a check of one guard's suite).
