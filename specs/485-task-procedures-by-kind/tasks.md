@@ -61,6 +61,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T54 [kind: local/tooling] citations drop the copied summary (the GM, 2026-12-15, on '<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: ... -->': "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?" ... "Why do we need it in code though?" ... "it's the wrong level of detail"): a citation is the bare PROCESS: <IDENT>[.<rule>], everywhere; process_idents/summary.rs stops requiring the summary on a citation (483 T02, FR-006/FR-007, plan D5 amended - the summary stays as the card's first line), make process-cite rewrites every existing citation to the bare form in one sweep, and the conversion procedure's citation form (485 T24's change) says so; waits on T53 filed so a builder reading a bare citation has the command to expand it
       research: rendering
+- [ ] T55 [kind: docs/tooling] PLAN_REVIEWED_BEFORE_TICK's process-format pass BEFORE citation trial 5 (T44): its pre-citation run found 8 BROKEN (/diagram/.git/l7r-process-format/20261215T130336Z/PLAN_REVIEWED_BEFORE_TICK.md's verdict: a third option rejected inside another's bullet, a duplicated Taken, a push-per-task share, the reason floor's basis, 483 T55 unweighed, a Reopens contradicting 485 T04's line, procedure-close and RULED= unstated, procedure tasks' tick unstated) - fixed under the stopping rule, minutes recorded apart from the trial
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
