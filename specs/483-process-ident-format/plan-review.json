@@ -5583,6 +5583,83 @@
      "why": "Procedural scheduling; decides nothing the request or spec constrains."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Summary"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary-2026-12-15",
+     "summary": "483 files no task for US9; 485 T54 builds D5's and D6's amendments (bare citations) and 485 T53 builds D19 (the rule command).",
+     "class": "within",
+     "why": "The request's own record of the 2026-12-15 exchange says it was filed as 485 T53 and 485 T54; which feature carries the build narrows nothing the GM asked for."
+    },
+    {
+     "id": "ConstitutionCheck-IV",
+     "summary": "One canonical home restated: the summary lives in ident.json, the card copies it and the check holds it there; citations copied it until 2026-12-15 (FR-036).",
+     "class": "within",
+     "why": "A consequence of dropping the copied summary from citations, which is exactly the repetition the GM asked to avoid ('avoiding this repetition')."
+    },
+    {
+     "id": "D5-amend",
+     "summary": "summary.rs reads no citation, requiring and refusing none; its line-to-paste refusal and make target go; the field's bounds and the card's first line stand.",
+     "class": "within",
+     "why": "The GM: 'Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?' and the check requiring the summary is what put it there. He asked nothing about the field or the card's first line, and FR-036/FR-018 keep the summary as the card's first line, which D19 prints as the decision's title."
+    },
+    {
+     "id": "D6-amend-every-citation",
+     "summary": "make process-cite takes no ident and rewrites every citation of an ident cite::read finds to its names alone, bare or backticked as found; no ident's missing summary stops it; a second run changes nothing.",
+     "class": "within",
+     "why": "Removes the copied summary from every citation, the request's own example form; taking no ident is the means of reaching every citation, not a narrowing."
+    },
+    {
+     "id": "D6-amend-markers",
+     "summary": "A GUESS or NONE marker in a citation is left as it is.",
+     "class": "within",
+     "why": "The request is about the copied summary ('the whole thing', 'this repetition'); a GUESS or NONE marker is not a copy of any ident's summary, so leaving it keeps none of the repeated text the GM objected to. Read as written (the marker is left, not words after it); a marker carrying summary words would not be covered by this reading."
+    },
+    {
+     "id": "D6-amend-split-lines",
+     "summary": "A citation line split by US2 scenario 4 is left split; a bare line is left.",
+     "class": "within",
+     "why": "Both resulting lines are bare names after the rewrite, which is all the GM asked for; rejoining them was not asked and leaving them is no defect."
+    },
+    {
+     "id": "D11-amend",
+     "summary": "A PROCESS: <IDENT>.<rule> line is the ident's citation to cite::read and a rule reference; D5 reads no citation since 2026-12-15; D6 keeps the .<rule>.",
+     "class": "within",
+     "why": "Consequential on D5's amendment; the GM's bare example is exactly '<!-- PROCESS: NO_POLLING.busy_waits -->', the .<rule> kept."
+    },
+    {
+     "id": "D19-command",
+     "summary": "make process-rule RULES=\"<IDENT>.<rule> ...\", a --rule mode of check process-idents beside --view, --owed and --cite.",
+     "class": "within",
+     "why": "The GM: 'run a command line tool which takes a list of process rules like NO_POLLING.busy_waits and COORDINATOR_ONLY_ORCHESTRATES.main_session_alone'. Its name and placement are the plan's to choose."
+    },
+    {
+     "id": "D19-title",
+     "summary": "The decision's title printed is CLAUDE.md's first line.",
+     "class": "within",
+     "why": "The GM asked for 'the title of the process decision'. On 2026-12-09 he struck title headings that restate the path ('That provides no information that the directory path does not already give us'), and the card now opens with the summary alone (FR-018), so the first line is the only title a decision has. SC-024 says the same."
+    },
+    {
+     "id": "D19-bullets",
+     "summary": "The card bullet is the one opening - `<rule>`: with its indented lines; the why.md bullet is the one whose bold label names `<rule>`, with its indented lines; nothing else of either file.",
+     "class": "within",
+     "why": "The GM: 'the rule summary bullet point from the process decision's CLAUDE.md' and 'the explanation bullet point from the process decision's why.md ... without loading the entire file'. A bullet's indented lines are part of that bullet."
+    },
+    {
+     "id": "D19-refusals",
+     "summary": "US9 scenario 4's refusals (unknown rule, unknown ident, old-layout ident) exit 2 naming the reason; the unknown rule's message names the decision's rules.",
+     "class": "within",
+     "why": "An old-layout ident has no named rule bullets and no why.md, so the GM's three outputs cannot be printed for it; refusing it, like an unknown name, is the command's failure path rather than a carve-out from anything it can do. The message wording is the plan's choice."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -5599,9 +5676,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "8cc9366d51746e4bc7f7f1be69ddd9d13f166cdb70259f92f62f924e2e2e9d3f",
+   "sha256": "d460f654bcce908d1d73ae935915440d1a0967a82527618275b5908615626209",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-12",
+   "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -5611,15 +5688,15 @@
    "declared": "spec-fidelity"
   },
   "## Constitution Check": {
-   "sha256": "579bdeb795195485543b012c32023ba1ba95e89df6fffb96ef1c422a9eefef61",
+   "sha256": "c6f0ba21e3634317a3f0655dd87eb25cf723d963535758af4d2ec00035a2f9f7",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
+   "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "5f5de39711c252e495e2515b37521f02883d57dbf37f9a669bde24916a490568",
+   "sha256": "cc5a95fcbcef65d3b96f7189562d6f1b08a68060e02edacfbfe238d71e138382",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-13",
+   "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
   "## Review history": {
