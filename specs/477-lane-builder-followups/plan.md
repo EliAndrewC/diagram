@@ -171,36 +171,31 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 <!-- plan-archive: T548 to T560 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
 
-### T560 (the stop after a watchdog wake was held with "no watchdog of this clone runs" while a batch was open, twice on 2026-12-15, ~09:0xZ before lane-491 and ~10:0xZ before lane-494, method: the coordinator's account in the task line)
 
-- **Approach**: `rust/guard/src/guards/pool_idle_hooks/starting.rs` (new): the `Stop` runs its entries side by side, the pool-idle check (`l7r-hook Stop`) beside the watchdog's restart (`l7r-hook Watchdog`, `autostart.rs`, 477 T515), and the restart takes the watchdog's lock only after its launcher, the pool registry's read and `l7r-gate.sh`'s start - so the check could read the lock free and hold the stop although this same turn end was starting the watchdog. The lane rule's `watched` reading (`lane.rs`, the `Held`, `Stalled` and `Unwoken` holds alike, read once a stop) now waits, where the lock is free but a starter of the clone's watchdog lives in `/proc` with its working directory in the clone (`--watchdog-start`, `l7r-gate lane watchdog` or its `l7r-gate.sh` launcher, `make watchdog`), for the lock, up to `START_WAIT_S` (10 s, UNRESEARCHED, a knob), the wait ended at once when no starter is left; a starter that ends without the lock leaves the hold as before. The 2026-12-15 `watchdog.jsonl` (`/diagram/.git/l7r-lane/`, read 2026-12-15) records a `start` 10 s to 2 minutes after each of the 6 wakes of 08:01Z-10:02Z, so a start by the Stop entry and a start by hand cannot be told apart there: the race is the cause read from the code, not a measured one.
+### T560 repair r536 (snapshot check-2729 red: `starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts` held the open batch, a race in the test's stand-in gate)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T560 Approach (checklist part A)
-
-1. **The goal, in the world.** The turn end after a watchdog wake restarts the watchdog by its Stop entry and is not held asking the session to start it by hand.
-2. **The constraints.** 477 T515 (the Stop's restart entry), 477 T398/T494/T548 (a running watchdog, its lock held, is the lane rule's wake source), 477 T385 (the unwoken hold), the Stop entry's timeout (`.claude/settings.json`); constitution XIII, XVI.
-3. **Where each comes from.** G: the task line (the coordinator's account, 2026-12-15); R: `autostart.rs`'s and `lane.rs`'s module docs, `.claude/settings.json`'s `Stop` entries; O: `watchdog.jsonl`'s start lines.
-4. **Do they describe the world here?** Yes: the `Stop` entries run side by side (`.claude/settings.json`, observed 2026-12-15, method: its `Stop` array read), and the restart reaches `flock_within` on the lock only after `l7r-guard.sh`, the registry read and `l7r-gate.sh`'s exec, while the pool-idle check reads the lock in the same moment.
-5. **The order.** After 477 T515 (the Stop entry) and T548 (the watchdog alone named), both landed; before nothing.
-6. **The exits.** Green: the guard crate's tests, the red-first case passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one reading made patient.
-8. **The budget.** One landing.
-9. **Done, measured.** No pool-idle hold naming "no watchdog of this clone runs" on a turn end right after a watchdog wake, read in the coordinator's transcripts after it lands.
-10. **Before moving a constant.** n/a: a new knob, `START_WAIT_S`, UNRESEARCHED.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Red-first: `guards::pool_idle_hooks::tests::watched::a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock` failed on the old code (1 failed of 3 in `tests::watched`, 2026-12-15): the old rule held the open batch while a `--watchdog-start` of the clone was taking the lock. `starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts` runs the wake-then-turn-end sequence through `autostart::cli` itself beside the lane rule on the real `/proc`.
+- **Approach**: `rust/guard/src/guards/pool_idle_hooks/starting/tests.rs` alone, no guard code changed. The stand-in gate took the lock with `exec flock <lock> sleep 3`: the exec gave up the shell's `l7r-gate.sh lane watchdog` words before `flock` took the lock, so for that moment the lane rule's wait (`starting::watched`, its poll every 50 ms the knob `POLL`, UNRESEARCHED) read neither a held lock nor a starter in `/proc` and ended it with the hold. The stand-in now runs `flock` without `exec`, its shell (a starter by its words) living on while the lock is taken, as the real start does: `l7r-hook Watchdog` and `l7r-guard.sh` exec with the words kept, and the `--watchdog-start` guard lives on as the parent while `l7r-gate.sh` execs `l7r-gate lane watchdog`, which takes the lock itself - so the real chain has no such moment and `starting.rs` stands.
+- **Red first**: measured 2026-12-15 (the old test, 40 copies at once of its built binary, eight rounds, failures counted by exit status): 35 of 320 failed with the gate's own assertion (`Held { why: "batch 461-1 is open" }` against `Quiet`, tests.rs:137), 2026-12-15; the new: 0 of 320 the same way. `make builder-checks CRATE="rust/guard"`: 1101 passed; `make guard-messages SUITE=pool-idle-hooks`: green, no wording changed.
 
 **Decisions.**
-- The task line's first remedy, not its alternative: the Stop entry already restarts the watchdog on every turn end where none runs (477 T515; `autostart.rs` reads the lock and starts one where it is free), so what failed was the hold reading the lock before that start took it. The hold starting the watchdog itself is not taken: a watchdog the pool-idle check spawned would have no hook exit to wake the session (only an `asyncRewake` entry's exit 2 does), and it would race the Stop entry's own start for the lock.
-- The hold waits only while a starter is seen in `/proc`, so a turn end with no watchdog starting is held at once, as before; the wait is read once a stop, shared by the three holds.
-- A `make watchdog` the session itself has started counts as a starter too: its lock is moments away, as the restart's is.
+- The test's stand-in mended, not the rule's wait: the real start keeps a starter's words in `/proc` until its lock is held (the exec chain above, read 2026-12-15), so widening the wait would answer only the stand-in's own gap.
 
 **Found and left?** none
 
 **Performance work?** no
 
-**Decided by a measurement?** no
+**Decided by a measurement?** yes - the 35 of 320 against 0 of 320 runs above, measured 2026-12-15 (the test binary run 40 at once, eight rounds, failures counted by exit status).
 
+### T560 Approach (checklist part A)
+
+1. **The goal, in the world.** The correctness tier's snapshot goes green: T560's own end-to-end test passes on every run, the turn end after a watchdog wake still passing the watchdog its Stop is starting.
+2. **The constraints.** T560's rule as landed in `starting.rs` (its plan section, archived); constitution XIII, XVI; the guard crate's tests run 1101 at once on the gate's machine.
+3. **Where each comes from.** R: `/diagram/.git/l7r-lane/attempts/check-2729.log` (the red); `scripts/hooks/l7r-hook`, `scripts/hooks/l7r-guard.sh`, `scripts/gates/l7r-gate.sh` (the real start's exec chain); O: the repeat runs of the section above.
+4. **Do they describe the world here?** Yes: the red reproduced here with the gate's own assertion, measured 2026-12-15 (the test binary run 40 at once).
+5. **The order.** Lands with T560 itself, the change ejected by 3f9cc97745 re-applied beneath it; before nothing.
+6. **The exits.** Green: the guard crate whole and the repeat runs clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one test's stand-in.
+8. **The budget.** One landing.
+9. **Done, measured.** The correctness tier's next snapshot green on `rust/guard`.
+10. **Before moving a constant.** n/a: no constant moved.
+11. **Before fitting things into room.** n/a.

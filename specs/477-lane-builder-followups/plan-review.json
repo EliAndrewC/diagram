@@ -5054,7 +5054,13 @@
    "declared": "spec-fidelity"
   },
   "### T560 Approach (checklist part A)": {
-   "sha256": "9da941b4b90569f1948ff1a6e041225d16c19dcf6a5098ade3f45f64e34eea6f",
+   "sha256": "4859783b1745d230e00823bc0dbeb484c3327b358212941574167fcf2a7eb375",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T560 repair r536 (snapshot check-2729 red: `starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts` held the open batch, a race in the test's stand-in gate)": {
+   "sha256": "35aab14532b0781a3af7e3eea22736d0eeb405b84fc60f69323c9a28ce023c9b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19923,6 +19929,40 @@
      "summary": "The race is taken as the cause from reading the code, not measured (watchdog.jsonl cannot tell the Stop entry's start from a start by hand); done is measured after landing in the coordinator's transcripts.",
      "class": "within",
      "why": "The block says so itself, pins the race with a red-first test that failed on the old code and a wake-then-turn-end sequence test, and measures the outcome after landing (item 9); a stop not helped by the fix is held as before, so nothing requested is weakened if the diagnosis is incomplete."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T560 Approach (checklist part A)",
+    "### T560 repair r536 (snapshot check-2729 red: `starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts` held the open batch, a race in the test's stand-in gate)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T560 r536 D1",
+     "summary": "Mend the test's stand-in gate (run flock without exec so its starter words stay in /proc while it takes the lock), not widen the lane rule's wait; no guard code changed.",
+     "class": "within",
+     "why": "The red was the stand-in's own gap (35 of 320 vs 0 of 320, measured 2026-12-15); the real start's exec chain, read 2026-12-15, keeps a starter in /proc until the lock is held, so the rule T560 landed still does its job. Correcting a test that refused correct work is enforcement of the asked behavior (the coordinator not held/stalled wrongly, GM 2026-12-12), not a narrowing."
+    },
+    {
+     "id": "T560 Approach goal/done",
+     "summary": "The Approach block now states the repair: goal and done-measure are T560's end-to-end test passing on every run and the correctness tier's next snapshot green on rust/guard; T560's original approach is archived and named as a constraint.",
+     "class": "within",
+     "why": "The block covers the repair only; T560's own goal, rule and done-measure stand in its archived section and in starting.rs as landed, which is re-applied unchanged. Nothing asked is dropped."
+    },
+    {
+     "id": "T560 Approach order",
+     "summary": "The repair lands together with T560 itself, the change ejected by 3f9cc97745 re-applied beneath it.",
+     "class": "within",
+     "why": "Landing order of the same change and its test fix; settles nothing the request or spec decides."
+    },
+    {
+     "id": "T560 Approach constant",
+     "summary": "No constant moved: POLL (50 ms) and START_WAIT_S kept as landed.",
+     "class": "within",
+     "why": "Leaves the landed knobs as they are; no scope change."
     }
    ]
   }
