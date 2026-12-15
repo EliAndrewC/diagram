@@ -2,7 +2,7 @@
 //! a crate whose doc comment opens a block rustdoc would run is red, named at its line, with the unit-test route.
 //!
 //! WHY: the workspace's 34 doc-comment fences were 17 `text` pairs, which rustdoc never runs, yet two crates read as holding a doctest
-//! - `claims` by a test's fixture string, the guard by an inline run of backticks - and their test run asked a `cargo test --doc` of 0
+//! (`claims` by a test's fixture string, the guard by an inline run of backticks), and their test run asked a `cargo test --doc` of 0
 //! tests every time (measured 2026-12-15 in tree b2, `cargo test --doc --quiet` under the tree's target: `claims` 5.7 s cold, 0.38 s
 //! warm; the guard 3.3 s, 0.58 s). A test is a `#[test]` in the crate's tests, so coverage, the kept results and the name filters
 //! (`only.rs`) all see it.
