@@ -4,6 +4,8 @@
 //! clean. Red on 9aa2f39060's code: the index kept the rolled plan.md without the stub, staged, and the filing door refused it as
 //! unfinished work in the clone (T569, T59 and T574 on 2026-12-15, each until a `git restore --staged`).
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_task::task_add::wrote::{Moved, Wrote};
@@ -21,10 +23,12 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     // a plan within the bar that the stub's room carries past it
     let mut plan = "# Plan - feature 900\n\n## Task sections\n\n".to_owned();
     for n in 1..=8 {
-        plan += &format!(
+        write!(
+            plan,
             "### T{n} (a finding)\n\n- **Approach**: {}\n\n",
             "word ".repeat(440)
-        );
+        )
+        .unwrap();
     }
     assert!(plan.len() < MD_BOUND && plan.len() + 3_000 > MD_BOUND);
     put(c, &format!("{SPEC}/plan.md"), &plan);
