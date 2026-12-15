@@ -23,6 +23,7 @@
 // read its builder's `run-dispatch` (`main r521 (repair r521)`) as no end of the holder `main r521`; meanwhile 477 T579, the
 // arbiter fix blocking every 477 tick, waited for a tree under a builder cap of 2.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
@@ -154,11 +155,12 @@ pub fn free_closed(
             continue;
         }
         if !clean(&t.tree) {
-            closed.stdout.push_str(&format!(
-                "repair-moot: {} (held by {}) carries work - kept; free it by hand once its work is saved\n",
+            let _ = writeln!(
+                closed.stdout,
+                "repair-moot: {} (held by {}) carries work - kept; free it by hand once its work is saved",
                 t.tree.display(),
                 t.holder()
-            ));
+            );
             continue;
         }
         let r = release(common, &t);
