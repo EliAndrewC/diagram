@@ -53,10 +53,10 @@ fn spec_files(feature_dir: &Path) -> Vec<PathBuf> {
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .and_then(|n| n.strip_prefix("spec-"))
-                .is_some_and(|rest| rest.ends_with(".md"))
+            p.extension().is_some_and(|ext| ext == "md")
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("spec-"))
         })
         .collect();
     parts.sort();

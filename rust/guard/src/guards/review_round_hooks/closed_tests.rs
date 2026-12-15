@@ -221,3 +221,9 @@ fn with_no_transcript_the_previous_verdict_is_the_newest_parts() {
     assert!(prompt.contains("the D5 item") && prompt.contains("Review history"));
     assert_eq!(super::review_history(Path::new("/nonexistent/spec.md")), "");
 }
+
+// A spec path with no parent directory (the empty path) holds no history: the last entry is "".
+#[test]
+fn a_spec_path_with_no_parent_has_no_last_entry() {
+    assert_eq!(super::closed::last_entry(Path::new("")), "");
+}
