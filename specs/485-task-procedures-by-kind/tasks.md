@@ -54,6 +54,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T82 [kind: local/tooling] plan.rs answer: past review-tier builder the push arm asks only tier_review_owed, never push_owed, so a hand-ticked procedure task with no close-out row is not held at the push, where PLAN_REVIEWED_BEFORE_TICK's push_held holds it (process-drift DRIFTED, fix: code; 485 T57's close-out rerun, /diagram/.git/l7r-close-out/485-T57-drift2.md)
       research: rendering
+- [ ] T83 [kind: local/tooling] PLAN_REVIEWED_BEFORE_TICK after trial 5's drift rerun (/diagram/.git/l7r-close-out/485-T57-drift2.md): build_half_later should name the feature-close check's deferral (hand_in.rs section_of, build-half.md, both DRIFTED fix: claim); guard/shared procedure.rs LISTED cited to it is MISLABELED (spec US3's list); 3 CANNOT-TELL for bundle gaps (sections.rs typo_only, status.rs removed_blocks, scope.rs push_scope)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
