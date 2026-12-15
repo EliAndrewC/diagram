@@ -1,5 +1,7 @@
 //! The money backfill's roll-over (487 T08) over scratch feature directories. `GUARD_EDIT_OK`: 487 T08 the roll-over's own tests.
 
+use std::fmt::Write as _;
+
 use super::*;
 use crate::speckit::archive::MD_BOUND;
 use crate::tempdir::TempDir;
@@ -12,8 +14,9 @@ fn backfill(count: usize) -> String {
         if n == 6 {
             t += "\n## Fragments judged whole\n\n";
         }
-        t += &format!(
-            "- {n:04}-a-question | * | {}\n",
+        let _ = writeln!(
+            t,
+            "- {n:04}-a-question | * | {}",
             "a reason it is passed over ".repeat(22)
         );
     }
@@ -61,4 +64,6 @@ fn a_backfill_past_the_bar_rolls_over_whole_and_reads_back_as_it_stood() {
 fn a_line_with_no_question_number_names_its_part_line() {
     assert_eq!(name("- 0250-x | 1 yen | a rate\n"), "0250");
     assert_eq!(name("- a stray line\n"), "line");
+    // a taken-out passed-over line leaves nothing behind: no line of a part counts as left over
+    assert!(!(SERIES.left)("- 0250-x | 1 yen | a rate"));
 }

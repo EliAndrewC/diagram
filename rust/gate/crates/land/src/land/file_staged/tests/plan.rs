@@ -257,7 +257,7 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     let more: String = backfill_of(80)
         .lines()
         .skip(44)
-        .map(|l| format!("{l}\n"))
+        .map(|l| [l, "\n"].concat())
         .collect();
     put(&w.root, BACKFILL_MD, &format!("{now}{more}"));
     git(&w.root, &["add", "--", BACKFILL_MD]);

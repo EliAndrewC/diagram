@@ -61,7 +61,11 @@ impl Series {
             // listed, so its line stands in the list: the new parts' lines go right after it
             let from = text.find(self.mark).unwrap_or(0);
             let found = from + text[from..].find(&format!("- `{part}`")).unwrap_or(0);
-            let lines: String = new.iter().map(|(p, _)| format!("- `{p}`\n")).collect();
+            let lines = new
+                .iter()
+                .map(|(p, _)| format!("- `{p}`\n"))
+                .collect::<Vec<_>>()
+                .concat();
             text.insert_str(line_end(&text, found), &lines);
             written.extend(new.into_iter().map(|(p, _)| p));
         }

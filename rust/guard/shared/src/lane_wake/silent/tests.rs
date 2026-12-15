@@ -28,12 +28,11 @@ impl Child {
         let waiter = std::thread::spawn(move || {
             let _ = child.wait();
         });
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while !super::agent::lives(Path::new("/proc"), u64::from(pid), mark)
-            && std::time::Instant::now() < deadline
-        {
+        // up to 5 s, a look every 5 ms: no branch of its own, so every line runs whether the child stood alive at once or not
+        let _ = (0..1_000).find(|_| {
             std::thread::sleep(Duration::from_millis(5));
-        }
+            super::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+        });
         Self(pid, Some(waiter))
     }
 }

@@ -95,9 +95,9 @@ pub fn reaped_silent(lines: &[Value], out: &str) -> bool {
 }
 
 /// THE FIX-UP BRIEFED AGAIN (the module's doc): each stranded fix-up builder (`super::builder::stranded`: ended, nothing at its
-/// batch's ref) whose end was a [`SILENT`] reap - at most [`RESTARTS`] such ends a batch, and its start's move recording its brief
-/// - started again on its `owed` line as it stands, in the tree it held (`super::builder::owe_with`), the line saying why; the
-/// `owed` lines written (its builder's start logged beside each). The rest are left to `super::builder::wake`.
+/// batch's ref) whose end was a [`SILENT`] reap - at most [`RESTARTS`] such ends a batch, and its start's move recording its
+/// brief - started again on its `owed` line as it stands, in the tree it held (`super::builder::owe_with`), the line saying why;
+/// the `owed` lines written (its builder's start logged beside each). The rest are left to `super::builder::wake`.
 #[must_use]
 pub fn restart_fixups(
     common: &Path,
@@ -129,18 +129,18 @@ pub fn restart_fixups(
         else {
             continue;
         };
-        let mut fields = x.clone();
-        if let Some(m) = fields.as_object_mut() {
-            for k in ["utc", "event", MOVED, PID, LOG, FIELD] {
-                m.remove(k);
-            }
-            let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
-            let line = format!(
-                "lane: the runner's fix-up builder of {batch} wrote no transcript past its bound and the runner ended it ({}; silent end {ends} of {RESTARTS}): briefed again in its tree, its edits kept - {said}",
-                super::outputs(out)
-            );
-            m.insert("line".to_owned(), json!(line));
+        // a stranded builder's line is a log line, an object: its fields, the move's own taken out
+        let mut m = x.as_object().cloned().unwrap_or_default();
+        for k in ["utc", "event", MOVED, PID, LOG, FIELD] {
+            m.remove(k);
         }
+        let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
+        let line = format!(
+            "lane: the runner's fix-up builder of {batch} wrote no transcript past its bound and the runner ended it ({}; silent end {ends} of {RESTARTS}): briefed again in its tree, its edits kept - {said}",
+            super::outputs(out)
+        );
+        m.insert("line".to_owned(), json!(line));
+        let fields = Value::Object(m);
         if super::builder::owe_with(common, env, (batch, repair), brief, fields).is_ok() {
             made.extend(
                 log::read(common)

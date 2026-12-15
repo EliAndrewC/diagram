@@ -40,7 +40,7 @@ fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
         .iter()
         .map(|(tasks, commit)| {
             let done = serde_json::json!({"utc": "2026-12-14T10:00:00Z", "event": "done", "tree": "/t", "detail": format!("449 {tasks}"), "commit": commit, "handed_in": true});
-            format!("{done}\n")
+            done.to_string() + "\n"
         })
         .collect();
     put(
@@ -258,4 +258,27 @@ fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
     );
     let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
     has(&err, "land: the owed ledger rows could not be committed");
+}
+
+/// The ledger folder's files read: none where it is absent, a folder inside it passed over, an unreadable file an error naming it;
+/// a file the writes made that keeps nothing and cannot be removed is an error naming it.
+#[test]
+fn the_ledger_folder_s_files_are_read_and_put_back_or_their_failure_named() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let t = l7r_shared::tempdir::TempDir::new("rows-filed-texts");
+    let ledger = t.path().join("ledger");
+    assert!(super::texts(&ledger).unwrap().is_empty());
+    std::fs::create_dir_all(ledger.join("inner")).unwrap();
+    std::fs::write(ledger.join("2026-12.md"), "| row |\n").unwrap();
+    let read: Vec<PathBuf> = super::texts(&ledger).unwrap().into_keys().collect();
+    assert_eq!(read, [ledger.join("2026-12.md")]);
+    std::fs::write(ledger.join("bad.md"), [0xff, 0xfe]).unwrap();
+    has(&super::texts(&ledger).unwrap_err(), "bad.md: ");
+    std::fs::remove_file(ledger.join("bad.md")).unwrap();
+    // the file is new since `before` and keeps no row: removed, which a folder no one may write refuses
+    let before = std::collections::BTreeMap::new();
+    std::fs::set_permissions(&ledger, std::fs::Permissions::from_mode(0o555)).unwrap();
+    let refused = super::kept_only(&ledger, &before, "449-x", &["T1"]);
+    std::fs::set_permissions(&ledger, std::fs::Permissions::from_mode(0o755)).unwrap();
+    has(&refused.unwrap_err(), "2026-12.md: ");
 }
