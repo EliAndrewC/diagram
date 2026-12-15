@@ -1,8 +1,13 @@
 {
   "label": "RULED",
   "summary": "The coordinating session talks to the GM and orchestrates; agents and builders do the work",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "its escapes, by make guard-log GUARD=coordinator, above 10% of the last 50 landed tasks, or a held file found written unseen"}],
+  "values": [
+    {"name": "PERMIT_SECONDS", "value": 600, "date": "2026-11-28", "measurement": null, "at": "rust/guard/src/guards/coordinator_hooks.rs:PERMIT_SECONDS"},
+    {"name": "ONE_LINE_COMMANDS", "value": 2, "date": "2026-11-30", "measurement": null, "at": "rust/guard/src/guards/coordinator_hooks/logs.rs:ONE_LINE_COMMANDS"},
+    {"name": "SMALL_LINES", "value": 6, "date": "2026-12-09", "measurement": null, "at": "rust/guard/src/guards/coordinator_hooks/doc.rs:SMALL_LINES"},
+    {"name": "SMALL_BYTES", "value": 1200, "date": "2026-12-09", "measurement": null, "at": "rust/guard/src/guards/coordinator_hooks/doc.rs:SMALL_BYTES"}
+  ],
+  "triggers": [{"kind": "event", "case": "its escapes, by make guard-log GUARD=coordinator, above 10% of the last 50 landed tasks (a bound from above: each escape counted as a task of its own), or a held file found written unseen"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"}],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"}]
 }
