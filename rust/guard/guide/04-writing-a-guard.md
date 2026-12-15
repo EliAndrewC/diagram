@@ -46,6 +46,8 @@ section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the hi
 `shared/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
 which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
 
+<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
+<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->
 **A MESSAGE COSTS ITS READER EVERY CHARACTER, SO EACH IS HELD TO A BUDGET AND REVIEWED** (feature 451 T170; the GM 2026-11-23,
 451's request.md "on hook output length": *"could we accomplish the same thing with no loss of fidelity and fewer tokens? ...
 Maybe even something mechanically enforced"*). A per-hook comment giving its word count and its reviewer was the GM's sketch; a

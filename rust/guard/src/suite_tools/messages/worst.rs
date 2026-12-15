@@ -28,6 +28,7 @@ use crate::shared::{layout, listed};
 
 /// The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list measured, 2026-11-23:
 /// 34 finding ids in one prerequisite, 25 crates, 25 candidates).
+// PROCESS: GUARD_MESSAGE_TERSE.worst_case_held
 pub const MANY: usize = 40;
 
 /// Every crate of the tree at `root`: the packages under `rust/` its tracked files name - static-runs' list at its bound.

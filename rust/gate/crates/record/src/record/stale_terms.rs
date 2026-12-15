@@ -372,6 +372,7 @@ pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
 /// the first few and "and N more:" with `rest` (451 T170: the guard's refusal showed 25 and reached a session at 10,345 characters,
 /// 2026-11-23; `make stale-terms`, the command it names, now prints every one, where it stopped at 25 with no way to the rest).
 #[must_use]
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn render(found: &[Candidate], rest: &str) -> String {
     if found.is_empty() {
         return "stale-terms: no candidate - no line names a changed line's subject and still carries its old value".to_owned();

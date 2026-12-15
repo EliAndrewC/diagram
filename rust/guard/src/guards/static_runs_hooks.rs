@@ -472,6 +472,7 @@ pub(crate) fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -
 /// worst case, every crate of the workspace, by `suite_tools/messages/worst.rs`), `make static` once before the landing, the escape.
 /// Where it finds no crate it says what it measured (451 T295) - the tree itself is on the guard log's line, never in the message,
 /// whose key a path would change at every run.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
         "  make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)\n"

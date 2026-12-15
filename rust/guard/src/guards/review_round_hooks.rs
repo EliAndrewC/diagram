@@ -612,6 +612,7 @@ fn stale_check(
         return Ok(format!(" {STALE_TOKEN}: {why}"));
     }
     let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
+    // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // the first few candidates and the command for the rest (451 T170: 25 reached a session at 10,345 characters)
     let rest = format!(
         "make stale-terms F={}",

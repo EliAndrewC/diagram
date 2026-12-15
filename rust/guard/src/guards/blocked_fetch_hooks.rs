@@ -283,6 +283,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
     if blocks.is_empty() {
         return Vec::new();
     }
+    // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // one URL's said, every one's kept (451 T170: a command fetching several URLs said every one's)
     let rest = if blocks.len() > 1 {
         listed::kept(&checks::common_dir(&root), &blocks)
@@ -303,6 +304,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
 
 /// One URL's attempts as the notice says them: its head and the filter's verdict, then its first attempt and `make attempts` for
 /// every one (451 T170: one URL's 30-odd attempts reached a builder at 6,077 characters, 2026-11-23).
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn attempts_said(url: &str, said: &[String]) -> String {
     let heads = 1 + usize::from(
         said.get(1)

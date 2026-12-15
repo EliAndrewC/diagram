@@ -429,6 +429,7 @@ pub(crate) fn run_said(pid: u32, target: &str, detail: &str) -> String {
 
 /// The block over the runs said: the first few and the file holding them all (451 T170: the list grows two lines a run). Its first
 /// eight words stand, since `shared::once`'s one-line repeat is made of them.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
         "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:\n{}\n\

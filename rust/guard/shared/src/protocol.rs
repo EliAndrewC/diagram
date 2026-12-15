@@ -192,6 +192,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
 /// for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of `<dir>/messages.jsonl`, which
 /// `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A rewrite says nothing to the reader, and
 /// a hand-run mode's printed answer is no hook's.
+// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     let (kind, text) = match answer {
         Answer::Refuse(t) => ("refuse", t),

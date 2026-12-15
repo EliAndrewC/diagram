@@ -596,6 +596,7 @@ fn batch_refusal(root: Option<&Path>, check: &str, body: &str, t: f64) -> Option
 /// is never capped (`shared::listed`); 451 T177 holds it at its worst case in `suite_tools/messages/worst.rs` instead. `, batched`
 /// ends it, since [`escape_for`] reads its escape, `BATCH_OK`, from that.
 #[must_use]
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn batch_said(check: &str, kinds: &[String]) -> String {
     format!(
         "{} pop-ups owe {check} together - send ONE agent on them all: make modal-bundle KIND=\"{}\" FOR={check}, batched",

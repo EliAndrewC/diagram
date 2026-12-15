@@ -177,6 +177,7 @@ fn unanswered(rows: &[Value], since: &str, gone: &HashSet<(String, String)>) -> 
 
 /// The refusal: each dispatch left and its drop command - the first few of each and the file holding them all past them (451 T170: a
 /// turn's three left reached a session at 1,591 characters, 2026-11-23, and the list grows a pair of lines a dispatch).
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal(left: &[Call], git_dir: &Path) -> String {
     let sent: Vec<String> = left
         .iter()

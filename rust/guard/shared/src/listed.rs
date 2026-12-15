@@ -14,13 +14,14 @@ use crate::sha256;
 /// The items a capped list shows before its `and N more`: a GUESS (451 T170, the brief's "a few items") - three of the longest
 /// measured, review-round's candidates at about 385 characters and a prerequisite's at 511 (2026-11-23), put those refusals past
 /// their budget; a knob, moved by a measurement of what a session does with the rest.
-/// PROCESS: `GUARD_MESSAGE_TERSE`
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub const SHOWN: usize = 2;
 
 /// `items`' first `shown`, one a line, then `<indent>and N more:` and `rest` in backticks when there are more; the items carry their own indent and
 /// are never cut, since an item may end in its own fix command. Every item where the whole list is no longer than that: a cap that
 /// does not shorten only hides items (451 T170: three short prerequisites said as two and a `cat` of a kept file).
 #[must_use]
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn capped_n(items: &[String], shown: usize, indent: &str, rest: &str) -> String {
     let all = items.join("\n");
     match items.get(shown..) {
