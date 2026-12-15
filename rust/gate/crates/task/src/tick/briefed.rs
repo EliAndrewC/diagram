@@ -18,7 +18,6 @@ const SWITCHED: &str = "2026-12-09T14:48:38Z";
 /// number> <task>[,<task>...]`) - a task briefed twice across a switch is judged by its later brief. A brief line with no `tier`
 /// (every one written before 477 T309) reads by its time against [`SWITCHED`]. A task no brief names (the session's own work) is
 /// asked as the tier in force at `root` says.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     of(root, &name, &[task.to_owned()])
@@ -28,7 +27,6 @@ pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
 /// [`tier`] reads one task's - the hand-in's Decisions ask (477 T313, `land`'s `hand_in/decisions.rs`), whose tasks one brief
 /// held. PROCESS: `ask:pre-review-switch-blocks-old-ticks`'s ruling (specs/477-lane-builder-followups/arbiter.jsonl) - a switch is
 /// never applied to work briefed before it.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
     let now = l7r_shared::tiers::review_tier_at(root);

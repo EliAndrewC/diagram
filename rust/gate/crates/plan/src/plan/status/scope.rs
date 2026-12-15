@@ -56,7 +56,6 @@ pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
 /// another builder's section - is no tick's to ask; [`super::tick_held`] names it, unasked. WHY: under review-tier builder each builder's
 /// review clears its own section alone, so in a busy feature every other block stays owed: check-2132 refused 477 T308's tick on
 /// `preamble, ## Summary, ## Task sections` (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
 pub(super) fn cited_scope(
     tasks: &str,
     asked: &[&str],
@@ -103,7 +102,6 @@ pub(super) fn cited_scope(
 /// plan-delta` bundles it. An open task's section stays its own tick's (451 T84). WHY: as 477 T311's, under review-tier builder each
 /// builder's review clears its own section alone, so 451 T84's scope held every push of a busy feature on blocks no landing task
 /// touched (477's plan.md 33 KB).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 pub(in super::super) fn push_scope(
     tasks: &str,
     plan: &str,

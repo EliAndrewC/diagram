@@ -22,7 +22,6 @@ use super::AS;
 /// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`): on the format
 /// trigger each binds as the process-format verdict (`docs/process/process-format.md`'s `old_text_to_arbiter`, 485 T29); an
 /// hour's `change-route` is none of them.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
 /// The word `QUIZ=` takes for a conversion left out of the quiz's sample (plan D7).
@@ -214,7 +213,6 @@ fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
 }
 
 /// Each refusal of `evidence` for a task naming `ident`, read under `root` (a relative path is the tree's).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<String> {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     let mut why = Vec::new();
@@ -270,7 +268,6 @@ impl Waiver {
 /// The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
 /// tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
 /// names the task as a whole word; the refusal otherwise.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
     root: &Path,
     dir: &Path,

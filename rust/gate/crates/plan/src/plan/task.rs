@@ -420,7 +420,6 @@ pub(super) fn push_owed(
 }
 
 /// [`push_owed`] with the blocks each feature's judgment listed, which the record of a push's honored escape carries (451 T262).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_held(
     root: &Path,
     range: &str,

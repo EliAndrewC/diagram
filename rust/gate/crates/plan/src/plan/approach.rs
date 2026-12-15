@@ -1,5 +1,4 @@
 //! PROCESS: `TASK_APPROACH_ANSWERED`
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 //!
 //! A task's Approach is answered before it is ticked, and answered again after a trigger (feature 385 T02, plan D8 and D9; feature 449
 //! T066, from `approach_gate.py`). The GM, 2026-10-17: sessions hyper-focused because nothing made them ask, in time, where a constraint

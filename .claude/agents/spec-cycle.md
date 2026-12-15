@@ -132,7 +132,6 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 7).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
-   <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->
 5. **The plan review (477 T435), after FAITHFUL and before the close.** FAITHFUL judges the amendment against the request; it
    records no plan block's verdict, and a plan block changed with no CLEAR in `plan-review.json` holds every batch carrying the
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:

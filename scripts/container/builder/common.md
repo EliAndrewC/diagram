@@ -36,7 +36,6 @@ six builders hit the 300k context cap, each handoff costing a fresh builder 10 t
 (agents, replies, re-bundles) is the part that ran them out. Past the cap a WRAP-UP BAND to 340k (451 T417) lets a builder run its
 stop point's own steps and write the handoff file its brief names by full path (451 T352), never new code.
 
-<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->
 THE REVIEW TIER (461 T171, T173): the knob `review-tier` of `make tiers` (builder | staged-to-develop | develop-to-main, the
 default develop-to-main; staged-to-develop asked by the correctness tier of each snapshot, 483 T55) says where a task's review is asked. Past `builder`, a builder edits, runs the first tier's checks of
 the crates it touched and hands in with a `Decisions:` list in MSG's body - each choice the task line and plan did not dictate,

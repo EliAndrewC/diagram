@@ -88,7 +88,6 @@ pub(super) fn owed_reason(number: &str, task: &str, name: &str) -> String {
 }
 
 /// The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
     let mut found = replacing_in(spec_dir);
     let name = found.tasks.remove(task)?;

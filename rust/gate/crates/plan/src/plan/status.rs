@@ -162,7 +162,6 @@ pub(super) fn block_status(
 }
 
 /// [`block_status`] over `plan`'s `sections`, parsed once by its caller (451 T466).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn block_status_of(
     review: &Value,
     plan: &str,
@@ -234,7 +233,6 @@ pub(super) fn block_status_of(
 
 /// The tasks whose own blocks are, every one, a block of the task's unfilled `make task-add` stub ([`super::template::stub_block`]):
 /// sections nobody has written (451 T462). A bundle's heading is no task's stub, and one block written makes the whole section written.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn unwritten(plan: &str) -> BTreeSet<String> {
     let mut own: BTreeMap<String, bool> = BTreeMap::new();
     for (key, body, _) in blocks(plan) {
@@ -269,7 +267,6 @@ pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String
 
 /// Each recorded block plan.md no longer has and the archive does not hold, as `(removed) <key>`: an archived block is judged as a live
 /// one is (feature 385 T65), and a re-dated heading is the same block (feature 444 T20, D4).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 fn removed_blocks(
     have: &Map<String, Value>,
     now_blocks: &[(String, String, usize)],
@@ -376,8 +373,6 @@ pub(super) fn held_in(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) 
 /// [`held_in`]'s answer, a tick's scope ([`cited_scope`]), and - `unasked` true and it holding nothing - the blocks the wider scope
 /// of 451 T84 ([`scope_of`]: every ticked task's section, every block outside a task's section) still owes, which the tick names and
 /// leaves to `make plan-delta` (477 T311).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
 pub(super) fn tick_held(
     spec_dir: &Path,
     asked: &[&str],
@@ -689,7 +684,6 @@ fn base(
 }
 
 /// A judgment's answer from its [`Base`], the blocks read only as far as `scope` reaches.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Option<Held> {
     let (review, text) = match base {
         Base::Missing(held) => return Some(held.clone()),

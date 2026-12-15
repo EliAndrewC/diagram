@@ -33,7 +33,7 @@ pub const DIR: &str = "docs/process/procedures";
 pub const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"];
 
 /// The command a `replaces: plan review` file's close-out names: it records the close-out as the plan review's verdict is (485 T04).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 pub const RECORDER: &str = "make procedure-close";
 
 /// US3's kinds with no procedure file yet: a task tagged with one runs the default, its opening check the plan review (spec Edge Cases).

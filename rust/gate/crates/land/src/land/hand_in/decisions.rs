@@ -32,7 +32,6 @@ pub(super) fn listed(message: &str) -> bool {
 /// tasks no brief names - so a switch is never applied to work briefed before it. PROCESS: `ask:pre-review-switch-blocks-old-ticks`'s
 /// ruling (specs/477-lane-builder-followups/arbiter.jsonl): a task briefed at develop-to-main and handed in after the switch to builder
 /// was asked for a plan section its brief told its builder not to write.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 pub(super) fn tier(asked: &Asked) -> tiers::ReviewTier {
     l7r_gate_task::tick::briefed::of(asked.tree, asked.feature, asked.tasks)
 }

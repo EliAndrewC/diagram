@@ -12,7 +12,6 @@ section, takes the review and reports. Three of three such tasks under two tiers
 T069; keyed by feature since 477 T171) by about 200k. It stops at the FIRST TIER's checks
 (`common.md`).
 
-<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->
 A `build-half` builder hands in once its handoff is written (461 T44): it writes no plan section, so its hand-in puts off the two
 asks a stub section fails - the plan gate's of the task and its Approach block's - reading the kind from the brief's line of the
 pool's log, never from the builder; its feature-close check (`report.md`, the close's ledger rows) is put off with them, its

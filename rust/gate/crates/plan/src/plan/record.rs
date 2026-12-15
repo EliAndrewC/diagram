@@ -19,7 +19,6 @@ use super::status::{
 };
 use super::{pretty, today};
 
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const REVIEWER: &str = "spec-fidelity";
 const ACCEPTS: [&str; 2] = ["accept", "process-fault"];
 
@@ -233,7 +232,6 @@ pub(super) fn record_task(
 }
 
 /// A whole plan's verdict: a verdict per block, and no copy of the plan.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn record(
     spec_dir: &Path,
     review: &Value,

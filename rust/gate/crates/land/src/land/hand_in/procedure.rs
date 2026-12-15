@@ -9,7 +9,6 @@ use std::path::Path;
 use l7r_gate_task::tick::Section;
 
 /// [`super::section_of`] for a hand-in of `tasks` of `dir`.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub(super) fn section_for(kind: &str, dir: &Path, tasks: &[String]) -> Section {
     if !tasks.is_empty()
         && tasks
