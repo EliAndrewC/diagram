@@ -105,4 +105,4 @@ retiring the `rust/*/guide/` file tables, and builders' plans naming their reade
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 
-<!-- plan-archive: T12 to T12 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
+<!-- plan-archive: T12 to T26 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->

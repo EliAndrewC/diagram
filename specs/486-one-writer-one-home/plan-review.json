@@ -300,6 +300,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "d7070de66f0f0ba4aec0c5063ee33a3ec79cef7dac9ea85297ebabd453351b9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2811,6 +2817,39 @@
      "summary": "Notes that while the claims switch is at 'report' no landing meets a carry or known drift today; the fix is built to hold at 'clean'.",
      "class": "within",
      "why": "An observation scoping when the path fires; the change is built for the full case, so it does not narrow FR-008."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-1",
+     "summary": "file_rows returns a stop (Some(words)) naming each held directory and why whenever filed_aside's Done carries a non-empty held list, instead of None (filed)",
+     "class": "within",
+     "why": "D7 requires a landing's rows to reach staging by make file-staged's route with a stopped filing put back and said; FR-008 requires tracked state to reach the branches through staging. Reporting rows as filed when staging never took them, and losing them with the scratch tree, is a wrong outcome against both; saying the hold-back as a stop carries them out and narrows nothing."
+    },
+    {
+     "id": "T26-2",
+     "summary": "The fix lives in file_rows alone; its three callers (rows_filed.rs, pool_filed.rs, carry_filed.rs, from a search of land/src for 'file_rows(') stay unchanged and treat the new Some(words) as any stop, saying it and putting back",
+     "class": "within",
+     "why": "Choice of where the fix lives inside the one function every caller already uses (request item 2's one-home rule); the enumeration states its search space. No reach of the request is cut."
+    },
+    {
+     "id": "T26-3",
+     "summary": "A partial hold-back keeps the part staging took on staging (its swap done) and names it in the stop ('the rest filed onto staging <tip>'); only the held directories are stopped and put back",
+     "class": "within",
+     "why": "The held directories are kept off staging by 468 T13's existing hold-back, which the GM's request does not ask to change; the taken part reaching staging is exactly FR-008/D7's route. Nothing the request or spec asks to reach staging is kept from it, and nothing is said as filed that is not."
+    },
+    {
+     "id": "T26-4",
+     "summary": "Verification: one red test in file_staged/tests/held.rs (a commit adding specs/468-b/ with no spec.md is a stop naming it, staging unmoved; beside a tasks.md change staging takes, that change filed and named), the callers' tests unchanged and green, builder-checks clean; one commit",
+     "class": "within",
+     "why": "A test whose only effect is to enforce that held rows are not said as filed - enforcement of D7/FR-008, not unrequested scope."
     }
    ]
   }

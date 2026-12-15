@@ -519,3 +519,41 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
     );
     assert_eq!(ahead.trim(), "5");
 }
+
+/// 486 T26, RED FIRST: a landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` file by) that
+/// holds a directory back is a stop naming it, never `None` (filed) - `staging` took nothing of it, and the scratch tree that holds
+/// it is removed with its kept ref.
+#[test]
+fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
+    let w = World::new("file-rows-held", STAGED);
+    let tip = w.rev(STAGING);
+    put(&w.root, "specs/468-b/claims-carried.jsonl", "{}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "rows"]);
+    let head = w.rev("HEAD");
+    let stop = super::super::file_rows(&w.root, &head).unwrap();
+    assert_eq!(w.rev(STAGING), tip);
+    let stop = stop.unwrap_or_default();
+    assert!(
+        stop.contains("held back: specs/468-b (no spec.md yet"),
+        "{stop}"
+    );
+    assert!(stop.contains("staging took nothing of it"), "{stop}");
+    // beside a part staging takes: that part filed, the held one still the stop
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "rows and a task"]);
+    let head = w.rev("HEAD");
+    let stop = super::super::file_rows(&w.root, &head)
+        .unwrap()
+        .unwrap_or_default();
+    assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
+    assert!(stop.contains("held back: specs/468-b"), "{stop}");
+    assert!(
+        stop.contains(&format!(
+            "the rest filed onto staging {}",
+            super::super::short(&w.rev(STAGING))
+        )),
+        "{stop}"
+    );
+}
