@@ -440,3 +440,123 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
         assert!(ok, "{not_one}: {got:?}");
     }
 }
+
+/// 485 T31: `RULED=<trigger>` - a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
+/// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format, quiz and
+/// triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
+#[test]
+fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
+    let root = repo();
+    std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
+    std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
+    )
+    .unwrap();
+    let put = |name: &str, text: &str| {
+        let path = root.join(name);
+        std::fs::write(&path, text).unwrap();
+        path.display().to_string()
+    };
+    let format = put(
+        "format.md",
+        &verdict(&root, "20261212T000000Z", "XX_FIXTURE", 0, ""),
+    );
+    let quiz = put("summary.md", &summary("PASS - none confidently wrong"));
+    let triage = put("triage.md", "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n");
+    std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
+    std::fs::write(root.join("rust/d.rs"), "fn g() {}\n").unwrap();
+    std::fs::write(root.join("docs/e.md"), "e\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: converted"]);
+    let ruling = |verdict: &str, asked: &str, what: &str| {
+        let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": verdict, "what": what});
+        std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+    };
+    let close = |ruled: &str| {
+        run(
+            &root,
+            &[
+                "procedure-close",
+                "375",
+                "T06",
+                &format,
+                &quiz,
+                &triage,
+                ruled,
+            ],
+        )
+    };
+    let refused = |ruled: &str, why: &str| {
+        let said = close(ruled);
+        let (ok, out) = (said.code == 1 && said.stdout.contains(why), said.stdout);
+        assert!(ok, "{ruled}: {out}");
+        assert!(!dir.join("plan-review.json").exists());
+    };
+    // unruled, both files refused
+    let said = run(
+        &root,
+        &["procedure-close", "375", "T06", &format, &quiz, &triage],
+    );
+    let out = said.stdout;
+    let ok = out.contains("rust/d.rs is outside") && out.contains("docs/e.md is outside");
+    assert!(ok, "{out}");
+    refused("ask:t06-close", "RULED=ask:t06-close names no ruling");
+    ruling("continue", "375 T06's close-out", "rust/d.rs rides");
+    refused("ask:t06-close", "is `continue`, not `accept`");
+    ruling("accept", "375 T060's close-out", "rust/d.rs rides");
+    refused("ask:t06-close", "names no 375 T06");
+    // an accept naming the task: d.rs waived by its path, e.md still refused, the rest of the evidence still checked
+    ruling(
+        "accept",
+        "375 T06's close-out",
+        "the waiver covers rust/d.rs alone",
+    );
+    let said = close("ask:t06-close");
+    let out = said.stdout;
+    let ok = said.code == 1 && out.contains("docs/e.md is outside") && !out.contains("rust/d.rs");
+    assert!(ok, "{out}");
+    let said = run(
+        &root,
+        &[
+            "procedure-close",
+            "375",
+            "T06",
+            &format,
+            UNSAMPLED,
+            &triage,
+            "ask:t06-close",
+        ],
+    );
+    let out = said.stdout;
+    assert!(out.contains("QUIZ=unsampled is refused"), "{out}");
+    // e.md named by its file name alone waives nothing: a waiver is the ruling's paths
+    ruling(
+        "accept",
+        "375 T06's close-out",
+        "the waiver covers rust/d.rs and e.md",
+    );
+    let out = close("ask:t06-close").stdout;
+    assert!(out.contains("docs/e.md is outside"), "{out}");
+    // e.md named by its path: the close-out written, its waiver in the row
+    ruling(
+        "accept",
+        "375 T06's close-out",
+        "the waiver covers rust/d.rs and docs/e.md.",
+    );
+    let said = close("ask:t06-close");
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let review: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
+            .unwrap();
+    let row = &review["tasks"]["T06"];
+    assert_eq!(row["evidence"]["ruled"], "ask:t06-close");
+    assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
+}

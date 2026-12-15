@@ -108,11 +108,24 @@ fn files_of(diff: &str) -> Vec<Touched> {
 }
 
 /// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone.
+#[cfg(test)]
 pub(super) fn out_of_scope(
     diff: &str,
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
+    out_of_scope_at(diff, scope, text_of)
+        .into_iter()
+        .map(|(_, w)| w)
+        .collect()
+}
+
+/// [`out_of_scope`], each refusal with the path it refuses (485 T31: a ruling's waiver is by path).
+fn out_of_scope_at(
+    diff: &str,
+    scope: &Scope,
+    text_of: &dyn Fn(&str) -> Option<String>,
+) -> Vec<(String, String)> {
     let mut why = Vec::new();
     for f in files_of(diff) {
         if scope.by_path(&f.path) {
@@ -121,7 +134,7 @@ pub(super) fn out_of_scope(
         let allowed =
             scope.declared(&f.path) || text_of(&f.path).is_some_and(|t| cites(&t, scope.ident));
         if !allowed {
-            why.push(format!("{} is outside docs/process/{}/, not in its queue entry's files= and cites no `PROCESS: {}` - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident));
+            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, not in its queue entry's files= and cites no `PROCESS: {}` - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
         let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
@@ -131,7 +144,7 @@ pub(super) fn out_of_scope(
             })
         });
         if !comment {
-            why.push(format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile, Python, TOML or YAML file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident));
+            why.push((f.path.clone(), format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile, Python, TOML or YAML file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident)));
         }
     }
     why
@@ -210,8 +223,22 @@ fn commits_of(root: &Path, number: &str, task: &str) -> Result<Vec<String>, Stri
     Ok(commits)
 }
 
-/// The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory.
+/// The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory, nothing
+/// waived (the close-out itself asks [`waived_refusals`]).
+#[cfg(test)]
 pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<String> {
+    waived_refusals(root, dir, task, ident, &|_| false).0
+}
+
+/// [`refusals`], a file `waived` names (485 T31: a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived,
+/// sorted, each once).
+pub(super) fn waived_refusals(
+    root: &Path,
+    dir: &Path,
+    task: &str,
+    ident: &str,
+    waived: &dyn Fn(&str) -> bool,
+) -> (Vec<String>, Vec<String>) {
     let feature = dir
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -220,10 +247,10 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
     let name = format!("{number}-{task}");
     let commits = match commits_of(root, number, task) {
         Ok(c) => c,
-        Err(e) => return vec![e],
+        Err(e) => return (vec![e], Vec::new()),
     };
     if commits.is_empty() {
-        return vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")];
+        return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
     let queue = std::fs::read_to_string(dir.join(builder_queue::FILE)).unwrap_or_default();
     let declared: Vec<String> = builder_queue::parse(&queue)
@@ -238,6 +265,7 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
         declared: &declared,
     };
     let mut why = Vec::new();
+    let mut gone: Vec<String> = Vec::new();
     for c in commits {
         let Some(diff) = git(
             root,
@@ -255,13 +283,21 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
             ));
             continue;
         };
-        why.extend(out_of_scope(&diff, &scope, &|p| {
+        for (path, w) in out_of_scope_at(&diff, &scope, &|p| {
             git(root, &["show", &format!("{c}:{p}")])
-        }));
+        }) {
+            if waived(&path) {
+                gone.push(path);
+            } else {
+                why.push(w);
+            }
+        }
     }
     why.sort();
     why.dedup();
-    why
+    gone.sort();
+    gone.dedup();
+    (why, gone)
 }
 
 #[cfg(test)]

@@ -8,6 +8,8 @@
 //! every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
 //! `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
 //! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
+//! A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
+//! refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format, quiz and triage stand.
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
 
 use std::path::Path;
@@ -245,6 +247,59 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
     why
 }
 
+/// A round arbiter's accept of a close-out's scope (485 T31, `RULED=<trigger>`): its trigger and the text naming what it waives.
+struct Waiver {
+    trigger: String,
+    what: String,
+}
+
+impl Waiver {
+    /// Whether the ruling names `path`: the path itself, whole, as a word of its `what` - never a bare file name, which would reach
+    /// a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly).
+    fn names(&self, path: &str) -> bool {
+        let part = |c: char| c.is_ascii_alphanumeric() || "_-./".contains(c);
+        self.what
+            .split(|c: char| !part(c))
+            .map(|w| w.trim_end_matches('.'))
+            .any(|w| w == path)
+    }
+}
+
+/// The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
+/// tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
+/// names the task as a whole word; the refusal otherwise.
+fn waiver(
+    root: &Path,
+    dir: &Path,
+    trigger: &str,
+    number: &str,
+    task: &str,
+) -> Result<Waiver, String> {
+    let rulings = l7r_shared::checks::arbiter::rulings_at(root, dir);
+    let Some(row) = rulings.get(trigger) else {
+        return Err(format!("RULED={trigger} names no ruling in {}'s arbiter.jsonl - give the trigger of the round arbiter's accept of this close-out", dir.display()));
+    };
+    let text = |k: &str| row[k].as_str().unwrap_or_default().to_owned();
+    let ruling = text("ruling");
+    if ruling != "accept" {
+        return Err(format!("RULED={trigger}'s ruling is `{ruling}`, not `accept` - only an accept waives a close-out's scope"));
+    }
+    let named = format!("{number} {task}");
+    let names = |t: &str| {
+        t.match_indices(&named).any(|(i, _)| {
+            !t[i + named.len()..].starts_with(|c: char| c.is_ascii_alphanumeric())
+                && !t[..i].ends_with(|c: char| c.is_ascii_alphanumeric())
+        })
+    };
+    if !["asked", "why", "what"].iter().any(|k| names(&text(k))) {
+        return Err(format!("RULED={trigger} names no {named} in its asked, why or what - the waiver is the ruled task's alone"));
+    }
+    Ok(Waiver {
+        trigger: trigger.to_owned(),
+        what: text("what"),
+    })
+}
+
 /// `review` with `task`'s close-out row written: CLEAR, `as` [`AS`], its evidence and when.
 pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: &str) -> Value {
     if !review.is_object() {
@@ -264,8 +319,10 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
 
 /// `l7r-gate plan procedure-close <feature> <task> <format> <quiz> <triage>`: (code, what to print).
 pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
-    let [feature, task, format, quiz, triage] = words else {
-        return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <quiz>|unsampled <triage>\n".to_owned());
+    let (feature, task, format, quiz, triage, ruled) = match words {
+        [f, t, fo, q, tr] => (f, t, fo, q, tr, None),
+        [f, t, fo, q, tr, r] => (f, t, fo, q, tr, Some(r.as_str())),
+        _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <quiz>|unsampled <triage> [<ruled trigger>]\n".to_owned()),
     };
     let Some(dir) = super::super::task::resolve(feature, root) else {
         return (
@@ -294,7 +351,23 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         triage,
     };
     let mut why = refusals(root, &ident, &evidence);
-    why.extend(scope::refusals(root, &dir, task, &ident));
+    let name_of = dir
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let number = name_of.split('-').next().unwrap_or_default();
+    let waiver = match ruled.map(|r| waiver(root, &dir, r, number, task)) {
+        Some(Err(w)) => {
+            why.push(w);
+            None
+        }
+        Some(Ok(w)) => Some(w),
+        None => None,
+    };
+    let (out, waived) = scope::waived_refusals(root, &dir, task, &ident, &|p| {
+        waiver.as_ref().is_some_and(|w| w.names(p))
+    });
+    why.extend(out);
     if !why.is_empty() {
         return (1, format!("procedure-close: refused - {task} ({name}) closes out with evidence missing:\n  {}\n", why.join("\n  ")));
     }
@@ -303,7 +376,11 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| json!({}));
-    let review = recorded(review, task, &evidence, utc);
+    let mut review = recorded(review, task, &evidence, utc);
+    if let Some(w) = &waiver {
+        review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
+        review["tasks"][task.as_str()]["evidence"]["waived"] = json!(waived);
+    }
     let text = serde_json::to_string_pretty(&review).unwrap_or_default() + "\n";
     if let Err(e) = std::fs::write(&path, text) {
         return (

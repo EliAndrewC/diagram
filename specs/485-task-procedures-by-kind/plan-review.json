@@ -437,6 +437,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T31 (485 T24's close-out stood refused with its scope ruled: ask:t24-procedure-close, accept, 2026-12-15)": {
+   "sha256": "49047f5178082bbf4afc9cc30849a75c8d19104cbb246de06c426cb6c5f9196a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "cb3a58a09e6dea5b52d8ccbbe3c483b298b1160b6ce48091ae9f2821db11d7e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2614,6 +2626,108 @@
      "summary": "Lands before T33 (trial 2), one landing; exits are check procedures, house-style-delta, md-size, process-idents green; done is the three rules in the file, with T33's figures to show whether BROKEN counts fall and no target set; rollout decision left to the GM after trials 1-5.",
      "class": "within",
      "why": "Matches the GM's ordering (the conversion kind and the next trial prioritized; single trial before batches) and SC-004's no-target measurement; leaves the rollout decision with the GM."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T31 (485 T24's close-out stood refused with its scope ruled: ask:t24-procedure-close, accept, 2026-12-15)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T31-carries-parenthesis",
+     "summary": "scope.rs carries: a subject '<number> <task> (...)' other than '(fix round <n>)' is not the task's own commit, so its files are not held to the conversion's scope",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D6 holds the task's diff to D4's scope with 'no escape', and D4 says a diff that grows past scope 'is caught by the close-out recorder'. This rule removes a commit from that check because of a parenthesis in its subject, a label the committer chooses, for every task from now on. Its own measurement shows it alone clears T24's two scope refusals 'with and without ask:t24-procedure-close', so the ruling is not what lets T24 through. The cited ruling treats those same files as T24's ('process-decision-conversion.md with its 3 procedure changes riding in T24, the figures file'), waives 'exactly the 22 files', says 'Any other staged set needs a new ask', and its tooling_fix asks for (a) a three-dot base and (b) the format-trigger ruling, not a subject-line exemption. D4's 'the scope bounds the builder's own edits' does not save it: the parenthesis asserts whose commit it is but does not establish it, and here the arbiter placed the content in T24's hand-in. The only authority given is the task line, which is the session's build, not the GM's words, and request.md is silent. Not impossible, not implied, not purpose-saving. Drop the rule; T24's files go through the ruled waiver."
+    },
+    {
+     "id": "T31-ruled-waiver",
+     "summary": "procedure-close takes RULED=<trigger>; a standing arbiter accept on that trigger that names '<number> <task>' as a whole word waives scope refusals; format, quiz and triage are checked as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This adds an escape to a check D6 says has none, so it is a narrowing. But the ruling, which stands where the GM was asked, directs it in so many words: 'T24 hands in with make builder-done RULED=ask:t24-procedure-close, past procedure-close.' The words that bind already imply it. It is gated on an accept ruling that names the task, and it waives scope only. D6 already takes an arbiter accept in place of the format verdict, so the pattern is the spec's own."
+    },
+    {
+     "id": "T31-waiver-matching",
+     "summary": "the accept waives the refusal of each file its 'what' names by path or by bare file name as a whole word",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Matching by full path keeps to the ruling. Matching by bare file name goes wider than it: 'Makefile' or 'tests.rs' in a ruling's prose would waive the refusal of any file with that name anywhere in the diff, but the ruling waives 'exactly the 22 files now staged' and says 'Any other staged set needs a new ask'. Labeling the match a GUESS does not make it a ruling, and nothing in request.md, D6 or the ruling asks for a name match that reaches files the ruling never meant. It also falls short the other way: files the ruling names only by description (here 'the figures file') are waived by nothing. Without the parenthesis rule, then, T24's own ruled waiver would not carry it, so this mechanism needs to honor the ruling's file set exactly, or the case needs a new ask."
+    },
+    {
+     "id": "T31-refusal-conditions",
+     "summary": "RULED refused, naming why, where no ruling stands, where the ruling is not accept, or where none of asked/why/what names the task",
+     "class": "within",
+     "why": "These are refusals that keep the waiver tied to a standing accept for this task. They are stricter, not looser."
+    },
+    {
+     "id": "T31-row-evidence",
+     "summary": "the plan-review.json row's evidence gains 'ruled' (the trigger) and 'waived' (the paths, sorted)",
+     "class": "within",
+     "why": "The task line asks for the waiver to be 'recorded in the row', and D6 writes the row with its evidence."
+    },
+    {
+     "id": "T31-rulings-source",
+     "summary": "rulings read by l7r_shared::checks::arbiter::rulings_at, from the home tree's and the tree's own",
+     "class": "within",
+     "why": "Implementation: it reads the rulings the way every other reader does."
+    },
+    {
+     "id": "T31-order-exits-budget",
+     "summary": "after 485 T29, before 485 T24's tick; green/red exits; one landing; tests in scope/tests.rs and close/tests.rs",
+     "class": "within",
+     "why": "Sequencing and verification of the requested change. The tests enforce what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T31 (485 T24's close-out stood refused with its scope ruled: ask:t24-procedure-close, accept, 2026-12-15)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-ruled-waiver",
+     "summary": "procedure-close takes RULED=<trigger>; refused where no ruling stands, where it is not accept, or where none of asked/why/what names '<number> <task>' as a whole word; format, quiz and triage checked as ever",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1's LEGITIMATE. D6 gives the scope check no escape, so a waiver narrows it; but the round arbiter, standing where the GM was asked, ruled exactly this waiver (ask:t24-procedure-close: accept, 'the waiver covers exactly the 22 files ... Any other staged set needs a new ask'), and the tool taking that ruling is the means of honoring it. Only the scope refusal is waived; the format, quiz and triage evidence D6 and FR-005 require are still checked."
+    },
+    {
+     "id": "T31-waiver-by-whole-path",
+     "summary": "a standing accept waives the scope refusal of each file whose whole path its 'what' names, and no other; never by bare file name or description",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on bare-file-name matching by tightening it: the exception to D6's no-escape scope is now exactly the file set a ruling names by path, the narrowest form of the waiver the arbiter ruled. A narrower carve-out from D6 keeps closer to the accepted spec, not further from it. That ask:t24-procedure-close names its two files by description, so it waives neither and T24 owes a new ask naming the paths, is a cost and agrees with the ruling's own 'any other staged set needs a new ask'; it is not a defect left (the tool does what it says and the close-out is held for a stated, reachable reason)."
+    },
+    {
+     "id": "T31-parenthesis-clause-not-built",
+     "summary": "the task line's second clause (a commit naming a task in a parenthesis other than '(fix round N)' is not the task's own) is not built; e24a996869 stays T24's",
+     "class": "within",
+     "why": "Round 1 ruled building it NOT LEGITIMATE: a committer-chosen label would take commits out of D6's scope, which has no escape, and the arbiter's ruling counts those files as T24's. Not building it keeps D6 and the spec exactly as accepted. The task line is the session's build, not the GM's words, so dropping a clause of it that the review ruled out narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T31-evidence-ruled-waived",
+     "summary": "the row's evidence gains 'ruled' (the trigger) and 'waived' (the paths, sorted)",
+     "class": "within",
+     "why": "D6 writes the row 'in the verdict's form ... and its evidence paths'; recording the ruling that waived scope and exactly which paths it waived is the record of that evidence, and the task line asks it be 'recorded in the row'."
+    },
+    {
+     "id": "T31-goal-and-exits",
+     "summary": "goal: a close-out whose scope an accept waived by path is recorded with the waiver; green exit the close tests; done when a waiver by path clears its file and no other, T24's two refusals standing until a ruling names their paths",
+     "class": "within",
+     "why": "Follows from the two round-1 rulings: the goal is the tool taking a ruled waiver, not T24 passing on a ruling that names no paths. The exits and done-measure test exactly that (by path clears, bare name and other files do not)."
+    },
+    {
+     "id": "T31-order",
+     "summary": "after 485 T29 (its scope base), before 485 T24's tick",
+     "class": "within",
+     "why": "Sequencing only; the arbiter asked the tooling be fixed before T24's tick."
     }
    ]
   }
