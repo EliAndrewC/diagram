@@ -441,7 +441,21 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     }
 }
 
-/// 485 T31: `RULED=<trigger>` - a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
+/// The converted task's commit: its ident's own file changed, `rust/d.rs` and `docs/e.md` outside its scope.
+fn commit_out_of_scope(root: &std::path::Path) {
+    std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "a\n").unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "base"]);
+    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
+    std::fs::write(root.join("rust/d.rs"), "fn g() {}\n").unwrap();
+    std::fs::write(root.join("docs/e.md"), "e\n").unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "375 T06: converted"]);
+}
+
+/// 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
 /// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format, quiz and
 /// triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
 #[test]
@@ -466,16 +480,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     );
     let quiz = put("summary.md", &summary("PASS - none confidently wrong"));
     let triage = put("triage.md", "TOUCHES rust/x.rs::f#XX_FIXTURE - the rule\n");
-    std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
-    std::fs::create_dir_all(root.join("rust")).unwrap();
-    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "a\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "base"]);
-    std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
-    std::fs::write(root.join("rust/d.rs"), "fn g() {}\n").unwrap();
-    std::fs::write(root.join("docs/e.md"), "e\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "375 T06: converted"]);
+    commit_out_of_scope(&root);
     let ruling = |verdict: &str, asked: &str, what: &str| {
         let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": verdict, "what": what});
         std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
@@ -559,4 +564,20 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let row = &review["tasks"]["T06"];
     assert_eq!(row["evidence"]["ruled"], "ask:t06-close");
     assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
+}
+
+/// 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
+#[test]
+fn a_waiver_names_its_task_as_a_whole_word() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let ruled = |asked: &str| {
+        let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": "accept", "what": "rust/d.rs"});
+        std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+        super::waiver(&root, &dir, "ask:t06-close", "375", "T06")
+    };
+    let refused = ruled("1375 T06's close-out").err().unwrap_or_default();
+    assert!(refused.contains("names no 375 T06"), "{refused}");
+    let granted = ruled("ruled 375 T06.").map(|w| w.what).unwrap_or_default();
+    assert_eq!(granted, "rust/d.rs");
 }

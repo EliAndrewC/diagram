@@ -285,13 +285,13 @@ fn waiver(
         return Err(format!("RULED={trigger}'s ruling is `{ruling}`, not `accept` - only an accept waives a close-out's scope"));
     }
     let named = format!("{number} {task}");
-    let names = |t: &str| {
+    let cites = |t: &str| {
         t.match_indices(&named).any(|(i, _)| {
             !t[i + named.len()..].starts_with(|c: char| c.is_ascii_alphanumeric())
                 && !t[..i].ends_with(|c: char| c.is_ascii_alphanumeric())
         })
     };
-    if !["asked", "why", "what"].iter().any(|k| names(&text(k))) {
+    if !["asked", "why", "what"].iter().any(|k| cites(&text(k))) {
         return Err(format!("RULED={trigger} names no {named} in its asked, why or what - the waiver is the ruled task's alone"));
     }
     Ok(Waiver {
@@ -364,7 +364,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         Some(Ok(w)) => Some(w),
         None => None,
     };
-    let (out, waived) = scope::waived_refusals(root, &dir, task, &ident, &|p| {
+    let (out, spared) = scope::waived_refusals(root, &dir, task, &ident, &|p| {
         waiver.as_ref().is_some_and(|w| w.names(p))
     });
     why.extend(out);
@@ -379,7 +379,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
     let mut review = recorded(review, task, &evidence, utc);
     if let Some(w) = &waiver {
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
-        review["tasks"][task.as_str()]["evidence"]["waived"] = json!(waived);
+        review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
     }
     let text = serde_json::to_string_pretty(&review).unwrap_or_default() + "\n";
     if let Err(e) = std::fs::write(&path, text) {
