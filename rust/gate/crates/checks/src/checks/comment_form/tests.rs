@@ -1,7 +1,7 @@
 // The one comment form asked of what a change wrote, its fix and the workspace's sweep (477 T576).
 
 use super::super::tests::{based, commit, put, repo};
-use super::{cli, swept};
+use super::{cli, rewritten, swept};
 
 fn run(dir: &std::path::Path, flag: &str) -> super::Outcome {
     cli(&[flag.to_owned(), dir.to_string_lossy().into_owned()])
@@ -112,4 +112,11 @@ fn the_sweep_rewrites_every_rust_file_and_keeps_a_header_the_module_s() {
     // a header ending the file, or none at all, gains no line
     assert_eq!(swept("//! only\n"), "// only\n");
     assert_eq!(swept("fn a() {}\n"), "fn a() {}\n");
+}
+
+#[test]
+fn a_file_that_cannot_be_read_is_left_and_counted_unchanged() {
+    let dir = repo("comment-form-unread");
+    assert!(!rewritten(&dir, "rust/missing.rs", &swept));
+    assert!(!dir.join("rust/missing.rs").exists());
 }
