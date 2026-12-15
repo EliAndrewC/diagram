@@ -53,6 +53,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T581 [kind: local/tooling] a feature's spec-fidelity round count does not reset when an amendment closes FAITHFUL: 483's 2026-12-15 amendment closed FAITHFUL at round 7 (ebfe663188, on ask:...#10@7), and the next amendment the same day (matching 485 T54's build) was refused as round 8 of pass 10, past the five-round cap, owing a third arbiter ruling for its first review - a FAITHFUL verdict ends the pass, the next amendment's first dispatch is round 1 of a new pass, with a test
       research: rendering
+- [ ] T582 [kind: local/tooling] a closed repair's pool tree stays held: /diagram/.worktrees/b2 was held by 'main r521' from 2026-12-14T18:32:51Z to 2026-12-15 ~16:0xZ (over 21 hours) after r521 closed, clean and with no process, counting against the builder cap (2 under memory pressure) while 477 T579 - the open arbiter fix that blocks every 477 tick - could get no tree; the watchdog's orphan reader (477 T547, T487) did not free it - a repair's tree is released when the repair closes, and the watchdog frees a held tree whose repair is closed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
