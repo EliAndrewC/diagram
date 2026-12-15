@@ -254,16 +254,19 @@ pub fn fresh(out: &Path) -> Result<(), Fail> {
     std::fs::create_dir_all(out).map_err(fail)
 }
 
-/// The MANIFEST's head and every copy inlined.
+/// The MANIFEST's head and every copy inlined; refused, the bundle removed, where the tree lacks `develop`'s tip for a file it
+/// copies (`behind.rs`, 477 T550).
 ///
 /// # Errors
 ///
-/// Where what it reads, writes or runs fails: the error says which and why.
+/// Where what it reads, writes or runs fails: the error says which and why; the refusal of a tree behind `develop`.
 pub fn manifest(
+    root: &Path,
     out: &Path,
     title: &str,
     rows: &[(String, String, String)],
 ) -> Result<String, Fail> {
+    behind::refuse(root, out, rows)?;
     let mut lines = vec![
         format!("# Check bundle - {title}"),
         String::new(),
@@ -524,7 +527,7 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
             format!(", for {}", e.for_)
         }
     );
-    let text = manifest(out, &title, &rows)?
+    let text = manifest(root, out, &title, &rows)?
         + &e.owed
         + &changed_section(root, &fragments)?
         + &super::keys::images_section(out, e.images, None)?;
@@ -891,6 +894,8 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
 pub fn dumps(data: &Value) -> String {
     pyjson::dumps(data, Some(1), false) + "\n"
 }
+
+mod behind;
 
 #[cfg(test)]
 mod tests;

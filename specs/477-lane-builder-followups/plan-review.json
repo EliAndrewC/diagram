@@ -4862,26 +4862,14 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T550 (<why: the finding or measurement that files it>)": {
-   "sha256": "c33b84fc7fa4774fb60cf0d0213bc0865a5c6f65d5ff57879136ff9b36b404ae",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T550 Approach (checklist part A)": {
-   "sha256": "c0a4b84c00e4260d7621de57846d13e979407eb8efc1977163f4e6d3f82a49c5",
+   "sha256": "5e32d5a8194a0b491831e859e52f05989ff409a5af05e01cce00caa783edecb6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
   "### T547 (the watchdog exits on every finding: about 25% of the coordinator's turns a read and a restart, observed 2026-12-14/15, method: the coordinator's count in the task line; mostly a tree still held after its runner builder ended)": {
    "sha256": "c329404b82e1fb22726a3bacae6fe480b325a9ac4c065c530b819713f05fb386",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
-  "### T547 (<why: the finding or measurement that files it>)": {
-   "sha256": "a984172a327ce509d4f08d8449cb6a7f6b46307ec047ac7c5a40d0641c27c5a6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -4906,6 +4894,12 @@
   },
   "### T543 Approach (checklist part A)": {
    "sha256": "a4834640548c21c11d647ab47611ad5c97fcff693efc1fefc9caaee9657cd326",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T550 (on 2026-12-14 two 0359 bundles were built before the coordinator's tree took 480 T10's edits, and their quote-check and record-format answers had to be redone)": {
+   "sha256": "ef34ea9a81aa284a2e7b9c31ab73b8f0682101280e83a822f12b440c9eb869d5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19347,6 +19341,66 @@
      "summary": "A launch result whose output path contains a space (the kept line's separator) reads as before.",
      "class": "within",
      "why": "Not a defect left (constitution XIV v2.36.0: a defect is a wrong outcome that occurs). The harness's output paths here are /tmp/claude-1000/-diagram/<session>/tasks/<id>.output, as the block's observed bgd1vetek path shows, and hold no space, so no dead wait in this project is missed by this guard. If the tooling is moved to a project whose path holds a space, that is then a defect to fix, not an exception approved now."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T550 (on 2026-12-14 two 0359 bundles were built before the coordinator's tree took 480 T10's edits, and their quote-check and record-format answers had to be redone)",
+    "### T550 Approach (checklist part A)",
+    "(removed) ### T547 (<why: the finding or measurement that files it>)",
+    "(removed) ### T550 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T550 refuse-not-sync",
+     "summary": "check-bundle refuses (exit 1, bundle removed, prints the git merge develop command) rather than syncing the tree first",
+     "class": "within",
+     "why": "The task line offers exactly these two remedies ('refuses (or syncs first)'); choosing one of the offered two narrows nothing, and the refusal still prevents the filed failure (a check judging text develop has moved past)."
+    },
+    {
+     "id": "T550 behind-definition",
+     "summary": "a bundled file is behind when develop changed it since merge-base(HEAD, develop) AND the working tree's copy differs from develop's",
+     "class": "within",
+     "why": "This is a literal reading of 'the tree lacks develop's tip for the files it bundles': a file develop never touched since the base is not missing develop's tip, and a tree whose copy already equals develop's holds it. A tree with its own edits to a file develop also moved still differs and is refused, so the filed case (the coordinator's tree before 480 T10's edits) is caught."
+    },
+    {
+     "id": "T550 no-develop-no-base",
+     "summary": "with no develop branch or no common base, nothing is checked",
+     "class": "within",
+     "why": "With no develop there is no tip to lack; the comparison the task line asks for cannot be stated, so this is not a carve-out from it."
+    },
+    {
+     "id": "T550 check-in-manifest",
+     "summary": "the check sits in check.rs's manifest writer that every check-bundle form passes through (question, source, sources, intro-check), over the manifest rows' path/glob origins; command or phrase origins skipped",
+     "class": "within",
+     "why": "Covers every form of make check-bundle over exactly the files each copies, which is the task line's scope ('the files it bundles'); command/phrase rows are not files of the tree, so skipping them excludes nothing the task line reaches."
+    },
+    {
+     "id": "T550 modal-bundle-untouched",
+     "summary": "modal-bundle is not check-bundle and is left as it is",
+     "class": "within",
+     "why": "The task line names make check-bundle and a record check's bundle only; leaving another command alone is not narrowing what was asked."
+    },
+    {
+     "id": "T550 bundle-removed-on-refusal",
+     "summary": "the half-made bundle directory is removed when the refusal fires",
+     "class": "within",
+     "why": "Serves the refusal: a stale bundle left on disk could still be dispatched, which is the filed failure."
+    },
+    {
+     "id": "removed T550 stub",
+     "summary": "the empty T550 template section is replaced by the filled T550 section",
+     "class": "within",
+     "why": "The stub carried only template placeholders and no decision; its place is taken by the filled section reviewed here."
+    },
+    {
+     "id": "removed T547 stub",
+     "summary": "the empty T547 template section is deleted",
+     "class": "within",
+     "why": "Its earlier text is the bare template (placeholders only, no approach, no decision), so its removal withdraws no decision and narrows nothing of the request or spec."
     }
    ]
   }

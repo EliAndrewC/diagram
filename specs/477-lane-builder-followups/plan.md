@@ -52,7 +52,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/86-t531-to-t536.md`
 - `plan/87-t540-to-t545.md`
 - `plan/88-t547-to-t549.md`
-- `plan/89-t550.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T554 (<why: the finding or measurement that files it>)
