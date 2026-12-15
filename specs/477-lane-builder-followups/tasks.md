@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T566 [kind: local/tooling] a refused spec-fidelity dispatch uses up its review round: 483's 2026-12-15 amendment, ruled one round by the arbiter (round:spec-fidelity|483-process-ident-format#10@6, continue), had the round counter write round 6 and retake its snapshot (/diagram/.git/review-round/483-process-ident-format, 13:10:14Z) on a dispatch the agent-prefix guard then refused, so no reviewer ran and the next try was refused as round 7, owing a second ruling - the round is counted only when the dispatch passes every PreToolUse guard (or counted at the reviewer's start), with a test
       research: rendering
+- [ ] T569 [kind: local/tooling] 477 T560's fix does not hold: after it landed (lane-499, ~10:50Z 2026-12-15) the pool-idle Stop hold still found 'no watchdog of this clone runs' with a batch open at least four times (~11:3xZ lane-502, ~12:0xZ, ~13:1xZ, ~13:3xZ lane-508), each needing a hand start - a defect in T560's restart (find whether the Stop's watchdog entry runs at all after a wake, whether the coordinator's hooks run a build without T560, or whether the async-rewake entry exits before starting it), with a test of the wake-then-Stop sequence on the built hook
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
