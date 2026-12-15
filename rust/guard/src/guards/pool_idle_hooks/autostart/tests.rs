@@ -2,7 +2,6 @@
 //! starts it and is woken by its wake; every other session, a lock held, a stop and a refusal start or wake nothing.
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the watchdog started at session start, its cases
 
-use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -72,12 +71,11 @@ fn a_wake_reaches_the_session_and_a_stop_a_refusal_or_an_error_is_silent() {
 
 /// A stand-in for the gate at `path`: it prints its args, its directory and the session id it was handed, exit 0.
 fn stub(path: &Path) {
-    std::fs::write(
+    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160, repair r538)
+    crate::guards::write_executable(
         path,
         "#!/bin/sh\necho \"watchdog: $1 $2 in $(pwd) for $CLAUDE_CODE_SESSION_ID\"\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    );
 }
 
 #[test]

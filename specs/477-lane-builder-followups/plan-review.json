@@ -5076,6 +5076,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T560 repair r538 (snapshot check-2734 red: the same test's wake answered exit 0 with nothing, its stand-in gate refused `Text file busy`)": {
+   "sha256": "8f518928ec79a4e282878e867768daa52ee053a1586e093a217d7d533f0b9880",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T560 repair r538 Approach (checklist part A)": {
+   "sha256": "87d317732065501cdd10735b3f2a71967ee2990f2a3f021ff8f0b2acb5994d6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20021,6 +20033,40 @@
      "summary": "TRIES (50 tenths before the wait on the turn is reported) is treated as how the wait is reported, not as a bound, so the moved-constant checklist is n/a.",
      "class": "within",
      "why": "This settles nothing the request or spec leaves open. It is a statement about an existing constant's role."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T560 repair r538 (snapshot check-2734 red: the same test's wake answered exit 0 with nothing, its stand-in gate refused `Text file busy`)",
+    "### T560 repair r538 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r538-D1",
+     "summary": "The stand-in gates are written by crate::guards::write_executable (install), not a retry on `Text file busy` added to autostart::cli.",
+     "class": "within",
+     "why": "A repair of a red snapshot test whose cause is the tests' own write-then-exec race; the real gate is a checked-in script the guard never writes, so the fix belongs in the tests and T560's landed rule is untouched. Choosing the mechanism of a repair narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "r538-D2",
+     "summary": "Tests alone: no guard code (starting.rs, autostart.rs) changed; T560's rule as landed kept.",
+     "class": "within",
+     "why": "Keeps the landed behavior exactly as already accepted; the repair only makes the correctness tier's check of it reliable, which serves the task rather than departing from it."
+    },
+    {
+     "id": "r538-D3",
+     "summary": "autostart/tests.rs's stub also moved to install, beside the failing starting/tests.rs case, for the same latent race.",
+     "class": "within",
+     "why": "The same defect class in the same crate's tests, found by this repair; fixing a known defect where it lives is what fix-as-we-go asks, and it is enforcement of the snapshot going green, not new behavior."
+    },
+    {
+     "id": "r538-D4",
+     "summary": "Exits and done: green is the guard crate whole and the repeat runs clean, done when the next correctness-tier snapshot on rust/guard is green; red sets the task down with an impossibility claim to make arbiter-ask; budget one landing; order on T560 and repairs r536, r537 on staging.",
+     "class": "within",
+     "why": "Ordinary completion criteria for a repair of T560; none removes or shrinks any requirement."
     }
    ]
   }
