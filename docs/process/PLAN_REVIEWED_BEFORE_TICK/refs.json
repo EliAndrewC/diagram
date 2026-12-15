@@ -78,13 +78,13 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/035-T60-T60.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/038-T62-T62.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/048-T54-T54.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/049-T69-T69.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/034-T60-T60.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/037-T62-T62.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
@@ -379,6 +379,50 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-52-30Z/grades.md",
       "name": "483 T46"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "451 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "451 T261"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "451 T262"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "451 T478"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "477 T308"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "477 T311"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "477 T317"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "483 T40"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/answers-reader.md",
+      "name": "483 T42"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/grades.md",
+      "name": "483 T42"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-15T17-40-10Z/grades.md",
+      "name": "483 T45"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
