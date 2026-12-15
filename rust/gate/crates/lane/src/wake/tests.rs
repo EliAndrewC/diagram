@@ -676,3 +676,27 @@ fn a_hand_in_kept_on_a_task_branch_waits() {
     git(t.path(), &["update-ref", "-d", "refs/heads/task/461-T12"]);
     assert!(waiting_on(&common).is_empty());
 }
+
+/// 486 T12 (US4 scenario 4): a supervisor's `gave-up` line wakes the wait once - its words, then nothing more for it.
+#[test]
+fn a_supervisor_s_gave_up_line_wakes_the_wait_once() {
+    let t = TempDir::new("lane-wake-gave-up");
+    let c = t.path();
+    let said = "lane: the lane's runner (pid 7) died again - it was killed - after 3 restart(s) within 3600 s";
+    line(
+        c,
+        "gave-up",
+        &json!({"supervisor": "lane", "died": 7, "why": "it was killed", "line": said}),
+    );
+    let (got, sleeps) = run(c, true, &nothing);
+    assert_eq!(got.unwrap(), [said]);
+    assert_eq!(sleeps, 0);
+    // said: the next wait blocks for the next owed line, the gave-up not said again
+    let (got, sleeps) = run(c, true, &|n| {
+        if n == 2 {
+            owed(c, "lane: batch 461-2 landed");
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: batch 461-2 landed"]);
+    assert_eq!(sleeps, 2);
+}

@@ -18,6 +18,8 @@ use super::{
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
+// GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs
+use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
 use crate::builder_pool::Base;
 use crate::switches::FILE;
 use crate::tempdir::{Held, TempDir};
@@ -96,12 +98,20 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "2",
             "10",
             // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the session's by default
-            "session"
+            "session",
+            // GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs, US4's GUESSes
+            "300",
+            "3",
+            "3600"
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
     assert_eq!(whole(&common, RUN_FOLLOW_CAP), Ok(10));
+    // 486 T12: the dead runner's restart knobs
+    assert_eq!(seconds(&common, RESTART_S), Ok(300));
+    assert_eq!(whole(&common, RESTART_MAX), Ok(3));
+    assert_eq!(seconds(&common, RESTART_WINDOW_S), Ok(3600));
     let depth = knob(RUN_FOLLOW_DEPTH).unwrap();
     assert!(depth.takes("0").is_ok());
     assert_eq!(
@@ -193,7 +203,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s");
 }
 
 #[test]
@@ -282,7 +292,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    assert_eq!(lines.len(), 33);
+    assert_eq!(lines.len(), 39); // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12)
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"

@@ -270,6 +270,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T12 repair r526 (lane-484's gate red: rust cover on supervise.rs and supervise/tests.rs)": {
+   "sha256": "e0d3c9e2846126bd2ebcd28dad700bbc89ea3594da50860692da8d7f61b69222",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A, repair r526)": {
+   "sha256": "650d2785b40eb5d091f5533fadc72f78d60eda0279f13ef5513e000365400879",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2589,6 +2601,58 @@
      "summary": "Flow case 3 gains the page / refs.json / no-regenerated-commit assertions, case 4 kept green unchanged; land tests that asserted landing commits now assert the opposite.",
      "class": "within",
      "why": "D11 sets exactly these assertions for T10; SC-002's 'main's tree is develop's snapshot's' is what the new assertions check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A, repair r526)",
+    "### T12 repair r526 (lane-484's gate red: rust cover on supervise.rs and supervise/tests.rs)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-r526-reapply-with-mend",
+     "summary": "T12's ejected commit ac2bf52ba0 is applied again with lane-484's mend ae8eb18c24 taken whole (clippy fixes, writeln!, epsilon compare, wait()'s awaiting branch moved to owe_awaiting).",
+     "class": "within",
+     "why": "Re-lands the already-reviewed FR-010 runner supervisor (round 2 CLEAR) with lint fixes only; no requested behavior is dropped or narrowed."
+    },
+    {
+     "id": "T12-r526-tests-per-red-line",
+     "summary": "One test per line the gate's coverage named: the open-batch test's fixture moves develop and staging past origin/main and records a hand-in's done ref and pool-log line; a new supervise_cli test for the correctness tier covers ending with no work and leaving the runner to another lock holder; the spawn-failure test drives supervise through the drive helper; wait_for becomes one find_map.",
+     "class": "within",
+     "why": "Tests that only make the gate pass on the requested FR-010 code; they enforce, add no behavior. The lock-held and no-work endings are the supervisor's existing behavior, not new reach."
+    },
+    {
+     "id": "T12-r526-revive-test-bound",
+     "summary": "revive/tests.rs's a_death_a_live_tier_supervisor_watches_is_left_to_it waits up to 0.5 s (GUESS bound) for the tier lock to read free, against a forked child's inherited fd.",
+     "class": "within",
+     "why": "A test's flake tolerance; the test itself checks revive leaving a death to the live supervisor, consistent with the round-1 ruling that revive must not run beside the supervisor. No requested behavior changes."
+    },
+    {
+     "id": "T12-r526-wake-rs-mend-form",
+     "summary": "wake.rs kept in the mend's form (owe_awaiting) rather than an earlier builder's gave_up(..).or_else(..) fold, because the fold left line 713's continue unreached under coverage.",
+     "class": "within",
+     "why": "Choice between two equivalent forms of the same behavior, decided by coverage; no scope change."
+    },
+    {
+     "id": "T12-r526-earlier-builders-tests-kept",
+     "summary": "The tests found in the tree from earlier killed builders are kept and checked against the gate's list by a clean cover run.",
+     "class": "within",
+     "why": "Provenance of the tests; verified by the full crate-checks run. No scope effect."
+    },
+    {
+     "id": "T12-r526-reaper-left-filed-477-T545",
+     "summary": "The runner's silent-builder reaper (1,200 s) killing builders mid crate-checks is not fixed here; filed as 477 T545, landing before T17.",
+     "class": "within",
+     "why": "The reaper is 477's lane tooling, not part of what 486's request asks of T12 (FR-010's dead-runner restart). The defect is not left: it is filed with an ordering ahead of T17, so it is not carried unaddressed into the next step."
+    },
+    {
+     "id": "T12-r526-approach-tests-only",
+     "summary": "Checklist: goal is T12 on staging with lane coverage clean; constraint 100% line coverage of new Rust code and the mend's lint fixes kept; fixed by tests alone, no behavior changed; order before T12 lands again, T23 after.",
+     "class": "within",
+     "why": "Restates the repair's scope; narrows nothing of FR-010 or the GM's crucial fix (4), a dead runner restarts itself."
     }
    ]
   }

@@ -74,6 +74,26 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
         (tier.code, tier.stderr.as_str()),
         (1, "lane: /no/such/.git is no git directory\n")
     );
+    // 486 T12: a supervisor of a runner it names, spawning the launcher it is given - one that does not exist said, exit 1
+    let sup = ask(
+        &[
+            "--supervise",
+            "check",
+            "/no/such/launcher",
+            common.to_str().unwrap(),
+        ],
+        dir.path(),
+    );
+    assert_eq!(sup.code, 1);
+    assert!(
+        sup.stderr.starts_with("lane: /no/such/launcher: "),
+        "{}",
+        sup.stderr
+    );
+    assert_eq!(
+        ask(&["--supervise", "tier", "/l", "/c"], dir.path()).code,
+        2
+    );
     // `wait` (461 T20) reads the lane of the clone it is run in: an owed line past the mark printed, the mark moved
     crate::log::append(
         &common,

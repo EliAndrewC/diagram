@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T541 [kind: mechanism/tooling] make builder-brief still briefs a tick-only task by hand (477 T539 moved only the ranking's offer to the session's make tick: rust/guard/shared/src/builder_queue/policy.rs tick_command, builder_brief.rs tick_only) - a session or queue entry briefing one hands a pool tree a tick it may not make (486 T03); refuse it there, naming make tick
       research: rendering
+- [ ] T545 [kind: mechanism/tooling] a lane crate-checks run measured against the runner's silent-builder reaper (486 T12 r526): four runner builders of r526 each died mid make crate-checks CRATE=rust/gate/crates/lane with exit 144 (128+16, not the 143 of a SIGTERM), their last log line make: *** wait: No child processes, nothing committed; the same run outside the runner measured 266 s whole (format, lint, 1,144 tests in 26 s, cover build 29.9 s and cover tests 46.5 s; 2026-12-15 03:56:44Z-04:01:10Z) and 46 s with its results kept, against SILENT_S + MAKING_S = 1,200 s (rust/guard/shared/src/lane_wake/silent.rs) - well under it, so the reaper's length alone does not explain the kills: find what sends signal 16 or reaps make's children in a runner builder's crate-checks (the runner's process-group kills, the 600 s background rewrite of builder_confine_hooks/background.rs) and pin it with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

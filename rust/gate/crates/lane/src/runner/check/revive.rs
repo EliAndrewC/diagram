@@ -70,7 +70,8 @@ pub struct Watch {
 pub fn killed(common: &Path) -> Option<u64> {
     let own = snapshot::lines(common);
     let last = own.iter().rev().find(|l| l["event"] != EVENT)?;
-    if last["event"] == "stop" {
+    // 486 T12: a runner its supervisor gave up on past its cap is restarted no more - the session is woken once
+    if last["event"] == "stop" || last["event"] == crate::runner::supervise::GAVE_UP {
         return None;
     }
     own.iter()
@@ -95,7 +96,10 @@ pub fn errored(common: &Path) -> Option<(u64, String)> {
 /// One look (the module's doc): the line written, where one was.
 pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
     let common = ask.common;
-    let dead = (ask.staged && !super::super::held_at(&super::lock_path(common)))
+    // 486 T12: a death a live tier supervisor holds its lock over is its to restart, logged and counted toward its cap - revive
+    // acts only where no supervisor watches (one killed with its runner, or one that ended)
+    let supervised = super::super::supervise::held(common, super::super::supervise::Which::Check);
+    let dead = (ask.staged && !supervised && !super::super::held_at(&super::lock_path(common)))
         .then(|| {
             killed(common)
                 .map(|p| (p, None))
