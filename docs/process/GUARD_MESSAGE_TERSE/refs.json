@@ -151,6 +151,7 @@
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/worst.rs",
     "scripts/container/builder/common.md",
+    "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/058-T117-T117.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/061-T122-T122.md",
