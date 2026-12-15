@@ -260,3 +260,63 @@ fn a_subject_carries_its_own_task_alone() {
     assert!(!carries("484 T59: x", "483", "T59"));
     assert!(!carries("x 483 T59", "483", "T59"));
 }
+
+/// 485 T29 (ask:t24-procedure-close's tooling fix (a)): a hand-in ref is read for the task's own commits, from where it left the
+/// integration branches (`staging`, `develop`, `origin/main`), never its tip against its first parent - 485 T24's task branch stood
+/// at its handout's base, a `take main` merge (a1a61ea2a2), whose diff from its first parent is main's whole merge (lane-486's
+/// r530 `rust/gate/crates/land/**`), refused as T24's. A merge on the branch is no commit of the task, and the hand-in on top of it
+/// is read alone.
+#[test]
+fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["branch", "develop"]);
+    // another lane's code reaches origin/main, and the handout's base takes it in as a merge
+    git(&root, &["checkout", "-qb", "other"]);
+    std::fs::write(root.join("rust/land.rs"), "fn other_lane() {}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "486 r530: another lane's code"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&root, &["checkout", "-qb", "task/375-T06", "develop"]);
+    git(
+        &root,
+        &["merge", "-q", "--no-ff", "-m", "take main", "other"],
+    );
+    git(&root, &["checkout", "-q", "--detach", "develop"]);
+    let got = refusals(&root, &dir, "T06", "X_Y");
+    let none = got.len() == 1 && got[0].starts_with("no commit carries 375-T06");
+    assert!(none, "{got:?}");
+    // the hand-in kept on the branch over that merge: its own files read, the merge's not
+    git(&root, &["checkout", "-q", "task/375-T06"]);
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    git(&root, &["checkout", "-q", "--detach", "develop"]);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+}
+
+/// 485 T29: a hand-in ref whose own commits git cannot walk (a parent's object gone) is said, never read as none.
+#[test]
+fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::write(root.join("a"), "a\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["branch", "develop"]);
+    std::fs::write(root.join("a"), "b\n").unwrap();
+    git(&root, &["commit", "-qam", "between"]);
+    let between = git(&root, &["rev-parse", "HEAD"]);
+    std::fs::write(root.join("a"), "c\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T08: converted"]);
+    git(&root, &["update-ref", "refs/l7r/done/375-T08", "HEAD"]);
+    let id = between.trim();
+    std::fs::remove_file(root.join(".git/objects").join(&id[..2]).join(&id[2..])).unwrap();
+    let got = refusals(&root, &dir, "T08", "X_Y");
+    let ok = got.len() == 1 && got[0].contains("(git rev-list failed in");
+    assert!(ok, "{got:?}");
+}

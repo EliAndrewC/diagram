@@ -1,5 +1,5 @@
 //! THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-//! commits - every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, and (485 T21: a carry
+//! commits - the own commits of every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
 //! settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
 //! `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
 //! path nor a comment-only change of a file the task may touch.
@@ -158,19 +158,49 @@ pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
         .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
 }
 
-/// The commits carrying `<number> <task>` under `root`: its hand-in refs' and every commit but a merge on any ref whose subject
-/// [`carries`] it, each once; the refusal where either read fails (462 T650's rule: never read as none).
+/// The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds (485 T29).
+const INTEGRATION: [&str; 3] = [
+    "refs/heads/staging",
+    "refs/heads/develop",
+    "refs/remotes/origin/main",
+];
+
+/// The task's own commits on the hand-in ref at `commit` (485 T29, ask:t24-procedure-close's tooling fix (a)): every commit but a
+/// merge reachable from it and from none of `tips`, the [`INTEGRATION`] branches the repository has - the diff from where it left
+/// them, never its tip against its first parent, which for a task branch standing at its handout's base (485 T24's, a `take main`
+/// merge) is another lane's merged work. With no tip, the commit itself alone (`--no-walk`), a merge none; the refusal where git
+/// fails.
+fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, String> {
+    let mut args = vec!["rev-list", "--no-merges", commit];
+    if tips.is_empty() {
+        args.insert(2, "--no-walk");
+    } else {
+        args.push("--not");
+        args.extend(tips);
+    }
+    let out = git(root, &args).ok_or_else(|| format!("the task's diff could not be read: the commits of hand-in {commit} were not read (git rev-list failed in {})", root.display()))?;
+    Ok(out.lines().map(str::to_owned).collect())
+}
+
+/// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on
+/// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
 fn commits_of(root: &Path, number: &str, task: &str) -> Result<Vec<String>, String> {
     let name = format!("{number}-{task}");
+    let tips = git(root, &[&["for-each-ref", "--format=%(refname)"][..], &INTEGRATION[..]].concat())
+        .ok_or_else(|| format!("the task's diff could not be read: the integration branches were not read (git for-each-ref failed in {})", root.display()))?;
+    let tips: Vec<&str> = tips.lines().collect();
     let refs =
         task_refs::read(root).map_err(|e| format!("the task's diff could not be read: {e}"))?;
+    let mut commits: Vec<String> = Vec::new();
+    for r in refs.into_iter().filter(|r| r.name == name) {
+        for c in own_commits(root, &r.commit, &tips)? {
+            if !commits.contains(&c) {
+                commits.push(c);
+            }
+        }
+    }
     let log = git(root, &["log", "--all", "--no-merges", "-E", &format!("--grep=^{number} {task}([^0-9A-Za-z]|$)"), "--format=%H %s"])
         .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {name} were not read (git log --all failed in {})", root.display()))?;
-    let mut commits: Vec<String> = refs
-        .into_iter()
-        .filter(|r| r.name == name)
-        .map(|r| r.commit)
-        .collect();
     for l in log.lines() {
         let (c, subject) = l.split_once(' ').unwrap_or((l, ""));
         if carries(subject, number, task) && !commits.iter().any(|k| k == c) {

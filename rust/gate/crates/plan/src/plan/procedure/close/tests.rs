@@ -248,7 +248,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         put("fc", &verdict(&root, "20261212T000000Z", "X_Y", 2, ""));
         put("fo", &old);
         put("fn", "process-format: X_Y - 0 finding(s)\n");
-        put("fr", r#"{"ruling": "continue"}"#);
+        put("fr", r#"{"ruling": "change-route"}"#);
         put("qf", &summary("FAIL - confidently wrong: Q3"));
         put("qg", "| reader | right | PASS |\n");
         put("to", "TOUCHES a.rs::f#X_YZ - another ident\n");
@@ -403,4 +403,40 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     );
     let again = got.iter().any(|w| w.starts_with("FORMAT=f2 does not pass"));
     assert!(again, "{got:?}");
+}
+
+/// 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
+/// on the format trigger bind whatever its value, so `continue` (ask:gpf-format-run3's: no fourth run, the fixes made) and
+/// `process-fault` stand as the format verdict as `accept` does; an hour's `change-route`, or JSON with no ruling, is no ruling on it.
+#[test]
+fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
+    let root = repo();
+    std::fs::write(root.join("q"), summary("PASS - none")).unwrap();
+    std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
+    let format_of = |ruling: &str| {
+        std::fs::write(root.join("f"), ruling).unwrap();
+        refusals(
+            &root,
+            "X_Y",
+            &Evidence {
+                format: "f",
+                quiz: "q",
+                triage: "t",
+            },
+        )
+    };
+    for word in ["accept", "continue", "process-fault"] {
+        let got = format_of(&format!(
+            r#"{{"ruling": "{word}", "why": "w", "what": "no fourth run"}}"#
+        ));
+        assert!(got.is_empty(), "{word}: {got:?}");
+    }
+    for not_one in [
+        r#"{"ruling": "change-route", "why": "w"}"#,
+        r#"{"why": "w"}"#,
+    ] {
+        let got = format_of(not_one);
+        let ok = got.len() == 1 && got[0].starts_with("FORMAT=f does not pass");
+        assert!(ok, "{not_one}: {got:?}");
+    }
 }

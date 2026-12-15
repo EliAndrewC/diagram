@@ -413,6 +413,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T29 (ask:t24-procedure-close's tooling_fix: make procedure-close refused 485 T24's finished close-out on bookkeeping, 2026-12-15)": {
+   "sha256": "716375a515e91be9b60d99392a8156e1d3d4f872e16fc4c334924c7275437966",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "4308f04838d841b0324930c5a31cbff64eaf35a176bbf673946c2f53776ddd85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2486,6 +2498,70 @@
      "summary": "This step lands before T24, the first citation trial (GATE_PREFLIGHT_FIRST), which runs it, and the GM's gate holds the rollout until trials 1-5 are reported.",
      "class": "within",
      "why": "The 486 next steps and the accepted refinements: the citation step goes into the procedure, GATE_PREFLIGHT_FIRST is first, and the rollout waits for his review of the trials."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T29 (ask:t24-procedure-close's tooling_fix: make procedure-close refused 485 T24's finished close-out on bookkeeping, 2026-12-15)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29(a)-own-commits",
+     "summary": "The scope check reads a hand-in ref's own commits (non-merge, reachable from the ref and from none of staging/develop/origin/main, each against its parent) instead of the tip against its first parent, and instead of the three-dot diff the ruling worded.",
+     "class": "within",
+     "why": "D6 checks 'the task's diff'. A take-main merge's diff against its first parent is main's work, not the task's: 7 files, 3 of them another lane's, measured 2026-12-15. The ruling's three-dot form was measured to read the same 7 files. So departing from the ruling's wording is what serves its purpose and D6's. This narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T29(a)-no-merges",
+     "summary": "Merge commits are excluded from the commits read (--no-merges).",
+     "class": "within",
+     "why": "A merge in this workflow is an integration branch's work coming into the ref, and reading it is the refusal being fixed. A conflict arises only on a file the task's own commits also changed, and that file is already read. Only an edit gratuitously added inside a merge escapes, which is a deliberate evasion that D6's path-based first cut does not claim to catch either. This is within D6's 'the task's diff'."
+    },
+    {
+     "id": "T29(a)-integration-exclusion",
+     "summary": "Commits reachable from staging, develop or origin/main are not the task's. A ref with no own commits (T24's branch) yields no files to refuse, and a hand-in kept on top of such a merge is read alone.",
+     "class": "within",
+     "why": "The close-out runs before the tick and the push, so a task's pending diff is by definition what the integration branches do not already hold. This is the goal in the block's own words: refuse only for files the task itself changed. It is within."
+    },
+    {
+     "id": "T29(a)-fallback",
+     "summary": "Where none of the integration branches exists (the crate's test repositories), the commit alone is read (--no-walk), and a merge reads as none.",
+     "class": "within",
+     "why": "A test-harness fallback that follows the same reading. It is within."
+    },
+    {
+     "id": "T29(a)-git-failure-said",
+     "summary": "A git failure is said, never read as no commits. The integration branches are read first, and the refs are walked before the log --all.",
+     "class": "within",
+     "why": "Enforcement, so the fix cannot turn a broken read into a vacuous pass (462 T650's rule). It is within."
+    },
+    {
+     "id": "T29(b)-any-round-ruling",
+     "summary": "format_refusal takes any of the round arbiter's rulings continue, accept and process-fault on the format trigger as the format verdict, not accept alone. The two refusal texts are reworded to 'its ruling'.",
+     "class": "within",
+     "why": "FR-005 makes the close-out 'process-format under its stopping rule', and the block's constraint line gives that rule as binding the ruling: continue, accept or process fault. Accepting accept alone refused the good work the stopping rule had already settled, a check refusing correct work. The block's three values are that rule's whole set, so this is the request rather than an exception to it. D6's wording 'an arbiter ruling of accept' is now stale (aside)."
+    },
+    {
+     "id": "T29(b)-change-route-refused",
+     "summary": "An hour's change-route reply, or JSON with no ruling, still falls to the verdict's reading and is refused.",
+     "class": "within",
+     "why": "These are not rulings of the stopping rule on the format trigger, so the gate keeps its reach. It is within."
+    },
+    {
+     "id": "T29-test-rewrite",
+     "summary": "The old test case that asserted a continue ruling is refused now asserts that an hour's change-route is refused. Three new tests pin (a) and (b).",
+     "class": "within",
+     "why": "The old expectation is the defect being fixed, and the new tests only fail when the fix is absent, so they enforce it. It is within."
+    },
+    {
+     "id": "T29-order-exits-budget",
+     "summary": "Done before 485 T24's tick. The exits are green (new tests plus the crate's suite) or red (recorded, and an arbiter-ask for a cannot-be-done). Budget: one landing.",
+     "class": "within",
+     "why": "Sequencing and exits only. Nothing is narrowed. It is within."
     }
    ]
   }

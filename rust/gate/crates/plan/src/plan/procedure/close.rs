@@ -5,7 +5,7 @@
 //!
 //! Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
 //! findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
-//! every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply ruling `accept`; QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
+//! every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
 //! `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
 //! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for
@@ -16,6 +16,11 @@ use serde_json::{json, Map, Value};
 
 use super::super::status::RECORD;
 use super::AS;
+
+/// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`): on the format
+/// trigger each binds as the process-format verdict (`docs/process/process-format.md`'s `old_text_to_arbiter`, 485 T29); an
+/// hour's `change-route` is none of them.
+const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
 /// The word `QUIZ=` takes for a conversion left out of the quiz's sample (plan D7).
 pub(super) const UNSAMPLED: &str = "unsampled";
@@ -47,13 +52,15 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
 }
 
 /// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `common` (the
-/// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply ruling `accept` (`{"ruling": "accept",
-/// ...}`, `.claude/agents/round-arbiter.md`'s reply), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
+/// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply on the format trigger, whatever its ruling
+/// ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
+/// ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
 /// the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
 /// on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
 /// (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
-    if serde_json::from_str::<Value>(text).is_ok_and(|v| v["ruling"] == "accept") {
+    if serde_json::from_str::<Value>(text).is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
+    {
         return None;
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
@@ -77,7 +84,7 @@ fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
         .filter(|r| named.as_ref().is_some_and(|n| *r < n))
         .collect();
     if !clean && earlier.len() < 2 {
-        return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's accept"));
+        return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's ruling on the format trigger"));
     }
     match (&named, runs.last()) {
         (Some(n), Some(m)) if n == m => {}
@@ -101,7 +108,7 @@ fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
             )
         })
         .collect();
-    (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its accept (old_text_to_arbiter)", old.join("; ")))
+    (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
 }
 
 /// Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
