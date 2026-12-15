@@ -340,30 +340,3 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     let want = format!("(pid 41) stopped on its step's error ({why}); restarted as pid");
     assert!(said.contains(&want), "{said}");
 }
-
-/// 486 T12 (the plan review of 2026-12-14): a death a live tier supervisor holds its lock over is the supervisor's to restart,
-/// logged and counted toward its cap - revive asks no start while that lock is held, and acts as before once it is free.
-#[test]
-fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
-    let w = world("revive-supervised");
-    w.uses(1_000_000_000);
-    w.tier("start", 41);
-    let calls = Cell::new(0);
-    let start = || {
-        calls.set(calls.get() + 1);
-        said("", "")
-    };
-    let lock =
-        crate::runner::supervise::lock_path(&w.common, crate::runner::supervise::Which::Check);
-    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
-    let mut watch = Watch::default();
-    for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
-    }
-    assert_eq!(calls.get(), 0);
-    drop(held);
-    assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);
-    assert!(look(&w.ask(4.0 * GRACE_S, true, &start), &mut watch).is_some());
-    assert_eq!(calls.get(), 1);
-}

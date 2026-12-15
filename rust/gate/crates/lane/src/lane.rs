@@ -129,13 +129,6 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         }
         ["--work", common] => runner::work_cli(Path::new(common), env),
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
-        // 486 T12: a runner's supervisor, which starts it again where it dies with work waiting
-        ["--supervise", which, launcher, common] => match runner::supervise::Which::parse(which) {
-            Some(w) => {
-                runner::supervise::supervise_cli(w, Path::new(launcher), Path::new(common), env)
-            }
-            None => reply(String::new(), USAGE.to_owned(), 2),
-        },
         _ => reply(String::new(), USAGE.to_owned(), 2),
     }
 }
@@ -320,13 +313,7 @@ fn status(cwd: &Path) -> Reply {
     let open: BTreeSet<String> = repairs.iter().map(|x| x.id.clone()).collect();
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);
     reply(
-        // 486 T12: each runner's supervisor and its last restart or gave-up line, after the tier's
-        held + &tree
-            + &report(&r.world(), &r.subjects, &repairs)
-            + &ticked
-            + &built
-            + &check
-            + &runner::supervise::status_line(&common),
+        held + &tree + &report(&r.world(), &r.subjects, &repairs) + &ticked + &built + &check,
         String::new(),
         0,
     )

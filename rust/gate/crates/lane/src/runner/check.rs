@@ -212,9 +212,7 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     let _ = std::fs::create_dir_all(common.join(log::DIR));
     super::close_inherited();
     let words = argv(exe, common);
-    // 486 T12: spawned under its supervisor, which starts it again where it dies with work waiting
-    let spawned = super::supervise::supervised(super::supervise::Which::Check, &words, exe, common);
-    if let Err(e) = super::spawn_unbuilt(launcher, &spawned, held_by.is_some()).spawn() {
+    if let Err(e) = super::spawn_unbuilt(launcher, &words, held_by.is_some()).spawn() {
         return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
     }
     if super::within(wait_s, || holder(common).is_some()) {
@@ -249,8 +247,6 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
         );
     };
     if now {
-        // 486 T12: its supervisor ended first, so it starts nothing again
-        super::supervise::end(common, super::supervise::Which::Check);
         super::end_now(pid, &lock, wait_s);
         let wrote = append(
             common,

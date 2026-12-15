@@ -86,9 +86,6 @@ pub fn on(common: &Path) -> bool {
 #[must_use]
 pub fn alive(common: &Path, proc: &Path) -> bool {
     crate::runner::held(common)
-        // 486 T12: a supervisor in its grace, about to start its runner again
-        || crate::runner::supervise::held(common, crate::runner::supervise::Which::Lane)
-        || crate::runner::supervise::held(common, crate::runner::supervise::Which::Check)
         || (promotion::tier_alive_of(common))()
         || crate::dispatch::run::in_flight(common, proc)
         || crate::dispatch::builder::running(common, proc)
