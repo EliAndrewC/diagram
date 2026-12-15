@@ -106,7 +106,8 @@
         "plan-done/035-T60-T60.md"
       ],
       "T58": [
-        "plan-done/036-T58-T58.md"
+        "plan-done/036-T58-T58.md",
+        "plan-done/040-T58-T58.md"
       ],
       "T62": [
         "plan-done/038-T62-T62.md"
@@ -269,7 +270,8 @@
       "plan-done/035-T60-T60.md",
       "plan-done/036-T58-T58.md",
       "plan-done/038-T62-T62.md",
-      "plan-done/039-T56-T56.md"
+      "plan-done/039-T56-T56.md",
+      "plan-done/040-T58-T58.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T10.md",
