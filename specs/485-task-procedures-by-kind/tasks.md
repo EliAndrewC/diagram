@@ -67,6 +67,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T93 [kind: structural/tooling] the pool tree's pre-warm has no process ident (found by 485 T67's fix round 1): its rules - a crate in flight never cut (451 T336), a crate started only while a slot is spare (451 T316) - stand in docs/process/audits/builder-prewarm.md and rust/gate/crates/rustc/src/rustc/prewarm.rs cites none, so COMPILER_RUNS_SUPERVISED's history.md can only point to the audit file for the cure 451 T336 took beside the heal; name its ident or rule it another's
       research: rendering
+- [ ] T94 [kind: local/tooling] close-out-cycle's fix round on a held tree (485 T67's close-out): .claude/agents/close-out-cycle.md step 1 files a task and briefs it by make builder-brief KIND=fix, refused for a line staging lacks and blind to the held tree's uncommitted work - say the trials' route (a builder resumed into the held tree, staging its edits, no commit); its KIND=local/docs, which task-add now refuses; the verdict saved beside the bundle, which the mirror guard refuses (keep it under l7r-close-out/); the ledger rows and figures written in the coordinator's tree once builder-done resets the held tree (figures: docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
