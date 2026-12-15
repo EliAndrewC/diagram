@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T575 [kind: local/tooling] make task-add (since 477 T542 commits and files its stub) leaves the plan.md index staged with the stub REMOVED while the work tree and HEAD hold it: twice on 2026-12-15 (T569/T570/T59/T60 at ~13:4xZ, T574 at ~14:3xZ), each blocking the next make file-staged as 'unfinished work in the clone' until 'git restore --staged' - the index left matching HEAD after its commit, with a test that a task-add then a file-staged files clean
       research: rendering
+- [ ] T576 [kind: local/tooling] one Rust comment form: plain // everywhere (the GM, 2026-12-15: "there are big costs over time to having multiple ways of doing things in a project ... if the //! parsers are a real cost then is it really not worth a small one-time cost to get rid of them?"): the five gate modules that key on //! module headers (checks process_idents/settings.rs, claims commands/more.rs, claims process/found.rs, claims units.rs, tree stamp.rs) read a file's module header as its top-of-file // comment block; one mechanical sweep converts the workspace's ~53,000 /// and ~22,000 //! lines to // (builders skip comment-only changes, 485 T58; one full rebuild at promotion); a check refuses a new /// or //! naming the // form; clippy's doc lints become moot. Held until the citation trials finish and the GM rules on the rollout (memory pressure and the trials' builders first)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
