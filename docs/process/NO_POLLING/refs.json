@@ -198,6 +198,7 @@
     "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+    "specs/485-task-procedures-by-kind/tasks/02-t54-to-t57.md",
     "specs/485-task-procedures-by-kind/tasks/02-t54.md",
     "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/485-task-procedures-by-kind/tasks/04-t49-to-t59.md",
@@ -524,6 +525,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks/02-t54-to-t57.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {
