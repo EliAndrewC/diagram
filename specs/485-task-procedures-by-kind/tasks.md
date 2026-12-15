@@ -41,6 +41,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T115 [kind: mechanism/tooling] hand-in's conflict resolve (rust/gate/crates/land/src/land/carry/resolve.rs) regenerates every ident's refs.json but records only the conflicted ones resolved; a regenerated file back at the base's text makes carry.rs missing() report the work's change lost though it is only out of date - 485 T65's hand-in on GATE_PREFLIGHT_FIRST and NO_POLLING refs.json, a hand put-back and an extra rerun (/diagram/.git/l7r-close-out/485-T65-handin.md)
       research: rendering
+- [ ] T116 [kind: mechanism/tooling] close-out-cycle and the conversion close-out, from 485 T65's run (docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md): the printed builder-brief block resent for each fix round trips the prompt-prefix guard from round 2 (AGENT_PREFIX_OK each time); process-drift's CANNOT-TELL has no route in close-out-cycle.md step 4 (only DRIFTED is a fix round's), here a fourth fix round past the stopping rule's cap; the triage and claims-bundle owe a rerun after that round (3 TOUCHES); process-drift wrote an off-bundle '@0' VERDICT line and make claims-checked exits 1 on it though all 32 claims recorded; a corrected guard-file //! doc line is refused as newly written and comment-form-fix makes it a // line inside the //! block; make task-time prints no line for a task not yet landed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
