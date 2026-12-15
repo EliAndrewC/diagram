@@ -707,6 +707,11 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 )]);
             }
         }
+        // 486 T12: a supervisor past its cap - either runner's - said once a gave-up line
+        if let Some(fields) = gave_up(&full) {
+            owe(w.common, &fields)?;
+            continue;
+        }
         if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
             let said = awaiting_line(w.common, &b, waited, &repair);
             owe(
@@ -778,6 +783,24 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         }
         (w.sleep)(w.poll_s);
     }
+}
+
+/// The `why` of the `owed` line the wait writes for a supervisor's `gave-up` line (486 T12), with the line's `utc` the key of "said
+/// once a gave-up".
+pub const GAVE_UP: &str = "gave-up";
+
+/// THE SUPERVISOR GAVE UP (486 T12, plan D9, US4 scenario 4): the `owed` fields for the first `gave-up` line of `full` (the lane's
+/// log whole, either runner's supervisor) no `owed` line has said yet - its runner, its `utc` and its words; none where each is said.
+#[must_use]
+pub fn gave_up(full: &[serde_json::Value]) -> Option<serde_json::Value> {
+    let said = |utc: &serde_json::Value| {
+        full.iter()
+            .any(|l| l["event"] == "owed" && l["why"] == GAVE_UP && l["gave_up"] == *utc)
+    };
+    let l = full
+        .iter()
+        .find(|l| l["event"] == runner::supervise::GAVE_UP && !said(&l["utc"]))?;
+    Some(json!({"why": GAVE_UP, "gave_up": l["utc"], "runner": l["supervisor"], "line": l["line"]}))
 }
 
 /// One `owed` line of `fields` appended to the lane's log at this moment.
@@ -889,7 +912,9 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             .as_secs_f64()
     };
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
-    let alive = || runner::held(common);
+    // 486 T12: a supervisor in its grace after its runner's death holds its own lock - no dead-runner line beside its restart
+    let alive =
+        || runner::held(common) || runner::supervise::held(common, runner::supervise::Which::Lane);
     let waiting = || waiting_on(common);
     // 470 T114: the pool idle as the pool-idle Stop reads it
     let idle = pool_idle(common);

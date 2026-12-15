@@ -30,7 +30,8 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
-pub const EVENTS: [&str; 50] = [
+// GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
+pub const EVENTS: [&str; 51] = [
     "start",
     "stop",
     "batch",
@@ -158,6 +159,11 @@ pub const EVENTS: [&str; 50] = [
     // the correctness tier carried past a commit on the round arbiter's ruling (477 T500, the lane's `end/tier_carry.rs`, `make
     // tier-carry`): `change`, `reason`, `ruling` - a snapshot a waiting hand-in would cut at or before it runs whole
     "carried-past",
+    // GUARD_EDIT_OK: feature 486 T12 - a new operation, a runner's supervisor past its cap
+    // a runner's supervisor gave up restarting it past `restart-max` restarts within `restart-window-s` (486 T12, the lane's
+    // `runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid), `restarts` (their
+    // times), `why`, `line` - the lane's wait owes it once; its `restart` lines carry `supervisor`, `died`, `why`, `n`, `outcome`
+    "gave-up",
 ];
 
 /// The repairs' file, in the lane's directory.

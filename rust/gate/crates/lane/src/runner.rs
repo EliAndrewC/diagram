@@ -60,6 +60,7 @@ pub(crate) mod clone_of;
 mod probe;
 pub mod run;
 mod settle;
+pub mod supervise;
 mod term;
 
 pub(crate) use built::tool_moved_said;
@@ -539,7 +540,9 @@ fn start_built(
     let _ = std::fs::create_dir_all(common.join(log::DIR));
     close_inherited();
     let words = argv(exe, common);
-    let spawned = spawn_unbuilt(launcher, &words, unbuilt.is_some()).spawn();
+    // 486 T12: spawned under its supervisor, which starts it again where it dies with work waiting
+    let sup = supervise::supervised(supervise::Which::Lane, &words, exe, common);
+    let spawned = spawn_unbuilt(launcher, &sup, unbuilt.is_some()).spawn();
     if let Err(e) = spawned {
         return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
     }
@@ -603,6 +606,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
         return reply(said.to_owned(), String::new(), 0);
     };
     if now {
+        supervise::end(common, supervise::Which::Lane); // 486 T12: first, so it restarts nothing
         end_now(pid, &lock_path(common), wait_s);
         let fields = json!({"pid": pid, "why": "make lane-stop NOW=1"});
         let wrote = log::append(

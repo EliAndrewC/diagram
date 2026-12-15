@@ -222,6 +222,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)": {
+   "sha256": "51511709da623f2e44bbb58f252cb2e0e2ecb822e56ba2745aba78bf0b5402f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "aae2599f490c14112d58d68d8705f935b5aa115d9c3a434a70452fdf7b19bcfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2224,6 +2236,196 @@
      "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
      "class": "within",
      "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T12-supervisor-cli",
+     "summary": "The supervisor is `l7r-gate lane --supervise <lane|check> <launcher> <common>`, the caller's own binary (current_exe), its child the launcher's runner words unchanged; under cfg(test) the runner is spawned bare and supervise_cli tested with a fake runner.",
+     "class": "within",
+     "why": "D9 names the subcommand and the child; the extra arguments and the test seam are mechanism inside it and keep runs_lane's match, narrowing nothing."
+    },
+    {
+     "id": "T12-supervise-lock-readers",
+     "summary": "The supervise-<lane|check>.lock is read as a live runner by wake.rs wait_cli and also by wake/quiet.rs alive.",
+     "class": "within",
+     "why": "D9: while the supervisor lock is held the wait writes no dead-runner line; quiet.rs is the same wait's reader, so a restart and a death line never both wake the session."
+    },
+    {
+     "id": "T12-grace",
+     "summary": "The supervisor waits LANE_DEAD_GRACE_S (30 s, reused, never past restart-s) before judging.",
+     "class": "within",
+     "why": "D9 names LANE_DEAD_GRACE_S as the grace and RESTART_S as the bound; capping the grace at restart-s serves FR-010's bound."
+    },
+    {
+     "id": "T12-error-stop-is-death",
+     "summary": "A stop line whose why is an error is judged a death, restarted while work waits and bounded by the cap.",
+     "class": "within",
+     "why": "D9's stops by design are the four it names (make lane-stop, NOW=1, idle, the hold); US4 scenario 1's own text is not in the bundle, so judged against D9's parenthetical. Counting an error stop as a death restarts more, not less, and the cap bounds it: it widens nothing beyond FR-010 and narrows nothing."
+    },
+    {
+     "id": "T12-work-waiting",
+     "summary": "Work waiting: for the lane runner an open batch, a waiting hand-in, or develop ahead of origin/main; for the tier, staging ahead of develop.",
+     "class": "within",
+     "why": "The plan's definition of D9's 'work waiting'; it carries D9's open batch (edge case 4) and SC-007's waiting hand-in. Completeness against each runner's duties could not be checked from the bundle."
+    },
+    {
+     "id": "T12-cap-count",
+     "summary": "The cap counts the log's restart lines within restart-window-s, so a fresh supervisor counts its predecessor's restarts; past restart-max one gave-up line and exit.",
+     "class": "within",
+     "why": "FR-010's cap as written; counting across supervisors is what makes 'RESTART_MAX restarts within RESTART_WINDOW_S' hold."
+    },
+    {
+     "id": "T12-gave-up-event",
+     "summary": "gave-up added to lane_log EVENTS (51 with 477 T500's carried-past, both kept); wake::gave_up reads it as owed once.",
+     "class": "within",
+     "why": "D9/FR-010: the wait reads the gave-up line as owed once, waking the session once."
+    },
+    {
+     "id": "T12-stop-and-status",
+     "summary": "NOW=1 TERMs the supervisor before the runner's group (supervise::end in runner::stop, check::stop); make lane shows each supervisor and its last restart/gave-up line (the task line's make lane-status reader).",
+     "class": "within",
+     "why": "The task line's readers (make lane-stop and NOW=1 end the supervisor with its runner; make lane-status) carried as named."
+    },
+    {
+     "id": "T12-knobs",
+     "summary": "restart-s 300, restart-max 3, restart-window-s 3600 as GUESS knobs in l7r_shared::tiers::KNOBS (16 -> 19).",
+     "class": "within",
+     "why": "D9/FR-010's values and home exactly."
+    },
+    {
+     "id": "T12-unbuilt",
+     "summary": "Every child is spawned with UNBUILT set; the runner rebuilds and replaces itself under its lock (461 T153).",
+     "class": "within",
+     "why": "Keeps 461 T115 (no build in the lane's tree outside its lock); restarts are unaffected."
+    },
+    {
+     "id": "T12-second-supervisor-race",
+     "summary": "A second supervisor (a hand-in's start during an older one's grace) runs its child anyway; the older one sees another runner on the lock and ends.",
+     "class": "within",
+     "why": "D9: another runner holding the lock ends the supervisor; no start is refused and a runner is always left."
+    },
+    {
+     "id": "T12-spawn-failure",
+     "summary": "A child that cannot be spawned ends the supervisor with its error (exit 1), no restart line - on a restart, the runner stays dead with work waiting, no retry and no gave-up line; the session learns of it only from the wait's dead-runner line once the supervisor lock is released.",
+     "class": "narrowing",
+     "why": "NOT LEGITIMATE. On a restart this carves a case out of FR-010 ('restarts within RESTART_S without the session ... stops restarting past RESTART_MAX ... waking the session once'): the session is woken after zero retries rather than the runner restarting itself. Not physically impossible: a failed spawn can be retried after the grace like any death (a transient EAGAIN/ENOMEM - plausible right after the OOM death the plan's goal names - would succeed), and a persistent one (launcher missing) is exactly what the cap and its one gave-up line already exist for. Not implied by the GM's words ('a dead runner restarts itself'), and the literal reading does not defeat the purpose. Fix: a restart whose spawn fails is a failed restart attempt - logged, counted toward restart-max within the window, retried after the grace, ending in the one gave-up line at the cap. A supervisor's FIRST spawn failing (a runner that never ran, so not a dead runner FR-010 covers) may still exit 1 with its error.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T12-revive-beside-supervisor",
+     "summary": "The tier's 470 T39 revive is kept beside the supervisor: the runner's lock lets one restart win, the other's child leaves and its supervisor ends; revive honors gave-up.",
+     "class": "narrowing",
+     "why": "NOT LEGITIMATE as written. The plan says only that revive honors gave-up; it does not say a restart revive wins writes the restart line the cap counts. If revive restarts a dying tier runner within the 30 s grace each time, the old supervisor sees another runner on the lock and ends with no restart line, so no restart is logged (FR-010 'each restart logged') and restart-max is never reached - the gave-up revive honors is never written, and a tier runner that keeps dying is restarted without bound, defeating the plan's own goal item 1 ('one that keeps dying wakes the session once and is restarted no more') for the tier. Nothing makes logging or counting it impossible. Fix: state either that revive leaves a death to a live tier supervisor (it reads supervise-check.lock as the wait does) or that a restart revive makes writes a restart line counted toward restart-max, and add it to the cap's test. Revive's trigger is not in the bundle; if it can only fire on a hand-in, say so and this is within.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T12-watchdog-deferred-T23",
+     "summary": "The coordinator watchdog (find.rs, judge.rs) and l7r_shared::lane_wake::runner_lives read only the runner's lock, so during the 30 s grace the heartbeat's stall line says the runner is not running and pool-idle Stop / run-dispatch read no runner; not fixed here, filed as T23 in this feature, landing before T17.",
+     "class": "within",
+     "why": "D9 asks of the watchdog only that it restart nothing and 'may' report a restart line; the session's one-wake promise is the lane wait's, which this task carries. The stall line is true during the grace (the runner is down) and the 30 s window is a gap in its wording, not a wrong outcome; the work stays inside 486 as T23 with a stated order. The stated reason (outside the changed modules) is a cost argument and is not what makes this within. T23's text was not in the bundle and could not be confirmed."
+    },
+    {
+     "id": "T12-exits",
+     "summary": "Done measured by SC-007's tests (seam and a real SIGKILLed child), the cap, the Recovery resuming lane-1, the wait's one wake and make lane's line, in make builder-checks for the lane and shared crates.",
+     "class": "within",
+     "why": "SC-007 and edge case 4 tested as the spec asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 (plan D9, US4, FR-010, SC-007: a runner killed with no session awake and no hand-in arriving stood dead until the next hand-in)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-supervisor-shape",
+     "summary": "One supervisor per runner (l7r-gate lane --supervise <lane|check>, supervise.rs, the caller's own binary), spawned through setsid by runner::start / check::start in place of the runner; the runner its child with argv unchanged, in its own process group; the supervisor holds supervise-<lane|check>.lock, never the runner's lock, and wake.rs wait_cli and wake/quiet.rs alive read it as a live runner.",
+     "class": "within",
+     "why": "Plan D9 and the task line dictate exactly this shape; keeping the runner's argv unchanged only preserves the stall watchdog's match and the tests' launcher."
+    },
+    {
+     "id": "T12-grace-and-judge",
+     "summary": "On the child's exit the supervisor waits LANE_DEAD_GRACE_S (never past restart-s) and judges by US4 scenario 1: hold, another runner on the lock or a by-design stop line (lane-stop, NOW=1, idle, hold) ends it; a death with work waiting restarts with one restart line; a death with nothing waiting ends it.",
+     "class": "within",
+     "why": "D9 verbatim; the work-waiting predicates (open batch, waiting hand-in, develop ahead of origin/main; staging ahead of develop) are the lane's and the tier's work as they stand."
+    },
+    {
+     "id": "T12-error-stop-is-death",
+     "summary": "A stop on an error counts as a death, restarted and counted toward the cap.",
+     "class": "within",
+     "why": "US4 scenario 1 lists only stop, NOW=1, idle and the hold as by design; treating anything else as a death widens FR-010's restart to every case it names, and the cap bounds a repeating error."
+    },
+    {
+     "id": "T12-cap-from-log",
+     "summary": "Restarts are counted from the log's restart lines within restart-window-s, so a fresh supervisor counts its predecessor's; past restart-max one gave-up line and exit; the wait owes gave-up once (wake::gave_up).",
+     "class": "within",
+     "why": "FR-010 and SC-007: stop restarting past RESTART_MAX within RESTART_WINDOW_S, waking the session once. Counting across supervisors makes the cap hold rather than reset."
+    },
+    {
+     "id": "T12-knobs-and-event",
+     "summary": "restart-s 300, restart-max 3, restart-window-s 3600 as GUESS knobs in l7r_shared::tiers::KNOBS; event gave-up added to lane_log EVENTS, a carry conflict with 477 T500's carried-past resolved by keeping both.",
+     "class": "within",
+     "why": "D9 names the three knobs, values and home; the event is the gave-up line D9 requires."
+    },
+    {
+     "id": "T12-now1-ends-supervisor",
+     "summary": "NOW=1 TERMs the supervisor before its runner's group (supervise::end in runner::stop, check::stop).",
+     "class": "within",
+     "why": "The task line: make lane-stop and NOW=1 end the supervisor with its runner; D9 makes a NOW=1 stop by design."
+    },
+    {
+     "id": "T12-make-lane-line",
+     "summary": "make lane (the task line's make lane-status reader) shows each supervisor and its last restart or gave-up line.",
+     "class": "within",
+     "why": "The task line names make lane-status as a reader; this is that reader updated."
+    },
+    {
+     "id": "T12-test-build-bare",
+     "summary": "Under cfg(test) supervisor() is None and the runner is spawned bare; supervised_by tested pure, supervise_cli with a fake runner, plus SC-007's real-child SIGKILL test.",
+     "class": "within",
+     "why": "A test-harness detail; SC-007's test still kills a real runner child under a real supervisor with no session and no hand-in, as the task line asks."
+    },
+    {
+     "id": "T12-unbuilt",
+     "summary": "Every child is spawned with UNBUILT set; the runner rebuilds and replaces itself under its lock.",
+     "class": "within",
+     "why": "Keeps 461 T115 (no build outside the lock) and 461 T153; does not narrow any restart."
+    },
+    {
+     "id": "T12-second-supervisor-race",
+     "summary": "A second supervisor started during an older one's grace runs its child anyway; the older sees another runner on the lock and ends.",
+     "class": "within",
+     "why": "D9 lists 'another runner holds the lock' as an end; the race leaves exactly one live runner and no refused start."
+    },
+    {
+     "id": "T12-spawn-failure",
+     "summary": "CHANGED. A supervisor's FIRST child that cannot be spawned ends it with exit 1 and no restart line (no runner ever started; the start that spawned it reads no lock and reports it, as today). A RESTART that cannot be spawned is retried after each grace with its own restart line naming the spawn error, each counted toward restart-max, and past it the one gave-up line; tested by a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap.",
+     "class": "within",
+     "why": "Round 1's finding was the restart case: a runner dead with work waiting left with no retry, log line or gave-up. That case now carries FR-010 whole: restarted without the session, each attempt logged, capped, the session woken once (the supervisor's lock held meanwhile, so no duplicate dead-runner wake). The first-spawn case is outside FR-010's own term: FR-010 covers a DEAD runner as US4 scenario 1 defines it, and a runner that was never started has not died; its starter (make lane-start or the hand-in's on_hand_in) reads no lock and says so, as today. No exception is carved: nothing FR-010 reaches is left unrestarted."
+    },
+    {
+     "id": "T12-revive-defers-to-supervisor",
+     "summary": "CHANGED. The tier's 470 T39 revive is kept but asks no start while supervise-check.lock is held, so every restart a live supervisor watches is its own, logged and counted; revive acts only where no supervisor watches (one killed with its runner - the round-3 exception - or one that ended on no work waiting) and honors gave-up; tested by a_death_a_live_tier_supervisor_watches_is_left_to_it.",
+     "class": "within",
+     "why": "Round 1's finding was that revive raced the supervisor, so a restart could go unlogged and uncounted and the cap could be escaped. Now no supervised death is restarted outside FR-010's logging and cap, and gave-up is honored, so the cap's 'restarted no more' holds. Where revive still acts, no supervisor watches: it adds a restart route to cases the round-3 exception and D9's 'no work waiting' left to the next start, which widens what FR-010 asks rather than narrowing it, and a start through check::start now comes under a supervisor of its own. The watchdog-restarts-nothing clause of D9 concerns the coordinator watchdog, not revive."
+    },
+    {
+     "id": "T12-watchdog-stall-line-left",
+     "summary": "Unchanged since round 1: during a supervisor's grace runner_lives reads only the runner's lock, so the heartbeat's stall line and the pool-idle/run-dispatch readers read no runner; not fixed here, filed as 486 T23, landing before T17.",
+     "class": "within",
+     "why": "Not ruled against in round 1 and unchanged. The task line makes the watchdog's report a 'may'; the reader fix is filed in this same feature and ordered before T17, so nothing the request asks is dropped - it is sequenced inside 486."
     }
    ]
   }
