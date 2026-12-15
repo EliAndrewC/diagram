@@ -107,32 +107,14 @@ fn refreshes(w: &World) -> usize {
         .count()
 }
 
-/// The commit `develop` was moved to, less the promotion's tick commit on it (477 T198, `promoted.rs`): its parent where its tip is
-/// one, else its tip.
+/// The commit `develop` was moved to: its tip, the promotion making no tick commit on it (486 T06; 477 T198's tick removed).
 fn develop_at(w: &World) -> String {
-    let d = w.tip(DEVELOP);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", &d]);
-    if subject.contains("ticked (promoted onto develop") {
-        git(&w.root, &["rev-parse", &format!("{d}^")])
-    } else {
-        d
-    }
+    w.tip(DEVELOP)
 }
 
-/// `staging`'s tip less the merge that took the promotion's tick commit (477 T198): its first parent where it is one, else its tip.
+/// `staging`'s tip: no merge of a promotion's tick commit lands on it (486 T06).
 fn staging_at(w: &World) -> String {
-    let s = w.tip(STAGING);
-    let parents = git(&w.root, &["log", "-1", "--format=%P", &s]);
-    let parents: Vec<&str> = parents.split_whitespace().collect();
-    match parents.as_slice() {
-        [first, tick]
-            if git(&w.root, &["log", "-1", "--format=%s", tick])
-                .contains("ticked (promoted onto develop") =>
-        {
-            (*first).to_owned()
-        }
-        _ => s,
-    }
+    w.tip(STAGING)
 }
 
 fn checks() -> Vec<String> {

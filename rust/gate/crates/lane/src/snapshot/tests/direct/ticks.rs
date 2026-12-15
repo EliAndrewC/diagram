@@ -100,3 +100,22 @@ fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
     };
     assert_eq!(direct::completed(&w.root, &h), h);
 }
+
+/// 477 T198: a task the hand-in's message builds inside it (`Built here: T02`) is completed by it though its `Completes:` line names
+/// only T01; a task named by neither line (T03) is not.
+#[test]
+fn a_task_built_inside_the_hand_in_is_completed_by_it() {
+    let (w, _origin) = world("direct-completed-built");
+    let message = "77 T01: work\n\nCompletes: T01\nBuilt here: T02 - its piece\n\nDecisions: none";
+    let commit = git(&w.root, &["commit-tree", "HEAD^{tree}", "-m", message]);
+    let h = crate::log::HandIn {
+        feature: "77".into(),
+        tasks: vec!["T01".into(), "T02".into(), "T03".into()],
+        commit,
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let done = direct::completed(&w.root, &h);
+    assert_eq!(done.tasks, vec!["T01".to_owned(), "T02".to_owned()]);
+}
