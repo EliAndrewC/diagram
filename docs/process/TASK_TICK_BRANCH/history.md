@@ -7,7 +7,7 @@
   what a tick checks, none on which branch it happens on, so no decision was reversed.
 - **Taken**: `develop`, the GM's interim ruling, pending the process review he named, for the reason why.md's
   `done_on_develop` gives; 477 T198's mechanism ticked each promoted hand-in's tasks on `develop` in a commit of the
-  promotion's own (`snapshot/promoted.rs`), and the session ticked promoted tasks by hand until it landed.
+  promotion's own (`snapshot/promoted.rs`).
 - **Reopens**: the process review the GM named rules on it.
 
 ## The readers of a tick as a landing on `main` (2026-12-08, 477 T203)
@@ -18,7 +18,7 @@
 - **Taken**: each recounted: the owed list says a task on `develop` with its box open is owed its tick, and task_time lands a
   task at its earliest tick on `develop`'s first parent or `main`'s (why.md's `done_on_develop`).
 - **Reopens**: a reader found dating a task's landing by `main` rather than by its tick on `develop`: any of the last 50 task
-  hand-ins on `develop` that the owed list or task-time counts at `main`.
+  hand-ins on `develop` that the owed list or task-time counts at `main` (1 of the last 50, the window a GUESS).
 
 ## A task its hand-in leaves open: offered again, or owed its tick once its rests close (2026-12-09, 477 T261, T298)
 
@@ -32,7 +32,8 @@
 - **Taken**: the left-open line read as an implied wait (477 T261), and the task owed its tick once every rest is closed
   (477 T298, c82702e088), for the reason why.md's `done_on_develop` gives.
 - **Reopens**: any of the last 50 task hand-ins on `develop` leaving a task open whose task the queue offered before its
-  rests closed, or that stands open on `develop` with every rest closed and is not on the owed list.
+  rests closed, or that stands open on `develop` with every rest closed and is not on the owed list (1 of the last 50, the
+  window a GUESS).
 
 ## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
 
@@ -56,22 +57,24 @@
   2026-12-13").
 - **Rejected**: the promotion's tick: a second writer of the task's state, apart from the work; an ejection reverted the work
   and left the box ticked, and the lane's routes ticked on `main`, where a landing's tick and the merge of `main` back left a
-  task's line twice - 8d1f7e9c28's message, 2026-12-13: "lane-448's landing archived T472 on main
-  (archive/tasks-done/284-T472-T472.md) and the merge of main back kept the open line in tasks/05, so check-2565 refused the
-  second T472 line" (486 `spec.md`; 486 T07's plan section).
+  task's line twice: in 8d1f7e9c28 (2026-12-13), lane-448's landing archived T472 on `main`
+  (`archive/tasks-done/284-T472-T472.md`), and the merge of `main` back kept its open line in `tasks/05`, so check-2565
+  refused T472's second line (486 `spec.md`; 486 T07's plan section).
 - **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in (486 plan D2, spec FR-002), for the reasons
   why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
   plan D11), for the reason why.md's `eject_unticks` gives.
-- **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`.
+- **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`
+  (1 of the last 50, the window a GUESS).
 
 ## Where a wait reads its task's box: `staging` or `develop` (2026-12-13, 486 T04)
 
-- **Weighed**: `waits=` read at `staging`, as under 477 T198, against at `develop` (486 plan D6).
+- **Weighed**: `waits=` read at `staging` against at `develop` (486 plan D6).
 - **Rejected**: `staging`: once a hand-in ticks there, a wait would be met before the correctness tier passed the work.
 - **Taken**: `develop` for the wait's read alone, landed before the hand-in's tick (486 plan D11), for the reasons why.md's
   `waits_read_develop` gives.
 - **Reopens**: a wait met before its task's promotion: any of the last 50 task hand-ins on `develop` that a waiting entry was
-  handed out on before `develop` held its tick, but for an entry started at `staging`'s tip that holds its done commit.
+  handed out on before `develop` held its tick, but for an entry started at `staging`'s tip that holds its done commit (1 of the
+  last 50, the window a GUESS).
 
 ## The routes that ticked on `main`: filed onto `staging`, or removed (2026-12-13, 486 T06, T07)
 
@@ -82,7 +85,7 @@
 - **Taken**: all removed, and the first pass's tick checks under `L7R_LANE_BATCH` with them (the open-fix hold over 26 of 477's
   hand-ins, 2026-12-13, 486 T07's line), for the reason why.md's `promotion_ticks_nothing` and `landing_ticks_nothing` give.
 - **Reopens**: a lane batch landing work a tick check would have refused: any of the last 50 task hand-ins on `develop` landed
-  by a lane batch with its round-arbiter fix open or its plan review not CLEAR.
+  by a lane batch with its round-arbiter fix open or its plan review not CLEAR (1 of the last 50, the window a GUESS).
 
 ## A tick with no hand-in: written uncommitted, or filed onto `staging` (2026-12-13, 486 T03)
 

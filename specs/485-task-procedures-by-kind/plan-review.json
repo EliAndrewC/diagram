@@ -933,6 +933,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T118 (TASK_TICK_BRANCH's last process-format fix round of T66: run 3's new ground and the arbiter's three, /diagram/.git/l7r-close-out/485-T66-format3.md, ask:TASK_TICK_BRANCH-format ruled continue)": {
+   "sha256": "5eb053e452912d528556441f534789c4d8aa56bd876ca222bc0a4517a90f5376",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T118 Approach (checklist part A)": {
+   "sha256": "279deefdb408da6b6139eb96bd77186d312110c113b548e08eb1a9a31cdb25fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4433,6 +4445,46 @@
      "summary": "ordered after T106 (round 1) and before T66's close-out round 3; green on check process-idents clean and plan review CLEAR; round 3 left to the close-out",
      "class": "within",
      "why": "Sequencing and exits of the conversion kind's close-out under its stopping rule (FR-005); nothing excepted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T118 (TASK_TICK_BRANCH's last process-format fix round of T66: run 3's new ground and the arbiter's three, /diagram/.git/l7r-close-out/485-T66-format3.md, ask:TASK_TICK_BRANCH-format ruled continue)",
+    "### T118 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T118-scope",
+     "summary": "Edit history.md only, at exactly the run-3 new-ground places (8d1f7e9c28 paraphrase; 1-of-50 basis parenthetical on 477 T203, 477 T261/T298, 486 T05/T08/T15 Reopens) and the arbiter's three (cut from 477 T198 Taken; parenthetical on 486 T04 and 486 T06/T07 Reopens; cut 'as under 477 T198' from 486 T04 Weighed); no other file, no code.",
+     "class": "within",
+     "why": "Item for item the arbiter's 'what' for ask:TASK_TICK_BRANCH-format and T118's task line; nothing added, nothing dropped. It carries FR-005's close-out (process-format under its stopping rule) for the conversion."
+    },
+    {
+     "id": "T118-D1",
+     "summary": "The paraphrase of 8d1f7e9c28 keeps the commit and the archive path but writes 'archived T472', not the finding's suggested 'archived 284 T472', since 284 is the archive part's number.",
+     "class": "within",
+     "why": "A wording detail inside the fix the arbiter ordered (paraphrase in place of a quotation, so the doc quotes only the GM). The commit, task and archive path all stay, so nothing the fix was for is lost."
+    },
+    {
+     "id": "T118-D2",
+     "summary": "Run 3's other findings (no_duplication x4, the 486 T03/485 T66 bound, history_on_change x2, the 485 T66 source, tested_behaviors_stated x4) stand as they read; finding (14) is already filed as T119; no further process-format run.",
+     "class": "within",
+     "why": "This is the round arbiter's ruling verbatim ('The rest stand as they read ... run no further process-format run after it'; '(14) ... file one row'). Feature 379 puts the arbiter where the GM would be asked. The findings left are taste, wording or the fix rounds' own cascade, not defects (constitution XIV v2.36.0), so leaving them is not a narrowing of the request or of FR-005's stopping rule."
+    },
+    {
+     "id": "T118-red-first",
+     "summary": "Red is run 3's findings file reading these places BROKEN; it is a doc fix with no test to turn red; done is measured by git diff touching history.md alone.",
+     "class": "within",
+     "why": "A process-docs fix with no behavior to test. The exits and done-measure only check the requested edits."
+    },
+    {
+     "id": "T118-partA",
+     "summary": "Checklist part A: goal, constraints (process-format.md, the arbiter's ruling), order after T111 and run 3, exits through the plan review and hand-in, one-landing budget.",
+     "class": "within",
+     "why": "Restates the ruling's scope and the ordinary task exits, and decides nothing outside the request, the spec or the ruling."
     }
    ]
   }
