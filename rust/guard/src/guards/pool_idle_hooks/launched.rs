@@ -75,7 +75,10 @@ fn newest(
 /// The newest wanted calls kept (477 T373), oldest first, at most [`NEWEST`]: each call's id, its record's time and its background
 /// task and its output file once its result is read - a line a call, `<id> <time|-> <task|-> <output|->` (477 T543: the output).
 #[derive(Clone, Default)]
-struct Calls(Vec<(String, Option<String>, Option<String>, Option<String>)>);
+struct Calls(Vec<Call>);
+
+/// One kept call: its id, its record's time, its background task and its output file.
+type Call = (String, Option<String>, Option<String>, Option<String>);
 
 impl Kept for Calls {
     fn save(&self, out: &mut String) {

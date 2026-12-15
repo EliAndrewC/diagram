@@ -159,3 +159,34 @@ fn the_entry_answers_a_refused_filing_as_it_stands() {
     let said = super::task_add(&[], &dir);
     assert_eq!(said.code, 2, "{}", said.stdout);
 }
+
+/// A filing whose only write is its archive step's move (484 T62), its reply naming no id: the moved record committed alone, its
+/// subject "a task".
+#[test]
+fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
+    let (dir, _, gate) = world("at-once-moved", 0);
+    let done = dir.join("specs/461-x/tasks-done.md");
+    put(&dir, "specs/461-x/tasks-done.md", "- [x] T00 archived\n");
+    let wrote = Wrote {
+        inserted: Vec::new(),
+        moved: vec![l7r_gate_task::task_add::wrote::Moved {
+            path: done,
+            before: None,
+            after: Some("- [x] T00 archived\n".to_owned()),
+        }],
+    };
+    let reply = Reply {
+        stdout: String::new(),
+        ..kept()
+    };
+    let said = super::filed(&dir, (reply, wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&dir, &["log", "-1", "--format=%s"]),
+        "a task filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
+    );
+    assert_eq!(
+        shown(&dir, "specs/461-x/tasks-done.md"),
+        "- [x] T00 archived"
+    );
+}

@@ -13,9 +13,10 @@ use l7r_shared::layout::{common_dir, Layout};
 /// Whether `root` is the coordinator's tree (the layout's, by the pool's registry) at `hand-in-base` `staged`.
 #[must_use]
 pub fn at_staged(root: &Path) -> bool {
-    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    // a path that does not resolve is no coordinator's tree
+    let canon = |p: &Path| std::fs::canonicalize(p).ok();
     common_dir(root).is_some_and(|common| {
-        canon(root) == canon(&Layout::from_common(&common).coordinator())
+        canon(root).is_some_and(|r| canon(&Layout::from_common(&common).coordinator()) == Some(r))
             && l7r_shared::tiers::hand_in_base(&common) == Ok(Base::Staged)
     })
 }
