@@ -126,9 +126,10 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     });
     let proc = Path::new("/proc");
     let until = Instant::now() + Duration::from_secs(5);
-    while process(proc, &coord, &starts_watchdog).is_none() && Instant::now() < until {
-        std::thread::sleep(Duration::from_millis(10));
-    }
+    // no line of the wait rides on the race (r553): a `while` body went unreached when the watchdog was already up, and a
+    // `loop`'s go-again when the first look found it
+    let _ = std::iter::repeat_with(|| std::thread::sleep(Duration::from_millis(10)))
+        .find(|()| process(proc, &coord, &starts_watchdog).is_some() || Instant::now() >= until);
     let said = judge_lane(
         &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
         Some(&coord),
