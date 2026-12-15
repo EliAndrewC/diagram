@@ -1,8 +1,8 @@
 ## The plan's decisions: as the author labels them, or as a reviewer finds them (2026-09-13, 243 D1, D2)
 
-- **Weighed**: the gate as the session proposed it and the GM approved it (243's `request.md`), over the decisions the author
-  marks as narrowing the spec, against a reviewer reading the whole plan and finding them itself; the review keyed on the
-  decisions alone, against the whole plan's digest.
+- **Weighed**: the gate as the session proposed it and the GM approved it (2026-09-13, 243's `request.md`; no task or
+  gm-rulings entry records it), over the decisions the author marks as narrowing the spec, against a reviewer reading the
+  whole plan and finding them itself; the review keyed on the decisions alone, against the whole plan's digest.
 - **Rejected**: the author's labels: feature 239's plan framed its narrowing P2 as a question the spec left open, so a gate over
   marked decisions would have passed it untouched (243 D1, research R1).
 - **Rejected**: keying on the decisions alone: a script would have to find them, which the reviewer's finding rules out (243 D2).
@@ -41,8 +41,8 @@
 - **Rejected**: the cutoff: that scoping was ruled NOT LEGITIMATE on feature 239 (239 T17).
 - **Rejected**: the fully ticked exemption: feature 239 was fully ticked when its narrowings were pushed, so it would let
   through the incident the gate exists for (243 research R1).
-- **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day, his words in 239's
-  `request.md`.
+- **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day (2026-09-13, in 239's
+  `request.md`, quoted in 243's spec; no task or gm-rulings entry records it).
 - **Reopens**: the gate's refusals of a feature numbered below 243 above 10% of the last 50 landed tasks, the tasks by
   main's tick commits, the refusals in their span by `make guard-log GUARD=plan-gate`, each refusal taken as a task of its
   own, so a bound; the share and the window a GUESS (483 T45).
@@ -228,3 +228,14 @@
 - **Taken**: `RULED=<trigger>` in `reviewer_records`, the reason in why.md; the row records `ruled` and `waived` (commit
   1293bd3e5e).
 - **Reopens**: a scope waived on a file its ruling does not name by path, or `RULED=` taken where no arbiter was asked.
+
+## A close-out's format verdict from the round arbiter: its accept alone, or any ruling (2026-12-15, 485 T29)
+
+- **Weighed**: `make procedure-close` taking only an `accept` on the format trigger as the format verdict, against taking any
+  ruling on it (`accept`, `continue` or `process-fault`), as process-format's `old_text_to_arbiter` binds each.
+- **Rejected**: the accept alone: the arbiter ruled `continue` on a third run's findings (`ask:gpf-format-run3`: no fourth
+  run, the fixes made), a binding ruling the close-out could not take (485 T29's line, `ask:t24-procedure-close`'s tooling
+  fix (b)).
+- **Taken**: any ruling, in `reviewer_records`; an hour's `change-route`, or a reply with no ruling, is none (commit
+  94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
+- **Reopens**: a close-out passed on a `continue` whose ordered fixes were never made.

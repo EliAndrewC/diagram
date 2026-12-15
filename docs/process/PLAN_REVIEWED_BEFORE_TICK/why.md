@@ -58,16 +58,19 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   moves `develop`: the push for a snapshot batch owes one row while the review of the tier's snapshot that moved `develop`
   to the batch's tip is owed or has findings open (a finding answered by the tier's ejection of its change), since such a
   move went round the tier's own ask; a tip no reviewed move names, a move before the switch or a filing, owes nothing. An
-  `origin` batch, a push naming no batch or another base owes nothing. The lane's runner asks the same state before it
+  `origin` batch, a push naming no batch or another base owes nothing: the tier review is asked of a snapshot batch alone
+  (464's spec: "the review runs once over each `develop` to `main` batch"), so they have none to read; why the tier asks no
+  review of them is unexplained. The lane's runner asks the same state before it
   gates, so the push holds only a batch that went round it.
-- **`reviewer_records`: the author's own labels would let a narrowing through.** A narrowing its author framed as a question
-  the spec left open passes any gate over marked decisions, so the reviewer is given the GM's `request.md` verbatim beside the
+- **`reviewer_records`: the reviewer finds the decisions, since an author may frame a narrowing as a question the spec left
+  open.** So the reviewer is given the GM's `request.md` verbatim beside the
   spec and the plan and finds the decisions itself, every one the spec does not settle. `make plan-verdict` declines without
   `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
   limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from
   another, so the declaration is recorded, not proven. A procedure task's row (`"as": "procedure"`) is written by `make
   procedure-close` alone, once it has checked the close-out's evidence: the process-format reply clear under the stopping
-  rule, or a round arbiter's ruling on the format trigger; the quiz's PASS, never `unsampled` while the kind is on trial
+  rule (a third run passing when its findings are all new ground), or any round arbiter's ruling on the format trigger
+  (`accept`, `continue` or `process-fault`); the quiz's PASS, never `unsampled` while the kind is on trial
   (the knob `conversion-quiz-every`); the claims triage's reply; and the task's commits held to its opening check's scope,
   comment lines alone outside the ident's directory. A refusal writes nothing, with no escape. One waiver stands:
   `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its ruling names by

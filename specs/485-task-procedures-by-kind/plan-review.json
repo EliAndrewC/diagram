@@ -270,6 +270,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "5d7f9a59dfe3eb024ee93a83eeea8b9d4d5070638e130b1f6d49e74e6eb6d0e5",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T60-1",
+     "summary": "The GM's approval of 243 and his ruling on older specs, which no task or gm-rulings entry records, are cited by date and file with the statement that nothing records them; no new gm-rulings entry is added.",
+     "class": "within",
+     "why": "T60's task line asks for run 2's BROKEN findings to be fixed by the shortest text. The block says process-format's rule offers a date-and-file citation for an unrecorded ruling. Citing that way fixes the finding the rule names. Adding a new record would be work the task does not ask for, so leaving it out narrows nothing."
+    },
+    {
+     "id": "D-T60-2",
+     "summary": "builder_tier's boundary gets the reason 464's spec gives (the review runs over each develop-to-main batch, so an origin batch has none to read). The part no source explains is written as unexplained.",
+     "class": "within",
+     "why": "This fixes the scope_and_reason finding with the reason the source actually holds. Making up a reason for the rest would put an unsourced claim into a process decision. The project's rule is that a premise is measured or sourced, never assumed, so saying the gap is unexplained is the faithful text and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T60-already-met",
+     "summary": "8 of run 2's 14 findings were already fixed by 485 T55's commit 08b23c256e, which run 2's bundle predates. Those files are left unchanged.",
+     "class": "within",
+     "why": "Each finding was checked against the files at the tree's base by a search for its words (observed 2026-12-15). Not editing text that already meets a finding is the shortest text the task line asks for. Run 3 re-checks all of them."
+    },
+    {
+     "id": "T60-left-T61",
+     "summary": "Run 2 could not check reasons_sourced on 8 cited sources because the process-format bundle carries no text for them. This tooling gap is not fixed here; it is filed as T61, which lands before 485 T57.",
+     "class": "within",
+     "why": "The gap is in the bundle builder, not in the ident's text, so it is outside this docs task's declared scope. It is not dropped: T61 is ordered before T57, so the citation trial still waits on it, which keeps the order the task line set. Nothing the GM asked for is narrowed, and no defect is carried past the step."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -659,6 +691,18 @@
   },
   "### T55 Approach (checklist part A)": {
    "sha256": "bab1b60e1fb7c7caafbec43b0b1caf15a0b1494d50fc84077c238a33ab568c39",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (process-format run 2 on PLAN_REVIEWED_BEFORE_TICK: 14 BROKEN, pf-prbt-2.md)": {
+   "sha256": "3e451cc592c0fc83f381d8ceaa953db49bdfdfbb53f52da1c1f4f2eea12b0fa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "5b6c96ef6437580dd74eac780ec82155168366702d44f7a8dd8b1b7bb4db1b42",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -3406,6 +3450,40 @@
      "summary": "Done measured by check process-idents reporting no problem for this ident, step 2 green but for BUILDER_PRE_REVIEW's owed measurement; red exit records and sets down, a cannot-be-done claim through make arbiter-ask.",
      "class": "within",
      "why": "The excepted line belongs to another ident and another task, not a defect of this ident left unfixed; the red exit follows the project's ordinary route."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T60 (process-format run 2 on PLAN_REVIEWED_BEFORE_TICK: 14 BROKEN, pf-prbt-2.md)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T60-1",
+     "summary": "The GM's approval of 243 and his ruling on older specs, which no task or gm-rulings entry records, are cited by date and file with the statement that nothing records them; no new gm-rulings entry is added.",
+     "class": "within",
+     "why": "T60's task line asks for run 2's BROKEN findings to be fixed by the shortest text. The block says process-format's rule offers a date-and-file citation for an unrecorded ruling. Citing that way fixes the finding the rule names. Adding a new record would be work the task does not ask for, so leaving it out narrows nothing."
+    },
+    {
+     "id": "D-T60-2",
+     "summary": "builder_tier's boundary gets the reason 464's spec gives (the review runs over each develop-to-main batch, so an origin batch has none to read). The part no source explains is written as unexplained.",
+     "class": "within",
+     "why": "This fixes the scope_and_reason finding with the reason the source actually holds. Making up a reason for the rest would put an unsourced claim into a process decision. The project's rule is that a premise is measured or sourced, never assumed, so saying the gap is unexplained is the faithful text and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T60-already-met",
+     "summary": "8 of run 2's 14 findings were already fixed by 485 T55's commit 08b23c256e, which run 2's bundle predates. Those files are left unchanged.",
+     "class": "within",
+     "why": "Each finding was checked against the files at the tree's base by a search for its words (observed 2026-12-15). Not editing text that already meets a finding is the shortest text the task line asks for. Run 3 re-checks all of them."
+    },
+    {
+     "id": "T60-left-T61",
+     "summary": "Run 2 could not check reasons_sourced on 8 cited sources because the process-format bundle carries no text for them. This tooling gap is not fixed here; it is filed as T61, which lands before 485 T57.",
+     "class": "within",
+     "why": "The gap is in the bundle builder, not in the ident's text, so it is outside this docs task's declared scope. It is not dropped: T61 is ordered before T57, so the citation trial still waits on it, which keeps the order the task line set. Nothing the GM asked for is narrowed, and no defect is carried past the step."
     }
    ]
   }
