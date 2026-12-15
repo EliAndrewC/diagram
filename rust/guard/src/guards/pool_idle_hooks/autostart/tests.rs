@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{answer, cli, coordinator_tree, GATE_VAR};
+use super::{answer, cli, coordinator_tree, stand_by, GATE_VAR, STANDBY_VAR};
 use crate::shared::tempdir::TempDir;
 
 /// A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
@@ -91,7 +91,8 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(said.stderr, want);
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
-    // one runs already (its lock held): none started
+    // one runs already (its lock held past the stand-by's bound, 477 T569): none started
+    crate::shared::env::set(STANDBY_VAR, "0.2");
     let lock = coord.join(".git").join(crate::shared::lane_wake::DIR);
     let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
     let held = crate::shared::tool::flock_within(&lock, 5.0)
@@ -172,4 +173,34 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
     assert_eq!(said.code, 2, "{said:?}");
     let woke = said.stderr.starts_with("watchdog: lane watchdog in ");
     assert!(woke, "{said:?}");
+}
+
+// GUARD_EDIT_OK: feature 477 T569 - the restart's stand-by, its cases
+/// THE STAND-BY (477 T569): a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a
+/// stop, a log with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
+#[test]
+fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
+    let (_dir, coord, _builder) = world("standby");
+    let common = coord.join(".git");
+    let lane = crate::shared::lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let log = lane.join("watchdog.jsonl");
+    // no watchdog's line at all
+    assert!(!stand_by(&common, 0.0));
+    for (last, restarts) in [("wake", true), ("stop", false), ("start", false)] {
+        let lines = format!("{{\"event\":\"start\"}}\n{{\"event\":\"{last}\"}}\ntorn\n");
+        std::fs::write(&log, lines).unwrap();
+        assert_eq!(stand_by(&common, 0.0), restarts, "{last}");
+    }
+    // held past the bound: waited for, then left
+    std::fs::write(&log, "{\"event\":\"wake\"}\n").unwrap();
+    let held =
+        crate::shared::tool::flock_within(&lane.join(crate::shared::lane_wake::WATCHDOG_LOCK), 5.0)
+            .unwrap()
+            .unwrap();
+    let began = std::time::Instant::now();
+    assert!(!stand_by(&common, 0.3));
+    assert!(began.elapsed() >= std::time::Duration::from_millis(300));
+    drop(held);
+    assert!(stand_by(&common, 0.3));
 }

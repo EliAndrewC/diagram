@@ -5118,6 +5118,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T566 (a refused spec-fidelity dispatch used up its review round: 483's amendment of 2026-12-15, ruled one more round by the arbiter, had round 6 written and its snapshot retaken by `review-round-hooks` on a dispatch `agent-prefix-hooks` refused in the same PreToolUse, so the next try was held as round 7)": {
+   "sha256": "aa2ffd59a6a726fcc17544080f8a76dabf8f566ffccdabf1dcfda92dfc0f3339",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T566 Approach (checklist part A)": {
+   "sha256": "c3c27110f937fb18f37e02f37d38f6756d3d2c476e9a0dbab5e8d39135af3255",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T569 (477 T560's fix did not hold: the pool-idle Stop held \"no watchdog of this clone runs\" with lane-508 open at 13:27:37Z, 13:33:49Z and 13:46:32Z on 2026-12-15, each followed by a hand start, method: the coordinator's transcript c6fd72d1 and `/diagram/.git/l7r-lane/watchdog.jsonl` read 2026-12-15)": {
+   "sha256": "129c2556853fa00769521a1ff96cbaa0a3f402668e8b1143d67fe67b61abe20e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T569 Approach (checklist part A)": {
+   "sha256": "c71aaa97c2560cdc986e5c51ae26272857315075da814e9a644873792e972417",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20218,6 +20242,99 @@
      "summary": "Found and left: an eject's untick that removes an arbiter.jsonl's last row can be resurrected by union. Filed as T568, to land before T566",
      "class": "within",
      "why": "Nothing the task asked for is narrowed. The interaction is in another writer (eject_revert/untick.rs) and is reasoned, not reproduced. Before this change such a merge stopped for a hand union, which would keep the same row, so the attributes line does not make the outcome worse than the process it replaces. It is filed as its own task with an ordering, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T566 (a refused spec-fidelity dispatch used up its review round: 483's amendment of 2026-12-15, ruled one more round by the arbiter, had round 6 written and its snapshot retaken by `review-round-hooks` on a dispatch `agent-prefix-hooks` refused in the same PreToolUse, so the next try was held as round 7)",
+    "### T566 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T566-D1",
+     "summary": "Defer the round/snapshot write in the protocol merge (Answer::OnPass, applied only when no guard refused and none held a Stop) rather than counting at SubagentStart",
+     "class": "within",
+     "why": "The task line names both options ('counted only when the dispatch passes every PreToolUse guard (or counted at the reviewer's start)'); choosing the first is choosing among what was asked, and it does what the task is for: a refused dispatch spends no round."
+    },
+    {
+     "id": "T566-D2",
+     "summary": "All four of review-round-hooks' writes (first-round snapshot and round 1, NOT-REVIEWABLE first reading, later round's snapshot/round/pass, REVIEW_ROUND_OK escape) become kept writes",
+     "class": "within",
+     "why": "Each is a round-state write made on a dispatch; deferring all of them is the task's rule (count only a dispatch that passes) applied to every write that counts, not added behavior."
+    },
+    {
+     "id": "T566-D3",
+     "summary": "OnPass holds a plain fn(&Value) plus JSON facts, not a closure, to keep Answer's Clone/Debug/PartialEq derives",
+     "class": "within",
+     "why": "Implementation form only; does not change what is counted."
+    },
+    {
+     "id": "T566-D4",
+     "summary": "A stop-block withholds the kept writes as a refusal does",
+     "class": "within",
+     "why": "A held call does not reach a reviewer; the task's 'passes every PreToolUse guard' covers it and the goal (round spent only on a dispatch that reaches a reviewer) requires it."
+    },
+    {
+     "id": "T566-D5",
+     "summary": "The guard's log::fire line still records its decision ('rewrote ... round N') at decision time; the refusal is logged by the refusing guard",
+     "class": "within",
+     "why": "The task concerns the round counter, pass and snapshot, which are deferred; the log records the guard's decision, not the round state, and leaving it is not a defect the task names (no round is spent by it)."
+    },
+    {
+     "id": "T566-D6",
+     "summary": "Test helpers (tests::passed) apply kept writes so cycle/frozen round sequences hold; the new red-first case goes in its own refused_tests.rs module",
+     "class": "within",
+     "why": "Test structure enforcing the asked behavior ('with a test'); the red-first case fails on the old code and pins the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T569 (477 T560's fix did not hold: the pool-idle Stop held \"no watchdog of this clone runs\" with lane-508 open at 13:27:37Z, 13:33:49Z and 13:46:32Z on 2026-12-15, each followed by a hand start, method: the coordinator's transcript c6fd72d1 and `/diagram/.git/l7r-lane/watchdog.jsonl` read 2026-12-15)",
+    "### T569 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 restart stands by",
+     "summary": "A Stop-entry start that finds the watchdog's lock held stands by (STANDBY_S, 60 s UNRESEARCHED, knob L7R_WATCHDOG_STANDBY_S, 100 ms poll) and restarts the watchdog once the lock frees on a wake, rather than the lane rule excusing a recorded wake.",
+     "class": "within",
+     "why": "The mechanism of the fix the task line asks for (the async-rewake entry exiting on a held lock, one of the line's three named suspects, measured as the cause of 2 of the 3 holds on T560's build). It restores a running watchdog, which is what the GM's 2026-12-12 request for a mechanical check that wakes the coordinator needs; a new knob marked UNRESEARCHED is design, not scope."
+    },
+    {
+     "id": "D2 only a wake is restarted",
+     "summary": "Only a watchdog whose last log line is a wake is restarted; a make watchdog-stop, a killed watchdog, no log, or a lock still held at the bound starts none.",
+     "class": "within",
+     "why": "Keeps the existing rule that a stopped watchdog stays stopped (T488, autostart's module doc) and leaves the killed case to the existing hold. The task line is about the wake-then-Stop sequence; nothing asked for a killed or stopped watchdog to be revived, so no part of the request is narrowed."
+    },
+    {
+     "id": "D3 bound at the Stop entries' 60 s",
+     "summary": "The stand-by is bounded at the Stop entries' own 60 s timeout; a later wake falls to the next turn end's restart as before, and a stand-by where the watchdog keeps running costs one sleeping process up to the bound.",
+     "class": "within",
+     "why": "A wake after the Stop has ended wakes the coordinator into a new turn whose own Stop restarts the watchdog (T515), so the bound leaves no case uncovered that the task line names; its cost is a design trade-off, not a fidelity question."
+    },
+    {
+     "id": "D4 task line's counted holds re-read from the records",
+     "summary": "Of the four holds the task line counts, the 11:33Z one ran the pre-T560 build (good was 856652e350 until 11:40Z) and the ~12:0xZ and ~13:1xZ ones are not holds in the transcript; the block answers the line's three questions from the records.",
+     "class": "within",
+     "why": "The task line asks the session to find which of three causes holds; answering from measured records (dated, method stated) that two counted holds did not occur and one ran the old build is the finding the line asked for, not a narrowing."
+    },
+    {
+     "id": "D5 13:33:49Z hold split to T571",
+     "summary": "The 13:33:49Z hold (watchdog exited 13:33:26Z before the Stop began, no start from the entry within 12 s) has a cause not determined from the records; it is not fixed in T569 and is filed as T571, ordered to land after T569. Done (item 9) is measured on turn ends where the watchdog woke during the Stop.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line counts this hold among T560's failures, so leaving it out of T569 narrows the line. It is legitimate: the records show a different sequence (exit before the Stop, not a wake during it), its cause is undetermined so no fix can be written for it in this landing, and the defect is not left - it is filed as T571 and ordered immediately after, so the purpose (the coordinator not asked to hand-start the watchdog with a batch open) is still carried. The GM's request is not narrowed; only the session's task line is split by cause."
+    },
+    {
+     "id": "D6 T570 not absorbed",
+     "summary": "T570's restart half is met by this fix; its re-delivery half is left open for the session to rule, since the 13:33:59Z wake was on a new owed line that T570's own rule would wake on.",
+     "class": "within",
+     "why": "T570 is a separate task; T569 does not close or narrow it, it records why T570's re-delivery premise did not occur as filed and leaves the task open. Nothing the GM asked for is dropped."
     }
    ]
   }

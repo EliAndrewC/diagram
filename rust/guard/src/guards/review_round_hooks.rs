@@ -14,7 +14,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::agent_prefix_hooks::lines_kept;
-use crate::protocol::{Answer, Event, Guard, Reply};
+use crate::protocol::{Answer, Event, Guard, OnPass, Reply};
 use crate::shared::checks;
 use crate::shared::difflib::unified;
 use crate::shared::escape::{enough, reason};
@@ -426,6 +426,28 @@ fn write_pass(state: &Path, pass_no: u64) {
     let _ = std::fs::write(state.join("pass"), format!("{pass_no}\n"));
 }
 
+/// A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES (477 T566): the snapshot, the round and the pass are written once the call has
+/// passed every guard, never at this guard's decision. WHY: on 2026-12-15 483's amendment, ruled one more round by the arbiter,
+/// had round 6 written and its snapshot retaken on a dispatch `agent-prefix-hooks` then refused - no reviewer ran, and the next
+/// try was held as round 7, owing a second ruling.
+fn kept(feature_dir: &Path, state: &Path, round_no: u64, pass_no: Option<u64>) -> Answer {
+    Answer::OnPass(OnPass {
+        apply: commit,
+        with: json!({"feature_dir": feature_dir, "state": state, "round": round_no, "pass": pass_no}),
+    })
+}
+
+/// [`kept`]'s write, applied by the protocol's merge.
+fn commit(with: &Value) {
+    let path = |key: &str| PathBuf::from(field(with, key));
+    let state = path("state");
+    take_snapshot(&path("feature_dir"), &state.join("snapshot"));
+    write_state(&state, with["round"].as_u64().unwrap_or(1));
+    if let Some(pass_no) = with["pass"].as_u64() {
+        write_pass(&state, pass_no);
+    }
+}
+
 fn spec_cap_prefix(feature: &str, pass_no: u64) -> String {
     format!("round:spec-fidelity|{feature}#{pass_no}@")
 }
@@ -653,9 +675,10 @@ fn later_round(
     }
     let prev_round = Some(read_round(state)).filter(|r| *r > 0).unwrap_or(1);
     if word == "NOT-REVIEWABLE" && prev_round <= 1 {
-        take_snapshot(feature_dir, snap);
-        write_state(state, 1);
-        return outcome("permitted", "first-reading-after-not-reviewable", feature);
+        return Outcome {
+            answer: vec![kept(feature_dir, state, 1, None)],
+            ..outcome("permitted", "first-reading-after-not-reviewable", feature)
+        };
     }
     let mut note = match stale_check(prompt, feature, root, (feature_dir, snap), ctx) {
         Ok(note) => note,
@@ -695,9 +718,6 @@ fn later_round(
         &diff,
         frozen.as_deref(),
     ) + prompt;
-    take_snapshot(feature_dir, snap);
-    write_state(state, round_no);
-    write_pass(state, pass_no);
     let mut updated = ti.clone();
     updated["prompt"] = json!(new_prompt);
     updated["subagent_type"] = json!(TWIN);
@@ -708,7 +728,11 @@ fn later_round(
         "mode-3-preamble-stale-ok"
     };
     Outcome {
-        answer: vec![Answer::Rewrite(updated), Answer::Notice(context)],
+        answer: vec![
+            Answer::Rewrite(updated),
+            Answer::Notice(context),
+            kept(feature_dir, state, round_no, Some(pass_no)),
+        ],
         ..outcome("rewrote", rule, format!("{feature} round {round_no}{note}"))
     }
 }
@@ -735,23 +759,25 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> O
             no_reason(TOKEN),
         );
     }
+    let mut answer = Vec::new();
     if let Some(root) = root {
         let feature_dir = root.join("specs").join(feature);
         if !feature.is_empty() && feature_dir.is_dir() {
             let state = rounds_home(root).join("review-round").join(feature);
-            take_snapshot(&feature_dir, &state.join("snapshot"));
-            if accepted_pass(input, feature, &feature_dir.join("spec.md"), root, &state) {
-                write_state(&state, 1);
-                write_pass(&state, read_pass(&state) + 1);
-            } else {
-                write_state(
-                    &state,
-                    Some(read_round(&state)).filter(|r| *r > 0).unwrap_or(1),
-                );
-            }
+            answer.push(
+                if accepted_pass(input, feature, &feature_dir.join("spec.md"), root, &state) {
+                    kept(&feature_dir, &state, 1, Some(read_pass(&state) + 1))
+                } else {
+                    let round_no = Some(read_round(&state)).filter(|r| *r > 0).unwrap_or(1);
+                    kept(&feature_dir, &state, round_no, None)
+                },
+            );
         }
     }
-    outcome("escaped", "review-round-ok", why)
+    Outcome {
+        answer,
+        ..outcome("escaped", "review-round-ok", why)
+    }
 }
 
 /// The whole decision, or None for a call this guard has nothing to say of.
@@ -795,16 +821,18 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     let state = rounds_home(root).join("review-round").join(&feature);
     let snap = state.join("snapshot");
     if !snap.is_dir() {
-        take_snapshot(&feature_dir, &snap);
-        write_state(&state, 1);
+        let first = kept(&feature_dir, &state, 1, None);
         if has_review_round(&feature_dir.join("spec.md")) {
             let context = format!("review-round: specs/{feature} already records a review round, but the tooling holds no earlier snapshot of it to diff against, so this dispatch is not rewritten. This is a round after the first: dispatch `{TWIN}` (the later-round contract) rather than `{AGENT}`, and make sure the prompt carries the previous round's items and ONLY the passages that changed. From this dispatch on the tooling snapshots the directory and builds the diff itself.");
             return Some(Outcome {
-                answer: vec![Answer::Notice(context)],
+                answer: vec![Answer::Notice(context), first],
                 ..outcome("reminded", "history-without-snapshot", feature)
             });
         }
-        return Some(outcome("permitted", "first-round", feature));
+        return Some(Outcome {
+            answer: vec![first],
+            ..outcome("permitted", "first-round", feature)
+        });
     }
     Some(later_round(
         input,
@@ -921,5 +949,7 @@ use count::{plan_rounds, READS};
 mod cycle_tests;
 #[cfg(test)]
 mod frozen_tests;
+#[cfg(test)]
+mod refused_tests;
 #[cfg(test)]
 mod tests;

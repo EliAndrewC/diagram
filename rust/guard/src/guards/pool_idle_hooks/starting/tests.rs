@@ -139,3 +139,67 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     assert_eq!(said, Lane::Quiet);
     assert_eq!(restarted.code, 0, "{restarted:?}");
 }
+
+// GUARD_EDIT_OK: feature 477 T569 - the watchdog that wakes during the Stop, restarted by the Stop's own entry, its case
+/// RED FIRST (477 T569): the watchdog RUNS as the turn ends, so the Stop's restart finds its lock held and starts none; the watchdog
+/// then wakes on a lane line and exits while the Stop's entries still run, and the lane rule, reading after, finds no lock and no
+/// starter and holds the open batch with "no watchdog of this clone runs" - 13:27:37Z and 13:46:32Z on 2026-12-15, the session
+/// starting it by hand each time. The restart now stands by while the lock is held and, the watchdog's last line a wake, starts it
+/// again at once: the stand-in gate runs and the lane rule passes the open batch.
+#[test]
+fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
+    let (tmp, coord) = world();
+    let lane = dir(&coord.join(".git"));
+    let lock = lane.join(WATCHDOG_LOCK);
+    let ran = tmp.path().join("ran");
+    let gate = tmp.path().join("l7r-gate.sh");
+    let script = format!(
+        "#!/bin/sh\n: > {r}\nflock {l} sleep 3\n",
+        r = ran.display(),
+        l = lock.display()
+    );
+    crate::guards::write_executable(&gate, &script);
+    // the running watchdog: its lock held, then its wake line written and its exit
+    let wake = json!({"utc": "2026-12-15T13:46:24Z", "t": 1.0, "event": "wake", "found": []});
+    let mut running = std::process::Command::new("flock")
+        .arg(&lock)
+        .args([
+            "sh",
+            "-c",
+            &format!(
+                "sleep 0.6; echo '{wake}' >> {}",
+                lane.join("watchdog.jsonl").display()
+            ),
+        ])
+        .spawn()
+        .unwrap();
+    let until = Instant::now() + Duration::from_secs(5);
+    while !crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
+        && Instant::now() < until
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    // the turn's end: the Stop's restart, the lock still held
+    let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
+    let (g, s) = (gate.clone(), stop.to_string());
+    let restart = std::thread::spawn(move || {
+        crate::shared::env::set(GATE_VAR, &g);
+        cli(&s)
+    });
+    // the watchdog wakes and exits mid-Stop; the lane rule reads once the restart's gate is under way, or after its bound
+    running.wait().unwrap();
+    let proc = Path::new("/proc");
+    let until = Instant::now() + Duration::from_secs(5);
+    while process(proc, &coord, &starts_watchdog).is_none() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let said = judge_lane(
+        &json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."}),
+        Some(&coord),
+        proc,
+    );
+    let restarted = restart.join().unwrap();
+    crate::shared::env::unset(GATE_VAR);
+    assert_eq!(said, Lane::Quiet);
+    assert!(ran.exists(), "{restarted:?}");
+}

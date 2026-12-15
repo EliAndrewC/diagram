@@ -43,7 +43,7 @@ fn round_two() -> String {
     let transcript = dir.join("sess.jsonl").to_string_lossy().into_owned();
     let send = |prompt: &str| {
         let input = json!({"session_id": "t", "transcript_path": transcript, "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
-        verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap()
+        super::tests::passed(verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap())
     };
     let first = "MODE 2: SPECIFICATION REVIEW of feature specs/301-x, the first plan.";
     send(&format!(

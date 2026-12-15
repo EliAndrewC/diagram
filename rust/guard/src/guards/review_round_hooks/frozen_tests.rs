@@ -24,7 +24,7 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
     let ctx = Ctx { tree: dir.clone() };
     let send = |prompt: &str| {
         let input = json!({"session_id": "t", "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
-        verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap()
+        super::tests::passed(verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap())
     };
     send(&format!("MODE 2 of specs/301-x{frozen}"));
     std::fs::write(
