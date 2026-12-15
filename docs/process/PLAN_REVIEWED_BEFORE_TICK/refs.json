@@ -233,6 +233,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+    "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/land/hand_in.rs",
     "rust/gate/crates/land/src/land/hand_in/decisions.rs",
     "rust/gate/crates/land/src/land/hand_in/procedure.rs",
