@@ -246,6 +246,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T14 (plan D10, spec FR-007 and SC-011: the decision still stated 477 T198's tick at promotion after 486 T05-T07 landed)": {
+   "sha256": "0641a5fd8695efe7c1929d419db6abd749947384f14342d5e76e8b4aae044ebf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "0590a2c3a2063bd1cb6be8061c7f513f44e46b7a34928cabc601c86149d0657c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2480,6 +2492,46 @@
      "why": "The mismatch is resolved inside this task; a route for a case that no longer exists is not something the request or spec asks to keep."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T14 (plan D10, spec FR-007 and SC-011: the decision still stated 477 T198's tick at promotion after 486 T05-T07 landed)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-approach",
+     "summary": "decision.md, history.md and ident.json of docs/process/TASK_TICK_BRANCH rewritten, ident kept: decision states the hand-in tick / promotion and landing tick nothing / waits= on develop, keeps the GM's 2026-12-08 words and adds 2026-12-13's; table names the code carrying each rule; history entry records 477 T198's mechanism and why 486 replaced it; ident.json trigger/self-assessment/enforcement updated",
+     "class": "within",
+     "why": "This is FR-007, SC-011 and plan D10 as written, and it carries out the GM's 2026-12-13 words that a builder's commit landing its work includes the tick. The 30-file count and the process-idents exit 0 are labeled one-shot measurements (2026-12-14, with their method)."
+    },
+    {
+     "id": "T14-no-refs-json",
+     "summary": "refs.json not written, though the task line says 'its refs.json regenerated': make process-refs exits 2 on an old-layout ident (483 D10)",
+     "class": "within",
+     "why": "Neither FR-007, SC-011, D10 nor the GM's request asks for a refs.json for this ident. The task line is the session's build and not the GM's words. 483 D10 says an old-layout ident needs no refs.json and the target refuses one. Turning TASK_TICK_BRANCH into a new-layout ident would be rollout work, which the GM gated on his review of the trials (2026-12-13). The task line's clause should be corrected to match, but nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T14-no-summary",
+     "summary": "No summary field added to ident.json",
+     "class": "within",
+     "why": "Nothing in the request or the spec asks for a summary. ident.json only has to note the change (D10, SC-011), and the plan does that."
+    },
+    {
+     "id": "T14-citing-comments-left",
+     "summary": "Code comments citing TASK_TICK_BRANCH (ticks.rs, promoted.rs, on_main.rs, land CLAUDE.md, measure ticked.rs) left unchanged, each read as already stating 486's mechanism",
+     "class": "within",
+     "why": "SC-011's bar is the decision's own files. The plan says it read the citing files and found they already describe the new mechanism, so no file still describes the replaced mechanism as current. That is not a narrowing."
+    },
+    {
+     "id": "T14-gm-rulings-deferred",
+     "summary": "docs/gm-rulings/part-2.md's 2026-12-08 'Applied:' line, which still says promotion ticks on develop, not fixed here; filed as T24, to land before T17",
+     "class": "within",
+     "why": "That file is not one of the decision's files, so SC-011 does not reach it. The defect is not left in place: it is filed inside this feature and scheduled to land before T17. The byte-bar figure carries a dated, method-labeled measurement."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2636,6 +2688,44 @@
      "summary": "the task line's named readers are checked: wake.rs and landed_on do not read promoted, on_main.rs's comments already say since 486 T06, and no lane-status target exists; guide rows, stuck.rs doc and the RACE_TRIES baseline follow",
      "class": "within",
      "why": "This is a factual census of the readers the task line names, with its search command stated. Updating descriptive rows to match removed code narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T14": {
+   "section_sha256": "3528d3030ab05a6708560cad4a69faaf5496898f1f1caf7f42fc56b257125226",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T14-approach",
+     "summary": "decision.md, history.md and ident.json of docs/process/TASK_TICK_BRANCH rewritten, ident kept: decision states the hand-in tick / promotion and landing tick nothing / waits= on develop, keeps the GM's 2026-12-08 words and adds 2026-12-13's; table names the code carrying each rule; history entry records 477 T198's mechanism and why 486 replaced it; ident.json trigger/self-assessment/enforcement updated",
+     "class": "within",
+     "why": "This is FR-007, SC-011 and plan D10 as written, and it carries out the GM's 2026-12-13 words that a builder's commit landing its work includes the tick. The 30-file count and the process-idents exit 0 are labeled one-shot measurements (2026-12-14, with their method)."
+    },
+    {
+     "id": "T14-no-refs-json",
+     "summary": "refs.json not written, though the task line says 'its refs.json regenerated': make process-refs exits 2 on an old-layout ident (483 D10)",
+     "class": "within",
+     "why": "Neither FR-007, SC-011, D10 nor the GM's request asks for a refs.json for this ident. The task line is the session's build and not the GM's words. 483 D10 says an old-layout ident needs no refs.json and the target refuses one. Turning TASK_TICK_BRANCH into a new-layout ident would be rollout work, which the GM gated on his review of the trials (2026-12-13). The task line's clause should be corrected to match, but nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T14-no-summary",
+     "summary": "No summary field added to ident.json",
+     "class": "within",
+     "why": "Nothing in the request or the spec asks for a summary. ident.json only has to note the change (D10, SC-011), and the plan does that."
+    },
+    {
+     "id": "T14-citing-comments-left",
+     "summary": "Code comments citing TASK_TICK_BRANCH (ticks.rs, promoted.rs, on_main.rs, land CLAUDE.md, measure ticked.rs) left unchanged, each read as already stating 486's mechanism",
+     "class": "within",
+     "why": "SC-011's bar is the decision's own files. The plan says it read the citing files and found they already describe the new mechanism, so no file still describes the replaced mechanism as current. That is not a narrowing."
+    },
+    {
+     "id": "T14-gm-rulings-deferred",
+     "summary": "docs/gm-rulings/part-2.md's 2026-12-08 'Applied:' line, which still says promotion ticks on develop, not fixed here; filed as T24, to land before T17",
+     "class": "within",
+     "why": "That file is not one of the decision's files, so SC-011 does not reach it. The defect is not left in place: it is filed inside this feature and scheduled to land before T17. The byte-bar figure carries a dated, method-labeled measurement."
     }
    ],
    "verdict": "CLEAR"
