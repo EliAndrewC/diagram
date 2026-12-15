@@ -71,6 +71,47 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::The loop#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->",
+  "code": "a1c76fea03d7c502",
+  "note": "step 5 asks plan-delta's per-block review after FAITHFUL",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-cycle.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -246,6 +287,170 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::plan-verdict#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records",
+  "code": "34fa7263091d872b",
+  "note": "AS=spec-fidelity, defaults to main; the arbiter accept arm is covered by why.md",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::procedure-close#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records",
+  "code": "46c8d6a7ad0b315c",
+  "note": "the one writer of the row, RULED= its only waiver",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::tick#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held",
+  "code": "a0ba70f1d1c6f4da",
+  "note": "the tick goes through the plan gate",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::tick#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held",
+  "code": "a0ba70f1d1c6f4da",
+  "note": "PLAN_REVIEW_OK is passed to the gate, which decides",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
  "Makefile::watchdog#COORDINATOR_KEPT_AWAKE": {
@@ -496,6 +701,170 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/hand_in.rs::section_of#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`",
+  "code": "0eb35b851b57acea",
+  "note": "Section::Closing also puts off the feature-close check (doc lines 124-125), where why.md's build_half_later says the hand-in \"asks neither the plan gate nor the Approach block ... every other ask stands\"; fix: claim (build_half_later should name the feature-close deferral); effect: none, since the closing half answers it",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land/src/land/hand_in/decisions.rs::tier#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "27bd70106d1834a9",
+  "note": "the tier from the last brief, else the tier in force",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/hand_in/procedure.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "03d75023329dfd34",
+  "note": "a procedure-only hand-in asks nothing, as why.md says",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/hand_in/procedure.rs::section_for#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "e8fe6c4224687530",
+  "note": "all-procedure tasks get Closing, any other the kind's section",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
@@ -777,6 +1146,1523 @@
   },
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "5e88071b813978f7",
+  "note": "its index of the rules matches",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::answer#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
+  "code": "067c084cf5565d79",
+  "note": "past review-tier builder the push arm (lines 797-802) asks only tier_review_owed, never push_owed, so a procedure task's missing close-out row is not asked, where push_held holds \"a procedure task it ticks has no close-out row\" and why.md says \"the push ... hold it until its close-out row is written\"; fix: code; effect: at develop-to-main or staged-to-develop, a push carrying a hand-ticked procedure task with no close-out reaches main",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/plan/src/plan.rs::procedure_owed#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "cca194f4dc4252e5",
+  "note": "holds a procedure task on its close-out row",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::replaces_plan_review#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "a55b7a9c6acb2bb9",
+  "note": "says which tasks the close-out stands in for",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::staged_review_owed#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "ca8bfdf7121d867b",
+  "note": "one row while the reviewed move's review is owed or red; an unreviewed move owes nothing",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::tick_gate_in#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "87e91aeed6e7561e",
+  "note": "refuses while an owned or cited block is owed; names the rest",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::tick_gate_in#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`",
+  "code": "87e91aeed6e7561e",
+  "note": "an escape where nothing is held is dropped unrecorded; the reason floor applies; an honored one is logged and recorded with what was held",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::tier_review_owed#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "a7090cd91a1a7ff7",
+  "note": "past builder, the batch's tier review in place of the builder's",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::tier_review_owed_for#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "446ee292061e44e3",
+  "note": "only a snapshot batch at hand-in base staged; origin, no batch and other bases owe nothing",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan.rs::tier_review_owed_for#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
+  "code": "446ee292061e44e3",
+  "note": "one row, owed or red, holds the push",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/approach.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "fc93372ffc73ac18",
+  "note": "the Approach block is named as a neighbor, its own ident cited",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/history/index.rs::TEXTS_CAP#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "310d58bb22ec12bf",
+  "note": "4 << 20 is 4 MiB, ident.json's 4",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/lint.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "c1881e1dea7be411",
+  "note": "make decide's lint is named as a neighbor, its own ident cited",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "8ce50a9ad253ede2",
+  "note": "procedure tasks are judged on the close-out row; the stop and hand-in ask nothing",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure.rs::held#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "27c6d21e5e0f9feb",
+  "note": "holds until an \"as\": \"procedure\" CLEAR row exists",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure/close.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "56da87e123d068b3",
+  "note": "evidence is checked, the row written, no escape, RULED= waives scope alone",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure/close.rs::RULINGS#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "08426f38b88c4f6e",
+  "note": "accept, continue, process-fault, as why.md lists",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure/close.rs::refusals#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "93bde3271d1e037f",
+  "note": "format_refusal (line 65) passes any JSON whose \"ruling\" is one of RULINGS without checking it was ruled on the ident's format trigger, where why.md takes \"any round arbiter's ruling on the format trigger\"; fix: code; effect: an arbiter ruling on another trigger, such as a scope accept, is taken as FORMAT evidence and the close-out is recorded without a format verdict",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/plan/src/plan/procedure/close.rs::waiver#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "cd59ba74a9ace642",
+  "note": "accept alone, names the task, waives the files named by path",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/procedure/close/scope.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "15f90a45d8fb5855",
+  "note": "comment lines alone outside the ident's directory; make-target records in scope; the task's commits taken from where it left the integration branches, merges aside",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/record.rs::REVIEWER#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "18f13fee1ae593ba",
+  "note": "spec-fidelity",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/record.rs::record#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "b5b1c633530aa963",
+  "note": "declines without AS=spec-fidelity; refuses a plan changed mid-review; a verdict per block",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/sections.rs::typo_only#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "82dbd5146f585e34",
+  "note": "the visible logic matches (same word count, near spellings 1 or 2, no digits), but TYPO_WORDS and GUARDED are not in the bundle; need their values to confirm 3 words and that number words, quantifiers and negations are guarded",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/gate/crates/plan/src/plan/sections.rs::wording_only#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "932cda1dbdd7a0f0",
+  "note": "a D<n> line beside it undoes the declaration",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::block_status_of#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "4134f92eeb244fe2",
+  "note": "judged per block by digest, typo edits forgiven, wording-only and stubs skipped, BLOCKED kept",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::finish#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "090728e4b2f51a06",
+  "note": "missing, procedure-close-owed, stale and blocked holds",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::removed_blocks#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "4dcd6349cc5e80e9",
+  "note": "the archived and moved exemptions are visible; why.md's exemption for \"the unfilled stub of a task closed withdrawn ... or built inside another's\" is not in this unit; need where (or whether) that stub's removal is excused",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::tick_held#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "d81b999113c718d5",
+  "note": "holds on the scoped judgment, plan or record missing held whatever the scope",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::tick_held#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
+  "code": "d81b999113c718d5",
+  "note": "cited_scope asked, the wider scope named and not refused on",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status.rs::unwritten#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "1693af6223a19222",
+  "note": "an unfilled stub decides nothing",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status/scope.rs::cited_scope#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
+  "code": "d3fe9ee0865adbc5",
+  "note": "its own section, the ticked sections it cites and blocks holding cited D<n>",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/status/scope.rs::push_scope#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`",
+  "code": "231a71de9bf5a7fd",
+  "note": "`outside` is extended with every changed block key, open tasks' section blocks included, where push_scope owes only blocks \"a ticked task or no task owns\"; need owed_in's reading of `outside` to tell whether an open task's changed block is excluded",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/gate/crates/plan/src/plan/task.rs::push_held#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
+  "code": "d4cac4d9f48cd5db",
+  "note": "read at HEAD, touched features with a ticked task, procedures judged on the row",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "01eb6ff514b27a07",
+  "note": "the last brief's tier, a brief with no tier read by its time against SWITCHED, else the tier in force",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/tick/briefed.rs::tier#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "7aaf878e3b6b3450",
+  "note": "one task's brief tier",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/tick/refusal.rs::refusal#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "acaa8ea5cffa535d",
+  "note": "the tick reads the briefed tier; past builder the plan gate is put off",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/tick/refusal.rs::refusal#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "acaa8ea5cffa535d",
+  "note": "the procedure branch (lines 481-485) refuses on procedure_owed and never reads ask.escaped, where why.md says PLAN_REVIEW_OK \"opens a procedure task's procedure-close-owed at the tick and the push as any row the gate holds, recorded\"; fix: code; effect: `make tick PLAN_REVIEW_OK=...` of a procedure task with no close-out is refused at the tick while the push honors the same escape",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "DRIFTED"
  },
  "rust/guard/shared/src/coordinator.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
@@ -1240,6 +3126,88 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/procedure.rs::LISTED#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "a67a2a41932ac0bb",
+  "note": "the four kind names are spec US3's list, which neither CLAUDE.md nor why.md decides; the citation should be NONE, or the procedures' own decision if one holds the kinds",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "MISLABELED"
+ },
+ "rust/guard/shared/src/procedure.rs::RECORDER#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "ec6d869635f9da70",
+  "note": "make procedure-close",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
@@ -1418,6 +3386,47 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "5f85146e82dbaeac",
+  "note": "the builder-stop hold is named as a neighbor, its own ident cited",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/coordinator_hooks.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -5330,6 +7339,211 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder/build-half.md::The build half's own rules#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->",
+  "code": "7a86c4ae08b926ca",
+  "note": "\"its feature-close check (report.md, the close's ledger rows) is put off with them\", where why.md's build_half_later puts off the plan gate and the Approach block alone, \"every other ask stands\"; fix: claim (the decision should name the feature-close deferral); effect: none, since the closing half and the landing ask it",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "DRIFTED"
+ },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->",
+  "code": "fb16492de442053c",
+  "note": "past builder: no plan section, a Decisions list for the tier's batched review",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/plan-gate.sh::set -uo pipefail#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held",
+  "code": "3ce67a2d3e13e7f6",
+  "note": "touched features with a ticked task, read at HEAD",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/plan-gate.sh::set -uo pipefail#PLAN_REVIEWED_BEFORE_TICK@2": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held",
+  "code": "3ce67a2d3e13e7f6",
+  "note": "the gate is asked before the escape; a clean gate records nothing",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held",
+  "code": "0b18b820e95f32a9",
+  "note": "the push to main runs plan-gate.sh",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  }
 }
