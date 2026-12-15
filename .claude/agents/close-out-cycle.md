@@ -64,6 +64,12 @@ cycle.
 
 ## The steps, the procedure's close-out in its order
 
+0. **The task taken into the tree** (485 T76), before any bundle is read: `cd <TREE> && make procedure-take F=<FEATURE>
+   T=<TASK>`. The coordinator's tree takes `develop`'s tip alone, and a hand-in lands on `staging`, so where the tree lacks the
+   task's commit this takes `staging`'s tip in, its uncommitted edits kept. A refusal (exit 1: no commit carries the task, or
+   the take named a conflict) stops the cycle (the last step) with its line. WHY: on the cycle's first run (485 T57) the tree
+   lacked T57's commit, so `make claims-bundle IDENT=` found 9 claims of 54 and the quiz wrote its `refs.json` from the stale
+   tree.
 1. **process-format, under its stopping rule.** `cd <TREE> && make process-format-bundle IDENTS=<IDENT>`; dispatch ONE
    `process-format` on the dispatch line it prints, wait (`FORM=process-format`), and save its reply beside the bundle as
    `<IDENT>-verdict.md`. Zero findings: on to step 2 with that file. BROKEN findings, fix rounds 1 and 2 (`fix_rounds`):
@@ -72,9 +78,9 @@ cycle.
    - brief it: `cd <TREE> && make builder-brief T=<FIX> F=<FEATURE> KIND=fix`, and dispatch ONE `builder` with the printed
      block whole and, after it, the line `The verdict to fix, verbatim: <the verdict file's path>; read the source notes
      (<COMMON>/l7r-handoffs/<FEATURE>-<TASK>-sources.md) first.`; wait (`FORM=builder`);
-   - a headline that is not `handed in`: stop (the last step) with its STATE line; handed in: bring its commit into the tree as
-     the session would (`cd <TREE> && make file-staged COMMITTED=1` once the lane has it on `staging`), then run the bundle and
-     the dispatch again. Never edit the directory yourself.
+   - a headline that is not `handed in`: stop (the last step) with its STATE line; handed in: bring its commit into the tree by
+     step 0's take (`cd <TREE> && make procedure-take F=<FEATURE> T=<FIX>`; `make file-staged` never moves the tree, 477 T355),
+     then run the bundle and the dispatch again. Never edit the directory yourself.
    The third run's findings are classed, never a third fix round: those on text a fix wrote or a file new to the bundle go to one
    more fix-round builder with no further run (`new_ground_fixed`), and those on text an earlier run saw go to the round arbiter
    in ONE `cd <TREE> && make arbiter-ask SUBJECT=<IDENT>-format WHY="<the findings, each with the run that first saw its text>"
@@ -84,7 +90,10 @@ cycle.
    decision-quiz IDENT=<IDENT>`, then each agent it names dispatched on its bundle and waited on (`FORM=decision-quiz`), the
    same command run again after each to take the answers in, with `AGENTS=` naming each agent's id as it asks. Its `summary.md`
    reads PASS, or it names the questions answered confidently wrong: then a fix-round builder briefed as in step 1 with the key's
-   named source, and the reader alone rerun, until PASS. Unsampled: `QUIZ=unsampled` in step 5.
+   named source, and the reader alone rerun, until PASS. Then commit what the quiz wrote, alone (485 T76: TASK_TICK_BRANCH's
+   run 2026-12-15T22-34-43Z stood untracked in the coordinator's tree, which step 8's filing leaves): `git -C <TREE> add -- docs/process/<IDENT>/measurements/quiz && git -C <TREE> commit -m
+   "<FEATURE> <TASK>: the decision quiz run" -- docs/process/<IDENT>/measurements/quiz`. Unsampled: `QUIZ=unsampled` in step
+   5.
 3. **The process claims triage.** `cd <TREE> && make claims-triage KIND=process`. Where it writes its own `NONE` reply it prints
    the path as `TRIAGE=`: keep it. Else dispatch ONE `claims-triage` on its bundle, wait (`FORM=claims-triage`), and record it:
    `cd <TREE> && make claims-triaged KIND=process BUNDLE=<dir> REPLY=<the reply's file>`; each claim it names TOUCHES goes to
@@ -120,4 +129,5 @@ close-out-cycle <FEATURE> <TASK>: STOPPED at step <n> - <the refusal, error or r
 - Judge a finding, edit a reply, or edit the ident's directory or its citations: a fix round's builder does.
 - Dispatch any agent but `process-format`, the quiz's three, `claims-triage`, `process-drift`, `round-arbiter` and a fix round's
   `builder`, or run a fourth `process-format` run.
-- Push, land or rewrite history, or commit but step 6's `COMMIT=`, step 7's file and step 8's filing.
+- Push, land or rewrite history, or commit but step 0's take, step 2's quiz run, step 6's `COMMIT=`, step 7's file and step
+  8's filing.

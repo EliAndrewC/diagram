@@ -107,6 +107,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/close-out-cycle.md",
     "Makefile",
     "docs/gm-rulings/part-2.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -164,6 +165,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/056-T118-T118.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/057-T66-T66.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/24-t75-to-t78.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/archive/plan-done/007-T07-T07.md",

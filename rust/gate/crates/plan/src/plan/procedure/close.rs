@@ -394,7 +394,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
     (0, format!("procedure-close: {task}'s close-out ({name}) recorded in {} - its tick, push and landing now pass it\n", path.display()))
 }
 
-mod scope;
+pub(super) mod scope;
 
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,101 @@
+// 485 T76: `make procedure-take` brings `staging`'s tip into the close-out's tree where it lacks the task's hand-in, the tree's
+// uncommitted edit kept, and names a commit carrying the task that `staging` lacks.
+
+use std::path::Path;
+
+use super::super::super::tests::{feature_at, git, repo, run};
+
+// The real `scripts/take-tip.sh` copied into the scratch tree, as the coordinator's tree holds it.
+fn with_take_tip(root: &Path) {
+    let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/take-tip.sh");
+    std::fs::create_dir_all(root.join("scripts")).unwrap();
+    std::fs::copy(real, root.join("scripts/take-tip.sh")).unwrap();
+    git(root, &["add", "scripts"]);
+}
+
+// A commit `subject` changing `file` on branch `on`, HEAD left where it stood.
+fn commit_on(root: &Path, on: &str, file: &str, subject: &str) -> String {
+    git(root, &["checkout", "-q", on]);
+    std::fs::write(root.join(file), format!("{subject}\n")).unwrap();
+    git(root, &["add", file]);
+    git(root, &["commit", "-q", "-m", subject]);
+    let c = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(root, &["checkout", "-q", "main"]);
+    c
+}
+
+// RED FIRST: the old gate has no procedure-take verb, so the close-out's tree never took the task's commit.
+#[test]
+fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_edits() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    with_take_tip(&root);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    git(&root, &["branch", "staging"]);
+    git(&root, &["branch", "parked"]);
+    let handed = commit_on(&root, "staging", "work.md", "375 T06: the conversion");
+    let parked = commit_on(&root, "parked", "parked.md", "375 T06's parked work");
+    let _ = commit_on(&root, "parked", "other.md", "375 T06: kept by a handout");
+    // the session's own uncommitted edit, which the take keeps
+    std::fs::write(dir.join("request.md"), "# the request\n\nedited\n").unwrap();
+    let take = || run(&root, &["procedure-take", "375", "T06"]);
+    let said = take();
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    assert!(said.stdout.contains("staging's tip"), "{}", said.stdout);
+    assert!(said.stdout.contains("not taken"), "{}", said.stdout);
+    let head = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+    assert_eq!(head, handed);
+    assert!(!git(&root, &["log", "--format=%H"]).contains(&parked));
+    let kept = std::fs::read_to_string(dir.join("request.md")).unwrap();
+    assert!(kept.contains("edited"), "{kept}");
+    // again: nothing taken
+    let said = take();
+    assert!(
+        said.code == 0 && said.stdout.contains("already holds"),
+        "{}",
+        said.stdout
+    );
+    // no commit carries another task
+    let said = run(&root, &["procedure-take", "375", "T05"]);
+    assert!(
+        said.code == 1 && said.stdout.contains("no commit carries 375-T05"),
+        "{}",
+        said.stdout
+    );
+    // the wrong count of words
+    assert_eq!(run(&root, &["procedure-take", "375"]).code, 2);
+}
+
+// A take that refuses is said with its words, the tree unmoved; a tree with no take-tip.sh is said as not run.
+#[test]
+fn procedure_take_says_a_refused_take_and_moves_nothing() {
+    let root = repo();
+    feature_at(&root, None, None, "375-x");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    git(&root, &["branch", "staging"]);
+    let _ = commit_on(&root, "staging", "work.md", "375 T06: the conversion");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let said = run(&root, &["procedure-take", "375", "T06"]);
+    assert!(
+        said.code == 1 && said.stdout.contains("did not run"),
+        "{}",
+        said.stdout
+    );
+    let script = root.join("scripts/take-tip.sh");
+    std::fs::create_dir_all(root.join("scripts")).unwrap();
+    std::fs::write(
+        &script,
+        "#!/bin/sh\necho 'take-tip: nothing moved: x.md' >&2\nexit 1\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&script, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let said = run(&root, &["procedure-take", "375", "T06"]);
+    assert!(
+        said.code == 1 && said.stdout.contains("nothing moved: x.md"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
+}

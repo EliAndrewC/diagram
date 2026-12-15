@@ -971,6 +971,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T76 (485 T57's close-out, citation trial 5, 2026-12-15 ~17:40Z: the coordinator's tree lacked T57's commit 020dc6bdcd)": {
+   "sha256": "ea2f53783ba82a4efb9bd2da0a97851fac5e8bfebfe891baa6e6fc8a90a13764",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "b30957b277713ff6895214eba3a31cc2cdc7dbc695b2085d9eadfd8959ad16da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4545,6 +4557,52 @@
      "summary": "The three tested_behaviors_stated findings on messages/tests.rs's review cases are not fixed here but filed as T113, which settles whether the review rule is this ident's and lands before T68.",
      "class": "within",
      "why": "A sequencing choice, not a drop: every BROKEN finding is still fixed before T68 lands (T113 lands first), so fix-as-we-go holds and nothing the request or spec asks is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T76 (485 T57's close-out, citation trial 5, 2026-12-15 ~17:40Z: the coordinator's tree lacked T57's commit 020dc6bdcd)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76-D1",
+     "summary": "A new gate verb, l7r-gate plan procedure-take (make procedure-take F= T=), becomes the close-out cycle's step 0, before process-format's bundle.",
+     "class": "within",
+     "why": "This is what the task line asks for: the agent's first step takes the task's work into its tree, with a test. It mends a defect in the close-out subagent the GM asked for on 2026-12-15 (485 T56). That defect is a wrong outcome: T57's close-out bundled 9 claims of 54 and the quiz rewrote refs.json from a stale tree."
+    },
+    {
+     "id": "T76-D2",
+     "summary": "The task's commits are found the way procedure-close finds them (commits_of made visible to the procedure module). Where the tree lacks one that staging holds, staging's tip is taken in by scripts/take-tip.sh: a fast-forward or a merge, uncommitted edits kept, a conflict moving nothing.",
+     "class": "within",
+     "why": "The task line says 'takes staging's tip (or the task's hand-in ref)'. A hand-in lands on staging, so taking staging's tip covers the hand-in ref. Reusing commits_of and the tested take-tip.sh changes how the work is done, not what was asked."
+    },
+    {
+     "id": "T76-D3",
+     "summary": "A commit carrying the task that staging lacks (a parked handout's, such as 485 T64's db6bf3e4ac) is named in the output and never taken.",
+     "class": "within",
+     "why": "The task line gives two sources, staging's tip or the hand-in ref. A parked commit is neither: it was never handed in. Leaving it out narrows nothing that was asked, and it is reported rather than silently dropped. A stale tree for a handed-in task is still fixed in every case the task line names."
+    },
+    {
+     "id": "T76-D4",
+     "summary": "The agent's fix rounds also take their commit with procedure-take, replacing make file-staged COMMITTED=1, which never moved the tree (477 T355).",
+     "class": "within",
+     "why": "This is the same defect in the same agent: a close-out step reading a tree that lacks the task's commits. Leaving it would carry a known wrong outcome into later rounds, and FIX AS WE GO requires it be fixed. No new behavior reaches past the close-out cycle."
+    },
+    {
+     "id": "T76-D5",
+     "summary": "Step 2 commits the quiz run it made (docs/process/<IDENT>/measurements/quiz), and 'What you do NOT do' allows this commit and the take.",
+     "class": "within",
+     "why": "The task line says so explicitly: 'its steps allow committing the quiz run it makes'. Allowing the take's commit follows from step 0. The agent still judges nothing, so 485 T56's constraint holds."
+    },
+    {
+     "id": "T76-D6",
+     "summary": "Exits: green is the new take tests plus the agent-file pins in wait_reply/tests.rs, with red shown first on the old gate. A refused take stops the cycle with its line. A claim that it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "The task line asks for 'with a test'. The pins enforce the requested agent-file change, which serves the request and is not unrequested scope. Stopping on a refused take keeps a close-out from reading a stale tree."
     }
    ]
   }

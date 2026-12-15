@@ -463,6 +463,12 @@ fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
         let wait = format!("make wait-reply FORM={form}");
         assert!(text.contains(&wait), "close-out-cycle.md lacks {wait}");
     }
+    // 485 T76: its first step takes the task into the tree, and it may commit the quiz run it makes
+    assert!(
+        text.contains("0. **The task taken into the tree**")
+            && text.contains("make procedure-take F=<FEATURE>")
+    );
+    assert!(text.contains("commit what the quiz wrote") && text.contains("step 2's quiz run"));
     for name in [
         "decision-quiz-writer.md",
         "decision-quiz-reader.md",

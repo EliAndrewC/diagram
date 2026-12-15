@@ -105,6 +105,7 @@ pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
 }
 
 pub(super) mod close;
+pub(super) mod take;
 
 #[cfg(test)]
 mod tests;

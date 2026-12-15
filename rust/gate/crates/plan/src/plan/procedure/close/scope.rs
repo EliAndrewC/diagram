@@ -249,7 +249,11 @@ fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, 
 
 /// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on
 /// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
-fn commits_of(root: &Path, number: &str, task: &str) -> Result<Vec<String>, String> {
+pub(in super::super) fn commits_of(
+    root: &Path,
+    number: &str,
+    task: &str,
+) -> Result<Vec<String>, String> {
     let name = format!("{number}-{task}");
     // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
     let (tips, refs) = git(
