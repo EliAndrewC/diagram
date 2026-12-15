@@ -169,3 +169,30 @@ fn a_re_formed_two_change_batch_refused_on_a_foreign_row_develop_has_since_answe
         "{last}"
     );
 }
+
+/// AN ATTEMPT RUN ON A SNAPSHOT DEVELOP HAS LEFT (477 T511, `unowned::past`'s `ended`): the stop's `stale-stop` line spent by a
+/// later attempt (its `run` line written, the runner killed before it ended), so the restart runs the attempt again; refused the
+/// same way with develop past the snapshot, that attempt ends the batch itself - nothing landed or ejected, its `reformed` line
+/// naming develop's tip.
+#[test]
+fn an_attempt_refused_on_a_row_naming_no_change_with_develop_past_its_snapshot_ends_the_batch() {
+    let w = world("lane-stale-attempt");
+    w.staged();
+    w.filing(PART, ROWS);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    step(&l).unwrap_err();
+    // a later attempt began and its runner died: its `run` line spends the stop's stale line
+    l.append("run", &json!({"batch": "lane-1", "n": 2, "code": -1}))
+        .unwrap();
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    assert_eq!(resume(&l, &open(&w), std::slice::from_ref(&one)), Ok(()));
+    assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
+    let all = reformed(&w);
+    assert_eq!(all.len(), 1, "{:?}", w.lane());
+    assert_eq!(
+        (&all[0]["batch"], &all[0]["develop"], &all[0]["again"]),
+        (&json!("lane-1"), &json!(two), &json!(false))
+    );
+    assert!(w.lane().iter().all(|x| x["event"] != "eject"));
+}
