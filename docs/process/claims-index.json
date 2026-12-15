@@ -1,0 +1,1717 @@
+{
+ "Makefile::lane-wait#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "28927c3e1f5b51a0",
+  "note": "the 30 s dead grace and 600 s offer grace match why.md; no ceiling",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::owe#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "ba993f0314f5857f",
+  "note": "a condition WHEN= is read at once and waited on",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::owe#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "ba993f0314f5857f",
+  "note": "wait-for polls every 15 s with a 5400 s (90 min) ceiling, at once if the condition already holds",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::watchdog#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "d83d291e9a6eb78b",
+  "note": "checks each 60 s, wakes once idle 60 s, the lane's lines at once",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::watchdog#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "d83d291e9a6eb78b",
+  "note": "the watchdog steps lane-wait's wait, the lane rule's wake source",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::watchdog-report#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "130ed3df2c4f0142",
+  "note": "600 s window, the acts the decision names",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::watchdog-stop#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e67a7774410a92b2",
+  "note": "REASON= stop recorded, as decided",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e459f0fa102a3777",
+  "note": "the wait loop has no ceiling of its own",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "6d53abb1a07d75a1",
+  "note": "the wake conditions why.md lists",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/wake/step.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "6d53abb1a07d75a1",
+  "note": "the step the watchdog takes (\"steps the lane-wait's own wait\")",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "934423200c8e613f",
+  "note": "EVERY_S 60, IDLE_S 60, ACT_S 600; findings wait for idle, the lane's lines wake at once",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "934423200c8e613f",
+  "note": "steps the wait; the lock is read as a wake source",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog.rs::stop#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "97e376789be392f7",
+  "note": "a reason of two words or more is required and recorded; no token passes it",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog/find.rs::find#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "50f4eb5f08be3394",
+  "note": "owed due, a free pick, a dispatch, orphan trees, open owed items with nothing running",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog/judge.rs::report#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "acd4e71bfa29835b",
+  "note": "share correct within act_s, as decided",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "70cf8d441be45e00",
+  "note": "the lock read as the lane rule's wake source",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "70cf8d441be45e00",
+  "note": "the lock read as the owed list's wake source",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake.rs::holds_at#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "b1046d923f3cfe18",
+  "note": "an open batch or a waiting hand-in",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake/heartbeat.rs::stall_in#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "277cdfbca0749762",
+  "note": "main still past the heartbeat bound with work on the lane",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake/owed.rs::dispatch_owed_in#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "693e4a30413a6bcc",
+  "note": "an owed review with no reply recorded",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake/owed.rs::dispatched#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "da559fc0795e35be",
+  "note": "the transcript read back to the owed line's time",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/lane_wake/owed.rs::logged#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "090f33aaa0444746",
+  "note": "any session's or agent's event logs, matched by the bundle",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/owed_due.rs::open_ids#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "5b171acb911d1c61",
+  "note": "every open item, due or not",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait_for.rs::holds#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "1aee419f276cb0a5",
+  "note": "the four decided conditions",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait_for.rs::wait#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "730200c3b58ddad2",
+  "note": "read at once, then polled until it holds or the ceiling passes",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "bedf1018bbdd5fcd",
+  "note": "a condition WHEN= is waited on at once",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e965d9b797c7056c",
+  "note": "at the ceiling it exits naming the wait to arm again",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks/waiter.rs::backgrounded#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "fc130d663fb2fb58",
+  "note": "why.md says \"That it runs in the background is `NO_POLLING.waiter_backgrounded`'s\", which this unit already cites; drop the `COORDINATOR_KEPT_AWAKE.wait_for_conditions` citation",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "MISLABELED"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "31b80268ee56e793",
+  "note": "the module doc matches the Stop rules",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the pause silences the pool and hold rules only, never the lane rule",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the lane rule is judged on every coordinator Stop",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the owed dispatch is judged whatever runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the unwoken hold is judged under the pause too",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "7e83f5183f7ed62a",
+  "note": "a lane-wait is refused beside a wait or the watchdog; LANE_WAIT_OK in the command passes",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "0c5bfbe523142916",
+  "note": "coordinator only, one by its lock",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "0c5bfbe523142916",
+  "note": "started at session start and at each Stop",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a1c68da28d9b6ba9",
+  "note": "the lane rule's module",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "613dc5719e8cc82a",
+  "note": "only the GM's stop or the soft cap's set-down passes the owed dispatch",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "613dc5719e8cc82a",
+  "note": "the same ground for a stall with no wait or watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "Held and Stalled pass while a wait or the watchdog runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "Owed is read first, whatever runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "unwoken is asked only on a quiet lane",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Held and Stalled blocks name make watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Owed block names the dispatch; the escape is limited to the GM or the soft cap",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Unwoken block names make watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "42a0aa9ed76be962",
+  "note": "the owed list's wake-source rule",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "42a0aa9ed76be962",
+  "note": "passes for a wait, the watchdog, or an agent or background task",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e65178a1972cf57a",
+  "note": "a running lane-wait found in /proc",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "15c09caf538726f6",
+  "note": "a background launch with no notice yet",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ }
+}

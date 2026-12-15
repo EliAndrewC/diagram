@@ -24,6 +24,7 @@ const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
 const NEWEST: usize = 3;
 
 /// Whether the session's transcript holds a background Bash call running a `make lane-wait` of `clone` that has not yet ended.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub(crate) fn launched(transcript: &Path, clone: &Path, proc: &Path) -> bool {
     running(transcript, clone, proc).is_some()
 }

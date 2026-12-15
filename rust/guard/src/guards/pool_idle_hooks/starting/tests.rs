@@ -2,7 +2,6 @@
 //! sequence run through the restart's own entry (`autostart::cli`) beside the lane rule on the real `/proc`.
 // GUARD_EDIT_OK: feature 477 T560 - adding an operation: the pool-idle hold waits for the watchdog the Stop is starting, its cases
 
-use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -111,8 +110,9 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         w = woke.display(),
         l = lock.display()
     );
-    std::fs::write(&gate, script).unwrap();
-    std::fs::set_permissions(&gate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the
+    // wake's run then fails `Text file busy`, answered exit 0 with nothing (repair r538: check-2734, 2026-12-15; 451 T160)
+    crate::guards::write_executable(&gate, &script);
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     // the wake: the watchdog's lines reach the session, and it exits
     crate::shared::env::set(GATE_VAR, &gate);

@@ -178,6 +178,16 @@
     "quiz": "/diagram/.worktrees/b1/docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/summary.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T39": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-15T10:54:40Z",
+   "evidence": {
+    "format": "/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/ruling-cka-format-run3.json",
+    "quiz": "/diagram/.worktrees/b1/docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/summary.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {
@@ -519,6 +529,30 @@
   },
   "### T45 Approach (checklist part A)": {
    "sha256": "d2f5fe75e34b20ce04b7cc2173fc480d60d525599f6c677d2dc2a83287fa9529",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (citation trial 3, 485 T39: the conversion's opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task with no process-format run ever passed on the ident - no bundle under `<git common dir>/l7r-process-format/` named it before T39's close-out, whose first bundle is 20261215T100247Z - so T32 (b)'s format-first step was skipped and the close-out judged the old conversion's text with the citations, T42)": {
+   "sha256": "e534685d99999f549d49960e26de80fcb792b55ebf5d749045081c750344ea74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "5bc1701e6daa93a4c5eb20135d58225f349780d4ddc62c25733d42c009ccf2b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T48 (COORDINATOR_ONLY_ORCHESTRATES's pre-citation process-format run of 2026-12-15 found 30 BROKEN)": {
+   "sha256": "90105c7767d6440aed3f60c9ecf383f3b1cc2407cf12626dceae2fa89311e7b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "f620631b42661d717e74b7c6b9738561e126d1fde5be5c353f85e1c853d18713",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -2962,6 +2996,182 @@
      "summary": "Done is measured by the end-to-end test asserting the reader's and control's file lists (red first on old code); a later quiz run's reader citing ident.json is left for the session to observe.",
      "class": "within",
      "why": "A test that fails only when the bundle omits its file list enforces the fix; the plan does not claim more than it measures, and it declares no narrowing of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T44 (citation trial 3, 485 T39: the conversion's opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task with no process-format run ever passed on the ident - no bundle under `<git common dir>/l7r-process-format/` named it before T39's close-out, whose first bundle is 20261215T100247Z - so T32 (b)'s format-first step was skipped and the close-out judged the old conversion's text with the citations, T42)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-a",
+     "summary": "make builder-brief's conversion opening check refuses a task's first brief on a new-layout ident (CLAUDE.md + why.md, no decision.md) unless a passing process-format verdict is saved as <IDENT>-verdict.md beside one of that ident's bundles under l7r-process-format/<run>/; the refusal names the run to make and the save path",
+     "class": "within",
+     "why": "Exactly what the task line asks (refuse a citation task whose ident has no passing process-format verdict, naming the run to make first); it makes the procedure's own format-first step (T32 (b)) hold, an opening check of the conversion kind under FR-005 and D4 (before the tree is taken, no escape). Enforcement of the requested procedure, not new scope."
+    },
+    {
+     "id": "T44-b",
+     "summary": "Passing is make procedure-close's existing reading: 0 finding(s) for the ident with no rule BROKEN, or a round arbiter ruling (continue, accept, process-fault) on the format trigger",
+     "class": "within",
+     "why": "Reuses the close-out's own definition of a passing process-format verdict (485 T13, T29) rather than inventing a laxer or stricter one; the GM's request asks the kind's checks to be its own specialized validation, which this keeps single."
+    },
+    {
+     "id": "T44-c",
+     "summary": "A new durable artifact, the saved verdict file <IDENT>-verdict.md, is what the check reads, because the store held bundles only (measured 2026-12-15, 22 runs, no reply saved)",
+     "class": "within",
+     "why": "The minimum needed for the check to have evidence to read; the measurement is dated with its method. Implementation means for the requested refusal."
+    },
+    {
+     "id": "T44-d",
+     "summary": "Not held: an old-layout ident (a first conversion, whose own close-out runs process-format), a later brief of the task (source notes already written: a fix round), and a lane repair; consequently T46 on TASK_TICK_BRANCH (old-layout on staging/develop) is not refused until 486 T14's rewrite lands",
+     "class": "within",
+     "why": "The task line and T32 (b) concern a citation task on a converted decision; an old-layout ident is not yet converted, and its conversion's close-out already runs process-format, so nothing the request or T32 (b) requires goes unenforced. A later brief and a lane repair are not the opening of a task, and the opening check is by definition (D4, FR-005) before the first edit, which the first brief already passed through. These delimit where an opening check applies rather than carve a case out of it."
+    },
+    {
+     "id": "T44-e",
+     "summary": "The procedure file's 'Before the brief' is updated to say the brief now holds the format-first step",
+     "class": "within",
+     "why": "Keeps the written procedure (FR-001) true to what the tooling now does; no new behavior."
+    },
+    {
+     "id": "T44-f",
+     "summary": "Checklist part A: order before T46 (citation trial 4), one landing, red-first test, red exit through make arbiter-ask",
+     "class": "within",
+     "why": "Serves the GM's priority on the next process-decision trials (2026-12-12); no scope beyond the task line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T48 (COORDINATOR_ONLY_ORCHESTRATES's pre-citation process-format run of 2026-12-15 found 30 BROKEN)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T48-D1",
+     "summary": "The ident's directory (card, why.md, history.md, ident.json, refs.json) is rewritten under process-format's stopping rule: fix round 1 on run 1's 30, run 2 (18), fix round 2, run 3 (15), with run 3's findings sorted by a fixed-string search of earlier bundles.",
+     "class": "within",
+     "why": "This is the task line's work, and FR-005 names process-format under its stopping rule as the close-out shape. The pass blocks the trial that the GM put first ('prioritize the things that are blockers for our next trial', 2026-12-12)."
+    },
+    {
+     "id": "T48-D2",
+     "summary": "The 10 run-3 findings on text an earlier run saw went to the round arbiter as ask:coo-format-run3, ruled 'continue': one ruled edit applies the 10 FIXes, there is no fourth run, and the ruling stands as the pass's format verdict (also the Approach's Green exit and constraint 2, 'ask:coo-format-run3's limits').",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The pass ends with no process-format run ever reading its final text. That narrows the validation the GM calls 'the specialized process that we've put in place for validating that our process decision write-up is correct' (2026-12-12). The only authority for it is the arbiter ruling, and the bundle shows no such ruling: rulings.md says 'no arbiter.jsonl under specs/ holds a ruling whose trigger is ask:coo-format-run3'. The reviewed task line cites a different trigger, ask:cka-format-run3. So neither the ruling nor the 'limits' the plan says it works within can be checked. Not a ruling on whether a fourth run is owed. To clear: record the ruling where the bundle builder finds it, or give its exact path in the block, and fix the task line's trigger, so the next round can read the ruling verbatim and check the edit against its limits."
+    },
+    {
+     "id": "T48-D3",
+     "summary": "The 5 run-3 findings on text a fix wrote were fixed with no further run.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "These are judged apart from D2: the block puts them outside the arbiter question, and they are also closed with no run that saw the fixed text. Nothing in the bundle authorizes that. The stopping rule's text is not here; the task line summarizes it as 'two fix rounds, a third run classed, the arbiter' and does not say fix-written findings close unverified; and the missing ruling (D2) cannot be shown to cover them. To clear: quote the stopping-rule passage that closes fix-written run-3 findings without a run, or show that the recorded ruling's 'no fourth run' covers them."
+    },
+    {
+     "id": "T48-D4",
+     "summary": "Each rule's reason is taken from named sources (task lines, commits' Decisions, 461 request.md, the guard's code); where none gives one, the file says so.",
+     "class": "within",
+     "why": "This states unweighed history, one of the four kinds of finding the task line names, and invents no reason."
+    },
+    {
+     "id": "T48-D5",
+     "summary": "Knob values (PERMIT_SECONDS 600, ONE_LINE_COMMANDS 2, SMALL_LINES 6, SMALL_BYTES 1,200) are stated in why.md and as ident.json values, each marked a GUESS.",
+     "class": "within",
+     "why": "The task line names unstated knob values as a finding. The values describe what the guard holds and are labeled GUESS; no behavior changes."
+    },
+    {
+     "id": "T48-D6",
+     "summary": "A new card rule, filings_own_files (462 T626's behavior, behavior_named), with its code citation left to T47's site listing.",
+     "class": "within",
+     "why": "It documents behavior the guard already has ('tested behaviors unstated' in the task line) and adds none. It serves 461's thin-coordinator request (2026-11-28, 'one-line filings ... are the coordinator's'). Leaving the citation to T47 is the citation trial's job and does not narrow this pass."
+    },
+    {
+     "id": "T48-D7",
+     "summary": "history.md (23,416 bytes) is trimmed to the 20,000-byte md-size bar with no reason, figure or source cut.",
+     "class": "within",
+     "why": "It keeps every reason, figure and source; it is a fit to an existing bar, measured (wc -c, check md-size, 2026-12-15)."
+    },
+    {
+     "id": "T48-D8",
+     "summary": "Found and left: history.md sits at the bar with no parts, so the ident's next entry is refused. It is not fixed here and is filed as T49, to land before T47.",
+     "class": "within",
+     "why": "This is a refuses-valid-input defect, which the GM flagged as a pattern (the file-size snags, 2026-12-12). Fixing it needs a tooling change past this docs pass. It is not carried into the next step, because T49 lands before T47. T49's line is not in this bundle, so its ordering is taken from the block."
+    },
+    {
+     "id": "T48-D9",
+     "summary": "Order and exits: before T47 (trial 4); Green is the format verdict plus clean process-idents and md-size checks; Red is recorded and set down, with an impossibility claim going through make arbiter-ask; one landing; minutes recorded apart from the trial (11:14Z to 12:25Z).",
+     "class": "within",
+     "why": "This is the GM's priority on trial blockers. Keeping the minutes apart keeps SC-004's trial measurement clean. The Green exit's reliance on the ruling is judged in D2."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T48 (COORDINATOR_ONLY_ORCHESTRATES's pre-citation process-format run of 2026-12-15 found 30 BROKEN)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-D1",
+     "summary": "Scope: the ident's directory docs/process/COORDINATOR_ONLY_ORCHESTRATES/ (card, why.md, history.md, ident.json, refs.json regenerated) rewritten under process-format's stopping rule: fix round 1 on run 1's 30, run 2 at 18, fix round 2, run 3 at 15.",
+     "class": "within",
+     "why": "FR-005's close-out is process-format under its stopping rule; the task line asks exactly this pass (two fix rounds, a third run classed, the arbiter) before citation trial 4, which the GM's 2026-12-12 prioritization puts first. Unchanged from round 1."
+    },
+    {
+     "id": "T48-D2",
+     "summary": "Run 3's 10 findings on text an earlier run saw go to the round arbiter under the stopping rule's old_text_to_arbiter as ask:coo-format-run3, ruled continue: one ruled edit applies the 10 FIXes, no fourth run, the ruling the pass's format verdict; its line appended to 485's arbiter.jsonl in this hand-in. Also the checklist's constraint 2 and Green exit.",
+     "class": "within",
+     "why": "Round 1's item resolved. The block now names the rule's own mechanism (old_text_to_arbiter) that sends third-run old-text findings to the arbiter, and the ruling is on record in this tree: rulings.md carries ask:coo-format-run3 verbatim from specs/485-task-procedures-by-kind/arbiter.jsonl, and its what says exactly what the block states (one ruled edit applying the 10 FIXes as worded, no fourth process-format run, the ruling stands as the pass's format verdict, T48 closes and T47 proceeds). The arbiter's why records that the stopping rule fired as spec.md's edge case says it should; the task line names the arbiter as the rule's third step. Following FR-005's named close-out through the arbiter that stands where the GM is asked (feature 379) is the spec'd path, not a carve-out. The ask:cka-format-run3 citation is now stated as precedent for recording minutes apart, not as this pass's ruling, which removes the earlier conflation."
+    },
+    {
+     "id": "T48-D3",
+     "summary": "Run 3's 5 findings on text a fix wrote are fixed with no further run, by the stopping rule's new_ground_fixed.",
+     "class": "within",
+     "why": "Round 1's item resolved. The block now quotes the rule it follows (new_ground_fixed: 'a third-run finding on text a fix wrote or on a file new to the bundle is fixed, with no further run'); the quote is taken from the block (process-format.md is outside the bundle and not read) and is corroborated by the task line's rule shape (two fix rounds, a third run classed) and by the arbiter's why, which treats only the old-text findings as the arbiter's matter. Fixing them is following FR-005's stopping rule, not departing from it. The classing method (fixed-string search of each WORDS in runs 1's and 2's bundles) is stated and dated."
+    },
+    {
+     "id": "T48-D4",
+     "summary": "Reasons for each rule taken only from named sources (task lines, commits' Decisions, 461 request.md, the guard's code); where none gives one the file says so.",
+     "class": "within",
+     "why": "Serves the 30 findings' 'unweighed history' and matches the arbiter's limit (1) (restate no reason from memory). Unchanged."
+    },
+    {
+     "id": "T48-D5",
+     "summary": "Knob values PERMIT_SECONDS 600, ONE_LINE_COMMANDS 2, SMALL_LINES 6, SMALL_BYTES 1,200 stated in why.md and as ident.json values, each marked GUESS.",
+     "class": "within",
+     "why": "The task line names 'unstated knob values' among the findings to fix; stating them with their GUESS status is the fix. Unchanged."
+    },
+    {
+     "id": "T48-D6",
+     "summary": "A new card rule filings_own_files (462 T626's behavior), its code citation deferred to T47's site listing.",
+     "class": "within",
+     "why": "The task line names 'tested behaviors unstated' among the findings; stating a behavior the guard has is the fix. The arbiter's limit (4) governs the ruled run-3 edit only, and this rule came from the earlier fix rounds; the citation belongs to T47's citation trial by the order the task line gives. Unchanged and not faulted in round 1."
+    },
+    {
+     "id": "T48-D7",
+     "summary": "history.md, grown to 23,416 bytes, tightened to the 20,000-byte md-size bar with no reason, figure or source cut (measured 2026-12-15, wc -c, check md-size).",
+     "class": "within",
+     "why": "Meeting an existing check with nothing cut is within the docs pass. Unchanged."
+    },
+    {
+     "id": "T48-D8",
+     "summary": "Found and left: history.md at the md-size bar with no parts, so the ident's next entry is refused; the tooling change to give it parts filed as T49, landing before T47.",
+     "class": "within",
+     "why": "A tooling change to the readers of history.md is past this docs task's declared scope (FR-006 keeps a conversion task to the decision's directory and its citing comments); it is filed, not dropped, and ordered before the trial, in line with the GM's 2026-12-12 observation about file-size snags. Unchanged."
+    },
+    {
+     "id": "T48-D9",
+     "summary": "Exits and done: Green is the arbiter's ruling as format verdict with check process-idents and md-size clean; Red records the failure and sets the task down, a cannot-be-done claim ruled through make arbiter-ask; done measured by the two checks and the ruling recorded; minutes 11:14Z to 12:25Z recorded apart from the trial.",
+     "class": "within",
+     "why": "Matches ask:coo-format-run3's what (cheap deterministic checks, the ruling as format verdict) and the task line's minutes apart from the trial (ask:cka-format-run3's precedent). Constraint 2 binds the ruling's limits wholesale, including limit (5)'s ident's tests; the Done line not listing those tests is an omission of wording, not a decision to skip them. Unchanged."
     }
    ]
   }

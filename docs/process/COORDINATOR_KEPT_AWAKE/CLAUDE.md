@@ -1,23 +1,18 @@
 The coordinating session never ends a turn with work owed and nothing set to wake it
 
-Four layers, each a wake source or a check that one runs. Each holds the coordinating session alone: a subagent's Stop and a
-session the lane's runner started pass.
+- `coordinator_alone`: Stop rules and the watchdog's start hold the coordinator alone.
+- `lane_wait_running`: held over an open batch, a waiting hand-in or `origin/main` unmoved an hour (GUESS) with lane
+  work, no lane-wait or watchdog running.
+- `unwoken_stop`: held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
+  agent or background task runs.
+- `owed_dispatch_stop`: held over an owed tier review or fix-up check undispatched, whatever runs.
+- `wait_for_conditions`: a promise to act at a stage is a background `make wait-for COND=` or `make owe WHEN=`, exiting
+  when it holds, even at once, or at 90 minutes (GUESS).
+- `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session
+  on a finding once idle a minute (GUESS), the lane's owed lines at once. `make watchdog-stop REASON=` stops it; no escape.
+- `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.
+- `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
+  are others'), nor the watchdog.
 
-- `lane_wait_running`: `make lane-wait`, run with `run_in_background: true`, exits on a line the lane owes the session - a batch
-  landed, a repair, an arbiter owed, a runner dead, a batch stalled (`rust/gate/crates/lane/src/wake.rs`). The Stop is held
-  while a batch is open, a hand-in waits, or `origin/main` has not moved in `LANE_HEARTBEAT_S` with work on the lane, and no wait
-  of the coordinator's tree runs (`rust/guard/src/guards/pool_idle_hooks.rs`), the block naming the command.
-- `unwoken_stop`: where the lane is quiet and the owed list holds an open item, due or not, the Stop is held naming the same
-  command, unless a wait of the tree, or an agent or background task of the session's own, runs (`pool_idle_hooks.rs`'s
-  `unwoken`). A scheduled wakeup is not read.
-- `owed_dispatch_stop`: while the lane's open batch awaits a tier review or fix-up check whose bundle this session has not
-  dispatched, the Stop is held naming the lane's `owed` line, a wait running or not (`pool_idle_hooks.rs`).
-- `wait_for_conditions`: a promise to act once a task reaches a stage is a backgrounded `make wait-for COND=<condition>`,
-  exiting the moment the condition holds, at once if it already does; `make owe WHEN=` starts one. Its code is still to come.
-- `watchdog_idle_wake`: a backgrounded `make watchdog` asks the Stop rules' conditions every minute and exits, waking the session,
-  only when one holds and the session has been inactive a minute (both knobs, GUESS); each wake is recorded and judged correct or
-  not, a make target printing the share. A rightly idle session stops it with a reason. Its code is still to come.
-
-**Escape**: a line of the final message starting `LANE_WAIT_OK: <why, two words or more>` passes the first three, recorded; over a
-stall or an owed dispatch only for a stop the GM asked for or the soft cap's set-down. The pool's pause (`make pool-pause`)
-stops handouts and silences none of the three (477 T400): a session the GM stopped, with nothing owed, is not held.
+**Escape**: a final-message line `LANE_WAIT_OK: <two words or more>` passes the Stop rules, recorded; over an owed
+dispatch, or a stall with neither running, only for the GM's stop or the soft cap's set-down.

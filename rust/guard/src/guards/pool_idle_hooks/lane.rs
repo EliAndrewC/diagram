@@ -54,6 +54,8 @@ pub(crate) enum Lane {
 
 /// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
 /// cap's set-down"): the GM, or the soft cap or its set-down.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
 fn excuses(why: &str) -> bool {
     let low = why.to_lowercase();
     why.contains("GM")
@@ -80,6 +82,9 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
 
 // GUARD_EDIT_OK: feature 470 T141 - the lane rule asks the Stop's one reading of the lane (`read`, the clone's), parsed once a Stop
 /// [`judge_lane`] asking `read`, the Stop's one reading of the clone's lane (470 T141), which the hold rule shares.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub(super) fn judge_lane_in(
     input: &Value,
     clone: Option<&Path>,
@@ -181,6 +186,7 @@ pub(super) fn judge_lane_in(
 /// read: `wakeup_hooks` refuses one outside a live `/loop`, and a cron is said by `LANE_WAIT_OK`. WHY: on 2026-12-11 the coordinator
 /// ended its turn about 12:50Z with owed #234 waiting on 477 T384's line reaching develop, no builder and no wait running, and sat
 /// idle about 15 hours until the GM asked (477 request.md).
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
 fn unwoken(
     read: &lane_wake::Reading,
     clone: &Path,
@@ -207,6 +213,7 @@ fn unwoken(
 }
 
 /// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
 fn waits(proc: &Path, clone: &Path) -> bool {
     waiter(proc, clone).is_some()
 }
@@ -240,6 +247,9 @@ pub(super) fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool)
 }
 
 /// The lane rule's block; none where the stop passes.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     match lane {
         Lane::Quiet | Lane::Escaped(_) => None,

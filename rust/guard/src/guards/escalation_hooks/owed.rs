@@ -298,6 +298,7 @@ fn due_or_held(clone: &Path, row: &Value, now: u64) -> bool {
 /// THE WAIT (477 T397, `make wait-for` and a conditional `make owe`): [`wait_for::wait`] on `cond` by the clock, said - exit 0 where
 /// it holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 /// where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
 fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str) -> Reply {
     let clock = || {
         let d = SystemTime::now().duration_since(UNIX_EPOCH);
@@ -477,6 +478,7 @@ fn owe(clone: &Path, note: &str, when: &str) -> Reply {
     if note.trim().is_empty() || when.trim().is_empty() {
         return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded");
     }
+    // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it
     // GUARD_EDIT_OK: 477 T397 - a WHEN= that is a condition is checked as written, then read at once and waited on
     let cond = match wait_for::parse(when) {
         Some(Err(e)) => return no(&format!("make owe: WHEN={e}")),

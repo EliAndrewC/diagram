@@ -37,6 +37,10 @@ decision that has passed no `process-format` run since its conversion first runs
 close-out does, its BROKEN findings fixed by a fix round, and the citation task is briefed after; the close-out's runs then
 judge the citations, not the earlier conversion's text. Pitfall: 485 T24's first close-out run found 7 BROKEN, all in the
 earlier conversion's text, not the citations (`docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
+`make builder-brief` holds it (485 T44): a task's first brief on an ident already in the new layout is refused until the run's
+passing reply, or the round arbiter's ruling on the format trigger, is saved as `<IDENT>-verdict.md` beside its bundle under
+`<git common dir>/l7r-process-format/<run>/`; the refusal names the run. Pitfall: 485 T39's brief passed `COORDINATOR_KEPT_AWAKE`
+with no bundle ever written for it, so its close-out judged the old text with the citations (T42).
 
 ## Working checklist
 

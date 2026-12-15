@@ -1,42 +1,88 @@
 A coordinating session that ends its turn is woken only by something it left running or by the GM's next message. Whatever it
 owes then waits on the GM noticing, for as long as the GM is away. So an end of turn with work owed leaves a wake source behind,
-and each rule here is either one or a check that one runs. No one layer sees every case: the lane's wait knows the lane alone,
-a Stop rule judges only at the end of a turn and only what it was written for, and a promise in words is read by no code.
+and each rule here is either one or a check that one runs. No one layer sees every case: the lane's wait knows the lane alone, a
+Stop rule judges only at the end of a turn and only what it was written for, and a promise in words is read by no code.
 
+- **`coordinator_alone`: the duty is the coordinator's.** A subagent's Stop passes: the boundary is the Stop rule's first scope,
+  the main session's stop, and no source gives its reason. A session the lane's runner started (its environment marker) passes
+  because every hook would otherwise read it as the coordinator: its Stop held over the lane would hold the runner's own
+  dispatch, and its first prompt would take the lane's unread lines from the session they are owed to. The watchdog's start
+  skips the same sessions and any tree but the coordinator's; beyond the runner's, its reason is unexplained.
 - **`lane_wait_running`: the lane's own lines are the wake the session can count on.** The runner lands, ejects and asks for
-  repairs without the session, and owes it a line for each; the wait turns those lines into one notification and has no ceiling
-  of its own, so it wakes for nothing else. Starting it is the tooling's step, not a remembered one: the Stop names it while
-  the lane holds work. A batch whose gate hangs writes nothing, so the wait writes the stall's line itself, and the Stop holds
-  over a still `origin/main` with work on the lane. Its limit: with no batch open, no hand-in waiting and no stall it says
-  nothing, which is `unwoken_stop`'s case; an owed review dispatch is `owed_dispatch_stop`'s. Do instead: start
-  `make lane-wait` with `run_in_background: true`. `LANE_WAIT_OK` is for a wake the hook cannot see; over a stall it passes only
-  a stop the GM asked for or the soft cap's set-down, since a runner that has written nothing for the heartbeat's length will
-  not write the line a claim that it will wake the session counts on.
+  repairs without the session, and owes it a line for each; the wait turns those lines into one wake and has no ceiling of its
+  own; reds appended to a fix-up are held 30 s (`LANE_APPEND_SETTLE_S`, GUESS: such pairs came 7 to 23 s apart) so a second
+  joins the first. It wakes on a line that asks an act of the session - a repair, an arbiter owed, a runner stopped on an error
+  (an idle stop is quiet), a runner dead over an open batch past a 30 s grace (GUESS, above a start's 5 s and a short rebuild)
+  or a hand-in no runner serves (one a `make lane-stop` left unserved is not said), a supervisor that gave up restarting the
+  runner, a hold gone stale (`LANE_HOLD_STALE_S`, 30 minutes, a GUESS: above the slowest gate attempt, 28.5 minutes, so an older
+  hold over waiting work is more likely forgotten; the Stop held over hand-ins waiting under such a hold, naming
+  `make lane-release`, its escape `LANE_HOLD_OK` with a reason, is `LANE_HOLD_RELEASED`'s rule), an owed item come due since it
+  started, a pick newly offered since it started (one ranked below a standing pick too) with no builder in flight for 10 minutes
+  (GUESS, above a builder's report-writing after its hand-in), a handout refusal cleared with the pool idle (at once), the lane
+  drained. A hand-in whose runner start failed has nothing else to come while the Stop keeps the wait armed; under a hold no
+  runner is no death, the grace running from its release. A line that owes nothing - a batch landed, main fast-forwarded, a
+  heartbeat while the lane's log still moves - wakes nothing, and is printed summed up ahead of the next line that does; a wake
+  costs a turn of the session's whole context. A batch whose gate hangs writes nothing, so the wait writes the stall's line
+  itself once a live runner's open batch has written no line for 45 minutes (GUESS: 1.6 times the slowest honest attempt, 28.5
+  minutes, measured from the lane's log) and nothing alive works it - no running check, no held repair; a stall whose fix-up
+  builder's transcript stands silent past the bound names that builder, its tree and pid; a batch awaiting its fix-up builder is
+  waiting - neither dead nor stalled, its runner idle on purpose - and is said once at 3 hours (GUESS, no fix-up time yet
+  measured). Past every line, the heartbeat: the Stop holds, and the wait writes a line each ceiling, while `origin/main` has
+  not moved for an hour (GUESS, the period of the hourly check it replaced) with work on the lane - `develop` ahead, a batch
+  open, a hand-in waiting. It counts from the later of main's move and the arrival of the oldest work waiting, so a main idle
+  because nothing was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the
+  stall's 45 minutes (a backup push, a knob or a hold line is no move), wakes no one. A running wait is a lane-wait or watchdog
+  of this session's tree (by `-C` or working directory; one of another tree neither passes the Stop nor is refused, unexplained)
+  in `/proc`, or this session's background launch with no notice yet whose output was written within a minute (GUESS; the notice
+  of a finished wait came 7 s after it exited); a launch silent longer is a dead wait. Its limit: with no batch open, no hand-in
+  waiting and no stall it says nothing, which is `unwoken_stop`'s case; an owed review dispatch is `owed_dispatch_stop`'s. Do
+  instead: start the watchdog with `run_in_background: true`.
 - **`unwoken_stop`: an owed item waiting on an event is never due, yet the session must act when the event comes.** So every
-  open item counts, due or not, and the wait is what wakes the session at the lane's lines and at a dated item's time. Any
-  agent or background task of the session's own counts as a wake source for this rule alone, since its case is the session's
-  own wake, which any notice gives; the lane rule keeps the wait alone, its lines coming through nothing else. A scheduled
-  wakeup is not read: `WAKEUP_ONLY_FOR_LIVE_LOOP` refuses one outside a live `/loop`, and reading cron calls would cost a
-  transcript reading of its own; `LANE_WAIT_OK: <why>` is for such a wake, and for the GM's own message promised. Do instead:
-  start `make lane-wait` with `run_in_background: true`.
-  - Its limit, and the pause's: the pool's pause stops handouts, not the duty to stay woken. While it silenced this rule with
-    the lane rule, no Stop under the soft cap's pause reached it (all 78 from 2026-12-12T05:13Z to 14:46Z, measurements/). A
-    session the GM stopped with nothing owed is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming
-    his stop, recorded.
-- **`owed_dispatch_stop`: a line the wait already delivered wakes nothing again.** When the lane owes a tier review or a
-  fix-up check, its `owed` line has woken the session once; a wait still running will not repeat it, and the batch's critical
-  path waits on the dispatch. So the Stop is held whatever wait runs, until this session's transcript or the event logs hold a
-  dispatch of the bundle. `LANE_WAIT_OK` passes it only for a stop the GM asked for or the soft cap's set-down, the two cases
-  in which the batch is meant to wait. Do instead: dispatch the review the `owed` line names. Its limit: a dispatch is read by
-  its bundle's path, so one made under another name is not seen.
+  open item counts, due or not. Any agent or background task of the session's own counts as a wake source for this rule alone,
+  since its case is the session's own wake, which any notice gives; the lane rule keeps the wait or the watchdog, the lane's
+  lines coming through nothing else. A scheduled wakeup is not read: a `ScheduleWakeup` is refused outside a live `/loop`, and
+  `LANE_WAIT_OK` is for such a wake, and for the GM's own message promised. Do instead: start the watchdog.
+- **`owed_dispatch_stop`: an owed review is the batch's critical path.** Its gate runs beside the review, so a turn that ends
+  over it without the dispatch holds main. So the Stop is held whatever wait runs, until this session's transcript (read back to
+  the owed line's time) or the event logs, any session's or agent's, hold a dispatch of the bundle. `LANE_WAIT_OK` passes it
+  only for a stop the GM asked for or the soft cap's set-down, the two cases in which the batch is meant to wait. Do instead:
+  dispatch the review the block names. Its limit: a dispatch is read by its bundle's path, so one made under another name is not
+  seen.
 - **`wait_for_conditions`: a promise read later fails where its condition already held when it was made.** The owed list's
-  conditions are words no code checks, so the session waits for an event that has passed. A waiter checking at its start
-  turns that into an immediate wake, and checking until the condition holds wakes the session the moment it does. Its limit:
-  the conditions it can read - a task line on `develop`, a hand-in landed, a ref at a commit, a batch landed; any other promise
-  stays the owed list's and `unwoken_stop`'s. The code is still to come, so nothing yet enforces it.
-- **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks the same
-  conditions on a clock, after the turn has ended. It wakes only when a condition holds and the session has been inactive,
-  since a turn re-reads the session's whole context: a wake every check is a turn a minute, and a wake for work the session has
-  already begun is a turn spent on nothing. Each wake is judged correct when the session acted on it within minutes; the share
-  says whether its conditions and knobs fit. A session rightly idle stops it with a recorded reason, so a stop is a decision,
-  not a silence. The code and both knobs are still to come; until then nothing enforces it.
+  conditions are words no code checks. A waiter checking at its start turns that into an immediate wake, and checking every 15 s
+  (GUESS) wakes the session within a quarter minute of the event. Its conditions: a task's line on `develop`
+  (`on-develop:<feature> T<n>`), a task's hand-in on `origin/main` (`landed:`), a ref at or past a commit (`ref:<ref> <commit>`,
+  the ref's slashes kept), a lane batch landed (`batch:`); `make owe WHEN=` with one of them starts one, a date starts none, and
+  a broken form is refused naming the forms. At its ceiling, 90 minutes (GUESS, the no-poll guard's ceiling on a file wait), it
+  gives up and says so, so a condition that never comes wakes the session once to arm it again or drop it. That it runs in the
+  background is `NO_POLLING.waiter_backgrounded`'s. Its limit: any other promise stays the owed list's and `unwoken_stop`'s. No
+  escape: a promise made without a waiter is caught only by `unwoken_stop`, once on the owed list.
+- **`watchdog_idle_wake`: a session stopped past every Stop rule is seen by nothing until the GM.** The watchdog asks, every 60
+  s (GUESS), what the Stop rules hold a stop over - an owed item come due, a free tree with work offered
+  (`POOL_TREES_KEPT_BUSY`'s pick), a dispatch the lane owes, open owed items with nothing running - and a builder tree held 10
+  minutes (GUESS) with no live builder, which no Stop rule asks. It steps the lane-wait's own wait too, so the lane's lines need
+  no second process. It wakes on a finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two
+  minutes the GM gave in 477's `request/01-2026-12-08-a-task-s-box-ticks-when-it.md`), since a turn re-reads the whole context
+  and a session at work has begun what it would be woken for; the lane's owed lines wake it at once, as the wait did, since a
+  held line could be lost to a busy session's next prompt. A wake names its finding, and one that clears before it prints is no
+  wake. A held tree whose builder ended with its report written and nothing left is freed by the watch itself, which goes on;
+  only what no automation can do wakes the session. The coordinator's session's start and each Stop start it
+  (`coordinator_alone`), its lock allowing one, so it stands again after each wake or death with no remembered step. Each wake
+  is judged correct where within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the
+  dispatch named; `make watchdog-report` prints the share. A session rightly idle stops it with `make watchdog-stop REASON=`,
+  recorded, so a stop is a decision, not a silence. No token passes it: a session woken wrongly does nothing, and the report
+  counts a wake with no act in its window as incorrect.
+- **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog that steps
+  the same wait, adds no wake source and doubles each wake. `LANE_WAIT_OK="<why>"` in the command passes it, but no source names
+  a case for it, so a session never uses it: where the running one is wrong, it stops that wait and starts one. Do instead:
+  leave the running one.
+- **`pause_holds_wake`: the pool's pause stops handouts, not the duty to stay woken.** The pause is for a run the GM stopped,
+  but a session under it may still work his asks and owe the lane. A session the GM stopped with nothing owed and the lane quiet
+  is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming his stop, recorded. The pause's own mechanics,
+  the soft cap's lift among them, are `POOL_TREES_KEPT_BUSY`'s. The watchdog reads no pause: it
+  checks and wakes under one, for the same reason.
+
+**The escape** is for a wake the hook cannot see. Over `lane_wait_running`'s stall (its heartbeat) it passes any reason while a
+wait or the watchdog runs, since that wakes the session each ceiling; with neither it passes only the GM's stop or the soft
+cap's set-down, since a runner that has written nothing for the heartbeat's length will not write the line a claim that it will
+wake the session counts on.

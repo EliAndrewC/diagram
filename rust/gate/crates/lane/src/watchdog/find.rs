@@ -39,6 +39,7 @@ pub struct Readers<'a> {
 
 /// Every condition that holds, in the order above; open owed items count only with nothing running.
 #[must_use]
+/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
 pub fn find(r: &Readers) -> Vec<Finding> {
     let mut out = Vec::new();
     let due = (r.due)();

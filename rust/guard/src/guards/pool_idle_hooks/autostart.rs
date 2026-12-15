@@ -1,4 +1,6 @@
 //! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone` - The coordinating session never ends a turn with work owed and nothing set to wake it
+//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it
 //!
 //! THE WATCHDOG STARTED AT SESSION START (477 T488): `l7r-guard --watchdog-start`, a `SessionStart` entry of
 //! `.claude/settings.json` run with `asyncRewake`, runs the clone's `make watchdog` (477 T398; `l7r-gate lane watchdog`) for the
