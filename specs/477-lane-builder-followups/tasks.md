@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T561 [kind: local/tooling] coordinator_hooks.rs's held_under misses a feature's plan/ directory: the match ['specs'] | ['specs', _] never reaches specs/<f>/plan, whose parts spec_and_plan_writes holds, so 'git checkout -- specs/<f>/plan' passes as a discard though a spec discard stays refused, and a checkout of it from another revision is sent to make builder-brief, not spec-cycle (process-drift DRIFTED, fix: code, 485 T47's citation trial 4, 2026-12-15) - held_under holds every directory a held file can lie under, with a red-first test
       research: rendering
+- [ ] T562 [kind: local/tooling] coordinator_hooks/archive_merge.rs's feature_of matches only ['specs', dir, 'archive', _, ..], so a git write naming the directory specs/<f>/archive itself is not seen during a merge and falls to other_writes: 'COORDINATOR_EDIT_OK=... git checkout --theirs specs/<f>/archive' (or a bare discard of it) hand-merges the archive, which archive_merge refuses with no escape (process-drift DRIFTED, fix: code, 485 T47's citation trial 4, 2026-12-15) - the directory itself is held, with a red-first test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
