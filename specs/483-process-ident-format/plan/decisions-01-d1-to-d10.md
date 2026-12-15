@@ -15,7 +15,7 @@ ident.json's `self_assessment` a list, a `{"none": ...}` refused; the old layout
 2026-12-09 (spec US5 scenario 3, FR-018): the first line is the summary alone, a plain line with no `#` and no ident (the plan's
 choice, the simpler form), and the refusal's line to paste is the summary. An ident with no summary passes as today (US2's named exception). A known risk, not a new rule: clippy's `doc_markdown` fix quotes a snake_case or CamelCase word in a Rust doc comment, so a summary holding one is broken by `make lint-fix`; the pilot's summary holds none (T03). Amended 2026-12-15 (spec US9 scenario 2, FR-036), as 485 T54 built it: `summary.rs` still
 reads each citation and requires the summary of none; it refuses one whose words after its names are the summary of an ident it
-names, word for word, with the bare line to paste (its comment marker, `PROCESS:` and the names as written) and `make
+names, word for word, with the bare line to paste (its comment marker, `PROCESS:` and its names, a cited rule as `<IDENT>.<rule>`) and `make
 process-cite` (the plan's choice, as built: a copy left in is the repetition US9 ends). Other words (a reason) pass, and so does a
 line naming several idents, the cited-alone rule gone with the summary it carried; the field's bounds and the card's first line
 stand.
