@@ -760,6 +760,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "f516993e3f0ce64b7b34006acac69796b28785897b7d0c533c7d32e740248432",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (rust/guard's coverage red on staging's tip 81322e07ad: review_round_hooks/tests.rs line 742 unreached, found by T59's cover run)": {
+   "sha256": "950d9fbd21e71a9a5fc43492ba3503566540efd2ab640e0c1f56b4e3e548fcd1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)#2": {
+   "sha256": "f516993e3f0ce64b7b34006acac69796b28785897b7d0c533c7d32e740248432",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3917,6 +3935,106 @@
      "summary": "Exits: green records the split, red records the failure through arbiter-ask. Budget: one landing. Done: results.md's table of each step's seconds for // and ///",
      "class": "within",
      "why": "Procedure for the asked measurement; nothing the GM asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T70 (<why: the finding or measurement that files it>)",
+    "### T70 (rust/guard's coverage red on staging's tip 81322e07ad: review_round_hooks/tests.rs line 742 unreached, found by T59's cover run)",
+    "### T70 Approach (checklist part A)",
+    "### T70 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-1",
+     "summary": "The let-else whose panic!(\"{first:?}\") stands on its own line becomes assert!(matches!(&first[..], [Answer::OnPass(_)]), \"{first:?}\") followed by an if let over the same pattern applying the kept write; the test still checks one answer, an OnPass, applied.",
+     "class": "within",
+     "why": "The task line names exactly two routes, 'put the message on the let-else's line or make it an assert'; this takes the second, with the message on the assertion's own line as common.md (quoted by the task line) allows. The test's check is kept whole."
+    },
+    {
+     "id": "T70-2",
+     "summary": "No cover run in the builder: the red is taken from T59's cover run on staging 81322e07ad, and the green exit is the landing tier's cover run; builder-checks (1107 passed, format clean) is the builder's evidence.",
+     "class": "within",
+     "why": "This moves where coverage is measured to the tier that measured the red, without weakening what is delivered: the exit and Done both require the landing's cover run to find the line reached. Nothing in request.md or the task line asks for a builder-side cover run."
+    },
+    {
+     "id": "T70-3",
+     "summary": "Done and the green exit are scoped to review_round_hooks/tests.rs having no unreached line, under the goal of rust/guard's cover green.",
+     "class": "within",
+     "why": "The task line's red is one line of rust/guard, line 742 of that file; scoping the measurement to that file is the task's whole reach, not a narrowing of it."
+    },
+    {
+     "id": "T70-4",
+     "summary": "The gate table row is n/a: a test's binding rewritten, no behavior changed.",
+     "class": "within",
+     "why": "Only a test file changes; no engine output, pin or manifest is touched, so the columns have nothing to record."
+    },
+    {
+     "id": "T70-5",
+     "summary": "Found and left: none, searched under rust/guard/src/guards/review_round_hooks/ for another let-else with a panic! on its own line.",
+     "class": "within",
+     "why": "The task line files one unreached line; the search is an extra look in the same module, and leaving the rest of the crate to its cover run leaves no known defect."
+    },
+    {
+     "id": "T70-6",
+     "summary": "Budget one landing; no ordering against other tasks (no other task touches the test).",
+     "class": "within",
+     "why": "Neither the request nor the task line sets an order or budget for this task; one landing is the smallest."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T70 Approach (checklist part A)",
+    "(removed) ### T70 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-A1-goal",
+     "summary": "Goal: rust/guard's cover green on the landing tier, review_round_hooks/tests.rs line 742 no longer unreached.",
+     "class": "within",
+     "why": "Exactly the defect T70's line files (coverage red on staging's tip at line 742, found by 485 T59's cover run)."
+    },
+    {
+     "id": "T70-A2-constraint",
+     "summary": "The fix holds to common.md: an assertion's message stays on its own line or is left out; the fix keeps the test's check whole (item 12).",
+     "class": "within",
+     "why": "The task line names the same two routes (message on the let-else's line, or an assert) under the same common.md rule; keeping the check whole forbids weakening the test to reach the line, which narrows nothing asked."
+    },
+    {
+     "id": "T70-A4-world",
+     "summary": "Staging's and develop's copies hold the same let-else (checked 2026-12-15).",
+     "class": "within",
+     "why": "A dated check that the defect stands where the fix lands; decides nothing beyond the task."
+    },
+    {
+     "id": "T70-A5-order-budget",
+     "summary": "No ordering against other tasks; budget one landing.",
+     "class": "within",
+     "why": "A one-test fix no other task touches; nothing the request or spec orders it against."
+    },
+    {
+     "id": "T70-A6-A9-exits-done",
+     "summary": "Green / done: the landing tier's cover of rust/guard reports no unreached line in review_round_hooks/tests.rs; red: recorded, set down, an impossibility claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "The measurement is the cover run that found the defect, on the file the task names; it covers the whole file, not only line 742, so it is no narrower than the task line."
+    },
+    {
+     "id": "T70-found-and-left",
+     "summary": "Found and left: none; review_round_hooks/ holds no other let-else with a panic! on its own line.",
+     "class": "within",
+     "why": "Nothing is deferred or excepted, so no defect is left unfixed; the task line names one line, and the cover run that is its done-measure would show any other unreached line in the file."
+    },
+    {
+     "id": "T70-removed-stub",
+     "summary": "The placeholder block '### T70 (<why: ...>)', a template stub with no content, removed.",
+     "class": "within",
+     "why": "It held only placeholders and decided nothing; its place is taken by the filled Approach block, so removing it drops no decision."
     }
    ]
   }

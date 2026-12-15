@@ -34,8 +34,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T69 [kind: mechanism/tooling] 485 T58's comment-only skip does not fire in a tree started on staging ahead of develop: make builder-checks asks l7r-gate rust comments against develop's merge base, so other tasks' staged work counts as the tree's delta - in b1 on 2026-12-15 (HEAD 81322e07ad, 15 commits past develop) a one-line comment edit to rust/guard answered 'code', '22 of 56 changed file(s) change more than comments (Makefile, docs/generated/make-targets.html, ...)'; read the delta against the tree's own start (the hand-in base it was taken at) instead (Makefile builder-checks, rust/gate/crates/rustc/src/rustc/comments.rs; found by 485 T59, docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md)
       research: rendering
-- [ ] T70 [kind: local/tooling] rust/guard's coverage is red on staging's tip (81322e07ad, 2026-12-15): rust/guard/src/guards/review_round_hooks/tests.rs line 742, the 'panic!("{first:?}")' of a let-else on a line of its own, reached by no test - put the message on the let-else's line or make it an assert (common.md: an assertion's message stays on its own line or is left out); found by 485 T59's cover run
-      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
