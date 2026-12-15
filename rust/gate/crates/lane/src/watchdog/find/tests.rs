@@ -238,3 +238,119 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     .unwrap();
     assert!(live.orphans(late, 600.0, &proc).is_empty());
 }
+
+/// 477 T547: a held tree whose run-list builder ended in it since its hold, owing the session, is no orphan finding - its end's
+/// `owed` line named the tree and woke the session already (477 T531's b1: the end at 18:59:41Z, the orphan wake at 19:01:17Z).
+#[test]
+fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
+    let t = TempDir::new("lane-watchdog-orphan-ended");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let tree = t.path().join("b4");
+    let held = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        ..held_b4()
+    };
+    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    let file = t.path().join("s.jsonl");
+    std::fs::write(&file, "").unwrap();
+    let events = t.path().join("events");
+    let live = Live {
+        common: &common,
+        events: &events,
+        transcript: Some(&file),
+    };
+    let late = l7r_shared::iso::parse("2026-12-13T14:40:00Z").unwrap();
+    let log = |at: &str, mv: serde_json::Value| {
+        crate::log::append(&common, at, crate::moves::MOVE, &mv).unwrap();
+    };
+    let out = "/agents/run-477-T440.log";
+    let dispatch = json!({"move": crate::dispatch::run::DISPATCHED, "task": "477 T440", "agent_log": out,
+        "builder": tree.display().to_string(), "report": t.path().join("477-T440.md").display().to_string()});
+    log("2026-12-13T13:56:58Z", dispatch);
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+    log(
+        "2026-12-13T14:20:00Z",
+        json!({"move": crate::dispatch::run::ENDED, "task": "477 T440", "agent_log": out, "owes": true}),
+    );
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+}
+
+/// 477 T547: the live mend frees a gone tree whose run-list builder ended in it with its report written and nothing left in it -
+/// said hold or not - by the release it is handed, one line each; a tree still carrying work is left; a release that failed leaves
+/// the tree an orphan finding.
+#[test]
+fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
+    let t = TempDir::new("lane-watchdog-heal-live");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(l7r_shared::lane_wake::dir(&common)).unwrap();
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let tree = t.path().join("b4");
+    let held = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        ..held_b4()
+    };
+    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    let file = t.path().join("s.jsonl");
+    std::fs::write(&file, "").unwrap();
+    let events = t.path().join("events");
+    let live = Live {
+        common: &common,
+        events: &events,
+        transcript: Some(&file),
+    };
+    let late = l7r_shared::iso::parse("2026-12-13T14:40:00Z").unwrap();
+    let report = t.path().join("477-T440.md");
+    let out = "/agents/run-477-T440.log";
+    let dispatch = json!({"move": crate::dispatch::run::DISPATCHED, "task": "477 T440", "agent_log": out,
+        "builder": tree.display().to_string(), "report": report.display().to_string()});
+    // dispatched long before the report's write, which stands at the test's own time
+    crate::log::append(
+        &common,
+        "2026-12-13T13:56:58Z",
+        crate::moves::MOVE,
+        &dispatch,
+    )
+    .unwrap();
+    let ended = json!({"move": crate::dispatch::run::ENDED, "task": "477 T440", "agent_log": out, "owes": true});
+    crate::log::append(&common, "2026-12-13T14:20:00Z", crate::moves::MOVE, &ended).unwrap();
+    std::fs::write(
+        &report,
+        "STATE: 477 T440 handed in\nFOR THE SESSION: one thing\n",
+    )
+    .unwrap();
+    let freed = std::cell::RefCell::new(Vec::new());
+    let release = |t: &l7r_shared::builder_pool::Tree| {
+        freed.borrow_mut().push(t.holder());
+        l7r_gate_core::Reply {
+            stdout: "builder-tree: b4 is free\n".to_owned(),
+            stderr: String::new(),
+            code: 0,
+        }
+    };
+    let at = (late, 600.0, proc.as_path());
+    let lines = live.heal(at, &|_| true, &release);
+    assert_eq!(freed.borrow().as_slice(), ["477 T440"]);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["tree"], tree.display().to_string());
+    assert_eq!(lines[0]["holder"], "477 T440");
+    assert_eq!(lines[0]["since"], "2026-12-13T13:57:00Z");
+    assert_eq!(lines[0]["code"], 0);
+    assert_eq!(lines[0]["said"], "builder-tree: b4 is free");
+    // work in it: nothing freed
+    assert!(live.heal(at, &|_| false, &release).is_empty());
+    assert_eq!(freed.borrow().len(), 1);
+    // b4 no git tree: work it cannot read, so its owing end said it - no finding
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    // b4 a clean repository the stub did not free: a release that failed is the finding
+    let init = std::process::Command::new("git")
+        .args(["init", "-q"])
+        .arg(&tree)
+        .status()
+        .unwrap();
+    assert!(init.success());
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+}

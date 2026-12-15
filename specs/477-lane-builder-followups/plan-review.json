@@ -4832,14 +4832,8 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T547 (<why: the finding or measurement that files it>)": {
-   "sha256": "a984172a327ce509d4f08d8449cb6a7f6b46307ec047ac7c5a40d0641c27c5a6",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T547 Approach (checklist part A)": {
-   "sha256": "046babed09555cf9f02fd9165b4df0e1b4a1b5877815fa91129f499b8d9aa3d0",
+   "sha256": "1c881d96468c887d5c0c394ff0f1cfd0a75f3d451b0bb50117e69f9f75268182",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -4876,6 +4870,12 @@
   },
   "### T550 Approach (checklist part A)": {
    "sha256": "c0a4b84c00e4260d7621de57846d13e979407eb8efc1977163f4e6d3f82a49c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T547 (the watchdog exits on every finding: about 25% of the coordinator's turns a read and a restart, observed 2026-12-14/15, method: the coordinator's count in the task line; mostly a tree still held after its runner builder ended)": {
+   "sha256": "c329404b82e1fb22726a3bacae6fe480b325a9ac4c065c530b819713f05fb386",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19034,6 +19034,67 @@
      "why": "Nothing asked is dropped: the work is re-partitioned into a filed, ordered open task of the same feature, ordered before T548 (the single wake-up that consumes the ACT lines), by the plan template's own deferral form. Size is not offered as a reason to omit any of it. T552's existence and wording are taken from the block's word (task-lines.md does not carry it; the bundle forbids reading the repo) - if T552 does not carry the whole remainder, this becomes a NOT LEGITIMATE narrowing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T547 (the watchdog exits on every finding: about 25% of the coordinator's turns a read and a restart, observed 2026-12-14/15, method: the coordinator's count in the task line; mostly a tree still held after its runner builder ended)",
+    "### T547 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T547-a release conditions",
+     "class": "within",
+     "summary": "The watch frees an orphan tree itself only where its run-list builder's dispatch ended, the report was written after that dispatch, and git status --porcelain (untracked counted) is empty; via watchdog.rs release / make builder-tree-release from the coordinator's tree.",
+     "why": "Serves the GM's purpose (request lines 150, 154): the coordinator is not woken for what needs no one. The clean-tree and report-after-dispatch conditions are the task line's 'ended normally with its report written' read literally, and a tree outside them is not dropped: it falls to the orphan wake as before. Nothing the GM asked is left out."
+    },
+    {
+     "id": "T547-b owing end drops the orphan wake",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "A hold whose run builder ended owing, with work still in the tree, gets no orphan finding, because the end's owed line already named the tree to the session and 477 T522's resume may brief it there.",
+     "why": "Tested against purpose and not only wording. The watch exists so a stalled coordinator is caught (request line 148). The owed line is itself a wake naming the same tree, sent on the same idle-gated channel. The orphan rule speaks once per hold (477 T487), so what is dropped is a single repeat 25 s to 14 min later (one-shot measured 2026-12-15), not a continuing backstop, and a session that ignores the first notice is no more caught by the repeat. In 6 of 13 wakes the two lines came in the same wake, which is a plain duplicate. The GM asked in so many words that the watch not wake the session for a thing it was already doing or already told (line 150: wake 'when the proper conditions are met', not every time). The premise 'the owed line named the tree' was measured, 9 of 9, from the lane log on 2026-12-15. Only one class of thing is dropped, an owing end with work present; a failed release and every other case still wake."
+    },
+    {
+     "id": "T547-c the watch still exits to wake",
+     "class": "within",
+     "summary": "'Stays running' is read as: the watch no longer exits over what it mends itself, but still exits to wake the session for a real finding, because a background task's end is its only wake.",
+     "why": "None of the GM's words asks the watch to outlive a wake. He asked that it wake only when the proper conditions are met (line 150), and this keeps that. The task line ties 'stays running' to the tree release. A genuine wake needs a session turn anyway, so the restart costs no extra turn."
+    },
+    {
+     "id": "T547-d release whether or not the session is idle",
+     "class": "within",
+     "summary": "The watch frees qualifying trees on every check, whether or not the session is idle.",
+     "why": "A release is not a wake, so 477 T398's idle gate on wakes does not reach it. Freeing the tree without the session is the point of the task."
+    },
+    {
+     "id": "T547-e fallback",
+     "class": "within",
+     "summary": "Any other orphan, or a release that failed, still gets the orphan finding as before, its line naming make builder-tree-release.",
+     "why": "This is the task line's 'wakes the session only for what no automation can do, named with the command'. The existing backstop is kept."
+    },
+    {
+     "id": "T547-f report count",
+     "class": "within",
+     "summary": "make watchdog-report counts the trees freed; done is measured by that count and by orphan wakes in watchdog.jsonl.",
+     "why": "The GM asked that wakes be measured and reviewed over time to see whether they were correct (line 150)."
+    },
+    {
+     "id": "T547-g stub repair",
+     "class": "within",
+     "summary": "T548-T550's placeholder items 4 and 12, which carried 477 T551's text from one replace, are put back from f87fd2cbd3.",
+     "why": "A repair of the plan's own text that narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "(removed) ### T547 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
   }
  ]
 }

@@ -56,6 +56,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         find: &find,
         active: &active,
         take: &Vec::new,
+        heal: &Vec::new,
     };
     let said = watch(&w).unwrap();
     assert_eq!(checks.get(), 4);
@@ -99,6 +100,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         find: &Vec::new,
         active: &Option::default,
         take: &Vec::new,
+        heal: &Vec::new,
     };
     assert_eq!(
         watch(&w).unwrap(),
@@ -265,7 +267,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let said = super::judge::report(common, &events, 600.0, base + 10.0 * 3600.0);
     assert_eq!(
         said[0],
-        "watchdog: 6 wake(s) judged, 4 correct (67%); 1 pending (inside the 600 s window); 1 stop(s) recorded"
+        "watchdog: 6 wake(s) judged, 4 correct (67%); 1 pending (inside the 600 s window); 1 stop(s) recorded; 0 tree(s) freed by the watch itself"
     );
     let (pick, dispatch, stall) = (
         "  pick: 1 of 2 correct".to_owned(),
@@ -320,6 +322,7 @@ fn the_lane_s_owed_lines_wake_it_as_taken_and_none_where_another_reader_took_the
         find: &find,
         active: &Option::default,
         take: &take,
+        heal: &Vec::new,
     };
     let said = watch(&w).unwrap();
     assert_eq!(checks.get(), 2);
@@ -373,4 +376,70 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
         "{}",
         woke.stdout
     );
+}
+
+/// 477 T547: each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the
+/// watch goes on - waking only at a finding.
+#[test]
+fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
+    let t = TempDir::new("lane-watchdog-heal");
+    let common = t.path();
+    lane(common);
+    let clock = Cell::new(1_000.0);
+    let checks = Cell::new(0);
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        checks.set(checks.get() + 1);
+    };
+    let find = || match checks.get() {
+        1 | 2 => Vec::new(),
+        _ => vec![finding("pick")],
+    };
+    let heal = || match checks.get() {
+        1 => vec![json!({"tree": "/w/b1", "holder": "477 T531", "code": 0})],
+        2 => vec![json!("not an object")],
+        _ => Vec::new(),
+    };
+    let w = Watch {
+        common,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &sleep,
+        find: &find,
+        active: &Option::default,
+        take: &Vec::new,
+        heal: &heal,
+    };
+    assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
+    assert_eq!(checks.get(), 3);
+    let log = lines(common);
+    let events: Vec<&str> = log.iter().map(|l| l["event"].as_str().unwrap()).collect();
+    assert_eq!(events, ["start", "release", "release", "wake"]);
+    assert_eq!(log[1]["tree"], "/w/b1");
+    assert_eq!(log[1]["holder"], "477 T531");
+    assert_eq!(log[1]["t"], 1_060.0);
+    let report = report_cli(common, &|_| None, 1e12);
+    assert!(
+        report
+            .stdout
+            .contains("2 tree(s) freed by the watch itself"),
+        "{}",
+        report.stdout
+    );
+}
+
+/// 477 T547: the release is `make builder-tree-release`'s own call, from the coordinator's tree - with no pool there, its refusal.
+#[test]
+fn the_release_is_builder_tree_release_s_own_call() {
+    let t = TempDir::new("lane-watchdog-release");
+    let held = l7r_shared::builder_pool::Tree {
+        tree: t.path().join("b1"),
+        feature: "477".to_owned(),
+        tasks: vec!["T531".to_owned()],
+        since: "2026-12-14T18:37:06Z".to_owned(),
+    };
+    let said = super::release(&t.path().join("repo/.git"), &held);
+    assert_ne!(said.code, 0, "{said:?}");
+    assert!(said.stderr.contains("builder-tree"), "{said:?}");
 }

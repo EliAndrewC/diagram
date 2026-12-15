@@ -208,8 +208,9 @@ impl Live<'_> {
     }
 
     /// The builder trees held `ceiling` seconds or more at `now` whose builder is gone - no process under `proc` stands in it, no
-    /// agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487).
-    /// None with no transcript: a builder the session briefed could not be told from a gone one.
+    /// agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487),
+    /// nor by its run-list builder's own end ([`super::heal::Heal::Said`], 477 T547). None with no transcript: a builder the session
+    /// briefed could not be told from a gone one.
     #[must_use]
     pub fn orphans(
         &self,
@@ -217,7 +218,55 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
     ) -> Vec<l7r_shared::builder_pool::Tree> {
-        use super::orphan::{cwd_in, named, orphaned, said};
+        let lines = crate::log::read(self.common);
+        let written = |p: &str| crate::dispatch::reap::written(p);
+        self.gone(
+            now,
+            ceiling,
+            proc,
+            &super::orphan::said(&super::lines(self.common)),
+        )
+        .into_iter()
+        .filter(|t| {
+            super::heal::heal(&lines, t, &super::heal::clean, &written) != super::heal::Heal::Said
+        })
+        .collect()
+    }
+
+    /// THE MEND (477 T547, [`super::heal`]): each tree [`Self::orphans`] would read gone, said or not, whose run-list builder ended
+    /// in it with its report written and nothing left in it, freed by `release` (`make builder-tree-release`'s own call): one
+    /// line each to record - the tree, its holder, its `since` and what the release said.
+    #[must_use]
+    pub fn heal(
+        &self,
+        (now, ceiling, proc): (f64, f64, &Path),
+        clean: &dyn Fn(&Path) -> bool,
+        release: &dyn Fn(&l7r_shared::builder_pool::Tree) -> l7r_gate_core::Reply,
+    ) -> Vec<Value> {
+        let lines = crate::log::read(self.common);
+        let written = |p: &str| crate::dispatch::reap::written(p);
+        self.gone(now, ceiling, proc, &[])
+            .into_iter()
+            .filter(|t| super::heal::heal(&lines, t, clean, &written) == super::heal::Heal::Release)
+            .map(|t| {
+                let r = release(&t);
+                let said = format!("{}{}", r.stdout, r.stderr);
+                json!({"tree": t.tree.display().to_string(), "holder": t.holder(), "since": t.since,
+                    "code": r.code, "said": said.trim()})
+            })
+            .collect()
+    }
+
+    /// The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
+    /// transcript.
+    fn gone(
+        &self,
+        now: f64,
+        ceiling: f64,
+        proc: &Path,
+        said: &[(String, String)],
+    ) -> Vec<l7r_shared::builder_pool::Tree> {
+        use super::orphan::{cwd_in, named, orphaned};
         let Some(Ok(briefs)) = self
             .transcript
             .map(l7r_shared::guards::set_down_hooks::running_briefs)
@@ -226,13 +275,7 @@ impl Live<'_> {
         };
         let trees = l7r_shared::builder_pool::read(self.common);
         let lives = |t: &Path| cwd_in(proc, t) || named(&briefs, t);
-        orphaned(
-            &trees,
-            now,
-            ceiling,
-            &lives,
-            &said(&super::lines(self.common)),
-        )
+        orphaned(&trees, now, ceiling, &lives, said)
     }
 }
 
