@@ -228,6 +228,7 @@
     "docs/process/TASK_TICK_BRANCH/decision.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/decision-quiz-agents.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -799,6 +800,46 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/decision.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in.rs",
