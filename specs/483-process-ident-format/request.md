@@ -41,3 +41,20 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah. Given that set of findings, then I agree that develop to main is the correct place to put this because, as you say, the number of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately high. So It sounds like you are currently building the staging versus develop branch thing and that you are doing so, I hope, bypassing our normal procedures rather than just falling back into the exact pattern that I called out a little while ago, where you just hand things off to builders and then have them do the normal thing, even though we have just said that that's not what we want for right now?
 <!-- END SOURCE -->
+
+## The GM on the citation's copied summary (2026-12-15)
+
+(the GM, 2026-12-15, looking at the citation `<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded -->`)
+
+> which is indeed a lot of tokens.  Do we really need the whole thing? As opposed to just `<!-- PROCESS: NO_POLLING.busy_waits -->`?
+
+(told the summary is there - 483 T02, FR-006/FR-007, plan D5 - so a builder reading a citation sees the rule without loading the ident's files)
+
+> Why do we need it in code though?  Like, is the idea that... what? I'm not even sure, actually.  That if we're rewriting a function then we need to know what rules apply to it to ensure that we don't break one of them?
+> Even if that's the idea, it's the wrong level of detail.  We should be able to run a command line tool which takes a list of process rules like `NO_POLLING.busy_waits` and `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone` and then prints:
+> - the title of the process decision
+> - the rule summary bullet point from the process decision's `CLAUDE.md`
+> - the explanation bullet point from the process decision's `why.md`
+> Thus avoiding this repetition while still allowing us to pull exactly the information we need without loading the entire file.
+
+(filed as 485 T53, the command, and 485 T54, citations bare and summary.rs no longer requiring the summary; 483's FR-006/FR-007 and plan D5 amended)

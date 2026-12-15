@@ -908,12 +908,20 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
+      "file": "specs/483-process-ident-format/request.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
       "file": "specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
     },
     {
       "file": "specs/483-process-ident-format/spec-2026-12-10.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
