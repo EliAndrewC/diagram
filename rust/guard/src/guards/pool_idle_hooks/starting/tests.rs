@@ -174,11 +174,11 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
         .spawn()
         .unwrap();
     let until = Instant::now() + Duration::from_secs(5);
-    while !crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
-        && Instant::now() < until
-    {
-        std::thread::sleep(Duration::from_millis(10));
-    }
+    // a sleep before each look, no branch of its own: every line runs whether or not the lock is held at the first look
+    let _ = std::iter::repeat_with(|| std::thread::sleep(Duration::from_millis(10))).find(|()| {
+        Instant::now() >= until
+            || crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
+    });
     // the turn's end: the Stop's restart, the lock still held
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     let (g, s) = (gate.clone(), stop.to_string());
