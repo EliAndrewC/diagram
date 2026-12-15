@@ -9,8 +9,8 @@ name does not match `[a-z][a-z0-9_]*`, is refused.
 `git grep -n -o -E '<IDENT>\.[a-z][a-z0-9_]*'` over tracked files (as `named_by`'s) gives a new-layout ident's rule references;
 one naming no rule of it, or inside its own directory but refs.json, is refused. An old-layout ident's name is not scanned (US6
 scenario 7's exception). refs.json gains `rules`, each reference outside the directory as its file and `DECISION.rule`, sorted, no line.
-A `PROCESS: <IDENT>.<rule>` line (US6 scenario 6) is the ident's citation to `cite::read` and D5 (its "names that ident
-alone" admits it) and a rule reference as above; D6 keeps the `.<rule>`.
+A `PROCESS: <IDENT>.<rule>` line (US6 scenario 6) is the ident's citation to `cite::read` and a rule reference
+as above (D5 reads no citation since 2026-12-15); D6 keeps the `.<rule>`.
 history.md: D9's heading; the body US6 scenarios 1 and 2's bold-labeled bullets, each run nested under Measurements.
 `results/2026-11-29T17-29-52Z/` goes under "Git writes: none, some, or all of them", `results/2026-12-09T15-33-17Z/` under the guard's first entry, not yet weighed (483 T10); "Measurement runs" goes.
 why.md: the guard-not-note opening, each reason that would stand unchanged in another guarded ident's why.md, every
