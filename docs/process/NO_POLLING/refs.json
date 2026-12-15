@@ -176,6 +176,7 @@
     "specs/483-process-ident-format/archive/tasks-done/020-T39-T39.md",
     "specs/483-process-ident-format/archive/tasks-done/022-T40-T40.md",
     "specs/483-process-ident-format/plan-review.json",
+    "specs/483-process-ident-format/request.md",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
@@ -445,6 +446,10 @@
     {
       "file": "rust/guard/src/guards/no_poll_hooks/waiter.rs",
       "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "specs/483-process-ident-format/request.md",
+      "rule": "NO_POLLING.busy_waits"
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
