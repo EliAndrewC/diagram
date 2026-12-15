@@ -346,6 +346,7 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
     "specs/486-one-writer-one-home/spec.md",
     "tests/hooks/test-coordinator-hooks.sh"
   ],
