@@ -52,6 +52,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T80 [kind: local/tooling] tick/refusal.rs's procedure branch refuses on procedure_owed without reading ask.escaped, where PLAN_REVIEWED_BEFORE_TICK's why.md says PLAN_REVIEW_OK opens procedure-close-owed at the tick and push, recorded (process-drift DRIFTED, fix: code; found by 485 T57's close-out, /diagram/.git/l7r-close-out/485-T57-drift.md)
       research: rendering
+- [ ] T81 [kind: local/tooling] tick/refusal.rs's procedure branch refuses on procedure_owed without reading ask.escaped (process-drift DRIFTED, fix: code; found by 485 T57's close-out)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
