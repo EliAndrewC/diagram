@@ -2,7 +2,7 @@
 kind: adopted
 title: the citation trials - each converted decision's rule sites listed and cited by the conversion procedure's citation step, one trial at a time, before the rollout to the other decisions
 for: a rule's every enforcing and instructing site names its ident, so its refs.json lists its readers; the GM's gate (2026-12-13) holds the rollout until he reviews trials 1-5's minutes, tokens, missed sites, duplicates and procedure changes
-measured: measured
+measured: 2026-12-15
 first-audit: after trial 5, the five figures files side by side - minutes and tokens per trial, sites missed (found later by a check or review), and whether each trial's procedure changes cut the next one's close-out
 measurement: docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md - trial 1 (485 T24): 25.6 min builder, about 33 min and about 649k tokens close-out, 8 sites and 13 citation lines (refs.json 1 -> 18), 0 duplicates, 3 procedure changes made and 5 filed
 command: make process-refs IDENT=GATE_PREFLIGHT_FIRST
