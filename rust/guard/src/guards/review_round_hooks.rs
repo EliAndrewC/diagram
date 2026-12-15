@@ -229,31 +229,9 @@ fn previous_verdict(transcript: &str, feature: &str) -> (String, String) {
     (String::new(), String::new())
 }
 
-/// The Review history section's last entry, or "" - the fallback when no transcript answers.
+// The Review history section's last entry, or "" - the fallback when no transcript answers; a dated spec part's first (477 T581).
 fn review_history(spec_md: &Path) -> String {
-    let Ok(bytes) = std::fs::read(spec_md) else {
-        return String::new();
-    };
-    let text = String::from_utf8_lossy(&bytes).into_owned();
-    let Ok(Some(head)) = HISTORY.find(&text) else {
-        return String::new();
-    };
-    let mut body = &text[head.end()..];
-    if let Ok(Some(next)) = NEXT_SECTION.find(body) {
-        body = &body[..next.start()];
-    }
-    let (mut last, mut current): (Option<String>, Option<String>) = (None, None);
-    for line in body.split_inclusive('\n') {
-        if line.starts_with("- ") {
-            last = current.take().or(last);
-            current = Some(line.to_owned());
-        } else if let Some(entry) = current.as_mut() {
-            entry.push_str(line);
-        }
-    }
-    current
-        .or(last)
-        .map_or_else(String::new, |e| e.trim().to_owned())
+    closed::last_entry(spec_md)
 }
 
 fn has_review_round(spec_md: &Path) -> bool {
@@ -596,6 +574,14 @@ fn accepted_pass(input: &Value, feature: &str, spec_md: &Path, root: &Path, stat
         word
     };
     word == "FAITHFUL"
+        || spec_md.parent().is_some_and(|dir| {
+            closed::since(
+                root,
+                feature,
+                read_pass(state),
+                (&state.join("snapshot"), dir),
+            )
+        })
         || !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
             .is_empty()
 }
@@ -688,7 +674,9 @@ fn later_round(
     let diff = diff_since(snap, feature_dir, frozen.is_some());
     let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
         .is_empty();
-    let new_pass = word == "FAITHFUL" || closed;
+    let new_pass = word == "FAITHFUL"
+        || closed
+        || closed::since(root, feature, read_pass(state), (snap, feature_dir));
     let round_no = if new_pass {
         1
     } else if word == "NOT-REVIEWABLE" {
@@ -939,12 +927,15 @@ pub fn cli(args: &[String]) -> Reply {
     }
 }
 
+mod closed;
 mod count;
 
 use count::{block_reviews, rounds_in};
 #[cfg(test)]
 use count::{plan_rounds, READS};
 
+#[cfg(test)]
+mod closed_tests;
 #[cfg(test)]
 mod cycle_tests;
 #[cfg(test)]
