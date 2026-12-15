@@ -114,7 +114,8 @@
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/11-t22-to-t28.md",
     "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+    "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
     "specs/486-one-writer-one-home/request.md",
     "specs/486-one-writer-one-home/spec.md"
   ],
@@ -586,11 +587,19 @@
       "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "file": "specs/485-task-procedures-by-kind/tasks/01-t05-to-t49.md",
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
+      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     }
   ]

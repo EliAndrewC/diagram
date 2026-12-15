@@ -84,41 +84,34 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/18-t54-to-t57.md`
 - `plan/18-t54-to-t55.md`
 - `plan/19-t59-to-t61.md`
+- `plan/20-t58-to-t66.md`
+- `plan/21-t67.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T58 (the GM 2026-12-15: a builder whose change is comments alone should not recompile - "that can happen at the promotion phase")
+### T68 (<why: the finding or measurement that files it>)
 
-- **Approach**: a new verb `l7r-gate rust comments --base <rev>` (`rust/gate/crates/rustc/src/rustc/comments.rs`) reads the tree's delta against develop's merge base (`changed::delta`: the diff, the work tree, the untracked files) and prints `comments` or `code`; `make builder-checks` asks it first. On `comments` it runs the format alone (rustfmt compiles nothing) and no test, dependents' check, dependents' tests or lint, and says why on one line; on `code`, or no answer (no develop, a usage exit), every step as before. file-scale, spec-lint and process-idents, which compile nothing, run whatever it says. A `.rs` file is judged by comparing its two sides with every comment taken out by a small lexer (strings, raw and byte strings, chars and lifetimes told apart, nested block comments, whitespace outside literals read as one space), never by a line's look, so a `//` line inside a string literal reads as code. A shell file (by `.sh`, or a `#!` first line naming sh or bash), a Makefile or `.mk` is the same where its non-`#` lines are, in order, a `#` line after a line ending `\` kept as code; any `.md` change is plain (the task's words). Anything else, or a file not UTF-8, is code.
-- **Doc comments are comments** (round 1's finding, T58-docs-branch, taken): the task line had a `///` or `//!` change run clippy alone, from lane-486's r530 (`doc_lazy_continuation` on a `//!` line); the GM's words part no comment from another and put the catching at the promotion, so a doc-comment change takes the `comments` path like a plain one, and a doc line clippy refuses goes red at the promotion's lint. With that the task line's citation clause (a PROCESS: citation written as a plain `//`, so citing costs no compile) has nothing left to save: every comment form now compiles nothing, so this task changes no citation rule and leaves 485 T54's sweep as T54 states it.
-- **builder-done's first pass**: unchanged - at the live hand-in base `staged` it already compiles nothing (spec-lint, the audit register's delta check, the Decisions list; pinned by `land`'s `hand_in/tests.rs`, "the first pass at hand-in asks no coverage run, nor the gate", no `rust` call), so there is nothing there to skip.
-- **Red-first**: the old `l7r-rust` refused `rust comments --base develop` with its usage text, exit 2, measured 2026-12-15 (the tree's binary before the change, run by hand). The new tests `rustc::tests::comments` pass, 4 of them, measured 2026-12-15 (make builder-checks' output): the lexer, each file's change, the verdict over a scratch repository, the verb's usage. `make builder-checks CRATE=rust/gate/crates/rustc` is clean, 331 tests, the 2 dependents `rust/gate` and `lane` compiled and their 15 reached tests clean, measured 2026-12-15 (make builder-checks' output).
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T58 Approach (checklist part A)
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
 
-1. **The goal, in the world.** A builder whose task changes only comments (a PROCESS: citation, a doc line, a note in a script) waits on no compile, test or lint; the promotion's checks still run everything.
-2. **The constraints.** The GM's sentence: a comment-only change does not recompile in the builder, the promotion phase doing it. The first tier stays (common.md, TWO TIERS): format, file-scale, spec-lint, process-idents still run.
-3. **Where each comes from.** G: the GM 2026-12-15 (request.md). O: the recipe run in a scratch repository, below.
-4. **Do they describe the world here?** Yes: the recipe's two branches were run and their calls logged, measured 2026-12-15 (make -s builder-checks in a scratch repository, a stand-in l7r-gate.sh logging its calls): `comments` ran format and process-idents alone; `code` format, test, check --dependents, test --dependents and process-idents.
-5. **The order.** Before 485 T54, which waits on it.
-6. **The exits.** Green: builder-checks clean and the two branches' calls as above. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
+### T68 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
 8. **The budget.** One landing.
-9. **Done, measured.** The scratch-repository run of the recipe's two branches and `rustc::tests::comments` green.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a map defect: a builder's comment-only change no longer waits minutes on builds and tests whose outcome it cannot move. What it lets through to the promotion - a doc line clippy refuses, and a `#` line inside a shell heredoc read as a comment, the one case the line reading cannot tell (named in the module's head) - is caught there, which runs every check.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
 
-**Found and left?** none
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-**Performance work?** yes - it makes the builders' loop faster (a comment-only builder-checks runs no cargo build), a tooling-speed task, not an engine-speed one; no figure of minutes saved is claimed here.
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** no
-
-
-### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)
-
-- **The red**: check-2760 (snapshot 7989adf6ec, T58 alone over develop a5311990db) failed `make check-tier hooks-changed` on `test-l7r-guard.sh`, 28 of 192, every one a detached-build or link-heal check reading build.log, where 477 T82's line says `the detached build (pid ...) began; its stderr is /dev/null (NOT build.log)`, measured 2026-12-15 (/diagram/.git/l7r-lane/attempts/check-2760.log).
-- **Not T58's**: T58's 17 files touch no hook source (the Makefile's builder-checks recipe, the rustc crate, specs); `l7r-guard deps --own` over them names neither `l7r-guard.sh` nor `l7r-gate.sh`, measured 2026-12-15 (run by hand in this tree). The same 30 failures, the same `/dev/null (NOT build.log)` line, are in the kept log of 2026-12-14T01:56Z with no T58 in the tree (/diagram/.git/l7r-hooks-failed/20261214T015627...-l7r-guard.sh-p2406992.log), the red 477 T82 named tier-only (check-1591..1594).
-- **Red-first**: none possible - no code of T58's is wrong, and the red is not reproduced outside the tier: `make hooks-test SUITE=l7r-guard.sh` in pool tree b5 with T58 applied is green, 345.0 s, measured 2026-12-15 (its output). So T58 is handed in again unchanged.
-- **Found and left?** The tier-only red itself. Not fixed here: its cause is in the tier's environment, not seen outside it (a probe of the close loop at l7r-guard.sh line 206 with an inherited descriptor kept stderr, measured 2026-12-15, so that guess is out). Filed as 477 T573; lands before no 485 task (it blocks no T58 work, only the tier's next run of that suite).
-- **Decided by a measurement?** yes - the suite's green run in b5 and the 2026-12-14 kept log decide it is not T58's.
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
