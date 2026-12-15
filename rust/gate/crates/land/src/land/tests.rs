@@ -307,7 +307,7 @@ fn template() -> &'static Path {
         // the builder's review tier, the process these tests were written for (461 T173); `hand_in::tests::decisions` moves it
         put(&root, "docs/settings/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current, so a landing's first pass does not try to regenerate and commit it each time: a
-        // git process fewer a landing (feature 449 T167); `the_first_pass_commits_its_own_records` makes it stale
+        // git process fewer a landing (feature 449 T167); `the_first_pass_commits_no_record_of_its_own` makes it stale
         put(&root, "Makefile", "x:   ## [tests] the fixture's target\n\techo x\n");
         assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
         git(&root, &["add", "-A"]);
@@ -886,7 +886,7 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     assert!(fx.land.loud(&["/no/such/tool"], &[]).is_err());
     assert!(fx.land.run(&["printf", "\\377"], &[]).is_err());
     assert_eq!(fx.land.run(&["sh", "-c", "kill -9 $$"], &[]).unwrap().0, -9);
-    assert_eq!(fx.land.dirty(&[]).unwrap(), "");
+    assert_eq!(fx.land.dirty().unwrap(), "");
 }
 
 /// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).

@@ -35,10 +35,28 @@ pub(super) fn written(tree: &Path) -> String {
 /// THE LANDING FILES BY THE FILING'S OWN ROUTE (486 T09; plan D7, FR-008's "the normal filing route"): the commit `head`, made in the
 /// scratch tree `scratch` on `staging`'s tip by `land`'s `rows_filed.rs` (the rows owed for hand-ins made before T09), brought
 /// under `staging` by steps 3 and 4 - [`super::filed_aside`]'s md-size bar, merge, task-id and coverage stops, its swap and its one
-/// retry constant `TAKE_TRIES` - never a ref the landing moves itself. `None` where `staging` took it, else the stop's words.
+/// retry constant `TAKE_TRIES` - never a ref the landing moves itself. `None` where `staging` took it whole, else the stop's words.
+/// A HOLD-BACK IS A STOP (486 T26): a directory [`super::held`] holds back (468 T13: no FAITHFUL spec, what closing owes) is named,
+/// with the rest `staging` took where it moved - `staging` holds nothing of the held part, and the scratch tree that held it is
+/// removed with its kept ref, so a `None` there said the rows filed and lost them.
 pub(in crate::land) fn file_rows(scratch: &Path, head: &str) -> Result<Option<String>, String> {
     let (done, _) = super::filed_aside(scratch, head, None, super::Door::Clone)?;
-    Ok(done.err().map(|stop| stop.said().join("; ")))
+    Ok(match done {
+        Err(stop) => Some(stop.said().join("; ")),
+        Ok(d) if d.held.is_empty() => None,
+        Ok(d) => Some(format!(
+            "held back: {} - {}",
+            super::held::Held::said_all(&d.held),
+            if d.from == d.to {
+                "staging took nothing of it".to_owned()
+            } else {
+                format!(
+                    "staging took nothing of it, the rest filed onto staging {}",
+                    super::short(&d.to)
+                )
+            }
+        )),
+    })
 }
 
 #[cfg(test)]

@@ -1,0 +1,173 @@
+//! THE CARRIES AND THE KNOWN DRIFTS A LANDING RECORDS ARE FILED ONTO `staging` (486 T25; plan D7, spec FR-008: a landing writes no
+//! tracked file onto main). The first pass and the claims wait still run `claims carry` and `claims known` in the landing's tree, which
+//! write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box); what they
+//! wrote is then read off - each row of a written record its HEAD lacks - the tree put back to its HEAD for those files, and the rows
+//! written again by the same writers (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box
+//! takes the next id of `staging`'s tasks.md, never the landing's. That one commit goes under `staging` by `make file-staged`'s own
+//! steps (`file_staged::file_rows`, as `pool_filed.rs` and `rows_filed.rs` file), reaching main with the next batch. The claims gate
+//! the landing re-runs reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so the wait does not re-meet its
+//! own `carry:` or `known:` refusal. Where there is no `staging`, or the filing stops, the rows are put back all the same and said:
+//! the gate then refuses as it would on an unfiled carry.
+//!
+//! At a hand-in the rows stay in the tree uncommitted, and its own commit takes them with the work (461 T06, D4): `land.rs`'s
+//! `record_commit`, which committed them onto the landing's HEAD otherwise, is gone.
+
+use std::collections::{BTreeSet, HashSet};
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::Land;
+
+/// The ref the rows are filed onto.
+const STAGING: &str = "refs/heads/staging";
+/// The carry record's name (`claims`' `carry::RECORD`).
+const CARRIED: &str = "claims-carried.jsonl";
+
+impl Land {
+    /// The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
+    /// tree put back to its HEAD for `paths`; at a hand-in left in the tree for its commit.
+    pub(super) fn file_records(&self, paths: &[String], message: &str) -> Result<(), String> {
+        if self.hand_in.borrow().is_some() {
+            return Ok(());
+        }
+        let mut rows: Vec<(String, Value)> = Vec::new();
+        for rel in paths.iter().filter(|p| p.ends_with(".jsonl")) {
+            let now = std::fs::read_to_string(self.root.join(rel)).unwrap_or_default();
+            let was = self.at_head(rel)?.unwrap_or_default();
+            let before: HashSet<&str> = was.lines().collect();
+            for line in now.lines() {
+                if line.trim().is_empty() || before.contains(line) {
+                    continue;
+                }
+                let row = serde_json::from_str(line).map_err(|e| format!("land: {rel}: {e}"))?;
+                rows.push((rel.clone(), row));
+            }
+        }
+        self.put_back(paths)?;
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", STAGING], &[])?;
+        let stop = if rc == 0 {
+            let scratch = self.git_dir()?.join("l7r-carry-filed");
+            let filed = self.filed_records(&scratch, tip.trim(), &rows, message);
+            let at = scratch.to_string_lossy().into_owned();
+            let _ = self.run(&["git", "worktree", "remove", "--force", &at], &[]);
+            filed?
+        } else {
+            Some("no staging to file onto".to_owned())
+        };
+        let named: BTreeSet<&str> = rows.iter().map(|(rel, _)| rel.as_str()).collect();
+        let named = named.into_iter().collect::<Vec<_>>().join(", ");
+        match stop {
+            None => self.say(&format!("land: {message} - its rows in {named} filed onto staging by the filing's own route, not main (486 T25, plan D7)")),
+            Some(why) => self.warn(&format!("land: {message} - its rows in {named} could not be filed onto staging ({why}) - put back, not main; the claims gate refuses them unfiled (486 T25, plan D7)")),
+        }
+        Ok(())
+    }
+
+    /// `rel`'s text at HEAD, None where HEAD lacks it.
+    fn at_head(&self, rel: &str) -> Result<Option<String>, String> {
+        let spec = format!("HEAD:{rel}");
+        if self.run(&["git", "cat-file", "-e", &spec], &[])?.0 != 0 {
+            return Ok(None);
+        }
+        let out = self
+            .command(&["git", "show", &spec])
+            .output()
+            .map_err(|e| super::spawn_error("git", &e))?;
+        Ok(Some(super::decode(&out.stdout)?))
+    }
+
+    /// Each of `paths` put back as HEAD holds it, removed where HEAD lacks it.
+    fn put_back(&self, paths: &[String]) -> Result<(), String> {
+        for rel in paths {
+            if self.at_head(rel)?.is_some() {
+                self.run(&["git", "checkout", "-q", "HEAD", "--", rel], &[])?;
+            } else if self.root.join(rel).is_file() {
+                std::fs::remove_file(self.root.join(rel))
+                    .map_err(|e| format!("land: {rel}: {e}"))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `rows` written again in a scratch tree at `tip`, committed and filed: None where filed (or where nothing was to write), else
+    /// the stop.
+    fn filed_records(
+        &self,
+        scratch: &Path,
+        tip: &str,
+        rows: &[(String, Value)],
+        message: &str,
+    ) -> Result<Option<String>, String> {
+        let at = scratch.to_string_lossy().into_owned();
+        let _ = self.run(&["git", "worktree", "remove", "--force", &at], &[]);
+        let (rc, out) = self.run(&["git", "worktree", "add", "-q", "--detach", &at, tip], &[])?;
+        if rc != 0 {
+            return Ok(Some(format!("no scratch tree: {}", out.trim())));
+        }
+        for (rel, row) in rows {
+            let d = scratch
+                .join(rel)
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_default();
+            if !d.join("tasks.md").is_file() {
+                return Ok(Some(format!(
+                    "staging holds no {}",
+                    Path::new(rel).with_file_name("tasks.md").display()
+                )));
+            }
+            let wrote = if rel.ends_with(CARRIED) {
+                let keys: Vec<String> = row
+                    .get("keys")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect();
+                let ruling = row
+                    .get("ruling")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                if keys.is_empty() {
+                    continue; // a row carrying no key files nothing
+                }
+                l7r_gate_claims::claims::carry_keys(&d, "", &keys, ruling).map(drop)
+            } else {
+                l7r_gate_reviews::reviews::gm_review::add_row(&d, row)
+                    .map(drop)
+                    .map_err(|e| e.to_string())
+            };
+            if let Err(why) = wrote {
+                return Ok(Some(format!("{rel}: {why}")));
+            }
+        }
+        let git = |args: &[&str]| -> Result<(i32, String), String> {
+            let mut cmd = vec!["git", "-C", at.as_str()];
+            cmd.extend(args);
+            self.run(&cmd, &[])
+        };
+        git(&["add", "-A", "--", "specs"])?;
+        if git(&["status", "--porcelain", "--", "specs"])?
+            .1
+            .trim()
+            .is_empty()
+        {
+            return Ok(None);
+        }
+        let full = format!("{message}, filed onto staging (486 T25, plan D7)");
+        let (rc, out) = git(&["commit", "-q", "-m", &full, "--", "specs"])?;
+        if rc != 0 {
+            return Ok(Some(format!("its commit failed: {}", out.trim())));
+        }
+        let head = git(&["rev-parse", "HEAD"])?.1.trim().to_owned();
+        super::file_staged::file_rows(scratch, &head)
+    }
+}
+
+#[cfg(test)]
+mod tests;

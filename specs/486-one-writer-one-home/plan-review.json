@@ -229,12 +229,6 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T12 Approach (checklist part A)": {
-   "sha256": "aae2599f490c14112d58d68d8705f935b5aa115d9c3a434a70452fdf7b19bcfd",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)": {
    "sha256": "93265173fb3b310afead2579a466109cb420545a763e18f336f9107339f0d4a1",
    "verdict": "CLEAR",
@@ -279,6 +273,48 @@
   },
   "### T12 Approach (checklist part A, repair r526)": {
    "sha256": "650d2785b40eb5d091f5533fadc72f78d60eda0279f13ef5513e000365400879",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main)": {
+   "sha256": "9a0ef5782a137cb3a083edf5f5d3ff0cbc7245c8f33272b82d076277e6395feb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A, repair r528)": {
+   "sha256": "0fdd112664ef5093278aac56341da3da918c64f3e6de5414a69b008fb489f02a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (the landing's last own commits: the claims carries and the known drifts, 486 T10's report)": {
+   "sha256": "80e30859b47643fa8753974115fd856c2f6548847b0c1b721a0601f269b08f20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "4cd31e567af1ff22d152bea7d6967700f4aadf70f053b7868763958632f15aba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "d7070de66f0f0ba4aec0c5063ee33a3ec79cef7dac9ea85297ebabd453351b9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (the phase's closing audit: plan D1's rule line and D12's searches, run again once T01-T16 landed)": {
+   "sha256": "53510afd125f25475dddb83bd9e180688881a90de3a1cc1714b1c42d8d4459d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "177426ca814e0273d74e297c7cd4823c86594d85f38412c85ecdf90bd7a77cc5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -2653,6 +2689,231 @@
      "summary": "Checklist: goal is T12 on staging with lane coverage clean; constraint 100% line coverage of new Rust code and the mend's lint fixes kept; fixed by tests alone, no behavior changed; order before T12 lands again, T23 after.",
      "class": "within",
      "why": "Restates the repair's scope; narrows nothing of FR-010 or the GM's crucial fix (4), a dead runner restarts itself."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A)",
+    "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging 0dabbdf281: T12 ejected on staging, kept and mended on main)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r528-take-main-for-conflicts",
+     "summary": "The four conflicted paths (revive/tests.rs, wake.rs, supervise.rs, supervise/tests.rs) resolved to origin/main 35564c9a4b's version: T12 as landed on main with r527's mend.",
+     "class": "within",
+     "why": "Restores on staging the crucial fix (4) 'a dead runner restarts itself' (FR-010, SC-007, D9) as main already carries it, with the red that got it ejected mended; nothing of the request or of D9 is narrowed."
+    },
+    {
+     "id": "r528-take-main-for-clean-reverts",
+     "summary": "The 18 paths the merge had cleanly reverted to the eject's side are also taken from main, so T12 is not left half reverted (supervise.rs restored, its callers and knobs reverted).",
+     "class": "within",
+     "why": "Necessary for the restored T12 to be whole and working; the search space is stated (git log 7851f836c8..0dabbdf281 over the eject's 22 paths shows only afc8c82b28), so no staging work on those paths is lost."
+    },
+    {
+     "id": "r528-record-as-on-main",
+     "summary": "The 486 record follows main: T12 ticked and archived, the eject's plan/16-t23-to-t25.md removed since main's plan.md holds T23-T25 inline.",
+     "class": "within",
+     "why": "Work and tick travel together (FR-001/FR-004 spirit): the eject took both out, the repair puts both back; the removed file duplicates text main keeps inline."
+    },
+    {
+     "id": "r528-keep-staging-own-commits",
+     "summary": "Staging's own commits since the base (477 T537-T539, the review ledger) are kept; afterwards the tree differs from main only by them (measured git diff --cached 35564c9a4b --stat, 2026-12-14).",
+     "class": "within",
+     "why": "Loses no staged work; no requirement touched."
+    },
+    {
+     "id": "r528-exits-and-done",
+     "summary": "Green is make builder-checks clean over lane, land and shared (measured 2026-12-14: 1145/816/1269 passed, 0 failed); red recorded and set down, a can't-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Verification of the restored requested behavior; SC-007's tests are among those run in the lane crate."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A, repair r528)",
+    "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main)",
+    "(removed) ### T12 Approach (checklist part A)",
+    "(removed) ### T12 repair r528 (origin/main 35564c9a4b would not merge into staging 0dabbdf281: T12 ejected on staging, kept and mended on main)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-r528-main-form",
+     "summary": "Where staging's r526 and main's r527 mend the same T12 red differently (wake.rs with wake/owed_now.rs and its guide row, revive/tests.rs, supervise/tests.rs), the resolution takes main's form of each, so staging carries main's lane code and no third form.",
+     "class": "within",
+     "why": "Both are mends of the same landed T12 (D9, FR-010, SC-007); choosing the form main runs keeps the supervisor and its tests as landed and removes nothing FR-010 or SC-007 require. A difference between two working mends is not a defect, and picking one is a merge choice, not a narrowing of request item (4) 'a dead runner restarts itself'."
+    },
+    {
+     "id": "T12-r528-keep-staging-rest",
+     "summary": "Every other path stays staging's: the 486 archive (T12 archived by r526), plan/16-t23-to-t25.md, staging's 477 work, and plan.md as staging's with this section added - reversing the earlier block's take of main's record layout.",
+     "class": "within",
+     "why": "Record layout and staging's own commits; nothing the request or spec asks for is dropped, and the earlier take of main's version was only needed while staging held the eject, which 6df30789e1 superseded by re-applying T12."
+    },
+    {
+     "id": "T12-r528-exits-lane-land",
+     "summary": "Green exit and Done narrowed from lane, land and shared to lane and land.",
+     "class": "within",
+     "why": "The resolved tree differs from staging only in r527's lane and land files and the 486 plan record (git diff --cached 6df30789e1 --stat, 2026-12-14), so shared is not changed by this repair; the checks cover what changed."
+    },
+    {
+     "id": "T12-r528-removed-blocks",
+     "summary": "The two earlier T12 r528 blocks (eject-era resolution taking main's version of all 22 paths) are removed and replaced by the two blocks above.",
+     "class": "within",
+     "why": "The world they described (staging holding the eject) no longer stands after staging re-applied T12 in r526; the replacement blocks keep the same goal - staging holds T12 as main runs it - without the half-revert risk the earlier text guarded against."
+    },
+    {
+     "id": "T12-r528-defect",
+     "summary": "Item 12 names the defect: staging and develop without main's 35564c9a4b, and two forms of the mend conflicting at every take of main.",
+     "class": "within",
+     "why": "A real wrong outcome (a conflicting take of main stops the tier); fixing it is in scope of keeping T12 landed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T25 (the landing's last own commits: the claims carries and the known drifts, 486 T10's report)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-1 carries and known drifts filed onto staging",
+     "summary": "The rows `claims carry` and `claims known` write at landing no longer commit onto the landing's HEAD via record_commit; new land/carry_filed.rs puts the landing's tree back to HEAD for those files and re-writes the rows by the same writers in a scratch tree at staging's tip, filed by file_staged::file_rows as pool_filed.rs and rows_filed.rs do.",
+     "class": "within",
+     "why": "Directly carries the GM's approved 477#5 item 1 ('promotion and landing write nothing of their own') and 'that seems like it should apply to **all** of the state', as FR-008 (a landing writes no tracked file) and D7 (the carry's filings reach staging; a record no check compares is filed onto staging) state it. The push to main holds nothing of the landing's own."
+    },
+    {
+     "id": "T25-2 carry box takes staging's next task id",
+     "summary": "The carry's write is split out of carry::carry as carry::file_keys and run at staging's tip, so a carried finding's new box gets staging's next id rather than the landing's.",
+     "class": "within",
+     "why": "An implementation consequence of filing onto staging (avoids an id clash with staging's tasks.md); narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T25-3 record_commit removed; hand-in keeps rows in its own commit",
+     "summary": "record_commit goes (its only callers were file_carries and file_known); at a hand-in the rows ride uncommitted into the hand-in's commit as before.",
+     "class": "within",
+     "why": "FR-008: state written where a builder's task makes it goes inside the hand-in; otherwise by the normal filing route. Removing the landing's commit path is what was asked."
+    },
+    {
+     "id": "T25-4 claims gate reads staging's rows beside the tree's",
+     "summary": "New claims carry/staged.rs: carry::filed accepts a key in staging's claims-carried.jsonl whose task staging's tasks.md (parts too) holds open; recorded_known reads each specs/*/gm-review.jsonl on staging; modeled on reviews' ledger_passes/on_staging.rs.",
+     "class": "within",
+     "why": "Needed so the landing's re-run claims wait does not re-refuse a carry or known drift it just filed onto staging; it changes where the gate looks for the same records, not what it requires (a carry still needs a filed open task, a drift still needs its gm-review row). Without it the requested move would block every landing that carries; it enforces the request rather than adding behavior."
+    },
+    {
+     "id": "T25-5 refresh.rs header names the hand-in and filings",
+     "summary": "checks' process_idents/refs/refresh.rs header comment corrected to name the hand-in and the filings as refresh's callers, not the lane's landing.",
+     "class": "within",
+     "why": "A documentation correction following 486 T10's move of refs.json regeneration to the hand-in (D7); keeps the code's own description true to the requested mechanism."
+    },
+    {
+     "id": "T25-6 order and single commit",
+     "summary": "Gate's staging reading first, then the landing's filing, then record_commit removed, all in one commit; exits and done-measures as listed.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested change; the two red-first tests only fail when the requested behavior is absent, so they are enforcement, not scope."
+    },
+    {
+     "id": "T25-7 file_rows hold-back loss left to T26",
+     "summary": "Found: file_staged's hold-back (468 T13) can hold a filing back whole while file_rows returns None and its three callers (rows_filed, pool_filed, carry_filed) say 'filed onto staging'. Not fixed in T25; filed as T26 in this feature, landing before T17.",
+     "class": "within",
+     "why": "It is a real defect (a filing reported but lost would defeat 'all state reaches staging'), but it is not left unfixed: it is filed in this same feature as its own task and ordered to land before T17, the task that re-runs the writer search and closes the phase. The defect is file_rows's contract for all three callers, two of which predate T25, so fixing it as its own task drops nothing the GM asked; nothing of the request is narrowed."
+    },
+    {
+     "id": "T25-8 behavior holds for the 'clean' claims switch",
+     "summary": "Notes that while the claims switch is at 'report' no landing meets a carry or known drift today; the fix is built to hold at 'clean'.",
+     "class": "within",
+     "why": "An observation scoping when the path fires; the change is built for the full case, so it does not narrow FR-008."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-1",
+     "summary": "file_rows returns a stop (Some(words)) naming each held directory and why whenever filed_aside's Done carries a non-empty held list, instead of None (filed)",
+     "class": "within",
+     "why": "D7 requires a landing's rows to reach staging by make file-staged's route with a stopped filing put back and said; FR-008 requires tracked state to reach the branches through staging. Reporting rows as filed when staging never took them, and losing them with the scratch tree, is a wrong outcome against both; saying the hold-back as a stop carries them out and narrows nothing."
+    },
+    {
+     "id": "T26-2",
+     "summary": "The fix lives in file_rows alone; its three callers (rows_filed.rs, pool_filed.rs, carry_filed.rs, from a search of land/src for 'file_rows(') stay unchanged and treat the new Some(words) as any stop, saying it and putting back",
+     "class": "within",
+     "why": "Choice of where the fix lives inside the one function every caller already uses (request item 2's one-home rule); the enumeration states its search space. No reach of the request is cut."
+    },
+    {
+     "id": "T26-3",
+     "summary": "A partial hold-back keeps the part staging took on staging (its swap done) and names it in the stop ('the rest filed onto staging <tip>'); only the held directories are stopped and put back",
+     "class": "within",
+     "why": "The held directories are kept off staging by 468 T13's existing hold-back, which the GM's request does not ask to change; the taken part reaching staging is exactly FR-008/D7's route. Nothing the request or spec asks to reach staging is kept from it, and nothing is said as filed that is not."
+    },
+    {
+     "id": "T26-4",
+     "summary": "Verification: one red test in file_staged/tests/held.rs (a commit adding specs/468-b/ with no spec.md is a stop naming it, staging unmoved; beside a tasks.md change staging takes, that change filed and named), the callers' tests unchanged and green, builder-checks clean; one commit",
+     "class": "within",
+     "why": "A test whose only effect is to enforce that held rows are not said as filed - enforcement of D7/FR-008, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T17 (the phase's closing audit: plan D1's rule line and D12's searches, run again once T01-T16 landed)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-rule-line",
+     "summary": "US3 scenario 7's rule written as D1 settles it: a paragraph THE FLOW TEST in scripts/container/builder/common.md and a flow.rs / flow/tests/ row in the lane crate's CLAUDE.md",
+     "class": "within",
+     "why": "D1 settles exactly this (one line in common.md asking a change to the lane steps to extend the test, the CLAUDE.md row naming it); it carries the GM's item 3 ('a lane-simulation fixture ... that any lane change extends') and FR-009's 'a later change to those steps extends it'."
+    },
+    {
+     "id": "T17-ignore-and-case5",
+     "summary": "the flow test grepped for #[ignore (none in flow/) and case 5 read for SC-004's ledger rows on the hand-in's commit and each ejected tip",
+     "class": "within",
+     "why": "D1 says T17 refuses to close with an #[ignore left; SC-004 asks the ejected task's ledger rows to stand. Verification of what was asked."
+    },
+    {
+     "id": "T17-searches-at-current-tip",
+     "summary": "D12's three searches re-run at staging's tip 65c5878f64 rather than only at e935ac6d06, with the e935ac6d06 counts kept beside them and every hit gone since named",
+     "class": "within",
+     "why": "SC-008 names the writers found at e935ac6d06 and asks that none still commits onto develop or main after the phase lands; re-running at the landed tip covers every e935ac6d06 hit (the gone ones listed with the task that removed them) and also catches writers added since, so it is wider than the spec, not narrower. The GM's 'all of the state' through staging is the purpose it serves."
+    },
+    {
+     "id": "T17-tests-fixtures-excluded",
+     "summary": "tests and fixtures left out of the three searches' hits",
+     "class": "within",
+     "why": "The GM, 2026-12-13: 'I agree that tests and specs should be excluded.' A test's scratch-repository commits write no branch."
+    },
+    {
+     "id": "T17-kept-hits-classed",
+     "summary": "hits that remain are classed as kept routes: the landing's push of its own merge (a move), make tick / withdrawal tick / ledger rows / pool / carry filed onto staging by file_staged, the hand-in's own commit and tick, readers; the three main-ticking routes (461 T233, T235, 477 T24) named removed",
+     "class": "within",
+     "why": "These are the outcomes the GM's proposal names (a tick inside its hand-in, other state filed onto staging, promotion and landing writing nothing of their own) and FR-003/FR-005/FR-008/FR-011/SC-008 require; a landing's merge that changes no tracked file of its own is a move, which SC-002 permits. Nothing is left committing onto develop or main."
+    },
+    {
+     "id": "T17-closing-report-doc",
+     "summary": "closing_report.rs's stale doc bullet naming direct::tick_held as a feature-report writer restated as history",
+     "class": "within",
+     "why": "A doc naming a writer removed by T06 is a wrong statement a reader would act on, found by the audit's own reading; correcting it is fix-as-we-go inside the audit's scope, no new behavior."
+    },
+    {
+     "id": "T17-no-red-first",
+     "summary": "no red-first run: no code path changes, the audit is a reading plus doc lines",
+     "class": "within",
+     "why": "Nothing in the request or spec asks a red-first for documentation; the tests that hold the behavior are the flow cases D1 assigns to T01-T16."
     }
    ]
   }

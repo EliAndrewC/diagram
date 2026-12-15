@@ -92,6 +92,10 @@ fn acted(
 pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String> {
     let all = lines(common);
     let stops = all.iter().filter(|l| l["event"] == "stop").count();
+    let freed = all
+        .iter()
+        .filter(|l| l["event"] == super::heal::EVENT)
+        .count();
     let (mut judged, mut correct, mut pending) = (0_usize, 0_usize, 0_usize);
     let mut kinds: Vec<(String, usize, usize)> = Vec::new();
     let wakes: Vec<&Value> = all.iter().filter(|l| l["event"] == "wake").collect();
@@ -132,7 +136,7 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
         100.0 * correct as f64 / judged as f64
     };
     let mut out = vec![format!(
-        "watchdog: {judged} wake(s) judged, {correct} correct ({share:.0}%); {pending} pending (inside the {act_s:.0} s window); {stops} stop(s) recorded"
+        "watchdog: {judged} wake(s) judged, {correct} correct ({share:.0}%); {pending} pending (inside the {act_s:.0} s window); {stops} stop(s) recorded; {freed} tree(s) freed by the watch itself"
     )];
     out.extend(
         kinds

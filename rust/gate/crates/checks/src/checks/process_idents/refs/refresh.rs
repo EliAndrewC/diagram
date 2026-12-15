@@ -1,6 +1,7 @@
 //! THE REFERENCES WRITTEN AGAIN WHERE A CHANGE MOVED THEM (483 T32; the GM 2026-12-12 settling T09, request.md: `refs.json` stays
 //! stored and is regenerated at landing, only for the idents whose naming files the batch changed - "we need to get that validation
-//! time down eventually"). The lane's landing and `make file-staged` hand [`refresh`] the paths their change holds; it tells the
+//! time down eventually"). The hand-in and `make file-staged` hand [`refresh`] the paths their change holds (since 486 T10 the
+//! hand-in, not the lane's landing: a landing writes no tracked file, plan D7); it tells the
 //! new-layout idents those paths touch without reading the tree, and writes their `refs.json` from one [`Scan`] for them alone, as
 //! `make process-refs` writes one. An ident is touched by a changed path that is
 //! - under its own directory (its `names`; a new ident's first files);

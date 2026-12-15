@@ -112,6 +112,16 @@ pub fn scope_split(
     Ok(seam::split(report, changed))
 }
 
+/// `keys` filed as a carry into feature directory `d` - a new open box where `task` is "", its row in the carry record
+/// (`carry::file_keys`): the landing's replay of a carry onto `staging` (486 T25, `land`'s `carry_filed.rs`).
+///
+/// # Errors
+///
+/// A ticked or missing `task`, or a file that cannot be read or written.
+pub fn carry_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
+    carry::file_keys(d, task, keys, ruling)
+}
+
 /// The claims bundles in flight now (`claims_flight.live`).
 ///
 /// # Errors

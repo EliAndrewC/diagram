@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::tests::{fx, tool, NOTE, TASKS};
+use super::super::tests::{fx, has, tool, NOTE, TASKS};
 use super::super::Group;
 use super::{boxes_in, phase_of, task_block};
 
@@ -188,10 +188,11 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
         .is_empty());
 }
 
-/// The landing's first pass files the carries and the known drifts (their own commits) and writes no make-targets page and no claims
-/// rows of its own - RED FIRST (486 T10, plan D7, spec FR-008): it regenerated a stale page and ran `claims rekey`, committing both.
+/// The landing's first pass commits no record of its own: the carries and the known drifts go onto `staging` (486 T25,
+/// `carry_filed.rs`; here no `staging`, so put back and said), and it writes no make-targets page and no claims rows - RED FIRST (486
+/// T10, plan D7, spec FR-008): it regenerated a stale page and ran `claims rekey`, committing both.
 #[test]
-fn the_first_pass_commits_its_own_records() {
+fn the_first_pass_commits_no_record_of_its_own() {
     let fx = fx("cheap-records");
     let d = fx.root.join("specs/449-x");
     *fx.answers.ledger_writes.borrow_mut() =
@@ -223,10 +224,9 @@ fn the_first_pass_commits_its_own_records() {
     for s in [
         "claims findings outside the change filed as a task",
         "known drifts recorded",
+        "make-targets.html regenerated",
+        "claim rows carried",
     ] {
-        assert!(subjects.contains(s), "{s}: {subjects}");
-    }
-    for s in ["make-targets.html regenerated", "claim rows carried"] {
         assert!(!subjects.contains(s), "{s}: {subjects}");
     }
     assert!(!fx
@@ -239,13 +239,15 @@ fn the_first_pass_commits_its_own_records() {
     assert_eq!(page, "stale\n");
     // an escape's record is written to the run records' store, never committed (462 T595)
     assert!(!subjects.contains("the landing's escape records"));
-    assert!(fx
-        .said()
-        .0
-        .contains("land: claims-carry: 1 filed into 405-engine T7"));
+    let (out, err) = fx.said();
+    assert!(out.contains("land: claims-carry: 1 filed into 405-engine T7"));
+    // no staging to file onto: the rows put back, the tree as HEAD holds it, and said
+    has(&err, "its rows in specs/405-engine/claims-carried.jsonl could not be filed onto staging (no staging to file onto) - put back, not main");
+    has(&err, "known drifts recorded for the GM's review (make land, feature 430 T06) - its rows in specs/449-x/gm-review.jsonl could not be filed");
+    assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
 }
 
-/// The carry of [`the_first_pass_commits_its_own_records`] that names no feature, a test of its own after the one carry that pass filed
+/// The carry of [`the_first_pass_commits_no_record_of_its_own`] that names no feature, a test of its own after the one carry that pass filed
 /// (feature 449 T167: the first pass, this carry and a second pass in one test ran over FR-008's tenth of a second).
 #[test]
 fn a_carry_that_names_no_feature_is_filed_into_this_one() {
@@ -266,10 +268,18 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
     );
     put(&fx.root, "specs/449-x/claims-carried.jsonl", "{}\n");
     fx.land.file_carries(&d).unwrap();
-    assert!(fx.subjects().matches("filed as a task").count() == 2);
+    // each named, put back where there is no staging (486 T25), none committed
+    let err = fx.said().1;
+    for rel in ["specs/405-engine", "specs/449-x"] {
+        has(
+            &err,
+            &format!("its rows in {rel}/claims-carried.jsonl could not be filed"),
+        );
+    }
+    assert!(!fx.subjects().contains("filed as a task"));
 }
 
-/// The second pass of [`the_first_pass_commits_its_own_records`], after a pass that regenerated the stale page, a test of its own
+/// The second pass of [`the_first_pass_commits_no_record_of_its_own`], after a pass that regenerated the stale page, a test of its own
 /// (feature 449 T167).
 
 #[test]
@@ -612,4 +622,67 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
     assert!(stored.contains("\"docs/named.md\""), "{stored}");
     assert!(stored.contains("\"docs/also.md\""), "{stored}");
     assert!(!fx.root.join("docs/process/OTHER_RULE/refs.json").exists());
+}
+
+/// A landing's carry and known drift go onto `staging`, the landing's HEAD and tree as they were - RED FIRST (486 T25, plan D7, spec
+/// FR-008): `record_commit` committed both onto the landing's HEAD, and the push took them to main.
+#[test]
+fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
+    let fx = fx("cheap-carry-staged");
+    let d = fx.root.join("specs/449-x");
+    put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T07 open\n");
+    // each spec FAITHFUL, so the filing holds neither directory back (468 T13)
+    let faithful = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
+    for f in ["405-engine", "449-x"] {
+        put(&fx.root, &format!("specs/{f}/spec.md"), faithful);
+    }
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "the claims feature"]);
+    git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let (head, was) = (
+        git(&fx.root, &["rev-parse", "HEAD"]),
+        git(&fx.root, &["rev-parse", "refs/heads/staging"]),
+    );
+    // what `claims carry` and `claims known` write in the landing's tree
+    fx.answers.claims.borrow_mut().insert(
+        "carry".to_owned(),
+        (
+            0,
+            "claims-carry: 1 finding(s) filed into 405-engine T08\n".to_owned(),
+        ),
+    );
+    put(
+        &fx.root,
+        "specs/405-engine/tasks.md",
+        "- [ ] T07 open\n- [ ] T08 carried\n",
+    );
+    put(
+        &fx.root,
+        "specs/405-engine/claims-carried.jsonl",
+        "{\"task\": \"T08\", \"keys\": [\"a.rs::b#c\"]}\n",
+    );
+    fx.land.file_carries(&d).unwrap();
+    fx.answers.claims.borrow_mut().insert(
+        "known".to_owned(),
+        (0, "claims-known: recorded 449-x T1: k#c\n".to_owned()),
+    );
+    put(
+        &d,
+        "gm-review.jsonl",
+        "{\"kind\": \"known-drift\", \"claim\": \"k#c\", \"task\": \"T1\"}\n",
+    );
+    fx.land.file_known().unwrap();
+    // the landing's HEAD and tree as they were: nothing for the push to carry to main
+    assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
+    // staging took both, the carry's box at staging's next id
+    let now = git(&fx.root, &["rev-parse", "refs/heads/staging"]);
+    assert_ne!(now, was, "{:?}", fx.said());
+    let show = |rel: &str| git(&fx.root, &["show", &format!("refs/heads/staging:{rel}")]);
+    assert!(show("specs/405-engine/claims-carried.jsonl").contains("\"keys\": [\"a.rs::b#c\"]"));
+    assert!(show("specs/405-engine/tasks.md").contains("- [ ] T08 Carried by the claims gate"));
+    assert!(show("specs/449-x/gm-review.jsonl").contains("k#c"));
+    let said = fx.said().0;
+    has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/405-engine/claims-carried.jsonl filed onto staging");
+    has(&said, "known drifts recorded for the GM's review");
 }

@@ -76,3 +76,49 @@ fn a_tip_already_holding_the_files_files_nothing() {
     assert_eq!(tip(&fx, super::STAGING), was);
     assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
 }
+
+#[test]
+fn a_scratch_tree_not_made_or_a_path_neither_side_holds_files_nothing() {
+    // fix-up r527: a tip git cannot check out is the filing's stop, and a path gone from both trees lays nothing
+    let fx = fx("pool-filed-stops");
+    let scratch = fx.root.join(".git/l7r-pool-filed");
+    let none = ["pool/none.json".to_owned()];
+    let stop = fx.land.filed_pool(&scratch, "no-such-tip", &none, "gate");
+    has(&stop.unwrap().unwrap(), "no scratch tree: ");
+    let head = tip(&fx, "HEAD");
+    assert_eq!(fx.land.filed_pool(&scratch, &head, &none, "gate"), Ok(None));
+}
+
+#[test]
+fn a_file_that_cannot_be_laid_or_a_commit_refused_is_the_filing_s_stop() {
+    // fix-up r527: the tip holds a file where the landing's tree holds a directory, so the copy cannot be laid
+    let fx = fx("pool-filed-unlaid");
+    put(&fx.root, "pool/d", "a file\n");
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "the pool"]);
+    let at = tip(&fx, "HEAD");
+    std::fs::remove_file(fx.root.join("pool/d")).unwrap();
+    put(&fx.root, "pool/d/y.json", "y\n");
+    let scratch = fx.root.join(".git/l7r-pool-filed");
+    let laid = ["pool/d/y.json".to_owned()];
+    has(
+        &fx.land
+            .filed_pool(&scratch, &at, &laid, "gate")
+            .unwrap_err(),
+        "pool/d/y.json: ",
+    );
+    // a pre-commit hook refusing: the commit's failure said, nothing filed
+    put(&fx.root, "pool/e.json", "e\n");
+    let hook = fx.root.join(".git/hooks/pre-commit");
+    put(
+        &fx.root,
+        ".git/hooks/pre-commit",
+        "#!/bin/sh\necho refused >&2\nexit 1\n",
+    );
+    let mut mode = std::fs::metadata(&hook).unwrap().permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut mode, 0o755);
+    std::fs::set_permissions(&hook, mode).unwrap();
+    let e = ["pool/e.json".to_owned()];
+    let stop = fx.land.filed_pool(&scratch, &at, &e, "gate");
+    has(&stop.unwrap().unwrap(), "its commit failed: ");
+}

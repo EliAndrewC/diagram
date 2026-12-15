@@ -535,8 +535,8 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
 }
 
 /// THE RUN LIST LANDED (the module's doc): once a branch of [`BRANCHES`] and a run list (its `utc`), where every listed task is
-/// ticked there, one waking `owed` line and a [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING
-/// (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
+/// ticked there, one `owed` line - waking only for the standing list on `develop`, else written `info` (477 T546) - and a
+/// [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
 /// and each list so recorded ([`lists`]) is said as it lands, set again or cleared since or not - each feature's ticks read once
 /// a branch ([`ticked_ids`]), however many lists wait. WHY: `landed` read the standing list alone, so the list of
 /// 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
@@ -581,7 +581,12 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
             } else {
                 format!("lane: the run list set {utc} (set again since) is ticked whole on {branch} ({n} tasks)")
             };
-            let owed = json!({"why": WHY, "line": line, "on": branch});
+            let mut owed = json!({"why": WHY, "line": line, "on": branch});
+            // 477 T546: only the standing list's first landing (develop, `BRANCHES[0]`) asks the session for its next list; a list
+            // set again since, or its landing again on `origin/main`, asks nothing - written `info`, no wake
+            if !(standing.as_ref().is_some_and(|r| r.utc == utc) && branch == BRANCHES[0]) {
+                owed[INFO] = json!(true);
+            }
             let mv = json!({"move": LANDED, "run": utc, "on": branch, "tasks": n});
             made.extend(said(common, now, &owed, &mv));
         }

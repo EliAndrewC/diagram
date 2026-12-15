@@ -1,0 +1,118 @@
+//! 486 T25: the rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each
+//! stop said, nothing committed onto the landing's HEAD.
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::tests::{fx, has, Fx};
+use super::STAGING;
+
+const CARRIED: &str = "specs/449-x/claims-carried.jsonl";
+const TASKS: &str = "specs/449-x/tasks.md";
+
+/// A fixture with `staging` at its HEAD.
+fn staged(tag: &str) -> Fx {
+    let fx = fx(tag);
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    fx
+}
+
+fn paths() -> Vec<String> {
+    vec![CARRIED.to_owned(), TASKS.to_owned()]
+}
+
+#[test]
+fn nothing_written_files_nothing() {
+    let fx = staged("carry-filed-none");
+    let was = git(&fx.root, &["rev-parse", STAGING]);
+    assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert_eq!(fx.said(), (String::new(), String::new()));
+}
+
+#[test]
+fn a_row_that_is_no_json_is_an_error() {
+    let fx = staged("carry-filed-bad");
+    put(&fx.root, CARRIED, "not json\n");
+    let err = fx.land.file_records(&paths(), "m").unwrap_err();
+    assert!(err.starts_with("land: specs/449-x/claims-carried.jsonl: "));
+}
+
+#[test]
+fn a_row_carrying_no_key_files_nothing_and_its_file_is_put_back() {
+    let fx = staged("carry-filed-empty");
+    let was = git(&fx.root, &["rev-parse", STAGING]);
+    put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": []}\n");
+    put(&fx.root, TASKS, "changed\n");
+    assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert!(!fx.root.join(CARRIED).exists());
+    assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
+    assert!(fx
+        .said()
+        .0
+        .contains("land: m - its rows in specs/449-x/claims-carried.jsonl filed onto staging"));
+}
+
+#[test]
+fn a_feature_staging_lacks_is_a_stop() {
+    let fx = staged("carry-filed-no-feature");
+    let rel = "specs/499-gone/claims-carried.jsonl";
+    put(&fx.root, rel, "{\"task\": \"T1\", \"keys\": [\"k\"]}\n");
+    assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
+    assert!(!fx.root.join(rel).exists());
+    let err = fx.said().1;
+    has(&err, "could not be filed onto staging (staging holds no specs/499-gone/tasks.md) - put back, not main");
+}
+
+#[test]
+fn a_writer_s_refusal_is_a_stop() {
+    let fx = fx("carry-filed-writer");
+    let rel = "specs/449-x/gm-review.jsonl";
+    // staging holds a directory where the GM-review writer appends: its write fails
+    put(&fx.root, &format!("{rel}/in-the-way"), "x\n");
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "in the way"]);
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    git(&fx.root, &["reset", "-q", "--hard", "HEAD^"]);
+    put(
+        &fx.root,
+        rel,
+        "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n",
+    );
+    assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
+    let err = fx.said().1;
+    has(
+        &err,
+        "could not be filed onto staging (specs/449-x/gm-review.jsonl: ",
+    );
+}
+
+#[test]
+fn no_scratch_tree_is_a_stop() {
+    let fx = staged("carry-filed-no-scratch");
+    // a file where the scratch tree would go
+    put(&fx.root, ".git/l7r-carry-filed", "in the way\n");
+    put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
+    assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+    let err = fx.said().1;
+    has(&err, "could not be filed onto staging (no scratch tree: ");
+}
+
+#[test]
+fn a_failed_commit_is_a_stop() {
+    let fx = staged("carry-filed-commit");
+    put(
+        &fx.root,
+        ".git/hooks/pre-commit",
+        "#!/bin/sh\necho refused >&2\nexit 1\n",
+    );
+    std::process::Command::new("chmod")
+        .args(["+x"])
+        .arg(fx.root.join(".git/hooks/pre-commit"))
+        .status()
+        .unwrap();
+    put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
+    assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+    let err = fx.said().1;
+    has(&err, "could not be filed onto staging (its commit failed: ");
+}

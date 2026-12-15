@@ -8,7 +8,9 @@
 //! session at work, wakes nothing. Each start, wake and stop is one line of `l7r-lane/watchdog.jsonl` (its time, the conditions and
 //! the idle seconds), and `make watchdog-report` ([`judge`]) prints the share of wakes the session acted on within [`ACT_S`], so the
 //! knobs are tuned from figures. A session rightly idle says why with `make watchdog-stop REASON=`, recorded; the running watchdog
-//! ends at its next check. One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
+//! ends at its next check. A held tree whose run-list builder ended with its report written and nothing left in it is freed by
+//! the watch itself, a `release` line, and the watch goes on; one whose end owed the session is left to that end's own line
+//! ([`heal`], 477 T547). One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
 //! Stop's unwoken rule (477 T385) reads the lock as a wake source. WHY: on 2026-12-11 the coordinator sat idle about 16 hours with
 //! work owed and nothing to wake it, and on 2026-12-12 it owed an act whose condition already held (477 request.md).
 
@@ -22,6 +24,7 @@ use serde_json::{json, Value};
 use crate::runner;
 
 pub mod find;
+pub mod heal;
 pub mod judge;
 pub mod orphan;
 
@@ -63,6 +66,8 @@ pub struct Watch<'a> {
     pub active: &'a dyn Fn() -> Option<f64>,
     /// The lane's owed lines taken at a wake on them, the mark moved (477 T494, `crate::wake::take_owing`).
     pub take: &'a dyn Fn() -> Vec<String>,
+    /// The trees freed this check, one line each ([`heal`], 477 T547): each check's, whether the session is idle or not.
+    pub heal: &'a dyn Fn() -> Vec<Value>,
 }
 
 /// The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
@@ -116,7 +121,8 @@ fn stopped_since(common: &Path, since: f64) -> Option<String> {
 }
 
 /// The watch: a start line, then a check every `every_s` until a stop recorded since the start ends it (its line), or a finding
-/// holds with the session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said.
+/// holds with the session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first
+/// frees the trees that mend themselves (`heal`, a `release` line each), waking no one.
 ///
 /// # Errors
 /// A line of the log cannot be written.
@@ -131,6 +137,14 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let now = (w.now)();
         if let Some(why) = stopped_since(w.common, started) {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
+        }
+        // 477 T547: what mends itself is mended, recorded, and the watch goes on
+        for freed in (w.heal)() {
+            let mut line = json!({"utc": stamp(now), "t": now, "event": heal::EVENT});
+            for (k, v) in freed.as_object().into_iter().flatten() {
+                line[k] = v.clone();
+            }
+            record(w.common, &line)?;
         }
         let found = (w.find)();
         let idle = (w.active)().map(|t| (now - t).max(0.0));
@@ -250,8 +264,20 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         find: &|| find::find(&readers),
         active: &|| find::last_write(transcript.as_deref()),
         take: &|| crate::wake::take_owing(common),
+        heal: &|| {
+            let at = (now(), orphan_s, Path::new("/proc"));
+            live.heal(at, &heal::clean, &|t| release(common, t))
+        },
     };
     lines_reply(watch(&w))
+}
+
+/// The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree
+/// (477 T547, [`heal`]).
+fn release(common: &Path, t: &l7r_shared::builder_pool::Tree) -> Reply {
+    let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
+    let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
+    l7r_gate_task::builder_tree::cli(&args, &coordinator)
 }
 
 /// A watch's or a report's lines printed, exit 0; its error, exit 1.

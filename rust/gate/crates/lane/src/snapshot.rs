@@ -337,7 +337,18 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         }
     }
     // a lane eject still reverting a hand-in develop holds (477 T481): held as a taken id is, one owed line, nothing ejected
-    let reverting = reverts::standing(&tree, d, s, &changes);
+    let reading = reverts::standing(&tree, d, s, &changes);
+    // an eject a later repair of its task cancels (477 T551): its net change against develop, information alone
+    if !reading.repaired.is_empty() {
+        append_to(
+            &attempt,
+            &format!(
+                "== {REVERTS}: cancelled by a repair (information) ==\n{}\n",
+                reading.repaired.join("\n")
+            ),
+        )?;
+    }
+    let reverting = reading.held;
     if !reverting.is_empty() {
         append_to(
             &attempt,
