@@ -20,6 +20,7 @@
   ],
   "named_by": [
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/audits/citation-trials.md",
     "rust/guard/src/guards/pool_idle_hooks.rs",
     "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
     "rust/guard/src/guards/pool_idle_hooks/lane.rs",
