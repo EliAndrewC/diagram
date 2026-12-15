@@ -86,6 +86,21 @@ impl Wrote {
         rel
     }
 
+    /// Whether the index's entry `staged` (a blob id, "" for none) at `rel` is a text the filing's own archive or roll-over step
+    /// left there (477 T575): any of its changes' after-texts, a removal standing for no entry.
+    fn staged_by_step(&self, top: &Path, rel: &str, staged: &str) -> bool {
+        let changes = self.moves.iter().filter(|(r, _)| r == rel);
+        changes.flat_map(|(_, c)| c).any(|(_, after)| {
+            after
+                .as_deref()
+                .map_or_else(String::new, |text| {
+                    git(top, &["hash-object", "--stdin"], text, None).unwrap_or_default()
+                })
+                .trim()
+                == staged
+        })
+    }
+
     /// Every path written, moves first, each once.
     fn paths(&self) -> Vec<&str> {
         let mut paths: Vec<&str> = Vec::new();
@@ -198,7 +213,9 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     }
     let made = on_head(&top, &gitdir, &head, &blobs, message)?;
     let made = made.trim();
-    // the shared index follows where it held HEAD's text; one staged by another writer stays theirs
+    // the shared index follows where it held HEAD's text, or a text the filing's own step staged (477 T575: the roll-over's
+    // `write_room` stages plan.md before the stub goes in, and the index was left there, holding the next `make file-staged`); one
+    // staged by another writer stays theirs
     for (rel, blob) in &blobs {
         let staged = git(
             &top,
@@ -216,7 +233,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
         .unwrap_or_default();
         let follow = entry(rel, blob.as_deref());
         let follow: Vec<&str> = follow.iter().map(String::as_str).collect();
-        (staged.trim() == was.trim())
+        (staged.trim() == was.trim() || wrote.staged_by_step(&top, rel, staged.trim()))
             .then(|| git(&top, &follow, "", None))
             .transpose()?;
     }

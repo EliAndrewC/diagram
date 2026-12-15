@@ -16,6 +16,7 @@ use l7r_shared::tempdir::TempDir;
 use crate::snapshot::{self, Tier};
 
 mod eject;
+mod filing;
 mod fix;
 mod hand_in;
 mod landing;
