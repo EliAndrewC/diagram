@@ -51,6 +51,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T579 [kind: local/tooling] the lane runner re-runs an open batch's frozen snapshot on every restart though every refusing row names no change of the batch (the round arbiter, ask:lane-511-stale, process-fault, tooling_fix ~60 min): lane-511 was refused 5 times (477's plan gate on T566's stub; push-checks' missing audit for T569's STANDBY_S, both answered on develop 1c9dca47d6) and the runner died 3 times in an hour, landing nothing, until it gave up at 15:00:24Z 2026-12-15 - a batch refused only on rows naming none of its changes is ended (nothing ejected) and its hand-ins re-formed on develop's tip at the next restart or attempt; red test: a two-change batch refused on a foreign row develop has since answered
       research: rendering
+- [ ] T581 [kind: local/tooling] a feature's spec-fidelity round count does not reset when an amendment closes FAITHFUL: 483's 2026-12-15 amendment closed FAITHFUL at round 7 (ebfe663188, on ask:...#10@7), and the next amendment the same day (matching 485 T54's build) was refused as round 8 of pass 10, past the five-round cap, owing a third arbiter ruling for its first review - a FAITHFUL verdict ends the pass, the next amendment's first dispatch is round 1 of a new pass, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
