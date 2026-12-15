@@ -1013,6 +1013,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T75 (485 T57 handed in with its box open: the hand-in's own tick refuses a procedure task until its close-out is recorded, and the procedure said only 'hand in with make builder-done')": {
+   "sha256": "486b4e51994ce957d99cfcd8a51a7094c0ce2bf38d8031901502008c3df3992c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "2943aafd6cc7bc431043f1ef235452e8e2d1e0571c2339d2759b4553d89d53ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4776,6 +4788,46 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T75 (485 T57 handed in with its box open: the hand-in's own tick refuses a procedure task until its close-out is recorded, and the procedure said only 'hand in with make builder-done')",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-route",
+     "summary": "Take the task line's first option: process-decision-conversion.md tells the builder to hand in with 'Leaves open: <task>' in MSG's body, so the hand-in's own tick (486 T05, own_tick.rs) asks no tick of a procedure task, and the close-out ticks it later.",
+     "class": "within",
+     "why": "The task line offers two routes, either the procedure says such a task carries 'Leaves open: <task>' and the close-out ticks it, or own_tick.rs passes over it. Choosing the first route is inside what the line asks. It also agrees with D5, which holds the tick until the close-out row exists and has the hand-in ask for no close-out, and with FR-004 and SC-001 (a conversion task is ticked once its close-out is recorded). It fixes a real defect: as written, the procedure could not be followed, because T24 and T57 were both refused."
+    },
+    {
+     "id": "T75-tick-after-close",
+     "summary": "The procedure's record step and close-out-cycle.md step 5 add 'make tick F= T=' right after 'make procedure-close'.",
+     "class": "within",
+     "why": "This is the 'and the close-out ticks it' half of the task line's first option. The tick reads the row that procedure-close writes, and git shows 485 T57's tick 48ac90d141 standing after its close-out, so the premise was measured, not assumed. It keeps D5/D6's hold, with the tick still refused until the close-out is recorded."
+    },
+    {
+     "id": "T75-no-code",
+     "summary": "No code change: own_tick.rs stays as it is, and 485 T27 (the code route) stays open and is not taken here.",
+     "class": "within",
+     "why": "The task line puts the code route as an alternative ('either ... or'), so not taking it narrows nothing. T27 is a separately filed task that stays open, and the docs route removes the defect (a procedure that could not be followed), so no defect is carried forward."
+    },
+    {
+     "id": "T75-sites",
+     "summary": "The sites to edit are the procedure's two hand-in sites (its prose line and its record step) and close-out-cycle.md step 5, from 'grep -n procedure-close' over both files.",
+     "class": "within",
+     "why": "The task line names the procedure and its close-out, and the close-out runs in the close-out-cycle agent (485 T56), so these two files are what was asked for. The procedure reaches the builder through the brief (FR-003), so the brief needs no separate site."
+    },
+    {
+     "id": "T75-done",
+     "summary": "Done is measured at the next procedure task's hand-in (a clean first pass, then a make tick after procedure-close), not at this task.",
+     "class": "within",
+     "why": "The task line sets no measurement, and a docs change to a hand-in procedure can only show its effect when the next such hand-in happens. Deferring the observation leaves nothing asked for undone."
+    }
+   ]
   }
  ]
 }

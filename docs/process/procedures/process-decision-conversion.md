@@ -119,7 +119,9 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: 485 T24's close-out ran `process-format` three times, 7, 7 and 13 BROKEN; 9 of the third run's 13 fell on text its
     fix rounds wrote, five of them statements of the gate-write guard's behavior, which no ident owns yet (485 T25).
 
-The builder hands in with `make builder-done` once its source notes are written; the close-out is the session's one
+The builder hands in with `make builder-done` once its source notes are written, MSG's body carrying `Leaves open: <task>`:
+the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
+left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). The close-out is the session's one
 `close-out-cycle` dispatch, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
@@ -172,4 +174,4 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file> QUIZ=<summary.md>|unsampled
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the
-  evidence missing, with no escape.
+  evidence missing, with no escape. Then `make tick F=<feature> T=<task>` ticks the box the hand-in left open (485 T75).

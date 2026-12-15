@@ -103,7 +103,9 @@ cycle.
    make claims-checked KIND=process BUNDLE=<dir> REPLY=<the reply's file>`. A DRIFTED claim is a fix round's (step 1's brief).
 5. **The record.** `cd <TREE> && make procedure-close F=<FEATURE> T=<TASK> FORMAT=<the last verdict file, or the ruling's>
    QUIZ=<summary.md>|unsampled TRIAGE=<the claims-triaged reply>` (add `RULED=<trigger>` for an arbiter's accept). A refusal
-   names the evidence missing: supply it from the steps above once, else stop with it.
+   names the evidence missing: supply it from the steps above once, else stop with it. Then tick the task, whose hand-in
+   left its box open (`Leaves open:`, 485 T75): `cd <TREE> && make tick F=<FEATURE> T=<TASK> NOTE="close-out recorded by make
+   procedure-close (<its line>)"`.
 6. **The ledger.** `cd <TREE> && make ledger-owed WRITE="the close-out of <FEATURE> <TASK>, recorded by make procedure-close"
    AGENT="<each check dispatch's agentId, space-separated>" COMMIT="<FEATURE> <TASK>: its close-out's ledger rows"` - `AGENT=`
    writes only your passes, `COMMIT=` commits those rows alone; never `WRITE=` without it.
