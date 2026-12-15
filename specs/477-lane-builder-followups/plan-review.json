@@ -5100,6 +5100,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T562 (485 T47's citation trial 4: process-drift DRIFTED on `archive_merge`'s `feature_of`, fix: code, 2026-12-15)": {
+   "sha256": "73d6fcc7d536e03112012aa197fa35081b2de1247bf46e4a23d9465ab914de98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T562 Approach (checklist part A)": {
+   "sha256": "8c9bfd3c2cde043a589d87cd6ae718dff3194dd4fadcab0594167cd1de58f58b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20113,6 +20125,46 @@
      "summary": "Red-first test a_git_write_of_a_features_plan_directory_is_a_spec_write plus the crate suite as the done measure; one landing",
      "class": "within",
      "why": "Verification that only fails when the requested fix is absent - enforcement, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T562 (485 T47's citation trial 4: process-drift DRIFTED on `archive_merge`'s `feature_of`, fix: code, 2026-12-15)",
+    "### T562 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T562-pattern",
+     "summary": "feature_of's pattern widens from [\"specs\", dir, \"archive\", _, ..] to [\"specs\", dir, \"archive\", ..], so the archive directory itself (and its trailing-slash form) is held by refusal and held while a merge is in progress.",
+     "class": "within",
+     "why": "The fix the finding names (process-drift DRIFTED, fix: code, filed into 477 under the request's 'review findings ... are filed here', on this feature's own T451): it closes an escape from a rule T451 made escape-free, and strengthens a guard without widening it to anything else."
+    },
+    {
+     "id": "T562-route",
+     "summary": "The refusal of the directory form gives the existing route, git merge --abort then make archive-split F=<f>, with the wording unchanged.",
+     "class": "within",
+     "why": "Reuses T451's existing refusal and route for one more path form; no new behavior or wording."
+    },
+    {
+     "id": "T562-outside-merge",
+     "summary": "Outside a merge the archive's rules stand as before; the existing test with_no_merge_or_outside_an_archive_the_rules_stand_as_before stays unchanged and green.",
+     "class": "within",
+     "why": "Keeps the change to the defect's own scope (a merge in progress); nothing the request or the finding asked is narrowed."
+    },
+    {
+     "id": "T562-feature-dir-left",
+     "summary": "specs/<f> alone (the feature's directory that holds the archive) stays under the spec rules, as before, not this module's matcher.",
+     "class": "within",
+     "why": "The finding filed here names the archive directory itself; specs/<f> is a different path held by a different rule this task does not touch. Leaving another rule's path as it was is not a narrowing of the finding, and the plan records no known defect there."
+    },
+    {
+     "id": "T562-verify-exits",
+     "summary": "Done when the new red-first test passes in its four forms (escaped and bare --theirs, a discard with and without the trailing slash) and make builder-checks CRATE=rust/guard is clean; on red, the failure is recorded and a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "A test whose only effect is to enforce the fix the finding asks for; the red exit is the standing route."
     }
    ]
   }

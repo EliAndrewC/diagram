@@ -9,10 +9,11 @@ use std::path::Path;
 
 use crate::shared::layout::own_git_dir;
 
-/// The feature directory a clone path `rel` (as `held_edit` names it) lies in the archive of: `specs/<feature>/archive/<...>`.
+/// The feature directory a clone path `rel` (as `held_edit` names it) is the archive of or lies in: `specs/<feature>/archive`
+/// itself (477 T562: a git write naming the directory writes every part under it) or `specs/<feature>/archive/<...>`.
 fn feature_of(rel: &str) -> Option<&str> {
     match rel.split('/').collect::<Vec<_>>()[..] {
-        ["specs", dir, "archive", _, ..] => Some(dir),
+        ["specs", dir, "archive", ..] => Some(dir),
         _ => None,
     }
 }
