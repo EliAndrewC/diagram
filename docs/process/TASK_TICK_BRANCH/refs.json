@@ -154,11 +154,12 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/028-T44-T44.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/053-T106-T106.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/055-T111-T111.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/056-T118-T118.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/056-T118-T118.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/archive/plan-done/007-T07-T07.md",
@@ -271,6 +272,250 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/guard/shared/src/builder_queue/facts.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",
+      "name": "477 T198"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-reader.md",
+      "name": "486 T04"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-reader.md",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-reader.md",
+      "name": "486 T13"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/eject_revert/untick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/file_staged/tick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/hand_in/own_tick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/ticked.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/ticks.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/snapshot/direct.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/snapshot/promoted.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/measure/src/measure/task_time/ticked.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/task/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue/facts.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue/policy.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue/policy/on_main.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/026-T210-T210.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/027-T214-T214.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/028-T208-T208.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/029-T218-T218.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/003-T45-T48.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/004-T47-T47.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/056-T118-T118.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/001-T01-T18.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/002-T04-T04.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/003-T08-T08.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/004-T05-T05.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/006-T07-T07.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/010-T16-T16.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/012-T06-T06.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/017-T13-T13.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/018-T14-T14.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/plan.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/plan/decisions-01-d1-to-d8.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/request.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/spec.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/spec/01-user-scenarios.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/tasks.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "477 T198"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "477 T354"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T03"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T04"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T05"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T06"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T07"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T13"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T14"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
+      "name": "486 T16"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/results/2026-12-15T20-14-34Z/output.txt",
