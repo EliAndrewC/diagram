@@ -24,6 +24,9 @@ measures process-format's new ground and writes its stopping rule (D17), at any 
 more ident to their rules without a quiz and quizzes it blind (spec US8 scenario 9, FR-035; D18). The pilot then goes back to the
 GM with the trial's verdict (FR-034).
 
+Amended 2026-12-15 (spec US9, FR-036 and FR-037): no task of 483's; 485 T54 builds D5's and D6's amendments (bare citations)
+and 485 T53 builds D19 (the rule command).
+
 ## Technical Context
 
 Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/process/`: `cite.rs`, `found.rs`, `bundles.rs`), tested by `make rust-test CRATE=<crate>`, `make static` and `make done`; Markdown for the agent contracts, the pilot's files and the two notes. Constraints: FR-001 (no other ident's directory changes), the 20,000-byte bar on each new file (spec Assumptions), no file read whole past its need. Single-artifact target, performance goals and bookends: N/A - no generator or engine change.
@@ -32,7 +35,7 @@ Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/
 
 - **I, II**: N/A - no UI in this repository.
 - **III, VII, VIII, IX, XII, XIX**: N/A - no pool content, in-world text, generator, map or placement changes.
-- **IV. One canonical home**: PASS - the summary has one home, ident.json, which the card and every citation copy and the check holds them to (FR-007); the GM's words stay in request.md or docs/gm-rulings.md, named by feature and task (FR-015; FR-004 until 2026-12-09).
+- **IV. One canonical home**: PASS - the summary has one home, ident.json, which the card copies and the check holds it to (FR-018; citations copied it too until 2026-12-15, FR-036); the GM's words stay in request.md or docs/gm-rulings.md, named by feature and task (FR-015; FR-004 until 2026-12-09).
 - **V. Protecting the GM's writing**: PASS - no task edits a request.md or text inside SOURCE markers; FR-005 moves nothing out of a request.md.
 - **VI. Verify before reporting done**: PASS - each task section's item 9 names its measurement; `make done` for every task.
 - **X. Code discipline**: PASS - T01 and T02 ship Rust: `make static` (lint, format, 100% coverage of both crates), red-green tests first; `process_idents/tests.rs` (631 lines) and `settings.rs` (708), measured 2026-12-09 (`wc -l`, the T06 tree), are not grown - new tests go in new files under `process_idents/tests/` and `claims/process/`'s tests beside them.
@@ -58,6 +61,13 @@ T29's four capture rules, its bundle and its check, no quiz run while it is writ
 pilot's alone, FR-028),
 stored in its `measurements/quiz/`, and the grades are judged by scenario 9's two bars. The verdict and its figures go to
 pilot.md (FR-034), a fail with the lesson it shows missing; no second trial ident is converted under this plan (scenario 9).
+
+**D19 - the rule command (spec US9 scenario 4, FR-037; built under 485 T53).** `make process-rule RULES="<IDENT>.<rule> ..."`,
+the name the session's filing, running `l7r-gate.sh check process-idents --rule <rules> <root>`, a mode beside `--view`, `--owed`
+and `--cite` (the plan's choice, the simpler route: the ident reader is already there). The title is CLAUDE.md's first line; the
+card bullet is the one opening `` - `<rule>`: ``, with its indented lines; the why.md bullet is the one whose bold label names
+`` `<rule>` ``, with its indented lines. US9 scenario 4's refusals exit 2 naming the reason, the unknown rule's naming the
+decision's rules (the plan's choice).
 
 ## Review history
 

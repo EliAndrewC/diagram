@@ -50,6 +50,7 @@ Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 id
 Amended 2026-12-10: the pilot revised to the GM's second review (US6). Out, the rollout's too: its watch for clone-era wording.
 Amended 2026-12-11: the pilot's third revision, a format review, a history quiz (US7); the clone-era watch now a check.
 Amended 2026-12-12: the decision quiz, capture rules, a stopping rule, one trial ident (US8). Out, the roll-out's: process-format's wave.
+Amended 2026-12-15: citations bare, and a command printing a rule (US9); built under 485 T53 and 485 T54.
 
 ## User Scenarios & Testing
 
@@ -85,19 +86,13 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 
 Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend US7.
 
+### User Story 9 - Bare citations, and a command that prints a rule (Priority: P1)
+
+Its scenarios are in `spec-2026-12-15.md` (kept apart for the bar); they amend US2 and US6.
+
 ### Edge Cases
 
-- Adding a summary to ident.json, rewriting a citation and restyling the pilot each change what the process-claims fingerprint reads
-  (ident.json, the citing unit's text, the decision's blocks), so the claims citing the pilot become owed a re-check (report-only
-  while the claims switch stands at report, the session's answer).
-- A citation in a Markdown file (`<!-- PROCESS: ... -->`) or a shell file (`# PROCESS: ...`) carries the summary the same way,
-  inside its comment form.
-- A summary containing `-->` would end a Markdown citation's HTML comment early; the check refuses such a summary in ident.json.
-- The format doc, `docs/process/process-idents.md`, is rewritten at the rollout; until then pilot.md describes the new layout
-  and holds the always-true facts.
-- The ident's CLAUDE.md loads whenever a session reads a file in its directory with the Read tool, why.md or a measurement among
-  them; a grep, a bash read or check-process-idents does not load it (answer A). The GM named this cost ("The direction he gave");
-  a sweep that Read-s many idents is why the card stays about 1-1.5 KB with no rationale (answer A).
+In `spec-edge-cases.md` (kept apart for the bar); US9 amends its second bullet.
 
 ## Requirements
 
@@ -112,11 +107,8 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
   in a request.md moves.
 - **FR-006**: ident.json takes an optional `summary`: one line of about 80 characters ("The citation summary"), refused over 120
   characters (a GUESS) or holding `-->`.
-- **FR-007**: check-process-idents holds every citation of an ident with a summary to carry it word for word, printing the exact
-  line to paste when it refuses one, and a new-layout CLAUDE.md to open with it; an ident with no summary passes (US2, its named
-  exception).
-- **FR-008**: A make target rewrites every citation of one ident from its ident.json, splitting a several-ident citation as US2
-  scenario 4 says, and is idempotent. Its name is the plan's.
+- **FR-007**: Superseded 2026-12-15 by FR-036; its card part stands in FR-018.
+- **FR-008**: Superseded 2026-12-15 by FR-036.
 - **FR-009**: check-process-idents, the process-claims fingerprint, the triage bundle, the process-drift bundle, and the
   `process-drift` and `claims-triage` agent contracts that read them, accept both layouts and refuse a mix (US3, its named
   exception; the list is US3's search).
@@ -168,6 +160,11 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
   FR-001 holds, its trial exception aside (US8 scenarios 7, 8).
 - **FR-035**: After T29-T31, one more ident is converted to the rules unquizzed, then quizzed blind; a pass drops FR-028's
   roll-out sample; FR-001's exception (US8 scenario 9, its exceptions).
+- **FR-036**: A citation is the bare `PROCESS: <IDENT>` or `PROCESS: <IDENT>.<rule>` (the GM, 2026-12-15: "As opposed to just
+  `<!-- PROCESS: NO_POLLING.busy_waits -->`?"); the check holds none to the summary, which stays the card's first line alone
+  (FR-006, FR-018), and `make process-cite` rewrites every citation bare, amending FR-022 (US9 scenarios 1 to 3, their choices).
+- **FR-037**: `make process-rule` prints, for each `<IDENT>.<rule>` given, the decision's title, the rule's CLAUDE.md bullet and
+  its why.md bullet, nothing else of either file (US9 scenario 4, its choices).
 
 ## Success Criteria
 
@@ -176,11 +173,9 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
   outside the directory with how much exists and why it was moved or pointed to. FR-002's part: SC-012.
 - **SC-002** (FR-004): Superseded 2026-12-09 by SC-010.
 - **SC-003** (FR-003): Superseded 2026-12-09 by SC-009.
-- **SC-004** (FR-006, FR-007): with a test summary, the check refuses a citation lacking it or carrying a changed word, its message
-  holding the exact line to paste, and a CLAUDE.md not opening with it; it passes every ident without a summary; it refuses a
-  summary holding `-->` or over 120 characters.
-- **SC-005** (FR-008): run on the pilot, the target leaves the citation in coordinator_hooks.rs as two lines, the first carrying the
-  summary; run again, it changes nothing; the check then passes.
+- **SC-004** (FR-006, FR-007): with a test summary, the check refuses one holding `-->` or over 120 characters and passes every
+  ident without one; its citations, amended 2026-12-15, are SC-023's.
+- **SC-005** (FR-008): Superseded 2026-12-15 by SC-023.
 - **SC-006** (FR-009): the check passes the tree with the pilot new and 103 old; it refuses a test directory holding both
   decision.md and CLAUDE.md; `make claims-owed KIND=process` and both bundles run with the pilot new, and the bundles carry its
   CLAUDE.md and why.md; the `process-drift` and `claims-triage` agent contracts name CLAUDE.md and why.md beside decision.md.
@@ -202,7 +197,7 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
 - **SC-014** (FR-022, FR-023): the pilot's card holds `spec_and_plan_writes` and no lettered item; its code names no letter for a
   rule; the check refuses test idents with a duplicate rule, a lettered item, an unknown `DECISION.rule` (a `PROCESS:` line's
   among them), a malformed rule name, and one whose own files (refs.json aside) name its rule in the full form; passes that same
-  reference in its refs.json, and passes a `PROCESS:` line naming a rule of its decision with the summary, which
+  reference in its refs.json, and passes a bare `PROCESS:` line naming a rule of its decision (FR-036), which
   `make process-cite` keeps, a second run changing nothing; and passes the tree; refs.json lists the code's rule references; the
   card and why.md say no "clone", nor do history.md's Taken and Reopens bullets (Weighed bullets and run lines excepted, per US6
   scenario 8); pilot.md lists each 2026-12-10 note's change.
@@ -222,6 +217,10 @@ Its scenarios are in `spec-2026-12-12.md` (kept apart for the bar); they amend U
 - **SC-021** (FR-034): pilot.md lists each 2026-12-12 note's change, answers his questions (the quiz's need too), gives both
   figures and the trial's.
 - **SC-022** (FR-035): the plan names the trial ident with why; its quiz run is stored and judged.
+- **SC-023** (FR-036): after `make process-cite`, no citation `cite::read` finds carries words after its names, and a second run
+  changes nothing; the check passes a test ident with a summary cited bare and still refuses its card not opening with it.
+- **SC-024** (FR-037): `make process-rule RULES="NO_POLLING.busy_waits COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"` prints
+  each one's card first line, card bullet and why.md bullet word for word; an unknown rule, an unknown ident and an old-layout ident are each refused.
 
 ## Review history
 
