@@ -40,8 +40,8 @@ rule yet: the other idents keep the old layout until he agrees this one (FR-001)
 
 A RULE'S REFERENCE: inside the decision's own directory a rule is its name bare (`carries`); everywhere else, code comments among
 them, it is `COORDINATOR_ONLY_ORCHESTRATES.carries`, always, not only where two rules share a name. A `PROCESS:` line may cite a
-rule, `PROCESS: COORDINATOR_ONLY_ORCHESTRATES.carries - <the decision's summary>`: it is a citation of the decision, carrying the
-decision's one summary, and a reference to the rule. `check process-idents` refuses, for a new-layout ident: a rule name not of
+rule, `PROCESS: COORDINATOR_ONLY_ORCHESTRATES.carries`: it is a citation of the decision and a reference to the rule, bare
+(US9, 2026-12-15; `make process-rule` prints the decision's title and the rule's bullets). `check process-idents` refuses, for a new-layout ident: a rule name not of
 the form, or twice on its card; a lettered item on its card; a `DECISION.rule` anywhere in the tree naming no rule of that
 decision, a `PROCESS:` line's among them; and the full form inside the decision's own files, refs.json aside. A bare name is not
 checked: it cannot be told from any other word in backticks. An old-layout ident's lettered items pass until the rollout. The
