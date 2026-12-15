@@ -57,6 +57,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T92 [kind: local/tooling] close-out-cycle (485 T56) files a close-out fix round as a new task (make task-add, then make builder-brief), but a new task's tree cannot see the converting task's uncommitted work in its held tree: on 485 T67 (the first from-scratch conversion, 2026-12-15 ~19:0xZ) it filed T90 into b2's tasks.md unstaged and stopped when builder-brief refused T90 - its file says a fix round is a builder dispatched as a RESUME of the task itself into its held tree (BUILDER-BRIEF <f> <task> KIND=fix TREE=<its tree>, BUILDER_BRIEF_OK), as citation trials 1-4 ran them, and where a guard blocks saving the verdict beside its bundle it keeps it under .git/l7r-close-out/
       research: rendering
+- [ ] T94 [kind: local/tooling] close-out-cycle's fix round on a held tree (485 T67's close-out): .claude/agents/close-out-cycle.md step 1 files a task and briefs it by make builder-brief KIND=fix, refused for a line staging lacks and blind to the held tree's uncommitted work - say the trials' route (a builder resumed into the held tree, staging its edits, no commit); its KIND=local/docs, which task-add now refuses; the verdict saved beside the bundle, which the mirror guard refuses (keep it under l7r-close-out/); the ledger rows and figures written in the coordinator's tree once builder-done resets the held tree (figures: docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
