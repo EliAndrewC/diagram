@@ -41,3 +41,9 @@ The measurement it answered (2026-12-12, the 483 T33 trial, 50.5 min of wall clo
 > Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?
 
 (the GM, 2026-12-15, as 485 T56's line records it, cut where the line cuts it: a conversion's close-out run in one subagent)
+
+## 2026-12-15: what a comment-only change costs a builder (485 T59)
+
+> does it take 4 to 9 minutes for the Rust compiler to run on our codebase?! Like just for updating comment?!
+
+(the GM, 2026-12-15, as 485 T59's line records it: the citation trials' make builder-checks times)

@@ -28,11 +28,13 @@ American spellings, hyphens only.
 - `tasks/02-t54-to-t57.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T59 [kind: docs/tooling] what a comment-only change costs a builder, split (the GM, 2026-12-15: "does it take 4 to 9 minutes for the Rust compiler to run on our codebase?! Like just for updating comment?!"): the citation trials' make builder-checks took 8 min (485 T24: measure, checks, guard; 'under memory pressure'), 4 min (T33), 9 min (T39: 'the build slot shared with a landing') - measure, on one crate (rust/guard) after a one-line // comment edit, in a free pool tree: the incremental build, the test binaries' build, the test run, the coverage build and run, clippy, and any wait on the build slot or memory gate, each timed; report which parts a comment edit forces and which the check cache or incremental compilation spares - sizing 485 T58's skip
-      research: rendering
 - [ ] T61 [kind: local/tooling] process-format-bundle carries no text for the sources an ident's history.md cites, so reasons_sourced goes unchecked: run 2 on PLAN_REVIEWED_BEFORE_TICK (pf-prbt-2.md) could not check 8 (243 D1-D5 and research R1/R3, 375 Amendment 11, 451 T84's plan section, 461 plan D4, 461 T75's reason, 485 plan D2/D5, 483 T33's brief; 239 T17's line cut off) - bundle each cited task line whole and plan D<n> block (found by 485 T60)
       research: rendering
 - [ ] T63 [kind: mechanism/tooling] a second close-out-cycle dispatch on a task while one runs is not refused, as pool_idle_hooks/amending.rs refuses a second spec-cycle on a feature (477 T295): the close-out-cycle agent (485 T56, .claude/agents/close-out-cycle.md) has no one-a-task guard, so two cycles could both run process-format fix rounds and make procedure-close for one task
+      research: rendering
+- [ ] T69 [kind: mechanism/tooling] 485 T58's comment-only skip does not fire in a tree started on staging ahead of develop: make builder-checks asks l7r-gate rust comments against develop's merge base, so other tasks' staged work counts as the tree's delta - in b1 on 2026-12-15 (HEAD 81322e07ad, 15 commits past develop) a one-line comment edit to rust/guard answered 'code', '22 of 56 changed file(s) change more than comments (Makefile, docs/generated/make-targets.html, ...)'; read the delta against the tree's own start (the hand-in base it was taken at) instead (Makefile builder-checks, rust/gate/crates/rustc/src/rustc/comments.rs; found by 485 T59, docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md)
+      research: rendering
+- [ ] T70 [kind: local/tooling] rust/guard's coverage is red on staging's tip (81322e07ad, 2026-12-15): rust/guard/src/guards/review_round_hooks/tests.rs line 742, the 'panic!("{first:?}")' of a let-else on a line of its own, reached by no test - put the message on the let-else's line or make it an assert (common.md: an assertion's message stays on its own line or is left out); found by 485 T59's cover run
       research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering

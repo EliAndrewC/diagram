@@ -748,6 +748,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T59 (the GM's question of 2026-12-15 on the citation trials' builder-checks time, request.md \"what a comment-only change costs a builder\")": {
+   "sha256": "558b08828d87d58b15f8915b34be33824039d9d0d438e40893e97fe9cff05600",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "f936ad91a89d8cb5207e89f36e457f2b2fe8ee551ebd105fbd7642d6a1771389",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3847,6 +3859,64 @@
      "summary": "The tier-only red itself is not fixed in T58; it is filed as 477 T573 and ordered before no 485 task.",
      "class": "within",
      "why": "The red is a defect of the hooks-changed tier's environment, outside both T58's request and its files; T58's request does not reach it, so leaving it out of T58 narrows nothing the GM asked of this task. It is not a known defect left unaddressed: it is filed to the feature that owns the lane tier (477), where 477 T82 already named it tier-only. Ordering it before no 485 task is within, since no 485 work depends on that suite's tier run."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T59 (the GM's question of 2026-12-15 on the citation trials' builder-checks time, request.md \"what a comment-only change costs a builder\")",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-D1 measurement only",
+     "summary": "T59 is a measurement with no source change; its output is results.md and an audit entry",
+     "class": "within",
+     "why": "The GM asked a question (does a comment change really cost 4-9 minutes of compile); the task line asks to measure and report, sizing T58. No code change was asked."
+    },
+    {
+     "id": "T59-D2 each step alone",
+     "summary": "Each builder-checks step (before T58's skip) plus landing lint and cover run alone via l7r-gate rust <step> --crate rust/guard, timed around the process and split by Phase lines",
+     "class": "within",
+     "why": "The task line asks each part timed on rust/guard in a free pool tree; running the steps one by one is a way to time each, not a cut of any part. Build-slot waits are taken from the trials' own event log (44-80 s) and the /// run records no slot wait, so the wait the GM's minutes contained is still sized."
+    },
+    {
+     "id": "T59-D3 /// line too",
+     "summary": "Besides the asked one-line // edit, a /// doc-comment line is also measured",
+     "class": "within",
+     "why": "Adds to the // case and does not replace it. It serves the GM's question directly: the trials' citation edits are comments, and 349 of 415 PROCESS: lines are doc comments, so a // result alone would misstate what those trials cost."
+    },
+    {
+     "id": "T59-D4 attribution of the trials' minutes",
+     "summary": "The 4-9 minutes are attributed to dependent-crate builds, the gate's rebuild, slot waits and load, read from feature 485's event log for T24/T33/T39",
+     "class": "within",
+     "why": "This answers the GM's question (where the 4-9 minutes went) with dated, method-labeled figures."
+    },
+    {
+     "id": "T59-D5 T58 kept, sized",
+     "summary": "Conclusion recorded: T58's skip is kept, sized as saving doc-comment recompiles only (plain comments already spared by 449 T112)",
+     "class": "within",
+     "why": "Sizing T58's skip is the task line's stated purpose; keeping it changes nothing the GM ruled."
+    },
+    {
+     "id": "T59-D6 T58 base defect left to T69",
+     "summary": "T58's skip reads the delta against develop's merge base and so did not fire in a tree on staging's tip; filed as T69, ordered before T54",
+     "class": "within",
+     "why": "A real defect (a tool not doing its job), but in T58's work, not in what T59 asked for, which is a measurement. It is not left: it is filed and ordered ahead of T54, the comment-only delta it matters for. T59's measurement does not depend on it, because the steps were run directly as they ran before the skip."
+    },
+    {
+     "id": "T59-D7 rust/guard coverage red left to T70",
+     "summary": "Coverage red at review_round_hooks/tests.rs:742 on staging's tip; filed as T70, ordered before T36",
+     "class": "within",
+     "why": "Outside T59's scope (another file, and builders run no coverage). It is filed and ordered ahead of the next task whose batch gate would meet it, so it is not carried silently."
+    },
+    {
+     "id": "T59-D8 checklist exits, budget, done criterion",
+     "summary": "Exits: green records the split, red records the failure through arbiter-ask. Budget: one landing. Done: results.md's table of each step's seconds for // and ///",
+     "class": "within",
+     "why": "Procedure for the asked measurement; nothing the GM asked is dropped."
     }
    ]
   }
