@@ -233,6 +233,15 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
 fn bundle(root: &Path, w: &World, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
     let due = w.owed();
     let named = p.text("--units", "");
+    let ident = p.text("--ident", "");
+    let asked = [p.on("--owed"), !named.is_empty(), !ident.is_empty()];
+    if asked.iter().filter(|a| **a).count() > 1 {
+        o.warn("claims-bundle KIND=process: one of OWED=1, UNITS= or IDENT= selects the claims, never two");
+        return Ok(1);
+    }
+    if !ident.is_empty() {
+        return by_ident(root, w, &due, ident, p, o);
+    }
     let keys: Vec<(String, String)> = if p.on("--owed") {
         due.into_iter()
             .filter(|(_, why)| why != owed::TRIAGE)
@@ -264,16 +273,67 @@ fn bundle(root: &Path, w: &World, p: &Parsed, o: &mut Out) -> Result<i32, Fail> 
         return Ok(1);
     }
     if keys.is_empty() {
-        o.say("claims-bundle KIND=process: no process claim to bundle (OWED=1 for every owed one, or UNITS=\"<key>,<key>\")");
+        o.say("claims-bundle KIND=process: no process claim to bundle (OWED=1 for every owed one, IDENT=<IDENT> for those citing it, or UNITS=\"<key>,<key>\")");
         return Ok(0);
     }
     let pairs: Vec<(&found::Claim, String)> = keys
         .iter()
         .filter_map(|(k, why)| w.claim(k).map(|c| (c, why.clone())))
         .collect();
+    write_bundle(root, w, &pairs, p, o)
+}
+
+/// `claims-bundle KIND=process IDENT=<IDENT>` (485 T28): every claim citing `ident` that owes process-drift - new, its unit moved,
+/// a full check owed - judged in one bundle, so a conversion's close-out judges the citations it added, which a triage never shows;
+/// a claim owed only a triage is left to `claims-triage` and counted. An ident no claim cites is refused.
+fn by_ident(
+    root: &Path,
+    w: &World,
+    due: &[(String, String)],
+    ident: &str,
+    p: &Parsed,
+    o: &mut Out,
+) -> Result<i32, Fail> {
+    if !w.claims.iter().any(|c| c.names.iter().any(|n| n == ident)) {
+        o.warn(&format!(
+            "claims-bundle KIND=process: no process claim cites {ident} - give the ident as its citations write it"
+        ));
+        return Ok(1);
+    }
+    let citing = |k: &str| {
+        w.claim(k)
+            .is_some_and(|c| c.names.iter().any(|n| n == ident))
+    };
+    let (triage, pairs): (Vec<_>, Vec<_>) = due
+        .iter()
+        .filter(|(k, _)| citing(k))
+        .partition(|(_, why)| why == owed::TRIAGE);
+    if !triage.is_empty() {
+        o.say(&format!("claims-bundle KIND=process: {} claim(s) citing {ident} owe only a triage first - `make claims-triage KIND=process`", triage.len()));
+    }
+    if pairs.is_empty() {
+        o.say(&format!(
+            "claims-bundle KIND=process: no claim citing {ident} owes process-drift"
+        ));
+        return Ok(0);
+    }
+    let pairs: Vec<(&found::Claim, String)> = pairs
+        .iter()
+        .filter_map(|(k, why)| w.claim(k).map(|c| (c, why.clone())))
+        .collect();
+    write_bundle(root, w, &pairs, p, o)
+}
+
+fn write_bundle(
+    root: &Path,
+    w: &World,
+    pairs: &[(&found::Claim, String)],
+    p: &Parsed,
+    o: &mut Out,
+) -> Result<i32, Fail> {
     let out = out_dir(p, "process-claims");
     let _ = std::fs::remove_dir_all(&out);
-    let manifest = bundles::judging(root, &pairs, &w.index, &out)?;
+    let manifest = bundles::judging(root, pairs, &w.index, &out)?;
     o.say(&manifest.to_string_lossy());
     o.say(&format!("claims-bundle KIND=process: {} claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`", pairs.len()));
     Ok(0)

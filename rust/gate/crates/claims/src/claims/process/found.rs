@@ -128,12 +128,33 @@ fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
     let hi = (at + 1..=lines.len())
         .find(|&i| blank(i))
         .map_or(lines.len(), |i| i - 1);
-    let name = (lo..=hi)
-        .map(|i| lines[i - 1].trim())
-        .find(|l| !l.starts_with('#'))
-        .unwrap_or_else(|| lines[at - 1].trim())
-        .to_owned();
+    let base = path.rsplit('/').next().unwrap_or(path);
+    let target = (ext == Some("mk") || base.starts_with("Makefile"))
+        .then(|| (lo..=hi).find_map(|i| rule_target(lines[i - 1])))
+        .flatten();
+    let name = target.map_or_else(
+        || {
+            (lo..=hi)
+                .map(|i| lines[i - 1].trim())
+                .find(|l| !l.starts_with('#'))
+                .unwrap_or_else(|| lines[at - 1].trim())
+                .to_owned()
+        },
+        str::to_owned,
+    );
     (name, lo, span(lo, hi))
+}
+
+/// A Makefile rule line's first target (485 T28: a citation's key is its target alone, never the recipe's help text, whose commas
+/// broke `claims-bundle UNITS=`), none for a comment, a recipe line, an assignment (`:=`, `::=`, `=`) or another line.
+fn rule_target(line: &str) -> Option<&str> {
+    if line.starts_with(['#', '\t', ' ']) {
+        return None;
+    }
+    let colon = line.find(':')?;
+    let (head, rest) = (&line[..colon], &line[colon..]);
+    let assigns = head.contains('=') || rest.trim_start_matches(':').starts_with('=');
+    (!assigns).then(|| head.split_whitespace().next()).flatten()
 }
 
 /// The pages of a claim citing `names` at `root`, and their digest.

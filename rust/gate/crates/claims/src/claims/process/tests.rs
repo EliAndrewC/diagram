@@ -462,6 +462,7 @@ fn a_bundle_says_where_a_cited_ident_has_no_files_and_a_fresh_report_judges_none
     has(&manifest, "No `ident.json` stands for GHOST.");
 }
 
+mod ident;
 mod layouts;
 mod summary;
 
