@@ -67,6 +67,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T59 [kind: docs/tooling] what a comment-only change costs a builder, split (the GM, 2026-12-15: "does it take 4 to 9 minutes for the Rust compiler to run on our codebase?! Like just for updating comment?!"): the citation trials' make builder-checks took 8 min (485 T24: measure, checks, guard; 'under memory pressure'), 4 min (T33), 9 min (T39: 'the build slot shared with a landing') - measure, on one crate (rust/guard) after a one-line // comment edit, in a free pool tree: the incremental build, the test binaries' build, the test run, the coverage build and run, clippy, and any wait on the build slot or memory gate, each timed; report which parts a comment edit forces and which the check cache or incremental compilation spares - sizing 485 T58's skip
       research: rendering
+- [ ] T60 [kind: docs/tooling] PLAN_REVIEWED_BEFORE_TICK's pre-citation format pass, fix round 2 (485 T55 handed in after round 1): process-format run 2 found 14 BROKEN (/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/pf-prbt-2.md), several on rules changed today and not yet in the text - 485 T29/T31 (procedure-close takes any format ruling; an arbiter's accept waives named scope files), 483 T55 (the staged-to-develop push owes its snapshot's review), procedure tasks' tick and push holds - fixed by the shortest text; then run 3 and the stopping rule; citation trial 5 (485 T57) waits on it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
