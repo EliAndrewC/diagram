@@ -144,6 +144,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/review-ledger/2026-12-21.md",
     "rust/gate/crates/pages/src/runner.rs",
