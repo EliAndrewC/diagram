@@ -61,6 +61,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T559 [kind: local/tooling] the Stop hook's STANDING PROMISE hold strips backticked spans from the promise it quotes ('come in  lines, and my  was filtering', from 'come in `lane:` lines, and my `grep "^watchdog: "` was filtering') and then never matches a make promise-ruled record of either wording - on 2026-12-15 it fired three times after two ALREADY-ENFORCED records: the hold and promise-ruled key the promise the same way (backticks kept, or both stripped), with a test
       research: rendering
+- [ ] T560 [kind: local/tooling] the Stop hook's watchdog entry (477 T547: 'this turn's end starts it again') did not restart the stall watchdog after it woke the session: twice on 2026-12-15 (~09:0xZ before lane-491, ~10:0xZ before lane-494) the pool-idle Stop hold found 'no watchdog of this clone runs' while a batch was open, and the session started it by hand - the Stop entry restarts it on every turn end where none runs (or the pool-idle hold, finding none, starts it itself rather than asking the session), with a test of the wake-then-turn-end sequence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
