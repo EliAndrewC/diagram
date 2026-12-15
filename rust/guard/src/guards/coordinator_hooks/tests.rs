@@ -994,3 +994,4 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
 
 mod archive_merge;
 mod doc;
+mod plan_dir;

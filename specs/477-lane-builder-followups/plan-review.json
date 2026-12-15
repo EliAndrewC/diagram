@@ -5088,6 +5088,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T561 (485 T47's citation trial 4: process-drift DRIFTED on `held_under`, fix: code, 2026-12-15)": {
+   "sha256": "f6ef614e88d182ed161b916b6ebf1fe029ec74fb01e253ebee617ef12cf06dbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T561 Approach (checklist part A)": {
+   "sha256": "47a08a51d77ba1b945a6e52acff3d4d33e0ae5a64a7902a036574481a45be5b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20067,6 +20079,40 @@
      "summary": "Exits and done: green is the guard crate whole and the repeat runs clean, done when the next correctness-tier snapshot on rust/guard is green; red sets the task down with an impossibility claim to make arbiter-ask; budget one landing; order on T560 and repairs r536, r537 on staging.",
      "class": "within",
      "why": "Ordinary completion criteria for a repair of T560; none removes or shrinks any requirement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T561 (485 T47's citation trial 4: process-drift DRIFTED on `held_under`, fix: code, 2026-12-15)",
+    "### T561 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T561-D1",
+     "summary": "held_under gains the arm [\"specs\", _, \"plan\"] => Rule::Spec, so a git write naming a feature's plan/ directory is held with plan.md's rule",
+     "class": "within",
+     "why": "Fixes a defect (a guard passing work it should refuse: the coordinator could restore or overwrite a feature's plan parts by git without spec-cycle, which spec_and_plan_writes closes for plan.md). Fixing known defects in the tooling as found is what the GM asked (2026-12-13: a required fix needs no approval); the fix widens no rule, it makes held_under agree with held (477 T329)."
+    },
+    {
+     "id": "T561-D2",
+     "summary": "'git checkout -- specs/<f>/plan' (a discard) is refused, as a discard of a spec file already is",
+     "class": "within",
+     "why": "Brings the plan/ directory under the existing git_discards rule for spec files; no new behavior beyond the rule the block cites."
+    },
+    {
+     "id": "T561-D3",
+     "summary": "Other directories of a feature (contracts/, checklists/) stay unheld; the test asserts contracts/ stays free",
+     "class": "within",
+     "why": "They hold no held file, so leaving them free leaves no defect; the assertion only guards against the fix over-reaching. Not a narrowing of anything asked."
+    },
+    {
+     "id": "T561-D4",
+     "summary": "Red-first test a_git_write_of_a_features_plan_directory_is_a_spec_write plus the crate suite as the done measure; one landing",
+     "class": "within",
+     "why": "Verification that only fails when the requested fix is absent - enforcement, not scope."
     }
    ]
   }

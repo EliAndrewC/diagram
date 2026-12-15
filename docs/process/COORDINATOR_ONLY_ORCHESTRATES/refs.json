@@ -275,6 +275,7 @@
     "rust/guard/src/guards/coordinator_hooks/tests.rs",
     "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
     "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
+    "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
     "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/114-T362-T362.md",
@@ -285,6 +286,7 @@
     "specs/477-lane-builder-followups/archive/plan-done/128-T389-T390.md",
     "specs/477-lane-builder-followups/archive/plan-done/218-T451-T451.md",
     "specs/477-lane-builder-followups/archive/plan-done/259-T451-T459.md",
+    "specs/477-lane-builder-followups/archive/plan-done/400-T561-T561.md",
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -1583,6 +1585,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
     },
     {
+      "file": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
+    },
+    {
       "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
@@ -1593,6 +1599,10 @@
     {
       "file": "specs/477-lane-builder-followups/archive/plan-done/218-T451-T451.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/archive/plan-done/400-T561-T561.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
     },
     {
       "file": "specs/477-lane-builder-followups/plan-review.json",

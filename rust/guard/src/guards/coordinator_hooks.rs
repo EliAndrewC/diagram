@@ -194,7 +194,8 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
 }
 
 /// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
-/// clone itself, `rust`, `scripts`, `specs` or a feature's directory; None for a file or any other directory.
+/// clone itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/` (477 T561: every directory a held file can lie
+/// under; deeper ones are `held`'s own `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
 /// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(dir));
@@ -209,7 +210,8 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let parts: Vec<&str> = inside.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
-        ["specs"] | ["specs", _] => Rule::Spec,
+        // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is (477 T561)
+        ["specs"] | ["specs", _] | ["specs", _, "plan"] => Rule::Spec,
         _ => return None,
     };
     Some((
