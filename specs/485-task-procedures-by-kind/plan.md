@@ -114,3 +114,11 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** no
 
+
+### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)
+
+- **The red**: check-2760 (snapshot 7989adf6ec, T58 alone over develop a5311990db) failed `make check-tier hooks-changed` on `test-l7r-guard.sh`, 28 of 192, every one a detached-build or link-heal check reading build.log, where 477 T82's line says `the detached build (pid ...) began; its stderr is /dev/null (NOT build.log)`, measured 2026-12-15 (/diagram/.git/l7r-lane/attempts/check-2760.log).
+- **Not T58's**: T58's 17 files touch no hook source (the Makefile's builder-checks recipe, the rustc crate, specs); `l7r-guard deps --own` over them names neither `l7r-guard.sh` nor `l7r-gate.sh`, measured 2026-12-15 (run by hand in this tree). The same 30 failures, the same `/dev/null (NOT build.log)` line, are in the kept log of 2026-12-14T01:56Z with no T58 in the tree (/diagram/.git/l7r-hooks-failed/20261214T015627...-l7r-guard.sh-p2406992.log), the red 477 T82 named tier-only (check-1591..1594).
+- **Red-first**: none possible - no code of T58's is wrong, and the red is not reproduced outside the tier: `make hooks-test SUITE=l7r-guard.sh` in pool tree b5 with T58 applied is green, 345.0 s, measured 2026-12-15 (its output). So T58 is handed in again unchanged.
+- **Found and left?** The tier-only red itself. Not fixed here: its cause is in the tier's environment, not seen outside it (a probe of the close loop at l7r-guard.sh line 206 with an inherited descriptor kept stderr, measured 2026-12-15, so that guess is out). Filed as 477 T573; lands before no 485 task (it blocks no T58 work, only the tier's next run of that suite).
+- **Decided by a measurement?** yes - the suite's green run in b5 and the 2026-12-14 kept log decide it is not T58's.

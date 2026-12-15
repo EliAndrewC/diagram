@@ -742,6 +742,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)": {
+   "sha256": "37da5f69e4758366b8c351f68fc3e7a626ec6d081093cf7619b124d5c811db12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3820,6 +3826,27 @@
      "summary": "Lands before T57 (citation trial 5, the first run by this agent); red-first tests in reviews::wait_reply and spec_commit_hooks::swept; no new measurement, T57 measures the turns this costs.",
      "class": "within",
      "why": "Order and verification of the requested behavior; tests only fail when the requested waits and allowance are absent, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-r541-handed-in-unchanged",
+     "summary": "check-2760's red (28 of 192 detached-build/link-heal checks in test-l7r-guard.sh under make check-tier hooks-changed) is ruled not T58's, and T58 is handed in again with no code change.",
+     "class": "within",
+     "why": "The GM's T58 request (a comment-only change compiles nothing at the builder, the promotion running it) is untouched: nothing of what T58 builds is changed, dropped or narrowed. The ruling rests on measurements labeled with date and method: T58's files reach no hook source (l7r-guard deps --own), the same failure line is in a kept log from 2026-12-14 with no T58 in the tree, and the suite is green outside the tier with T58 applied. Re-handing in unchanged work leaves the request whole."
+    },
+    {
+     "id": "T58-r541-tier-red-filed-477-T573",
+     "summary": "The tier-only red itself is not fixed in T58; it is filed as 477 T573 and ordered before no 485 task.",
+     "class": "within",
+     "why": "The red is a defect of the hooks-changed tier's environment, outside both T58's request and its files; T58's request does not reach it, so leaving it out of T58 narrows nothing the GM asked of this task. It is not a known defect left unaddressed: it is filed to the feature that owns the lane tier (477), where 477 T82 already named it tier-only. Ordering it before no 485 task is within, since no 485 work depends on that suite's tier run."
     }
    ]
   }

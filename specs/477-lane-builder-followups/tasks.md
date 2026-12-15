@@ -78,6 +78,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T572 [kind: local/tooling] the develop-wait follow-up owed lines of a batch already refused (runner/run/unowned/develop.rs's poll: 'develop's tip X refuses it too', written stopped:true, and 'develop's tip X answers it - the batch ended ... re-forms on it by itself') each wake the session though they owe no act now - lane-508 woke the watchdog at 13:33:59Z and 13:52:01Z 2026-12-15 on lane.jsonl lines 27542 and 27593, the session having acted on the refusal at 13:27:37Z; rule whether they are INFO (lane_wake::INFO) or keep waking; left by 477 T570, which stops only the runner-stop restatement of a line a wake already said
       research: rendering
+- [ ] T573 [kind: mechanism/tooling] test-l7r-guard.sh's detached-build and link-heal checks go red in the correctness tier's tree alone, and T82's diagnostic now names why: the detached build's stderr is /dev/null (NOT build.log), though build() launches it with >> build.log 2>&1 (scripts/hooks/l7r-guard.sh lines 190, 206-212) - 28 of 192 failed in check-2760 (14:19Z 2026-12-15, ejecting 485 T58, whose files touch no hook) and 30 in the kept log of 2026-12-14T01:56Z; the same suite green in pool tree b5 with T58 applied (345.0 s, 2026-12-15). Find what turns fd 2 to /dev/null between the setsid launch and the readlink in the tier's environment (an inherited descriptor the close loop at line 206 meets? the runner's env?), fix it, and stop the tier ejecting a task for this red (found by 485 T58 repair r541)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
