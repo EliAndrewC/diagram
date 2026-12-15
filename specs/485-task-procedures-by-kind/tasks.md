@@ -74,6 +74,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T119 [kind: local/tooling] Is the lane's pre-gate hold on a round-arbiter fix pending on a task outside the batch (rust/gate/crates/lane/src/runner/run/snapshot/pending.rs, tests/snapshot/held_out.rs) still meant under TASK_TICK_BRANCH.landing_ticks_nothing? Settle it: state the hold on the card or file its removal (ask:TASK_TICK_BRANCH-format's ruling, finding 14 of /diagram/.git/l7r-close-out/485-T66-format3.md)
       research: rendering
+- [ ] T120 [kind: local/tooling] procedure-close's RULED= waiver matches only the literal '<feature> T<n>' in a ruling's asked, why or what, so a ruling that wrote the task as 'T66's' or 'F=485 T=T66' waives nothing: 485 T66's close-out (2026-12-15 ~23:3xZ) was refused twice on ask:t66-procedure-close, an ACCEPT, and needed a restated ruling - the matcher reads the task in any of those forms (T<n>, F=<f> T=T<n>, <f> T<n>), with a test; and a feature's arbiter.jsonl rows a close-out records are its own record, in scope without a ruling (with 485 T116, the close-out's own records)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
