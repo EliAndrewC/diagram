@@ -926,6 +926,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
+      "file": "specs/483-process-ident-format/spec.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
