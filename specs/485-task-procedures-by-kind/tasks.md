@@ -55,6 +55,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T83 [kind: local/tooling] PLAN_REVIEWED_BEFORE_TICK after trial 5's drift rerun (/diagram/.git/l7r-close-out/485-T57-drift2.md): build_half_later should name the feature-close check's deferral (hand_in.rs section_of, build-half.md, both DRIFTED fix: claim); guard/shared procedure.rs LISTED cited to it is MISLABELED (spec US3's list); 3 CANNOT-TELL for bundle gaps (sections.rs typo_only, status.rs removed_blocks, scope.rs push_scope)
       research: rendering
+- [ ] T92 [kind: local/tooling] close-out-cycle (485 T56) files a close-out fix round as a new task (make task-add, then make builder-brief), but a new task's tree cannot see the converting task's uncommitted work in its held tree: on 485 T67 (the first from-scratch conversion, 2026-12-15 ~19:0xZ) it filed T90 into b2's tasks.md unstaged and stopped when builder-brief refused T90 - its file says a fix round is a builder dispatched as a RESUME of the task itself into its held tree (BUILDER-BRIEF <f> <task> KIND=fix TREE=<its tree>, BUILDER_BRIEF_OK), as citation trials 1-4 ran them, and where a guard blocks saving the verdict beside its bundle it keeps it under .git/l7r-close-out/
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
