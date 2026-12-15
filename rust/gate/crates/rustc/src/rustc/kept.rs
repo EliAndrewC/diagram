@@ -52,19 +52,6 @@ const RUSTFMT: [&str; 4] = [
     "rust/.rustfmt.toml",
 ];
 
-/// A doc comment's code block, which rustdoc runs as a doctest: a fence, or a line indented four spaces past the doc marker's own that
-/// starts a block - after an empty doc line or a line that is not a doc comment - since an indented line inside a paragraph continues it
-/// (markdown; the plan review of T111).
-static DOC_FENCE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?m)^\s*//[/!].*```|(?:^\s*//[/!][ \t]*$|^(?!\s*//[/!]).*$|\A)\n?^\s*//[/!] {5,}\S")
-});
-/// A doc comment's `text` block, which rustdoc never runs (feature 451 T57): taken out, as an empty doc line, before a doctest is
-/// looked for (`holds_doctest`) - every fence of the workspace's but none was one, observed 2026-11-21, method: every `//[/!]` line
-/// opening a fence listed - so a crate whose only fences are `text` ones is still its unit tests alone, and `make rust-test` runs no
-/// `cargo test --doc` for it (`has_doctests`). Only `text`: a bare fence, `rust`, `ignore` or any other word is still one.
-static TEXT_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?ms)^[ \t]*//[/!][ \t]*```text[ \t]*$.*?^[ \t]*//[/!][ \t]*```[ \t]*$\n?")
-});
 /// What makes a binary a test target of its own: a test (`#[test]`, `#[tokio::test]`), code under `cfg(test)`, or a module file it
 /// declares (`mod x;`), whose tests the coverage run (`--lib`) never builds (T57).
 static BIN_TEST: LazyLock<Regex> = LazyLock::new(|| {
@@ -594,23 +581,6 @@ pub(super) fn test_targets(stdout: &str) -> Vec<String> {
     found.into_iter().map(|(_, _, exe)| exe).collect()
 }
 
-/// Does the crate's library hold a doctest - a doc comment's code block, which `cargo test` runs and no test binary holds (T160)? Read
-/// as `unit_tests_only` reads one (`holds_doctest`): a fence or an indented block, but for a `text` block, which rustdoc never runs -
-/// so the five crates whose only blocks were `text` ones ran a `cargo test --doc` of no test on every `make rust-test` (feature 451
-/// T57).
-pub(super) fn has_doctests(manifest: &Path) -> bool {
-    let src = manifest.parent().unwrap_or(Path::new(".")).join("src");
-    src.join("lib.rs").is_file() && holds_doctest(&rust_text(&src))
-}
-
-/// Do these sources hold a doctest: a code block (`DOC_FENCE`) once their `text` blocks are taken out (`TEXT_BLOCK`)? A pattern that
-/// cannot be read says yes, so a doctest is never missed.
-fn holds_doctest(sources: &str) -> bool {
-    TEXT_BLOCK
-        .try_replacen(sources, 0, "///\n")
-        .map_or(true, |docs| DOC_FENCE.is_match(&docs).unwrap_or(true))
-}
-
 /// The executables a `--message-format=json` build names.
 pub(super) fn executables(stdout: &str) -> BTreeSet<String> {
     stdout
@@ -913,8 +883,9 @@ impl Verdict {
 }
 
 /// Is the crate's `cargo test` its unit tests alone - no binary holding a test, no integration test, example, bench or doctest beside
-/// its library, which `cargo test` builds and runs and a coverage run (`--lib`) does not (T111)? A doc comment holding a code block
-/// counts as a doctest, but for a `text` one (`holds_doctest`).
+/// its library, which `cargo test` builds and runs and a coverage run (`--lib`) does not (T111)? A doc comment opening a fenced block
+/// but a `text` one counts as a doctest (`doctest.rs`): no test run runs it (477 T574), but it is no unit-tests-only crate, so its
+/// test run is asked and refuses it.
 ///
 /// A BINARY THAT HOLDS NO TEST ADDS NONE (feature 451 T57; the GM 2026-11-20, FR-013): `cargo test` builds a binary target in its test
 /// cfg and runs its harness, which with no test in it runs nothing - every binary of the workspace's (`src/main.rs`, `src/bin/`, a
@@ -936,7 +907,7 @@ pub fn unit_tests_only(manifest: &Path) -> bool {
     !targets.iter().any(|t| dir.join(t).exists())
         && !declared.iter().any(|d| text.contains(d))
         && !BIN_TEST.is_match(&bin_text(dir, &text)).unwrap_or(true)
-        && !holds_doctest(&sources)
+        && !super::doctest::holds(&sources)
         && !COVERAGE_CFG.is_match(&sources).unwrap_or(true)
 }
 

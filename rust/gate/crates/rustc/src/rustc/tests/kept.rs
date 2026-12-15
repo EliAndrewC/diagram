@@ -253,8 +253,8 @@ pub(super) fn test_runs(w: &World) -> usize {
     calls(w)
         .iter()
         .filter(|c| {
-            c.starts_with("test --quiet --manifest")
-                || c.starts_with("test --quiet --all-features --manifest")
+            c.starts_with("test --tests --quiet --manifest")
+                || c.starts_with("test --tests --quiet --all-features --manifest")
                 || c.starts_with("exe exe")
         })
         .count()
@@ -423,13 +423,23 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
     }
     std::fs::write(&a, "[package]\n").unwrap();
     // a `text` block is never a doctest, an indented line inside it neither; any other fence is one - in `side.rs`'s reading too,
-    // `has_doctests`, so `make rust-test` runs no `cargo test --doc` for a crate whose only blocks are `text` ones (T57)
+    // `doctest::found`, which the test run refuses (477 T574). An indented line is no fence (rustdoc's indented block, never run now
+    // that no `cargo test --doc` runs), nor is a run of backticks closed on its own line (```` ```x``` ````, inline code: the guard's
+    // `coordinator_hooks/doc.rs`), nor a fence in a test's string (`"//! ```\n"`, the line not opening with the doc marker)
     for (text, doctest) in [
         ("//! ```text\n//! a\n//!     b\n//! ```\n", false),
         (
             "/// ```text\n/// a\n/// ```\n///\n///     let x = 1;\npub fn f() {}\n",
-            true,
+            false,
         ),
+        (
+            "/// a run (```` ```x``` ````) is inline\npub fn f() {}\n",
+            false,
+        ),
+        ("const A: &str = \"//! ```\\n//! x\\n//! ```\\n\";\n", false),
+        ("//! ```text\n//! ```rust\n//! ```\n", false),
+        ("/// ~~~\n/// x\n/// ~~~\npub fn f() {}\n", true),
+        ("//// ```\n//// x\n//// ```\npub fn f() {}\n", false),
         (
             "/// ```rust\n/// assert!(true);\n/// ```\npub fn f() {}\n",
             true,
@@ -439,7 +449,11 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
     ] {
         std::fs::write(dir.join("src/lib.rs"), text).unwrap();
         assert_eq!(super::super::unit_tests_only(&a), !doctest, "{text}");
-        assert_eq!(super::super::kept::has_doctests(&a), doctest, "{text}");
+        assert_eq!(
+            super::super::doctest::found(&a, &dir).is_some(),
+            doctest,
+            "{text}"
+        );
     }
     std::fs::write(
         dir.join("src/lib.rs"),
@@ -450,11 +464,11 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
     std::fs::write(dir.join("src/lib.rs"), "//! x\n// ```\n").unwrap();
     // a plain comment is no doctest
     assert!(super::super::unit_tests_only(&a));
-    // an indented block after an empty doc line, or opening a doc comment, is a doctest; inside a paragraph it continues it
+    // an indented block is no doctest wherever it stands (477 T574: no doc pass runs, and only a fence is refused)
     for (text, doctest) in [
-        ("/// a\n///\n///     let x = 1;\npub fn f() {}\n", true),
-        ("fn g() {}\n///     let x = 1;\npub fn f() {}\n", true),
-        ("///     let x = 1;\npub fn f() {}\n", true),
+        ("/// a\n///\n///     let x = 1;\npub fn f() {}\n", false),
+        ("fn g() {}\n///     let x = 1;\npub fn f() {}\n", false),
+        ("///     let x = 1;\npub fn f() {}\n", false),
         ("//! 1. a list item\n//!      continued\n", false),
         ("#[cfg(not(coverage))]\nfn f() {}\n", true),
         ("/// counts toward its coverage).\npub fn f() {}\n", false),
@@ -482,7 +496,7 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
         let direct = std::fs::read_to_string(world.target.join("runs")).unwrap_or_default();
         let through_cargo = calls(&world)
             .iter()
-            .filter(|c| c.starts_with("test --quiet"))
+            .filter(|c| c.starts_with("test --tests --quiet"))
             .count();
         (direct.lines().count() + through_cargo, direct)
     };

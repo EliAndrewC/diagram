@@ -202,8 +202,8 @@ fn each_command_asks_cargo_as_it_should() {
         "echo 'test result: ok. 3 passed'\necho run-output\nexit 0",
     );
     for (cmd, want) in [
-        ("test", "test --quiet"),
-        ("test-counters", "test --quiet --all-features"),
+        ("test", "test --tests --quiet"),
+        ("test-counters", "test --tests --quiet --all-features"),
         ("format", "fmt --manifest"),
         ("hamlet", "run --release --quiet --bin hamlet"),
     ] {
@@ -270,7 +270,7 @@ fn the_counters_out_build_names_every_other_feature() {
     let world = world_with(&dir, "exit 0");
     std::fs::write(&manifest, "[package]\n[features]\ncounters = []\nb = []\n").unwrap();
     check(&world, "test-no-counters", &manifest, false);
-    assert!(calls(&world)[0].starts_with("test --quiet --features b"));
+    assert!(calls(&world)[0].starts_with("test --tests --quiet --features b"));
 }
 
 #[test]
@@ -804,6 +804,6 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
 /// A cargo whose test build names one executable, `exe` beside it, and fails when `nobuild` is there; every other call passes.
 const BINARY_CARGO: &str = r#"case "$1 $2" in
   "test --no-run") [ -f "$(dirname "$0")/nobuild" ] && exit 1; echo '{"executable":"'"$(dirname "$0")"'/exe","target":{"kind":["lib"],"name":"a"}}';;
-  "test --quiet") echo 'test result: ok. 1 passed';;
+  "test --tests") echo 'test result: ok. 1 passed';;
 esac
 exit 0"#;

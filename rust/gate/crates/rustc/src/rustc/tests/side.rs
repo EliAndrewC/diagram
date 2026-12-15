@@ -3,7 +3,7 @@
 use super::*;
 
 /// A fake cargo whose `--no-run` build names two binaries a crate, its integration test first and its library's second, as cargo's JSON
-/// may; a `--doc` run is noted and passes.
+/// may.
 pub(super) const TWO_BINARIES: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
 case "$1 $2" in
   "test --no-run") echo '{"reason":"build-finished"}'
@@ -53,7 +53,7 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
     // within a crate the library's unit tests first, as `cargo test` runs them, and no `cargo test` was asked
     let at = |name: &str| ran.iter().position(|c| c.starts_with(name)).unwrap();
     assert!(at("exe a-lib") < at("exe a-it") && at("exe b-lib") < at("exe b-it"));
-    assert!(!calls(&world).iter().any(|c| c.starts_with("test --quiet")));
+    assert!(!calls(&world).iter().any(|c| c.starts_with("test --tests")));
     // the first binary's summary is the crate's, as the first of `cargo test`'s was
     assert!(done
         .stdout
@@ -114,45 +114,60 @@ fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
     drop(root);
 }
 
+/// ONE KIND OF TEST (477 T574; the GM 2026-12-15): no `cargo test --doc` runs - the workspace's every fence was a `text` one, and
+/// the two crates read as holding a doctest ran a pass of 0 tests (`claims` 5.7 s cold, 0.4 s warm; the guard 3.3 s, 0.6 s) - and a
+/// crate whose doc comment opens a block rustdoc would run is red, named at its line, with the unit-test route.
 #[test]
-fn a_crate_with_a_doctest_runs_cargo_s_doc_pass_with_its_features() {
+fn a_crate_with_a_doctest_is_refused_and_no_doc_pass_runs() {
     let (root, world) = built("one");
     std::fs::write(
         root.join("rust/b/Cargo.toml"),
         "[package]\n[features]\ncounters = []\n",
     )
     .unwrap();
-    std::fs::write(root.join("rust/b/src/lib.rs"), "//! ```\n//! x\n//! ```\n").unwrap();
-    // a library whose only block is a `text` one has no doctest, so no doc pass (feature 451 T57)
+    std::fs::write(
+        root.join("rust/b/src/lib.rs"),
+        "//! x\n//! ```\n//! x\n//! ```\n",
+    )
+    .unwrap();
+    // a library whose only block is a `text` one has no doctest (feature 451 T57)
     std::fs::write(
         root.join("rust/a/src/lib.rs"),
         "//! ```text\n//! x\n//! ```\n",
     )
     .unwrap();
-    assert_eq!(answer(&world, "test-counters", &[], false).code, 0);
-    let docs: Vec<String> = calls(&world)
-        .into_iter()
-        .filter(|c| c.starts_with("test --doc"))
-        .collect();
-    assert_eq!(docs.len(), 1, "{docs:?}");
-    assert!(docs[0].starts_with("test --doc --quiet --all-features --manifest-path"));
-    assert!(docs[0].ends_with("rust/b/Cargo.toml"));
-    // a library whose only block is `text`, a crate with no library, and a block found
-    assert!(!super::super::kept::has_doctests(
-        &root.join("rust/a/Cargo.toml")
-    ));
+    let done = answer(&world, "test-counters", &[], false);
+    assert_eq!(done.code, 1, "{}", done.stderr);
+    assert!(done.stderr.contains("test-counters FAILED on rust/b\nrust-checks: rust/b/src/lib.rs:2 opens a ``` block in a doc comment, a doctest the checks never run (477 T574: tests are one kind) - move its code to a #[test] in the crate's tests, or open the block ```text where it is not code"), "{}", done.stderr);
+    assert!(!done.stderr.contains("FAILED on rust/a"), "{}", done.stderr);
+    assert!(!calls(&world).iter().any(|c| c.contains("--doc")));
+    // a run no build preceded (`check`'s test) refuses it the same, cargo unasked; the fence named as written
+    std::fs::write(
+        root.join("rust/b/src/lib.rs"),
+        "/// ~~~~rust\n/// x\n/// ~~~~\npub fn f() {}\n",
+    )
+    .unwrap();
+    let before = calls(&world).len();
+    let unbuilt = check(&world, "test", &root.join("rust/b/Cargo.toml"), false);
+    assert_eq!(unbuilt.code, 1);
+    assert!(
+        unbuilt
+            .stderr
+            .starts_with("rust-checks: rust/b/src/lib.rs:1 opens a ~~~~rust block"),
+        "{}",
+        unbuilt.stderr
+    );
+    assert_eq!(calls(&world).len(), before);
+    // a library whose only block is `text`, a crate with no library, and an indented block, which is no fence
+    assert!(super::super::doctest::found(&root.join("rust/a/Cargo.toml"), root.path()).is_none());
     std::fs::remove_file(root.join("rust/b/src/lib.rs")).unwrap();
-    assert!(!super::super::kept::has_doctests(
-        &root.join("rust/b/Cargo.toml")
-    ));
+    assert!(super::super::doctest::found(&root.join("rust/b/Cargo.toml"), root.path()).is_none());
     std::fs::write(
         root.join("rust/a/src/lib.rs"),
         "//! a\n//!\n//!     let x = 1;\n",
     )
     .unwrap();
-    assert!(super::super::kept::has_doctests(
-        &root.join("rust/a/Cargo.toml")
-    ));
+    assert!(super::super::doctest::found(&root.join("rust/a/Cargo.toml"), root.path()).is_none());
 }
 
 #[test]
