@@ -172,16 +172,18 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     for path in ["specs/449-x/claims-carried.jsonl", "scripts/work.sh"] {
         has(&status, path);
     }
-    // the landing's own pass commits them, as before: the mode is the pass's alone
+    // the landing's own pass files them onto staging and puts its tree back (486 T25): here no staging, so put back and said
     let d = fx.root.join("specs/449-x");
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
     std::fs::remove_file(fx.root.join("scripts/work.sh")).unwrap();
     fx.land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &Pass::Landing, None)
         .unwrap();
+    assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
+    assert!(!fx.land.dirty().unwrap().contains("claims-carried.jsonl"));
     has(
-        &fx.subjects(),
-        "claims findings outside the change filed as a task",
+        &fx.said().1,
+        "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/449-x/claims-carried.jsonl could not be filed onto staging",
     );
 }
 

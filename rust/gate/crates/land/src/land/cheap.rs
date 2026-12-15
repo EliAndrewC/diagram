@@ -1,7 +1,7 @@
 //! PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 //!
 //! Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
-//! and the records the landing writes for itself on the way: the carries and the known drifts (the ledger rows, 486 T09, and the
+//! and the records the landing writes for itself on the way: the carries and the known drifts, filed onto `staging` (486 T25, `carry_filed.rs`) (the ledger rows, 486 T09, and the
 //! make-targets page, `refs.json` and the claims' moved rows, 486 T10, are the hand-in's; its own escape records are written to the run records' store, outside the tree, 462 T595).
 
 use std::fmt::Write as _;
@@ -116,7 +116,7 @@ impl Land {
         String::new()
     }
 
-    /// Every carried claims finding filed as an open task of the feature and committed (405 T36, D10) - asked in the first pass and
+    /// Every carried claims finding filed as an open task of the feature and filed onto `staging` (405 T36, D10; 486 T25) - asked in the first pass and
     /// again in the claims wait, where a round beside the gate meets new carries (405 T77).
     pub(super) fn file_carries(&self, d: &Path) -> Result<(), String> {
         let name = name_of(d);
@@ -130,43 +130,35 @@ impl Land {
                 .ok()
                 .flatten()
                 .map_or_else(|| rel_of(&self.root, d), |m| format!("specs/{}", &m[1]));
-            self.run(
-                &[
-                    "git",
-                    "add",
-                    "--",
-                    &format!("{rel}/tasks.md"),
-                    &format!("{rel}/claims-carried.jsonl"),
-                ],
-                &[],
-            )?;
             let message = format!(
                 "{name}: claims findings outside the change filed as a task (make land, 405 T36)"
             );
-            self.record_commit(&["git", "commit", "-q", "-m", &message])?;
+            // onto `staging`, never the landing's HEAD (486 T25, `carry_filed.rs`); at a hand-in left for its commit
+            self.file_records(
+                &[
+                    format!("{rel}/claims-carried.jsonl"),
+                    format!("{rel}/tasks.md"),
+                ],
+                &message,
+            )?;
         }
         Ok(())
     }
 
-    /// Every known drift the claims gate would refuse unrecorded, recorded for the GM in its task's feature and committed (feature 430
+    /// Every known drift the claims gate would refuse unrecorded, recorded for the GM in its task's feature and filed onto `staging` (feature 430
     /// T06, D6): the claims gate admits a known drift once `make claims-known` has recorded it, and the landing runs it.
     pub(super) fn file_known(&self) -> Result<(), String> {
         let (rc, out) = self.claims(&["known"]);
         // ...not its "no known drift is unrecorded"
         if rc == 0 && out.contains("claims-known: recorded") {
             self.say(&format!("land: {}", strip(&out)));
-            let mut cmd: Vec<String> = vec!["git".into(), "add".into(), "--".into()];
-            cmd.extend(self.each_spec("gm-review.jsonl"));
-            cmd.extend(self.each_spec("tasks.md"));
-            let cmd: Vec<&str> = cmd.iter().map(String::as_str).collect();
-            self.run(&cmd, &[])?;
-            self.record_commit(&[
-                "git",
-                "commit",
-                "-q",
-                "-m",
+            let mut paths = self.each_spec("gm-review.jsonl");
+            paths.extend(self.each_spec("tasks.md"));
+            // onto `staging`, never the landing's HEAD (486 T25, `carry_filed.rs`); at a hand-in left for its commit
+            self.file_records(
+                &paths,
                 "known drifts recorded for the GM's review (make land, feature 430 T06)",
-            ])?;
+            )?;
         }
         Ok(())
     }
@@ -542,7 +534,7 @@ impl Land {
     }
 
     /// The records the first pass writes: the carries and the known drifts, and the ledger rows owed for a landing's tasks handed in
-    /// before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`). No make-targets page, `refs.json` or claims rows: a
+    /// before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`; the carries and the known drifts 486 T25, `carry_filed.rs`). No make-targets page, `refs.json` or claims rows: a
     /// generated file a check compares is the hand-in's, which writes it into its commit (`hand_in/page.rs`, `hand_in/generated.rs`;
     /// 486 T10, plan D7), and a landing writes none (spec FR-008).
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {

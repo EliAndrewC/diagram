@@ -492,3 +492,36 @@ fn every_unit_the_base_held_is_gone() {
     let gone = every_unit_gone("rust/phases/src/lib.rs::reach");
     assert!(gone);
 }
+
+/// A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows - RED FIRST (486 T25, plan D7):
+/// the gate read its own tree's alone, so a landing that files them onto `staging` re-met its own `carry:` and `known:` refusals.
+#[test]
+fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
+    let root = filing("claims-carry-staged");
+    let d = root.join("specs/405-claims");
+    let open = |t: &str| super::filed(Some(&d)).unwrap().get(t).cloned();
+    assert_eq!(open("on-staging"), None);
+    // staging holds a carry into the open T03, a carry into the ticked T02, and a known drift, none of them in the tree
+    put(&d, "claims-carried.jsonl", "{\"task\": \"T03\", \"keys\": [\"on-staging\"]}\n{\"task\": \"T02\", \"keys\": [\"ticked\"]}\n");
+    put(
+        &root,
+        "specs/406-other/gm-review.jsonl",
+        "{\"kind\": \"known-drift\", \"claim\": \"k#c\"}\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "filed onto staging"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", "HEAD^"]);
+    assert!(!d.join("claims-carried.jsonl").exists());
+    assert_eq!(open("on-staging").as_deref(), Some("T03"));
+    assert_eq!(open("ticked"), None);
+    assert!(recorded_known(&root).unwrap().contains("k#c"));
+    // the tree's own row stands beside staging's, and wins where both name a key
+    put(
+        &d,
+        "claims-carried.jsonl",
+        "{\"task\": \"T01\", \"keys\": [\"on-staging\", \"own\"]}\n",
+    );
+    assert_eq!(open("on-staging").as_deref(), Some("T01"));
+    assert_eq!(open("own").as_deref(), Some("T01"));
+}

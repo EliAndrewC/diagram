@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T25 (the landing's last own commits: the claims carries and the known drifts, 486 T10's report)": {
+   "sha256": "80e30859b47643fa8753974115fd856c2f6548847b0c1b721a0601f269b08f20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "4cd31e567af1ff22d152bea7d6967700f4aadf70f053b7868763958632f15aba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2741,6 +2753,64 @@
      "summary": "Item 12 names the defect: staging and develop without main's 35564c9a4b, and two forms of the mend conflicting at every take of main.",
      "class": "within",
      "why": "A real wrong outcome (a conflicting take of main stops the tier); fixing it is in scope of keeping T12 landed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T25 (the landing's last own commits: the claims carries and the known drifts, 486 T10's report)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-1 carries and known drifts filed onto staging",
+     "summary": "The rows `claims carry` and `claims known` write at landing no longer commit onto the landing's HEAD via record_commit; new land/carry_filed.rs puts the landing's tree back to HEAD for those files and re-writes the rows by the same writers in a scratch tree at staging's tip, filed by file_staged::file_rows as pool_filed.rs and rows_filed.rs do.",
+     "class": "within",
+     "why": "Directly carries the GM's approved 477#5 item 1 ('promotion and landing write nothing of their own') and 'that seems like it should apply to **all** of the state', as FR-008 (a landing writes no tracked file) and D7 (the carry's filings reach staging; a record no check compares is filed onto staging) state it. The push to main holds nothing of the landing's own."
+    },
+    {
+     "id": "T25-2 carry box takes staging's next task id",
+     "summary": "The carry's write is split out of carry::carry as carry::file_keys and run at staging's tip, so a carried finding's new box gets staging's next id rather than the landing's.",
+     "class": "within",
+     "why": "An implementation consequence of filing onto staging (avoids an id clash with staging's tasks.md); narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T25-3 record_commit removed; hand-in keeps rows in its own commit",
+     "summary": "record_commit goes (its only callers were file_carries and file_known); at a hand-in the rows ride uncommitted into the hand-in's commit as before.",
+     "class": "within",
+     "why": "FR-008: state written where a builder's task makes it goes inside the hand-in; otherwise by the normal filing route. Removing the landing's commit path is what was asked."
+    },
+    {
+     "id": "T25-4 claims gate reads staging's rows beside the tree's",
+     "summary": "New claims carry/staged.rs: carry::filed accepts a key in staging's claims-carried.jsonl whose task staging's tasks.md (parts too) holds open; recorded_known reads each specs/*/gm-review.jsonl on staging; modeled on reviews' ledger_passes/on_staging.rs.",
+     "class": "within",
+     "why": "Needed so the landing's re-run claims wait does not re-refuse a carry or known drift it just filed onto staging; it changes where the gate looks for the same records, not what it requires (a carry still needs a filed open task, a drift still needs its gm-review row). Without it the requested move would block every landing that carries; it enforces the request rather than adding behavior."
+    },
+    {
+     "id": "T25-5 refresh.rs header names the hand-in and filings",
+     "summary": "checks' process_idents/refs/refresh.rs header comment corrected to name the hand-in and the filings as refresh's callers, not the lane's landing.",
+     "class": "within",
+     "why": "A documentation correction following 486 T10's move of refs.json regeneration to the hand-in (D7); keeps the code's own description true to the requested mechanism."
+    },
+    {
+     "id": "T25-6 order and single commit",
+     "summary": "Gate's staging reading first, then the landing's filing, then record_commit removed, all in one commit; exits and done-measures as listed.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested change; the two red-first tests only fail when the requested behavior is absent, so they are enforcement, not scope."
+    },
+    {
+     "id": "T25-7 file_rows hold-back loss left to T26",
+     "summary": "Found: file_staged's hold-back (468 T13) can hold a filing back whole while file_rows returns None and its three callers (rows_filed, pool_filed, carry_filed) say 'filed onto staging'. Not fixed in T25; filed as T26 in this feature, landing before T17.",
+     "class": "within",
+     "why": "It is a real defect (a filing reported but lost would defeat 'all state reaches staging'), but it is not left unfixed: it is filed in this same feature as its own task and ordered to land before T17, the task that re-runs the writer search and closes the phase. The defect is file_rows's contract for all three callers, two of which predate T25, so fixing it as its own task drops nothing the GM asked; nothing of the request is narrowed."
+    },
+    {
+     "id": "T25-8 behavior holds for the 'clean' claims switch",
+     "summary": "Notes that while the claims switch is at 'report' no landing meets a carry or known drift today; the fix is built to hold at 'clean'.",
+     "class": "within",
+     "why": "An observation scoping when the path fires; the change is built for the full case, so it does not narrow FR-008."
     }
    ]
   }

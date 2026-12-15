@@ -88,18 +88,26 @@ pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     } else {
         l7r_shared::speckit::archive::tasks_parts::full(d)
     };
-    Ok(BOX
-        .captures_iter(&text)
+    Ok(open_in(&text))
+}
+
+/// The open task ids of a tasks.md's whole `text`.
+fn open_in(text: &str) -> HashSet<String> {
+    BOX.captures_iter(text)
         .map_while(Result::ok)
         .filter(|c| &c[1] == " ")
         .map(|c| c[2].to_owned())
-        .collect())
+        .collect()
 }
 
 /// The rows of a feature's carry record.
 pub fn rows(d: &Path) -> Result<Vec<Value>, Fail> {
-    read_or_empty(&d.join(RECORD))?
-        .lines()
+    rows_in(&read_or_empty(&d.join(RECORD))?)
+}
+
+/// The rows of a carry record's `text`.
+fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
+    text.lines()
         .filter(|l| !l7r_shared::py_text::strip(l).is_empty())
         .map(|l| serde_json::from_str(l).map_err(|e| format!("json.decoder.JSONDecodeError: {e}")))
         .collect()
@@ -122,9 +130,19 @@ pub fn filed(target: Option<&Path>) -> Result<HashMap<String, String>, Fail> {
     let Some(d) = target else {
         return Ok(HashMap::new());
     };
-    let live = open_ids(d)?;
+    let mut out = keyed(&rows(d)?, &open_ids(d)?);
+    // ...and every key a landing filed onto `staging`, on its way to main (486 T25, plan D7): read beside the tree's own
+    let (text, record) = staged::carried(d);
+    for (k, task) in keyed(&rows_in(&record)?, &open_in(&text)) {
+        out.entry(k).or_insert(task);
+    }
+    Ok(out)
+}
+
+/// key -> its task, for every row of `rows` whose task is one of `live`.
+fn keyed(rows: &[Value], live: &HashSet<String>) -> HashMap<String, String> {
     let mut out = HashMap::new();
-    for r in rows(d)? {
+    for r in rows {
         let task = r.get("task").and_then(Value::as_str).unwrap_or_default();
         if !live.contains(task) {
             continue;
@@ -138,7 +156,7 @@ pub fn filed(target: Option<&Path>) -> Result<HashMap<String, String>, Fail> {
             out.insert(k.as_str().unwrap_or_default().to_owned(), task.to_owned());
         }
     }
-    Ok(out)
+    out
 }
 
 fn ruled(d: &Path, ruling: &str) -> Result<bool, Fail> {
@@ -277,6 +295,16 @@ pub fn carry(
     if keys.is_empty() {
         return Ok("claims-carry: no carried finding is unfiled".to_owned());
     }
+    file_keys(&d, task, keys, ruling)
+}
+
+/// `keys` filed into feature directory `d`: into its open `task`, or a new box where `task` is "" - its tasks.md and its carry
+/// record written; what was done. The landing replays a carry onto `staging` through it (486 T25, `land`'s `carry_filed.rs`).
+///
+/// # Errors
+///
+/// A ticked or missing `task`, or a file that cannot be read or written.
+pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
     // a task's box is filed into in the file it stands in, a rolled-over part where one holds it; a new box goes into tasks.md
     // (477 T330)
     let tasks = if task.is_empty() {
@@ -425,20 +453,29 @@ pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     files.sort();
     let mut out = HashSet::new();
     for f in files {
-        for ln in super::units::splitlines(&read_text(&f)?) {
-            let Ok(r) = serde_json::from_str::<Value>(&ln) else {
-                continue;
-            };
-            let r = r.as_object().ok_or("AttributeError: 'get'")?;
-            let claim = r.get("claim");
-            if r.get("kind").and_then(Value::as_str) == Some(KNOWN_KIND)
-                && super::index::truthy(claim)
-            {
-                out.insert(claim.map(crate::record::bundle::py_str).unwrap_or_default());
-            }
-        }
+        known_in(&read_text(&f)?, &mut out)?;
+    }
+    // ...and every row a landing filed onto `staging`, on its way to main (486 T25, plan D7)
+    for text in staged::gm_reviews(root) {
+        known_in(&text, &mut out)?;
     }
     Ok(out)
+}
+
+/// Every claim key a `gm-review.jsonl`'s `text` records as an admitted known drift, put in `out`.
+fn known_in(text: &str, out: &mut HashSet<String>) -> Result<(), Fail> {
+    for ln in super::units::splitlines(text) {
+        let Ok(r) = serde_json::from_str::<Value>(&ln) else {
+            continue;
+        };
+        let r = r.as_object().ok_or("AttributeError: 'get'")?;
+        let claim = r.get("claim");
+        if r.get("kind").and_then(Value::as_str) == Some(KNOWN_KIND) && super::index::truthy(claim)
+        {
+            out.insert(claim.map(crate::record::bundle::py_str).unwrap_or_default());
+        }
+    }
+    Ok(())
 }
 
 /// (owed refusals, introduced, pre-existing, carried (key, line)).
@@ -665,6 +702,7 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
 
 #[cfg(test)]
 mod more;
+mod staged;
 /// Whether a unit the base held is gone from the tree: always, since T158 no `.py` unit is in the base's `uids`, so `unported`
 /// never asks (feature 449 T158).
 fn every_unit_gone(_: &str) -> bool {
