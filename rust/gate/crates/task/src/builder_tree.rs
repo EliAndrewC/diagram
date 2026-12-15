@@ -594,6 +594,10 @@ fn take(
         let at_keep = (start.sha.as_str(), keep.unwrap_or_default());
         return grow::grow(p, &trees, i, (tasks, feature), at_keep, env);
     }
+    // 477 T554: a tree freed by hand from these tasks with their work still in it is held again, past the gates
+    if let Some(again) = rehold::rehold(p, &mut trees, tasks, feature, env) {
+        return again;
+    }
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
@@ -897,7 +901,10 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             }
             r
         }
-        ("release", t) if !t.is_empty() => release(&p, &task_list(t), &feature_key(arg(2)), env),
+        // 477 T554: the hand release, refused while its builder reads as at work there
+        ("release", t) if !t.is_empty() => {
+            occupied::release(&p, &task_list(t), &feature_key(arg(2)), env)
+        }
         ("landed", f) if args.len() > 2 => {
             let mut r = release(&p, &task_list(&args[2..].join(" ")), &feature_key(f), env);
             if r.code != 0 {
@@ -935,6 +942,7 @@ pub(crate) mod keep;
 mod large;
 mod layout;
 mod memuse;
+pub mod occupied;
 mod park;
 pub(crate) mod pause;
 mod pids;
@@ -942,6 +950,7 @@ mod pin;
 mod prewarm;
 mod pushed;
 mod rehand;
+mod rehold;
 mod settled;
 mod standing;
 mod start;

@@ -52,6 +52,7 @@ fn env(dir: &Path) -> Env {
         session: String::new(),
         config: dir.join("config"),
         holder_ok: String::new(),
+        release_ok: String::new(),
         tools: dir.join("tools"),
         cgroup: dir.join("cgroup"),
         proc: dir.join("proc"),

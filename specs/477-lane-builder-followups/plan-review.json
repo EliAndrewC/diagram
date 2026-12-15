@@ -4966,6 +4966,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T554 (2026-12-15 05:31Z: `make builder-tree-release` freed 486 T17's b4 while its runner resume worked there; T17's CLEAR hand-in was refused, holding no pool tree, and its re-hold refused by the memory gate at 05:31:58Z and 05:33:20Z and the count gate at 05:33:08Z - the pool's log, read 2026-12-15)": {
+   "sha256": "47958bce1773c850f5cba8882b753835a2820b6f39b54b1bb42ea2f01e697e33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T554 Approach (checklist part A)": {
+   "sha256": "9e0da127de01c9ca0e36bb98b651df279a7e998f87ce1f2485d101498fa5c010",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19597,6 +19609,79 @@
      "summary": "Removes the unfilled task-add stub for T547 (template placeholders and an empty table header only).",
      "class": "within",
      "why": "The removed text carried no approach, scope, measurement or decision - only the task-add template's placeholders - so removing it narrows nothing asked for in request.md or the spec; it is housekeeping of a stub."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T554 (2026-12-15 05:31Z: `make builder-tree-release` freed 486 T17's b4 while its runner resume worked there; T17's CLEAR hand-in was refused, holding no pool tree, and its re-hold refused by the memory gate at 05:31:58Z and 05:33:20Z and the count gate at 05:33:08Z - the pool's log, read 2026-12-15)",
+    "### T554 Approach (checklist part A)",
+    "(removed) ### T547 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T554-1 refusal scope",
+     "summary": "Only the `release` subcommand (make builder-tree-release, and the watchdog's heal that calls it) is held by the in-use test; a hand-in's own release (builder_done) and a landing's (landed) call builder_tree::release directly, never held.",
+     "class": "within",
+     "why": "The task line names make builder-tree-release as the thing that freed a tree under a live builder. A hand-in's and a landing's release are the builder's own end of its hold, not a hand release of a tree in use. The watchdog's heal frees only trees its own (identical) test finds orphaned, so holding it to the same test changes nothing it rightly does."
+    },
+    {
+     "id": "T554-2 the test",
+     "summary": "In use = a process whose cwd stands in the tree (cwd_in), or a running agent of the asking session whose brief names the tree (named, via set_down_hooks::running_briefs). Both are moved from lane's watchdog/orphan.rs into task's occupied.rs and re-exported so the two readers stay the same.",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'a process stands in the tree or a running agent's brief names it (the watchdog's own test)'. Limiting `named` to the asking session's agents is the watchdog's test as 477 T487 defines it, so it is not a narrowing. A separate runner process is caught by cwd_in. Moving the code is how the change is built and does not alter what is asked."
+    },
+    {
+     "id": "T554-3 asker's own process line",
+     "summary": "The asker's pid and its ancestors are never counted as the builder at work. Where they stand in the tree, the release is the builder's own and passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Taken literally, 'refuses while a process stands in the tree' would refuse every release run from inside the tree, because the make process asking is itself a process standing there. Without the carve-out, a builder could never free its own tree, and a hand-in's refusal tells it to do exactly that. The rule exists to stop a tree being freed under a builder by someone else, and the release that passes is the builder freeing its own tree. Applied literally, the rule would defeat the task line's own purpose. Only one case is carved out."
+    },
+    {
+     "id": "T554-4 escape and refusal text",
+     "summary": "The refusal names the tree, its holder, the evidence (at most three pids, the rest counted) and the escape RELEASE_OK=\"<why, two words or more>\", logged through LOGESCAPE as HOLDER_OK is. An escape that is passed is reported.",
+     "class": "within",
+     "why": "The task line asks that the refusal name its escape. The rest is how the refusal is worded and logged."
+    },
+    {
+     "id": "T554-5 hand-release log line",
+     "summary": "Each hand release writes a `hand-release` line to the pool's log, carrying the hold's recorded start and base, read before the release drops them.",
+     "class": "within",
+     "why": "This is the record the re-hold half needs: it is how 'the task that held it' and its start and base are known afterwards, so the line serves the task line's second half."
+    },
+    {
+     "id": "T554-6 re-hold skips the count gate as well as the memory gate",
+     "summary": "The re-hold skips the builder-count gate beside the memory gate.",
+     "class": "within",
+     "why": "The task line's last clause names only the memory gate, but the same line records that the re-hold was refused by 'the memory and builder-count gates though no compile was owed'. The pool's log shows the count gate refused it at 05:33:08Z. Skipping only the memory gate would leave the observed refusal in place and defeat the clause's purpose. Both gates bound new builders and compiles, and a re-hold starts neither. This carries out what the task line reports as the failure. It is not a scope the line excluded."
+    },
+    {
+     "id": "T554-7 which take counts as a re-hold",
+     "summary": "A take is a re-hold only when the tree is free, its last hold event is a `hand-release` naming exactly the asking holder, and it still carries work (git status not empty, or a process standing in it). Any other take, including a clean, empty tree or a re-take after the holder's own hand-in or landing, goes through the ordinary handout with its gates.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged as two separate cases. (a) Only hand-released trees, not trees released by the holder's own hand-in or landing: the task line's stated reason for skipping the gate is 'though no compile was owed'. After the holder's own hand-in or landing, a new take means a new builder (a fix-up, say) that does owe compiles, and those are exactly what the gates bound, so the line's own words imply this limit. (b) Only trees that still carry work: a live builder stands in its tree (its process's cwd, the watchdog's test), and the observed case (T17's runner resume working in b4) was such a tree. A clean tree with nobody in it has no builder still running, so a take of it starts one, which again is the case the gates exist for. Neither limit leaves the observed failure in place. The skip reaches the case the task line names, and the gates stay on every case that owes a new builder."
+    },
+    {
+     "id": "T554-8 how a re-hold is done",
+     "summary": "The registry entry is put back, a `rehold` line written, the start and base restored (set_started; refs/l7r/base/<feature>-<tasks> where the start is not origin), and the pool hold's go given. The tree is not moved, no base is made, no pre-warm runs, and the run arm's task_branch step follows as for any take. Placement: after a repair's grow and before every gate.",
+     "class": "within",
+     "why": "'Held again as it stands' is what the task line means: the builder's work stays in place, and that work is what the hold protects (470 T28). Putting the re-hold before the gates is what makes it skip them."
+    },
+    {
+     "id": "T554-9 found and left: pre-warm reads as at work",
+     "summary": "A pre-warm running in a held tree is counted as a builder at work, so a hand release during it is refused with the escape named. This is left as it is.",
+     "class": "within",
+     "why": "Not a defect. A pre-warm runs at a handout, before its builder starts, so a hand release then would free a tree under a builder about to start. Refusing that release, with the escape named, is the outcome the task line wants, and the watchdog already counts the same case as live."
+    },
+    {
+     "id": "T547 stub removed",
+     "summary": "The unfilled `### T547` stub (placeholder Approach and an empty table header) is deleted from the plan.",
+     "class": "within",
+     "why": "The text removed is a template placeholder that makes no decision. Removing it drops nothing the request or spec asks for, and the earlier verdict CLEAR was on a block that decided nothing."
     }
    ]
   }

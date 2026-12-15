@@ -44,31 +44,9 @@ pub fn orphaned(
         .collect()
 }
 
-/// Whether a process under `proc` (`/proc`) stands in `tree`: its `cwd` the tree or under it.
-#[must_use]
-pub fn cwd_in(proc: &Path, tree: &Path) -> bool {
-    std::fs::read_dir(proc)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| std::fs::read_link(e.path().join("cwd")).ok())
-        .any(|cwd| cwd.starts_with(tree))
-}
-
-/// Whether one of `briefs` names `tree`: its path, not followed by a character a longer tree's name would go on with (`b1`, not
-/// `b10`).
-#[must_use]
-pub fn named(briefs: &[String], tree: &Path) -> bool {
-    let path = tree.display().to_string();
-    briefs.iter().any(|b| {
-        b.match_indices(&path).any(|(i, _)| {
-            b[i + path.len()..]
-                .chars()
-                .next()
-                .is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_'))
-        })
-    })
-}
+/// The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
+/// the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
+pub use l7r_gate_task::builder_tree::occupied::{cwd_in, named};
 
 /// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines`.
 #[must_use]

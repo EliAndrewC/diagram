@@ -78,6 +78,9 @@ pub(crate) struct Env {
     pub session: String,
     /// Claude Code's config directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`), where that session's agents are kept (477 T489).
     pub config: PathBuf,
+    /// `RELEASE_OK`: the ground on which `make builder-tree-release` frees a tree whose builder reads as at work there (477 T554,
+    /// `occupied.rs`).
+    pub release_ok: String,
     /// `HOLDER_OK`: the ground on which `make builder-brief` briefs a tree a live builder of the session holds (477 T489).
     pub holder_ok: String,
     /// The container's cgroup directory (`/sys/fs/cgroup`), whose process slots a new tree's handout reads (463 T108).
@@ -147,6 +150,7 @@ impl Env {
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
             holder_ok: var("HOLDER_OK"),
+            release_ok: var("RELEASE_OK"),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
             tools: PathBuf::from(or(
