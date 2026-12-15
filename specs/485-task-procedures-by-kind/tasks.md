@@ -65,6 +65,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T56 [kind: local/tooling] a close-out cycle agent, as spec-cycle and tier-cycle are (the GM, 2026-12-15: "Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?"): a conversion task's close-out - process-format and its fix rounds under the stopping rule, the decision quiz (writer, readers, grader), process-drift on the task's citations, the claims triage, the round-arbiter asks it owes, make procedure-close, the figures file and the hand-in - runs in ONE dispatched agent (.claude/agents/close-out-cycle.md, its own guards' allowances as spec-cycle's) that returns one line; measured: citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration; the procedure's 'run by the session' becomes 'one close-out-cycle dispatch'
       research: rendering
+- [ ] T57 [kind: local/tooling] [procedure: process-decision-conversion] citation trial 5 of 5 (the GM's gate, 2026-12-13): `PLAN_REVIEWED_BEFORE_TICK` cited after its pre-citation format pass (485 T55), its close-out run by ONE close-out-cycle dispatch (485 T56) - the first trial whose close-out runs off the main session; MEASURED: minutes, tokens, sites found and missed (process-drift on its citations), duplicates, procedure changes, and the main-session turns the close-out cost (trial 4: about 25)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
