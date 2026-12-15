@@ -5190,6 +5190,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T578 (1ca33c1dc9, a sync-in merge's commit, carried specs/477-lane-builder-followups/plan.md with two `HEAD` openers and a middle, the closers deleted by hand; the conflict-marker guard let it through)": {
+   "sha256": "20f33b6082fa6e4a1961371c1c3b0c2f5ba7f0b1fcf8a8fe6e1526fbd697b834",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T578 Approach (checklist part A)": {
+   "sha256": "a54f2699788b961b5819458d6310602320aade2af7a92acc37a88f5e45921e9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20563,6 +20575,148 @@
      "summary": "Search smell: write_room and tidy named as the only git adds of the plan and tasks series, both the filing's own step.",
      "class": "within",
      "why": "A scoping statement of the fix, consistent with the cause measured (the three holding filings are exactly the three roll-overs, from git show --stat on five filings); narrows nothing the GM or task line asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T578 (1ca33c1dc9, a sync-in merge's commit, carried specs/477-lane-builder-followups/plan.md with two `HEAD` openers and a middle, the closers deleted by hand; the conflict-marker guard let it through)",
+    "### T578 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T578-D1",
+     "summary": "has_conflict counts two of the three markers in order (opener+middle, opener+closer, middle+closer) instead of only the whole triple; lone markers, reversed order and the file-level exemption unchanged",
+     "class": "within",
+     "why": "The task line's incident is a file with two openers and a middle and no closer; reading the index alone with the old whole-triple detector would still have passed 1ca33c1dc9, so widening the detector is needed for the task to catch what it names. It widens refusal rather than narrowing it, and the false-refusal risk is measured (2026-12-15, git ls-files | grep for column-0 markers: none). Keeping a lone marker as non-conflict preserves existing behavior the task did not ask to change."
+    },
+    {
+     "id": "T578-D2",
+     "summary": "Widened detector reaches every caller at once (hand-in, builder-done, the push's tracked scan)",
+     "class": "within",
+     "why": "One detector shared by all callers; the goal is that no commit carries a half-removed conflict, and the push's scan and hand-in serve the same goal. Measured no tracked file newly refuses."
+    },
+    {
+     "id": "T578-D3",
+     "summary": "index_conflicted: for each git commit in a command, every path git diff --cached --name-only lists is read as staged (git show :<path>) and refused if it carries a conflict; command parse factored out as each_git shared with staged_by",
+     "class": "within",
+     "why": "This is the task line's literal ask: the guard reads the index at every commit, covering a plain commit and a merge's commit --no-edit over an index that already holds the file. The refactor is implementation, not scope."
+    },
+    {
+     "id": "T578-D4",
+     "summary": "Message wording unchanged; tests: three new red-first tests (incident shape, staged conflict with mended tree, real merge commit --no-edit) plus the crate whole",
+     "class": "within",
+     "why": "The task asks for a test; the tests enforce exactly the requested behavior. Leaving the message as it is changes nothing asked."
+    },
+    {
+     "id": "T578-D5",
+     "summary": "Constraints keep CONFLICT_MARKERS_NEVER_STAGED's escape and file-level exemption; done measured by make builder-checks on rust/guard/shared",
+     "class": "within",
+     "why": "Preserves existing mechanisms the task did not ask to remove; the done measure checks the requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T578 (1ca33c1dc9, a sync-in merge's commit, carried specs/477-lane-builder-followups/plan.md with two `HEAD` openers and a middle, the closers deleted by hand; the conflict-marker guard let it through)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T578-D1",
+     "summary": "Diagnosis widened: the incident's file held openers and a middle with no closer, so has_conflict (which needed the whole triple) is fixed as well as the commit reader.",
+     "class": "within",
+     "why": "The task asks that such a commit be refused; a commit-time index read using a detector that cannot see the incident's own shape would not refuse it. Fixing the real cause serves the ask."
+    },
+    {
+     "id": "T578-D2",
+     "summary": "has_conflict counts any two of the three markers in order; a lone opener, a lone middle (Markdown underline) or the reversed order is not a conflict; the file-level exemption is unchanged.",
+     "class": "within",
+     "why": "This lets the guard catch the half-resolved file the task names (two openers and a middle), and keeps lone markers that are legitimate prose from being refused."
+    },
+    {
+     "id": "T578-D3",
+     "summary": "Every caller (hand-in, builder-done, the push's tracked scan) takes the widened detector at once; measured 2026-12-15 by git ls-files|grep: no tracked file holds a column-0 marker, so nothing newly refuses.",
+     "class": "within",
+     "why": "One detector shared by all of its callers. The measurement (dated, with its method) shows no good work is refused."
+    },
+    {
+     "id": "T578-D4",
+     "summary": "index_conflicted: for each git commit, each path in git diff --cached --name-only is read as staged (git show :<path>) and refused if it holds a conflict.",
+     "class": "within",
+     "why": "This is the task's literal ask: the guard reads the index at commit, including commit --no-edit after a merge."
+    },
+    {
+     "id": "T578-D5",
+     "summary": "The command parse is pulled out as each_git and shared with staged_by.",
+     "class": "within",
+     "why": "An internal refactor in service of D4, with no change in scope."
+    },
+    {
+     "id": "T578-D6",
+     "summary": "(new this round) A commit that takes the work-tree copy is left to committed's existing work-tree read: a commit naming paths skips the index read, and under -a a path the work tree changed again is skipped. a_commit_reads_the_index covers both, and -a over a conflict in the work tree alone is still refused.",
+     "class": "within",
+     "why": "The task's purpose is that a commit is judged by what it takes. A pathspec commit (--only) and -a over a re-edited path take the work-tree copy, which the existing work-tree read already judges, so every taken copy is still checked. Refusing on a stale index copy the commit does not take would refuse good work. Aside, not a ruling: under git commit -i/--include <paths>, staged copies of OTHER paths are also committed; if the code skips the index read for every path-naming commit, those copies go unread. The implementation should confirm -i is not lumped with --only."
+    },
+    {
+     "id": "T578-D7",
+     "summary": "The refusal message is unchanged; guard-messages suite green (3 wordings, 2026-12-15).",
+     "class": "within",
+     "why": "The wording does not change, so no new behavior is added."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T578 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T578-goal",
+     "summary": "Goal: no commit carries what a merge's conflict left, whole or half removed.",
+     "class": "within",
+     "why": "Restates the task line's purpose (the guard reads the index at every commit) without narrowing it."
+    },
+    {
+     "id": "T578-constraints",
+     "summary": "A staged conflict is refused, never narrowed; the existing escape and file-level exemption are kept.",
+     "class": "within",
+     "why": "Keeps the guard's existing GM-approved behavior (2026-09-13) untouched; the task line asks only that commits be checked as well as adds, which this does not narrow."
+    },
+    {
+     "id": "T578-order",
+     "summary": "No ordering before or after.",
+     "class": "within",
+     "why": "FR-009: the GM said nothing about scheduling; ordinary task."
+    },
+    {
+     "id": "T578-exits",
+     "summary": "Green: three new tests and the crate whole; red: failure recorded, task set down, impossibility claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests enforce the task line's 'with a test'; red exit routes to the arbiter rather than silently narrowing."
+    },
+    {
+     "id": "T578-done",
+     "summary": "Done = make builder-checks on rust/guard/shared green (1,273 tests, one-shot label 2026-12-15 from its log's test result line).",
+     "class": "within",
+     "why": "Verification of the requested behavior only; the figure carries a dated method label."
+    },
+    {
+     "id": "T578-budget",
+     "summary": "One landing.",
+     "class": "within",
+     "why": "Cost/scheduling, not scope."
+    },
+    {
+     "id": "T578-found-and-left-commit-i",
+     "summary": "The 'git commit -i <paths>' case (work-tree read only, other staged copies holding a conflict land) is not fixed in T578 but filed as 477 T585, to land before T581.",
+     "class": "within",
+     "why": "This is the only change since round 2. The defect is real (a wrong outcome: a commit could carry conflict markers), and the task line's closing clause 'reads the index at every commit' reaches it. But it is not LEFT: it is filed as a task of 477 (FR-006/FR-007 send findings on this tooling here) and ordered to land before T581, so the known bug is fixed rather than kept in place (the GM 2026-12-13: a pause 'would just leave a bunch of known bugs in place'; a required fix needs no approval). Splitting a fix across two filed tasks of the same feature changes task granularity, not what is delivered, so nothing of what was asked is narrowed. Noted only: the reason given ('this section's review already twice CLEAR') is not by itself a reason to leave anything; what carries the decision is that T585 exists and is ordered, and T578's own three cases are still delivered whole."
     }
    ]
   }

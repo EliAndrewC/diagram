@@ -220,3 +220,71 @@ fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     assert_eq!(staged_by("git commit -a -m x", at), want);
     assert!(index() == before, "the staged read rewrote the index");
 }
+
+/// 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
+/// and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
+#[test]
+fn a_half_removed_conflict_is_still_one() {
+    let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
+    assert!(has_conflict(&format!(
+        "parts\n\n{open} HEAD\n### T575\n{mid}\n### T576\n\nbody\n\n{open} HEAD\n### T572\n"
+    )));
+    assert!(has_conflict(&format!("{open} HEAD\nmine\n{close} other\n")));
+    assert!(has_conflict(&format!("{mid}\ntheirs\n{close} other\n")));
+    assert!(!has_conflict(&format!("{open} HEAD\nmine\n")));
+    assert!(!has_conflict(&format!("{close} x\n{mid}\n{open} y\n")));
+}
+
+/// 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
+/// and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
+#[test]
+fn a_commit_reads_the_index() {
+    let r = repo("index");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended in the tree only\n").unwrap();
+    assert!(refused(&run("git commit -m x", at), "a.md"));
+    assert!(refused(&run("git commit --no-edit", at), "a.md"));
+    // -a and a named path take the mended work-tree copy, not the staged one
+    assert!(run("git commit -am x", at).is_empty());
+    assert!(run("git commit -m x -- a.md", at).is_empty());
+    git(at, &["add", "a.md"]);
+    assert!(run("git commit -m x", at).is_empty());
+    // a conflict in the work tree alone, committed by -a, is still refused
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    assert!(refused(&run("git commit -am x", at), "a.md"));
+}
+
+#[test]
+fn a_merges_commit_over_a_half_resolved_file_is_refused() {
+    let r = repo("merge");
+    let at = r.as_str();
+    git(at, &["checkout", "-q", "-b", "side"]);
+    std::fs::write(format!("{at}/a.md"), "theirs\n").unwrap();
+    git(at, &["commit", "-q", "-am", "side"]);
+    git(at, &["checkout", "-q", "main"]);
+    std::fs::write(format!("{at}/a.md"), "mine\n").unwrap();
+    git(at, &["commit", "-q", "-am", "main"]);
+    let all = [
+        "-C",
+        at,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "merge",
+        "-q",
+        "side",
+    ];
+    assert!(!ask(Path::new("/"), "git", &all, "").ok());
+    let text = std::fs::read_to_string(format!("{at}/a.md")).unwrap();
+    let half: String = text
+        .lines()
+        .filter(|l| !l.starts_with(&">".repeat(7)))
+        .flat_map(|l| [l, "\n"])
+        .collect();
+    std::fs::write(format!("{at}/a.md"), half).unwrap();
+    git(at, &["add", "a.md"]);
+    assert!(refused(&run("git commit --no-edit", at), "a.md"));
+}

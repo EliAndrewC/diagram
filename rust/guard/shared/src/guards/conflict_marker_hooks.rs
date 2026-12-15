@@ -7,6 +7,10 @@
 //! would stage is asked of git (`add --dry-run`), never enumerated. `CONFLICT_MARKERS_OK` with a reason is the escape, in the command or, for
 //! a file that must show a triple, at the start of a line in its first 40.
 //!
+//! 477 T578: what a hand resolution leaves - two of the three markers in their order, the closer deleted - counts too, and a commit
+//! is judged by its staged copies (`index_conflicted`) as well as its work-tree files: 1ca33c1dc9, a merge's commit, carried a plan.md
+//! with two openers and a middle and no closer, which neither read saw.
+//!
 //! Plan T023's decisions: (a) the guard's half of `lib/hm_conflict.py` in-process; (b) that file stays for the push's `--tracked`, `--list`
 //! and `--selftest` until T051.
 
@@ -55,20 +59,25 @@ pub fn exemption_reason(line: &str) -> Option<String> {
     (!reason.starts_with('<') && reason.split_whitespace().count() >= 2).then(|| reason.to_owned())
 }
 
-/// The triple, in order, at column 0, unless the file claims its exemption.
+/// Two of the triple's three markers, in their order, at column 0, unless the file claims its exemption: the whole triple, or
+/// what a hand resolution left of it - an opener and the middle with the closer deleted (1ca33c1dc9's plan.md, 477 T578), an
+/// opener and a closer, or the middle and a closer. A lone marker is prose, and a lone middle a Markdown underline.
 #[must_use]
 pub fn has_conflict(text: &str) -> bool {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
     if text.lines().take(HEAD_LINES).any(declares_exemption) {
         return false;
     }
-    let mut state = 0;
+    let (mut opened, mut middle) = (false, false);
     for line in text.lines() {
-        if state == 0 && line.starts_with(&open) {
-            state = 1;
-        } else if state == 1 && line.trim_end() == mid {
-            state = 2;
-        } else if state == 2 && line.starts_with(&close) {
+        if line.starts_with(&open) {
+            opened = true;
+        } else if line.trim_end() == mid {
+            if opened {
+                return true;
+            }
+            middle = true;
+        } else if line.starts_with(&close) && (opened || middle) {
             return true;
         }
     }
@@ -136,23 +145,15 @@ fn added(repo: &str, args: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// A commit carries what is already staged; `-a` adds tracked changes; named paths add those.
-fn committed(repo: &str, args: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = git_lines(repo, &["diff", "--cached", "--name-only"])
-        .iter()
-        .map(|p| joined(repo, p))
-        .collect();
-    let all = args.iter().any(|f| {
+/// `-a` or `--all`: the commit stages every tracked change of the work tree first.
+fn commits_all(args: &[String]) -> bool {
+    args.iter().any(|f| {
         f == "--all" || (f.starts_with('-') && !f.starts_with("--") && f[1..].contains('a'))
-    });
-    if all {
-        out.extend(
-            git_lines(repo, &["diff", "--name-only"])
-                .iter()
-                .map(|p| joined(repo, p)),
-        );
-    }
-    // a message is not a pathspec: drop the argument of -m and its kin before asking git
+    })
+}
+
+/// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped.
+fn pathspecs(args: &[String]) -> Vec<&str> {
     let takes = ["-m", "--message", "-F", "--file", "--author", "--date"];
     let dropped: Vec<&String> = args
         .iter()
@@ -160,11 +161,26 @@ fn committed(repo: &str, args: &[String]) -> Vec<String> {
         .filter(|(a, _)| takes.contains(&a.as_str()))
         .map(|(_, v)| v)
         .collect();
-    let keep: Vec<&str> = args
-        .iter()
+    args.iter()
         .filter(|a| !a.starts_with('-') && !dropped.contains(a))
         .map(String::as_str)
+        .collect()
+}
+
+/// A commit carries what is already staged; `-a` adds tracked changes; named paths add those.
+fn committed(repo: &str, args: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = git_lines(repo, &["diff", "--cached", "--name-only"])
+        .iter()
+        .map(|p| joined(repo, p))
         .collect();
+    if commits_all(args) {
+        out.extend(
+            git_lines(repo, &["diff", "--name-only"])
+                .iter()
+                .map(|p| joined(repo, p)),
+        );
+    }
+    let keep = pathspecs(args);
     if !keep.is_empty() {
         let mut query = vec!["status", "--porcelain", "--"];
         query.extend(keep);
@@ -180,9 +196,49 @@ fn committed(repo: &str, args: &[String]) -> Vec<String> {
 /// The files a `git add` or `git commit` in this command would stage, asked of git.
 #[must_use]
 pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
+    let mut paths = BTreeSet::new();
+    each_git(cmd, base, |repo, sub, args| match sub {
+        "add" => paths.extend(added(repo, args)),
+        "commit" => paths.extend(committed(repo, args)),
+        _ => {}
+    });
+    paths
+}
+
+/// The files a `git commit` in this command would commit whose STAGED copy carries a conflict (477 T578): the index is what a commit
+/// takes, so a file mended in the work tree alone, or a merge's commit over a file staged half-resolved, is read as it is staged.
+#[must_use]
+pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
+    let mut paths = BTreeSet::new();
+    each_git(cmd, base, |repo, sub, args| {
+        // a commit naming paths takes their work-tree copies alone, which `committed` reads
+        if sub != "commit" || !pathspecs(args).is_empty() {
+            return;
+        }
+        // under -a a tracked file changed in the work tree is staged again before the commit: its staged copy is not what lands
+        let restaged = if commits_all(args) {
+            git_lines(repo, &["diff", "--name-only"])
+        } else {
+            Vec::new()
+        };
+        let dir = if Path::new(repo).is_dir() { repo } else { "." };
+        for p in git_lines(repo, &["diff", "--cached", "--name-only"]) {
+            if restaged.contains(&p) {
+                continue;
+            }
+            let staged = ask_git_private(Path::new(dir), repo, &["show", &format!(":{p}")]);
+            if staged.ok() && has_conflict(&staged.out) {
+                paths.insert(joined(repo, &p));
+            }
+        }
+    });
+    paths
+}
+
+/// Each `git <sub> <args>` of a command with the repository it runs in: `cd`, `-C` and the command's own assignments followed.
+fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
     let vars = assignments(cmd);
     let mut here = base.to_owned();
-    let mut paths = BTreeSet::new();
     for piece in cmd
         .split("&&")
         .flat_map(|p| p.split("||"))
@@ -214,13 +270,8 @@ pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
             .filter(|a| *a != "--dry-run" && *a != "-n")
             .cloned()
             .collect();
-        match sub.as_str() {
-            "add" => paths.extend(added(&repo, &args)),
-            "commit" => paths.extend(committed(&repo, &args)),
-            _ => {}
-        }
+        found(&repo, sub, &args);
     }
-    paths
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -265,7 +316,8 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     if !cmd.contains("git") || !(cmd.contains("add") || cmd.contains("commit")) {
         return Vec::new();
     }
-    let bad = conflicted(&staged_by(cmd, base));
+    let mut bad: BTreeSet<String> = conflicted(&staged_by(cmd, base)).into_iter().collect();
+    bad.extend(index_conflicted(cmd, base));
     if bad.is_empty() {
         return Vec::new();
     }
