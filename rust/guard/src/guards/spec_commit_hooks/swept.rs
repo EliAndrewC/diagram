@@ -3,8 +3,8 @@
 //! committed 479's amendment under a 477 subject (6337a91769), so the cycle could not judge the commit as its own. 467 T32 held the
 //! spec agents' own commits to their paths; nothing held the session's.
 //!
-//! HOW AN AGENT'S EDIT IS KNOWN TO STAND UNCOMMITTED: each Edit, Write or `NotebookEdit` of a `spec-cycle`, `spec-amend` or
-//! `tier-cycle` (its payload's `agent_type`), and each file its Bash command writes (`shared::tree::written`), is recorded at the
+//! HOW AN AGENT'S EDIT IS KNOWN TO STAND UNCOMMITTED: each Edit, Write or `NotebookEdit` of a `spec-cycle`, `spec-amend`,
+//! `tier-cycle` or `close-out-cycle` (485 T56; its payload's `agent_type`), and each file its Bash command writes (`shared::tree::written`), is recorded at the
 //! call in `<git common dir>/l7r-agent-edits.json` - the file, the agent, its id, the time and the file's blob at `HEAD` then. The
 //! record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as does any
 //! later commit of the file) and the file still differs from `HEAD`: a record either fails is spent, dropped from the store at the
@@ -34,8 +34,9 @@ use crate::shared::state::field;
 use crate::shared::tool::{ask, ask_git_private};
 use crate::shared::tree::realpath;
 
-/// The agents whose edits are recorded: the two spec agents and the tier review's cycle, each editing in the coordinator's tree.
-const WRITERS: [&str; 3] = ["spec-cycle", "spec-amend", "tier-cycle"];
+/// The agents whose edits are recorded: the two spec agents, the tier review's cycle and a procedure's close-out cycle (485 T56),
+/// each editing in the coordinator's tree.
+const WRITERS: [&str; 4] = ["spec-cycle", "spec-amend", "tier-cycle", "close-out-cycle"];
 const TOKEN: &str = "SWEEP_OK";
 /// The record, one entry a file (a later edit replaces it), so it is bounded by the few files the agents edit and kept unpruned.
 const RECORD: &str = "l7r-agent-edits.json";

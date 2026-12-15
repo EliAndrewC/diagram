@@ -404,3 +404,71 @@ fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     let stops = agent("spec-amend.md").contains("NOT SETTLED line for the session");
     assert!(!stops, "disputed item stops it (477 T508)");
 }
+
+/// 485 T56: the close-out cycle waits on each agent of a conversion's close-out by its own reply's form - `process-format`'s
+/// count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling, the decision
+/// quiz's report line and a fix round builder's `STATE:` headline - so an interim stop of any of them is no reply.
+#[test]
+fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
+    let cases = [
+        ("process-format", "BUNDLE: /x/b.md\nprocess-format: NO_POLLING - 2 finding(s)\nBROKEN why.md ..."),
+        ("process-drift", "process-drift: 6 claims - IN-STEP 5, DRIFTED 1\nVERDICT k IN-STEP - ok"),
+        ("claims-triage", "TOUCHES a.rs::x - the waiter block"),
+        ("claims-triage", "NONE"),
+        ("round-arbiter", "{\"ruling\": \"accept\", \"why\": \"w\", \"what\": \"x\", \"reviewer\": \"upheld\"}"),
+        ("round-arbiter", "{\n  \"ruling\": \"continue\",\n  \"why\": \"w\"\n}"),
+        ("decision-quiz", "decision-quiz: 12 answered, 2 cannot tell - /x/answers/reader.md"),
+        ("builder", "STATE: 485 T60; STOP POINT met; handed in: task/485-T60 abc\nFOR THE SESSION: nothing owed\n/x/485-T60.md"),
+    ];
+    let interim = [used("m1"), said("m2", INTERIM)].join("\n");
+    for (name, reply) in cases {
+        let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+        let (got, early) = (
+            final_reply(&transcript(reply), form),
+            final_reply(&interim, form),
+        );
+        assert_eq!(got.as_deref(), Some(reply), "{name}");
+        assert_eq!(early, None, "{name}");
+    }
+    // a word in passing closes none of them: an interim plan names what it waits for
+    let musing = "I will reply NONE or TOUCHES once the process-format: run and the ruling are in; STATE: later.";
+    for name in [
+        "process-format",
+        "process-drift",
+        "claims-triage",
+        "round-arbiter",
+        "decision-quiz",
+        "builder",
+    ] {
+        let form = Form::named(name).unwrap_or_else(|| panic!("no form {name} (485 T56)"));
+        assert_eq!(final_reply(&transcript(musing), form), None, "{name}");
+    }
+    assert!(Form::NAMES.contains(
+        "process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder"
+    ));
+}
+
+/// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as it waits on.
+#[test]
+fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
+    let text = agent("close-out-cycle.md");
+    for form in [
+        "process-format",
+        "decision-quiz",
+        "claims-triage",
+        "process-drift",
+        "round-arbiter",
+        "builder",
+    ] {
+        let wait = format!("make wait-reply FORM={form}");
+        assert!(text.contains(&wait), "close-out-cycle.md lacks {wait}");
+    }
+    for name in [
+        "decision-quiz-writer.md",
+        "decision-quiz-reader.md",
+        "decision-quiz-grader.md",
+    ] {
+        let says = agent(name).contains("`decision-quiz: ");
+        assert!(says, "{name}: no report line (485 T56)");
+    }
+}

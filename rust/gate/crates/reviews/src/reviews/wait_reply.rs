@@ -38,11 +38,26 @@ pub enum Form {
     /// its markup and lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence, bold or as `make
     /// plan-verdict` recorded it (477 T445).
     PlanReview,
+    /// The close-out cycle's waits (485 T56), one an agent of a procedure's close-out: `process-format`'s line opening
+    /// `process-format: `, `process-drift`'s opening `process-drift: `, the claims triage's `TOUCHES ` line or a lone `NONE`, the
+    /// round arbiter's JSON ruling (a line naming `"ruling"`), the decision quiz agents' report opening `decision-quiz: ` and a
+    /// fix round builder's headline opening `STATE:`.
+    ProcessFormat,
+    /// See [`Form::ProcessFormat`].
+    ProcessDrift,
+    /// See [`Form::ProcessFormat`].
+    ClaimsTriage,
+    /// See [`Form::ProcessFormat`].
+    RoundArbiter,
+    /// See [`Form::ProcessFormat`].
+    DecisionQuiz,
+    /// See [`Form::ProcessFormat`].
+    Builder,
 }
 
 impl Form {
     /// Every form's command-line name, as the usage line gives them.
-    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review";
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder";
 
     /// The form a command line names, None for an unknown one.
     #[must_use]
@@ -52,6 +67,12 @@ impl Form {
             "spec-fidelity" => Some(Self::SpecFidelity),
             "spec-amend" => Some(Self::SpecAmend),
             "plan-review" => Some(Self::PlanReview),
+            "process-format" => Some(Self::ProcessFormat),
+            "process-drift" => Some(Self::ProcessDrift),
+            "claims-triage" => Some(Self::ClaimsTriage),
+            "round-arbiter" => Some(Self::RoundArbiter),
+            "decision-quiz" => Some(Self::DecisionQuiz),
+            "builder" => Some(Self::Builder),
             _ => None,
         }
     }
@@ -70,6 +91,12 @@ impl Form {
             Self::PlanReview => {
                 verdict_opens(bare, &PLAN_VERDICTS) || verdict_named(bare, &PLAN_VERDICTS)
             }
+            Self::ProcessFormat => bare.starts_with("process-format: "),
+            Self::ProcessDrift => bare.starts_with("process-drift: "),
+            Self::ClaimsTriage => bare.starts_with("TOUCHES ") || bare.trim_end() == "NONE",
+            Self::RoundArbiter => bare.contains("\"ruling\""),
+            Self::DecisionQuiz => bare.starts_with("decision-quiz: "),
+            Self::Builder => bare.starts_with("STATE:"),
         }
     }
 }

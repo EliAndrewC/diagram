@@ -117,8 +117,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: 485 T24's close-out ran `process-format` three times, 7, 7 and 13 BROKEN; 9 of the third run's 13 fell on text its
     fix rounds wrote, five of them statements of the gate-write guard's behavior, which no ident owns yet (485 T25).
 
-The builder hands in with `make builder-done` once its source notes are written; the close-out is the session's, its
-dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
+The builder hands in with `make builder-done` once its source notes are written; the close-out is the session's one
+`close-out-cycle` dispatch, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
 `docs/records/measurements/` in a conversion's diff (485 T32; 485 T24's procedure changes were ruled to ride with it once,
@@ -126,8 +126,9 @@ ask:t24-procedure-close).
 
 ## Close-out
 
-Run by the session after the hand-in, in this order; the task is ticked, pushed and passed by the landing's first pass only
-once its record below is written (plan D5, D6; 485 T04).
+Run after the hand-in by ONE `close-out-cycle` dispatch of the session's (`.claude/agents/close-out-cycle.md`, 485 T56; the GM
+2026-12-15: "why is that not happening in a subagent?"), which runs each step below and returns one line, in this order; the task is ticked, pushed and passed by the
+landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
 

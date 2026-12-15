@@ -730,6 +730,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T56 (the GM 2026-12-15: \"Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?\" - citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration)": {
+   "sha256": "223f195f11bd736f1bba1a4665034b48ba522d164b9566d362fc8a885f964606",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "acbf517ecbfc6694069c5d9af5bf725184574146c279e89f0001b8e7814af900",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3750,6 +3762,64 @@
      "summary": "history.md went past the 20,000-byte md-size bar (21,808), so older bullets of 464 T138, 477 T309, 451 T261, 461 T75 and 485 T31 were tightened to 19,985 bytes with their figures and sources kept",
      "class": "within",
      "why": "This fits the text under an existing bar with no fact dropped (item 11). It is a wording change, not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T56 (the GM 2026-12-15: \"Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?\" - citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-scope",
+     "summary": "The cycle agent covers a conversion task's close-out (the procedure's close-out), not every main-session dispatch.",
+     "class": "within",
+     "why": "The GM's visible words (cut at an ellipsis; ruled on the words shown, not the gloss) ask why the chatter he was seeing is not in a subagent; the chatter he saw was citation trial 4's close-out, and the plan moves exactly that close-out into one subagent. Nothing the GM said reaches further in the visible words."
+    },
+    {
+     "id": "T56-agent",
+     "summary": "New defined agent .claude/agents/close-out-cycle.md (Opus, medium, omitClaudeMd; tools Agent, Read, Grep, Bash, Write) returning one line, as spec-cycle and tier-cycle do.",
+     "class": "within",
+     "why": "Is the request: the close-out runs in a subagent and the main session gets one dispatch and one line. Tier is spec-cycle's, labeled a GUESS, and recorded in agent_models.rs as a defined agent's tier row must be."
+    },
+    {
+     "id": "T56-steps",
+     "summary": "The agent runs, in the procedure's order: process-format and its fix rounds under the stopping rule (task-add, builder-brief, builder), the decision quiz, claims triage, process-drift on the ident's citations, the round-arbiter ask the third run owes, make procedure-close, the ledger rows (make ledger-owed), the figures file and its filing (make file-staged COMMITTED=1).",
+     "class": "within",
+     "why": "Every step of the close-out the session ran by hand moves into the agent, so nothing of it stays in the main session; the ledger rows and the filing are more of the same chatter moved, serving the request. The task line's 'the hand-in' is not a builder-done the agent skips: D5 places the builder's hand-in before the close-out dispatches, and each fix round's builder hands in itself; the run's own handing on is its filing, which the agent does. 'The round-arbiter asks it owes' read as 'the ask the third run owes' matches D6 (an arbiter ruling of accept stands in for a passing last run); the bundle names no other owed ask. Builders dispatched only as builder with their brief (470 T107) keeps an existing rule. D5 says the session makes these dispatches after the hand-in: the session still makes them, by the one dispatch of this agent; D5's holds (tick, push, landing first pass) and D6's evidence checks in procedure-close are untouched."
+    },
+    {
+     "id": "T56-waits",
+     "summary": "make wait-reply gains six forms (process-format, process-drift, claims-triage, round-arbiter, decision-quiz, builder), each closing on that agent's own reply line; the three quiz agents' files now ask a 'decision-quiz: ' report line.",
+     "class": "within",
+     "why": "Mechanism needed for the agent to wait on its nested dispatches in its own turn (468 T26/T33); it changes no reply's content beyond giving the quiz agents a line to wait on. Design is not a fidelity question."
+    },
+    {
+     "id": "T56-guards",
+     "summary": "Guard allowances as spec-cycle's: a defined agent already passes coordinator_hooks' unbriefed rule and the main-session rules; swept.rs WRITERS gains the agent so the session's broad git add takes none of its uncommitted edits.",
+     "class": "within",
+     "why": "The task line asks 'its own guards' allowances as spec-cycle's'; this gives exactly that and adds no refusal."
+    },
+    {
+     "id": "T56-procedure-line",
+     "summary": "The conversion procedure's close-out opening line now says it is one close-out-cycle dispatch.",
+     "class": "within",
+     "why": "Records the request in the procedure the session follows."
+    },
+    {
+     "id": "T56-found-and-left",
+     "summary": "A second close-out-cycle on one task while one runs is not refused (as amending.rs refuses a second spec-cycle); filed as T63, to land before T57.",
+     "class": "within",
+     "why": "No concurrency guard was asked; the request is the subagent itself. It is not a defect left in work in use: the agent has not run, and the plan has the guard land before T57, its first run, so no known defect is carried into the next step (fix as we go). T63's filing is the plan's statement; the bundle cannot show tasks.md, so it is not verified here."
+    },
+    {
+     "id": "T56-order-exits-measure",
+     "summary": "Lands before T57 (citation trial 5, the first run by this agent); red-first tests in reviews::wait_reply and spec_commit_hooks::swept; no new measurement, T57 measures the turns this costs.",
+     "class": "within",
+     "why": "Order and verification of the requested behavior; tests only fail when the requested waits and allowance are absent, so they enforce the request."
     }
    ]
   }
