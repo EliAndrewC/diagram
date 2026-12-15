@@ -61,6 +61,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T562 [kind: local/tooling] coordinator_hooks/archive_merge.rs's feature_of matches only ['specs', dir, 'archive', _, ..], so a git write naming the directory specs/<f>/archive itself is not seen during a merge and falls to other_writes: 'COORDINATOR_EDIT_OK=... git checkout --theirs specs/<f>/archive' (or a bare discard of it) hand-merges the archive, which archive_merge refuses with no escape (process-drift DRIFTED, fix: code, 485 T47's citation trial 4, 2026-12-15) - the directory itself is held, with a red-first test
       research: rendering
+- [ ] T563 [kind: local/tooling] the coordinator guard's archive_merge (rust/guard/src/guards/coordinator_hooks/archive_merge.rs, COORDINATOR_ONLY_ORCHESTRATES) reads MERGE_HEAD alone: a cherry-pick in the coordinator's tree (a CARRY_HERE_OK carry) that stops on a path under specs/*/archive/ leaves CHERRY_PICK_HEAD, so a hand resolution of the archive falls to other_writes and COORDINATOR_EDIT_OK passes it - the hand repair 477 T451 barred for a merge (485 T47's process-format run 3, scope_and_reason); hold it too, or say why not
+      research: rendering
+- [ ] T564 [kind: local/tooling] git am in the coordinator's tree is neither a carry (coordinator_hooks.rs carry_of: merge and cherry-pick alone) nor read by git_writes (shared/src/tree/written.rs), so a patch series applied there writes held files unseen, no source giving why; git pull of another revision is no carry either, left unread on 461 T203's count of 4 up-to-date pulls (485 T47's process-format run 3, COORDINATOR_ONLY_ORCHESTRATES.carries) - judge am (and a pull naming a revision) as a carry, or record why not
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

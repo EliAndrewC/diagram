@@ -1,5 +1,6 @@
 //! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //!
+//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //! `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` - THE SMALL DOC EDIT (477 T273; the GM 2026-12-09, after a three-line root CLAUDE.md note was filed as its own builder
 //! task, 477 T272: "Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right?", "we have a LOT of
 //! markdown files and other doc files, so being able to tweak wording in them without a full task seems important" and "How do we
@@ -29,14 +30,14 @@ use crate::shared::state::field;
 
 /// The most lines either side of a small doc edit may hold: the live case was a three-line note on its anchor line (four), with
 /// room for a sentence rewrapped. A GUESS knob, moved by the falsifier in the decision's `why.md`.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) const SMALL_LINES: usize = 6;
 /// The most bytes either side of a small doc edit may hold: six lines of the docs' ~130-character wrap with room to spare, so a
 /// whole paragraph on one long line is not small. A GUESS knob, as [`SMALL_LINES`].
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) const SMALL_BYTES: usize = 1200;
-/// The head lines read for a generator's mark (`make_docs.rs`'s `DO NOT EDIT` is on its first).
-/// PROCESS: NONE
+/// The head lines read for a generator's mark (`make_docs.rs`'s `DO NOT EDIT` is on its first); five a GUESS.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 const HEAD_LINES: usize = 5;
 /// The quotation marks read in pairs: straight, curly, and the corner brackets of a Japanese quotation.
 const PAIRS: [(char, char); 4] = [
@@ -195,6 +196,7 @@ pub(super) enum Bar {
 
 /// The small doc edit's verdict on the main session's `tool` call writing the clone's `rel`: None where `rel` is no `.md` file, Ok
 /// where the edit is small, else why not.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn judge(tool: &str, input: &Value, rel: &str, clone: &Path) -> Option<Result<(), Bar>> {
     md(rel).then(|| {
         held(rel, clone)
@@ -208,6 +210,7 @@ pub(super) fn judge(tool: &str, input: &Value, rel: &str, clone: &Path) -> Optio
 }
 
 /// Why a shell write of the clone's `rel` is no small doc edit, None where `rel` is no `.md` file.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn shell(rel: &str, clone: &Path) -> Option<Bar> {
     md(rel)
         .then(|| held(rel, clone).map_or_else(|| Bar::Write("a shell write".to_owned()), Bar::File))

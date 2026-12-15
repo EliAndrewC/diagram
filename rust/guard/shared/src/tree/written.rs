@@ -344,6 +344,7 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
 }
 
 /// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 #[must_use]
 pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)
@@ -354,6 +355,7 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
 
 /// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
 /// allow-list leaves them free (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`), since they bring no text the session wrote.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 #[must_use]
 pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)

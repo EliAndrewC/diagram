@@ -144,7 +144,6 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
-    "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -377,10 +376,6 @@
     },
     {
       "file": "docs/process/claims-blocks.json",
-      "rule": "NO_POLLING.waiter_backgrounded"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "NO_POLLING.waiter_backgrounded"
     },
     {

@@ -1,3 +1,4 @@
+//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //! `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
 //! whole after every compaction, however old: on 2026-12-04 four stale scratchpad files, 20,886 bytes - two morning-report drafts, the
 //! 12-03 handover, an old brief - came back into the coordinator's context though read a day earlier. A `cat`, `sed -n` or `grep`
@@ -64,6 +65,7 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
 }
 
 /// The verdict on the main session's Read of `file` (the caller has found it a scratchpad file and the clone a pool).
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn read(
     file: &str,
     input: &Value,
@@ -87,6 +89,7 @@ pub(super) fn read(
 
 /// The escape in a main-session Bash command: Some(answers) where it decides the call - refused bare; a reason opens the permit and
 /// the command goes on to the other rules (None).
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn escape(
     cmd: &str,
     clone: &Path,

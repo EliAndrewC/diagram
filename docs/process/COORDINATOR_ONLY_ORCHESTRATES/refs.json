@@ -2,26 +2,249 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work -->"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/shared/src/coordinator.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/shared/src/coordinator.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/agent.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/written.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/written.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
     },
     {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
       "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
     }
   ],
   "named_by": [
+    ".claude/agents/spec-amend.md",
+    ".claude/agents/spec-cycle.md",
     "docs/process/WHO_MAY_WRITE_WHERE/decision.md",
     "docs/process/audits/coordinator-guard.md",
     "docs/process/audits/decision-quiz-agents.md",
+    "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
@@ -36,8 +259,12 @@
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
+    "rust/gate/crates/land/src/land/file_staged.rs",
+    "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
+    "rust/guard/shared/src/coordinator.rs",
+    "rust/guard/shared/src/lane_wake/agent.rs",
     "rust/guard/shared/src/tree/written.rs",
     "rust/guard/src/guards/coordinator_hooks.rs",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
@@ -61,6 +288,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/tasks.md",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/483-process-ident-format/arbiter.jsonl",
     "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
@@ -108,6 +336,7 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/030-T48-T48.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/030-T48-T48.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/031-T47-T47.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
@@ -157,7 +386,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "462 T628"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "463 T003"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "464 T95"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -177,7 +418,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
-      "name": "477 T238"
+      "name": "477 T262"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -213,6 +454,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T395"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "477 T451"
     },
     {
@@ -242,6 +487,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "483 T15"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T32"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -712,6 +961,354 @@
       "name": "483 T10"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "rust/gate/crates/task/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "483 T06"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/grades.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
+      "name": "rust/gate/crates/task/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/grades.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/grades.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/grades.md",
+      "name": "483 T15"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": ".claude/agents/spec-cycle.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "docs/process/audits/coordinator-guard.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/file_staged.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/task/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/coordinator.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/lane_wake/agent.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/tree/written.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/doc.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/logs.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/scratch.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/011-T101-T147.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/002-T60-T152.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/035-T148-T148.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/100-T203-T203.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/111-T255-T255.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/115-T254-T254.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/122-T260-T260.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/123-T265-T265.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/037-T130-T130.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/004-T77-T90.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/plan-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/074-T272-T272.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/120-T329-T329.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/124-T238-T238.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/132-T306-T306.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/139-T324-T324.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/141-T334-T334.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/479-process-idents/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/006-T15-T15.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/010-T25-T25.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/044-T57-T57.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/046-T58-T58.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/plan/decisions-01-d1-to-d10.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request/01-the-question-2026-12-07.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/030-T48-T48.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T203"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "468 T81"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T329"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T451"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "483 T15"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
       "name": "docs/records/guard-messages.tsv"
     },
@@ -757,13 +1354,101 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/process/SESSION_WRITES_IN_OWN_TREE"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "tests/hooks"
     }
   ],
   "rules": [
     {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
       "file": "docs/process/audits/coordinator-guard.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
       "file": "rust/guard/guide/03-guards.md",
@@ -778,8 +1463,20 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
+      "file": "rust/guard/shared/src/coordinator.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/shared/src/lane_wake/agent.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
       "file": "rust/guard/shared/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
+    },
+    {
+      "file": "rust/guard/shared/src/tree/written.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -900,6 +1597,10 @@
     {
       "file": "specs/477-lane-builder-followups/plan-review.json",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/tasks.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
       "file": "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",
