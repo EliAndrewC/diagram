@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T571 [kind: local/tooling] the third post-T560 pool-idle hold, 13:33:49Z 2026-12-15, is unexplained (found by 477 T569): the watchdog had woken and exited at 13:33:26Z, the Stop began 13:33:41.8Z, the lane rule held at 13:33:49.5Z, and no watchdog start came from the Stop's own entry - the next start, 13:33:54Z, was the session's hand start (transcript c6fd72d1, watchdog.jsonl); find why the Stop's --watchdog-start took no lock within 12 s (a gate build or tools wait under l7r-gate.sh, the entry not run, or its process not yet in /proc when the lane rule read) with a test
       research: rendering
+- [ ] T574 [kind: local/tooling] the Rust checks run 'cargo test --doc' for crates that hold no doctest (the GM, 2026-12-15, asking whether a second kind of test should exist): the workspace's 34 doc-comment fences are 17 ```text pairs, which rustdoc never runs, so rustc/run.rs:231 (with("--doc")) and rustc/side.rs:119 ('test --doc --quiet') spend a cargo invocation per crate per check run on zero tests - remove the doc-test step (measure the seconds it took per crate before and after), and have a check refuse a new runnable doctest (a fenced block in a doc comment that is not text) so tests stay one kind, naming the unit-test route
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
