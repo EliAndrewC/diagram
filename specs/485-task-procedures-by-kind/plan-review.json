@@ -718,6 +718,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)": {
+   "sha256": "c700b9f6c48eec2f636d7023552f9f996317dfb3e2ebc25613cd131f7e740e45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "b003bf8f6306650c720ac9894f5f7810020fa6a35f6092998ccf2d8315749460",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3633,6 +3645,111 @@
      "summary": "T58 runs before 485 T54; green is builder-checks clean with the two branches' logged calls as measured in a scratch repository and rustc::tests::comments green; red is recorded and set down, a cannot-be-done claim through make arbiter-ask.",
      "class": "within",
      "why": "Ordering and exit criteria for the requested change. They add no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T62-one-edit-16-fixes",
+     "summary": "One edit to docs/process/PLAN_REVIEWED_BEFORE_TICK applying 16 of run 3's 17 findings by their FIX lines (card cuts, why.md cuts and additions, history.md pointer entries)",
+     "class": "within",
+     "why": "Applies the format findings as written; each fix restates what a named source holds or says 'unexplained'. Narrows nothing in request.md or the spec."
+    },
+    {
+     "id": "T62-17th-finding-T61",
+     "summary": "The 17th finding (reasons_sourced on 239 T17) gets no fix here; its truncation is filed as 485 T61",
+     "class": "within",
+     "why": "Run 3's own reviewer says no fix is owed and the truncation is filed as a separate task, not left; 'Found and left? none' is consistent with that."
+    },
+    {
+     "id": "T62-escape-in-why",
+     "summary": "PLAN_REVIEW_OK's opening of procedure-close-owed stated in why.md's escape_when_held, read from plan.rs tick_gate_in and status.rs, not on the card",
+     "class": "within",
+     "why": "A placement of a clarification, sourced from the code; narrows nothing asked."
+    },
+    {
+     "id": "T62-history-tightening",
+     "summary": "history.md, at 21,808 bytes after the edit (measured 2026-12-15, wc -c), brought under the 20,000-byte md-size bar to 19,985 by tightening older Rejected/Taken bullets of 464 T138, 477 T309, 451 T261, 461 T75, 485 T31, figures and sources kept",
+     "class": "within",
+     "why": "Goes past the FIX lines but is forced by the md-size check the task must pass; the block says no fact is dropped, so no content asked for is narrowed."
+    },
+    {
+     "id": "T62-order",
+     "summary": "After 485 T60, before citation trial 5; one landing",
+     "class": "within",
+     "why": "Order and budget only; it serves the GM's 2026-12-12 instruction to put the trial's blockers first."
+    },
+    {
+     "id": "T62-no-fourth-run",
+     "summary": "The text's format conformance (Approach item 1's goal) is closed on check process-idents and check md-size alone, with no fourth process-format run, on the strength of ask:prbt-format-run3",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Narrows the format verification the task's own goal and the process-format close-out ask, from a process-format verdict to two cheap checks that do not read format. The only authority given is ask:prbt-format-run3, and the bundle's rulings.md records that no arbiter.jsonl under specs/ holds a ruling with that trigger. The reviewer read the scratchpad file named in the task line (/tmp/claude-1000/.../ruling-prbt-format-run3.json); its text matches the blocks point for point, but a file in the dispatching session's own scratchpad, with no trigger and no tooling-fix field, is not the arbiter's record and was not counted as one. FR-005, which carries the stopping rule, is not cited, so the bundle cannot show that the stopping rule itself ends at run 3. Remedy: record the ruling so it is in arbiter.jsonl under its trigger (or cite FR-005 so the stopping rule arrives in full), then rebuild the bundle. No text change to the blocks is needed for this decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-no-fourth-run",
+     "summary": "The edited ident's format conformance closes on check process-idents and check md-size with no fourth process-format run (exits, item 9), because run 3 was the ident's third and last run under process-format's stopping rule",
+     "class": "within",
+     "why": "Round 1 blocked this because it rested on ask:prbt-format-run3 alone, and rulings.md still holds no record of that ruling. Item 2 now grounds it in the accepted spec: FR-005 makes the conversion's close-out 'process-format under its stopping rule' and SC-001 closes on 'its process-format verdicts under the stopping rule'. A third run that is the last run, with its findings sent to the arbiter, is that rule applied as the spec names it, so the decision does not depend on the unrecorded ruling. Nothing in request.md asks for format runs beyond the stopping rule, and the GM's purpose (cut process time and tokens on a well-understood kind) is served by the rule. The closure on the two mechanical checks is the same decision: the rule ends the format runs, and the checks hold the structure. Caveat: the bundle did not include the rule's own text (fix_rounds, old_text_to_arbiter), so this ruling relies on the spec's clause and on item 2's paraphrase of it."
+    },
+    {
+     "id": "T62-sixteen-fixes",
+     "summary": "One edit applying 16 of run 3's 17 findings by their FIX lines, each restating what a source or the code already holds, with 'unexplained' where the source is silent",
+     "class": "within",
+     "why": "Applying the run's own findings is what FR-005's process-format close-out asks for. Stating 'unexplained' where a source gives no reason adds nothing new and drops nothing."
+    },
+    {
+     "id": "T62-seventeenth-filed",
+     "summary": "The 17th finding (reasons_sourced on 239 T17) is owed no edit here and is filed forward as 485 T61",
+     "class": "within",
+     "why": "The finding is on another feature's source (239 T17), not on text this edit restates. It is filed as T61, not dropped, and neither request.md nor FR-005 requires every finding to be fixed in one task. Its 'owes none' rests only on the unrecorded ruling, but the decision does not narrow anything because the work stays tracked."
+    },
+    {
+     "id": "T62-card-cut",
+     "summary": "The card's tick_held and reviewer_records procedure clauses cut to the run's FIX wording (1,925 to 1,760 bytes)",
+     "class": "within",
+     "why": "This applies a format finding and adds no behavior."
+    },
+    {
+     "id": "T62-why-d7",
+     "summary": "why.md states conversion-quiz-every's values and bases as D7 gives them (1 on trial, its basis unexplained there; 5 at batches, a GUESS), and that unsampled is refused always while the knob is unbuilt (T11 open)",
+     "class": "within",
+     "why": "Checked against spec-cited D7: it gives the value 1 for the trial with no basis and marks 5 as a GUESS, so the changed wording matches the source. It replaces round 1's 'a ruling', which D7 does not say."
+    },
+    {
+     "id": "T62-escape-in-why",
+     "summary": "The PLAN_REVIEW_OK clarification (it opens procedure-close-owed like any held row, read from plan.rs tick_gate_in and status.rs) goes in why.md's escape_when_held, not on the card",
+     "class": "within",
+     "why": "This describes what the code does, so a reader is not misled. It changes no behavior, and the placement follows the task line."
+    },
+    {
+     "id": "T62-history-entries",
+     "summary": "history.md: the Taken bullets cut to pointers; the 461 sum stated as in 461's spec and plan D4, its reason unexplained; 461 T75's rejection sourced; pointer entries added for 451 T141, T307 part 2/T359 and T308",
+     "class": "within",
+     "why": "This sources and points at existing facts and adds no behavior."
+    },
+    {
+     "id": "T62-history-tighten",
+     "summary": "history.md went past the 20,000-byte md-size bar (21,808), so older bullets of 464 T138, 477 T309, 451 T261, 461 T75 and 485 T31 were tightened to 19,985 bytes with their figures and sources kept",
+     "class": "within",
+     "why": "This fits the text under an existing bar with no fact dropped (item 11). It is a wording change, not a narrowing."
     }
    ]
   }

@@ -69,8 +69,6 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T61 [kind: local/tooling] process-format-bundle carries no text for the sources an ident's history.md cites, so reasons_sourced goes unchecked: run 2 on PLAN_REVIEWED_BEFORE_TICK (pf-prbt-2.md) could not check 8 (243 D1-D5 and research R1/R3, 375 Amendment 11, 451 T84's plan section, 461 plan D4, 461 T75's reason, 485 plan D2/D5, 483 T33's brief; 239 T17's line cut off) - bundle each cited task line whole and plan D<n> block (found by 485 T60)
       research: rendering
-- [ ] T62 [kind: docs/tooling] PLAN_REVIEWED_BEFORE_TICK's ruled format edit before citation trial 5 (the round arbiter, ask:prbt-format-run3, continue, no fourth run; ruling: /tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/ruling-prbt-format-run3.json; findings: /tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/pf-prbt-3.md): one edit to docs/process/PLAN_REVIEWED_BEFORE_TICK applying 16 of run 3's 17 by their FIX lines (239 T17 none owed, 485 T61); the 461 plan D4 figures, the 461 T75 rejection reason and whether PLAN_REVIEW_OK opens procedure-close-owed taken from their source or test, else 'unexplained'; the PLAN_REVIEW_OK clarification in why.md's escape_when_held, not the card; 451 T141, T307, T308 entries in pointer form; then check process-idents and md-size green
-      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
