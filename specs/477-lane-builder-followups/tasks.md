@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T557 [kind: docs/tooling] COORDINATOR_KEPT_AWAKE's lane_wait_running still says the session starts make lane-wait (docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md line 6, why.md lines 6-21): since 477 T548 the watchdog steps the wait and is the session's one wake-up, the pool-idle blocks name make watchdog alone and a lane-wait beside a running watchdog is refused - reword the item, its why and its history row through the process decision's own route; and wake/pair.rs's merge-main line 'checked again by make lane-wait' (the watchdog's step checks it too)
       research: rendering
+- [ ] T561 [kind: local/tooling] coordinator_hooks.rs's held_under misses a feature's plan/ directory: the match ['specs'] | ['specs', _] never reaches specs/<f>/plan, whose parts spec_and_plan_writes holds, so 'git checkout -- specs/<f>/plan' passes as a discard though a spec discard stays refused, and a checkout of it from another revision is sent to make builder-brief, not spec-cycle (process-drift DRIFTED, fix: code, 485 T47's citation trial 4, 2026-12-15) - held_under holds every directory a held file can lie under, with a red-first test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
