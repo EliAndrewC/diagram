@@ -965,6 +965,37 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "Makefile::tick#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "4e764e9da3b8e858",
+  "note": "make tick runs `l7r-gate tick`, which commits the tick and files it onto staging, and is refused in a pool tree",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "Makefile::under-load#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded",
@@ -1134,6 +1165,130 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land/src/land.rs::Land.land_groups#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
+  "code": "640a5f5fb96a13e4",
+  "note": "ticked tasks are dropped, and the landing goes on with no tick when every task is ticked",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/carry/union.rs::tasks_union#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in",
+  "code": "25ad56fd08f446a1",
+  "note": "the pointer line is laid on all three sides, so two hand-ins' ticks differ only in their boxes, as why.md says",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/cheap.rs::Land.task_rows#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
+  "code": "31b4121ec763d45b",
+  "note": "a lane batch is asked no tick check; a hand landing still is",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/eject_revert/untick.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.eject_unticks",
+  "code": "3e7467608c85bf4b",
+  "note": "unticks a tick made by the change or after it; the box goes back in task order, the archive part and plan are restored, a tick not found stays ticked, and a write error stops the eject",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land/src/land/file_staged.rs::committed#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
@@ -1244,6 +1399,68 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land/src/land/file_staged/tick.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "d852cbc3d5c007a9",
+  "note": "commits only the tick's own writes and files them by ref; a stopped filing is left for COMMITTED=1; refused in a pool tree or where the filing would file nothing",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/file_staged/tick.rs::pool_tree#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "9bc6b3e37b440557",
+  "note": "refused in a builder's pool tree before anything is read",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land/src/land/hand_in.rs::section_of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`",
@@ -1285,6 +1502,37 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/land/src/land/hand_in/committed.rs::committed#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in",
+  "code": "677175f3c26865d4",
+  "note": "the tick runs after the first pass is clear and before the one commit; a refused tick refuses the hand-in",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land/src/land/hand_in/decisions.rs::tier#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
@@ -1324,6 +1572,68 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/hand_in/direct.rs::landed#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in",
+  "code": "aa2bcccc254efe37",
+  "note": "the tick's own paths are left out of the tooling judgment, and the tick reaches main with the commit",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/hand_in/own_tick.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in",
+  "code": "32e503ee936986f2",
+  "note": "a box already ticked is passed over, a build half ticks nothing, the landed check is left out, a refusal refuses the hand-in, and the closing report goes in the same commit",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land/src/land/hand_in/procedure.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
@@ -1408,6 +1718,99 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land/src/land/ticked.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
+  "code": "4eee2ac39e94a2b2",
+  "note": "drops ticked tasks; where all are ticked the landing writes no tick",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/ticks.rs::Land.push#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
+  "code": "030481ebcf1e2695",
+  "note": "a box still open is said once, owed to make tick, and nothing is ticked",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/verbs.rs::dispatch#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "761895a87753b221",
+  "note": "`--tick` goes to the tick that files onto staging",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/lane/src/dispatch/run.rs::after_verb#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -1470,6 +1873,161 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/runner/run.rs::form#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
+  "code": "bed2b6f819e71059",
+  "note": "a hand-in main already holds gets no tick from the step",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
+  "code": "82b6e5d89de05e95",
+  "note": "`held()` still holds a change out before the gate because a pending round-arbiter fix \"would have its ticks refused by the first pass\", but the decision says the landing \"asks a lane batch no tick check\" (cheap.rs's lane branch now skips that refusal), and the promotion and landing write no tick for the fix to refuse; fix: code (remove or narrow the hold); effect: changes are held on staging and their promotion or landing is delayed for a refusal that no longer happens",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/lane/src/snapshot.rs::moved_to#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
+  "code": "446ff0dc4322238b",
+  "note": "the promotion writes its line and no tick",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/snapshot/direct.rs::after#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
+  "code": "d569a3a5ef602896",
+  "note": "the direct route pushes and refreshes the mirror, with no tick",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/snapshot/promoted.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
+  "code": "f192e87604dab0ef",
+  "note": "one `promoted` line, no tick commit",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
@@ -1814,6 +2372,37 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
+  "code": "22238bb57847455d",
+  "note": "counts the earliest tick on develop's or main's first parent, not the make land end line",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
@@ -3761,6 +4350,68 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task/src/builder_queue.rs::said#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
+  "code": "a77a393b4a80a245",
+  "note": "the staging-only list prints \"its box ticked when it reaches develop\" (and the comment cites 477 T203), but under promotion_ticks_nothing \"the promotion ... write[s] no tick\": an open box on staging is from before 486 T05 and will be owed `make tick` after promotion; fix: code (the wording); effect: the session is told the promotion will tick the box, so it waits, and the task only comes back later in the owed-its-tick list",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/task/src/tick.rs::cli_with#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
+  "code": "b55c02d0ca45ea7b",
+  "note": "a hand tick no longer waits on the lane; only make land may use `--landing",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
@@ -3989,6 +4640,37 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/builder_brief.rs::tick_only#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "68108446cf587999",
+  "note": "a tick-only line goes to the session, since a pool tree may not tick",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -4117,6 +4799,68 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/builder_queue.rs::Facts#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop",
+  "code": "b8f4c9b6faa0875c",
+  "note": "`promoted` holds develop's ticked boxes at staged and `ticked` elsewhere",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/facts.rs::promoted#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop",
+  "code": "e1569b0dd638b205",
+  "note": "reads boxes on develop at staged, and an unreadable develop meets no wait",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/builder_queue/idle.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`",
@@ -4156,6 +4900,68 @@
    }
   },
   "research": "2395f3ff0a47bf38",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy.rs::tick_command#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
+  "code": "c08a5665cc98699f",
+  "note": "a tick-only piece gets the session's make tick command, not a builder's brief",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/on_main.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
+  "code": "d03b98ec986f3dd6",
+  "note": "main or develop means owed its tick, staging alone means owed its promotion (develop is checked first), and a left-open task is owed once its rests close",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/builder_queue/policy/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
