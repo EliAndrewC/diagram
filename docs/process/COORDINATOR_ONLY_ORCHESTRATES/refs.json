@@ -296,7 +296,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/archive/tasks-done/273-T451-T451.md",
     "specs/477-lane-builder-followups/plan-review.json",
-    "specs/477-lane-builder-followups/tasks.md",
+    "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/483-process-ident-format/arbiter.jsonl",
     "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
@@ -1624,7 +1624,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
-      "file": "specs/477-lane-builder-followups/tasks.md",
+      "file": "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
