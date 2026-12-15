@@ -168,3 +168,36 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T548 repair r532 (take-main-f77a16de5b: origin/main's r531 fix-up stopped in watchdog.rs against T548's watch)
+
+- **Approach**: the correctness tier's merge of origin/main f77a16de5b (lane-487 fix-up r531) into staging 10c1b81467 stopped
+  in `rust/gate/crates/lane/src/watchdog.rs`'s `cli`: r531 changed one line of the old `Watch` (the heal's release closure
+  `&|t| release(common, t)` gone for `&release`, `find.rs`'s `Live::heal` now handing `release` its own `common`), while T548
+  (staging's 14aae5c76c line, `git log -1 --format=%s` of the path) had rebuilt that block whole inside `wake::live`, its
+  `take` field replaced by `lane: waiter.step`. Resolved by keeping T548's block and taking r531's one change in it
+  (`live.heal(at, &heal::clean, &release)`); the other files of r531 (find.rs, find/tests.rs, heal.rs) merged clean. No
+  behavior red to show first: the red is the merge stop itself, no test of the old code fails. Measured 2026-12-15 in b4:
+  `make builder-checks CRATE=rust/gate/crates/lane` green, 1159 passed, `rust/gate` built on it checked and its 11 reaching
+  tests green.
+
+### T548 Approach (checklist part A)
+
+1. **The goal, in the world.** staging and develop hold origin/main f77a16de5b, the watchdog doing what T548 and r531 both meant.
+2. **The constraints.** T548's one wake-up (the watch stepping `make lane-wait`'s wait) and r531's lint fix (no redundant closure) both stand.
+3. **Where each comes from.** O: the aborted merge's conflict and the diffs of T548 and r531 against their base d46d1b8e90 (observed 2026-12-15, method: `git diff d46d1b8e90 <each>`).
+4. **Do they describe the world here?** Measured: the merged `Live::heal` takes `&dyn Fn(&Path, &Tree)`, which `release` is.
+5. **The order.** After T548 and r531; before the tier's next take of main.
+6. **The exits.** Green: the lane crate's first tier green on the merge. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one conflict hunk, no other unmerged path.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/lane` green, 2026-12-15.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a - nothing is fitted in this task.
+12. **Before any fix.** A defect: staging and develop cannot take main while the merge stops, holding every later take.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.

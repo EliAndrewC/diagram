@@ -4902,7 +4902,7 @@
    "declared": "spec-fidelity"
   },
   "### T548 Approach (checklist part A)": {
-   "sha256": "31c0b210db3e03e5501aabd4c5789906d3c97247dabcc39b4d4e67ae08f51174",
+   "sha256": "e9d4ffac371f5c43a9f4dcf686981da7b130dbab558ab0b6112766c4d019d853",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -4975,6 +4975,12 @@
   },
   "### T554 Approach (checklist part A)": {
    "sha256": "9e0da127de01c9ca0e36bb98b651df279a7e998f87ce1f2485d101498fa5c010",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T548 repair r532 (take-main-f77a16de5b: origin/main's r531 fix-up stopped in watchdog.rs against T548's watch)": {
+   "sha256": "e8ed6b6cd4b4c1b326697818c4c4e60d421c544131b44fc8599c8eb70d070983",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19682,6 +19688,34 @@
      "summary": "The unfilled `### T547` stub (placeholder Approach and an empty table header) is deleted from the plan.",
      "class": "within",
      "why": "The text removed is a template placeholder that makes no decision. Removing it drops nothing the request or spec asks for, and the earlier verdict CLEAR was on a block that decided nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T548 Approach (checklist part A)",
+    "### T548 repair r532 (take-main-f77a16de5b: origin/main's r531 fix-up stopped in watchdog.rs against T548's watch)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R532-D1",
+     "summary": "The watchdog.rs conflict is resolved by keeping T548's rebuilt block inside wake::live (its take field replaced by lane: waiter.step) and taking r531's one change into it (live.heal(at, &heal::clean, &release)); r531's other files merged clean.",
+     "class": "within",
+     "why": "Both landed changes keep their intent: T548's single wake-up and r531's lint fix (no redundant closure, Live::heal handing release its own common). Nothing either change did is dropped, so nothing asked is narrowed; the merge only unblocks staging and develop taking main."
+    },
+    {
+     "id": "R532-D2",
+     "summary": "No behavior red shown first: the red is the merge stop itself, since no test of the old code fails; done is the lane crate's builder-checks green (1159 passed) and the gate built on it with its 11 reaching tests green.",
+     "class": "within",
+     "why": "A conflict resolution that adds no behavior has no failing behavior to show; the exit is still a measured green run (dated, method named). No requested behavior is left untested or excluded."
+    },
+    {
+     "id": "A-D1",
+     "summary": "T548's Approach (checklist part A) is rewritten for the r532 repair: goal, constraints (T548's one wake-up and r531's lint fix both stand), order, exits, budget; the earlier Approach's design decisions and its found-and-left note (T557) no longer appear in this block.",
+     "class": "within",
+     "why": "Item 2 states T548's behavior and r531's fix both stand, so the rewrite changes no behavior and reverses none of the decisions earlier judged CLEAR. T557 was filed as its own task, so dropping the note from this block leaves no defect unrecorded. Trimming a landed task's plan text is in line with the request's own concern about plan files carrying detail that is no longer relevant."
     }
    ]
   }
