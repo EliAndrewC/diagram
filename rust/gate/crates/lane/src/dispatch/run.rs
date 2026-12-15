@@ -52,7 +52,7 @@ use l7r_shared::pool_hold::run::Run;
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
-use super::{cache_flags, outputs, start_said};
+use super::{cache_flags, outputs};
 use crate::{log, moves};
 
 /// The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
@@ -292,11 +292,13 @@ fn started(
     let mark = marker(name);
     let mut argv = command(program, &format!("{}{then}", prompt(&block, name)));
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
-    let sent = start_said(common, &tree, &mark, &argv).map_err(|why| {
-        format!(
+    // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
+    let sent = super::alone::start(common, &tree, &mark, &argv).map_err(|u| match u {
+        super::alone::Unstarted::Worked(w) => format!("refused: {w}"),
+        super::alone::Unstarted::Failed(why) => format!(
             "its brief took the pool tree {} but the builder did not start ({why}), so that tree is held for it",
             tree.display()
-        )
+        ),
     })?;
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
     Ok(

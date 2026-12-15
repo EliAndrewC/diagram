@@ -5064,6 +5064,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T556 (the runner launched one brief twice: lane-486's fix-up r530 ran as two `claude -p` on b6, 2026-12-15)": {
+   "sha256": "3dacd699a895cdc4f36d4947ff7a46b9d2ffe6946ac556d536cd933603b3191b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T556 Approach (checklist part A)": {
+   "sha256": "5f21a26e9aee9d0cdeed75136fc8c934e33bf7e2e3e5f2d5218e7024b483c9f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19963,6 +19975,52 @@
      "summary": "No constant moved: POLL (50 ms) and START_WAIT_S kept as landed.",
      "class": "within",
      "why": "Leaves the landed knobs as they are; no scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T556 (the runner launched one brief twice: lane-486's fix-up r530 ran as two `claude -p` on b6, 2026-12-15)",
+    "### T556 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T556 D1",
+     "summary": "Both pool-tree launch paths (builder.rs send_as, run.rs started) go through one dispatch/alone.rs start that takes the pool's turn lock, reads the runner's launch record, refuses a launch into a tree whose recorded builder lives, and records before releasing; the coordinator-tree tier-cycle launch (dispatch::send) is untouched.",
+     "class": "within",
+     "why": "This is the mechanism the task line itself names ('the runner's launch takes the pool's turn lock and re-reads who works the tree'). Checking by tree rather than by task reaches the task line's 'task already has a live builder' clause because make builder-brief hands a task the tree it holds, so a task's live runner-launched builder is in that task's tree. Leaving the coordinator-tree tier-cycle agent alone is not a narrowing: it is not a builder brief and several are meant to run there. The task is a defect fix filed under FR-006; it does not change anything in the GM's request."
+    },
+    {
+     "id": "T556 D2",
+     "summary": "The launch record is the runner's own file (l7r-lane/agents/launched.jsonl), written under the lock, not the lane log, whose dispatch lines are written after the start and outside any lock.",
+     "class": "within",
+     "why": "This chooses how to implement the requested re-read. Reading the lane log would leave the observed 37 s race open, so this choice serves the goal and does not narrow it."
+    },
+    {
+     "id": "T556 D3",
+     "summary": "A refused run-list launch is a run-refused info move retried past RETRY_S, with no wake. A refused fix-up or tier-repair launch leaves its owed line unmoved, names the live builder, claims no tree, and a failed start says why.",
+     "class": "within",
+     "why": "This is how a refusal is reported, following the existing rules the block cites (477 T453/T486, T513). It keeps the owed work owed rather than dropping it, and it never lets a second builder start, which is the task's goal."
+    },
+    {
+     "id": "T556 D4",
+     "summary": "A builder the session ran as its own subagent has no process and is not in the launch record. The existing 477 T484 builder-brief refusal and the walk's in-flight pass keep the runner off a hand-briefed task, and this task closes the runner's two launch paths against each other.",
+     "class": "within",
+     "why": "The task line is about the runner launching a brief again ('never launched again; the runner's launch takes the pool's turn lock'). The observed defect and the r526 case are both runner-against-runner launches. The hand-briefed side is named as already covered by 477 T484 (a constraint listed in part A item 2), not left exposed, so the reach of the outcome is not narrowed."
+    },
+    {
+     "id": "T556 A6/A9",
+     "summary": "Exits and done: three red-first cases in dispatch::run::tests::twice (fix-up then run list, run list then fix-up, ended builder relaunchable) green along with every other dispatch test and make builder-checks.",
+     "class": "within",
+     "why": "Tests whose only job is to make sure the requested refusal happens. They enforce the task and are not added scope."
+    },
+    {
+     "id": "T556 A10",
+     "summary": "TRIES (50 tenths before the wait on the turn is reported) is treated as how the wait is reported, not as a bound, so the moved-constant checklist is n/a.",
+     "class": "within",
+     "why": "This settles nothing the request or spec leaves open. It is a statement about an existing constant's role."
     }
    ]
   }

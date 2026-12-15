@@ -130,10 +130,12 @@ pub fn owe(
             m.insert(AGENT.to_owned(), json!(marker(&id, &repair)));
         }
         // the start failed after the brief claimed its tree (f168, as the lane's): the line names the tree it is to brief into
-        (Err(Some(tree)), Some(m)) => {
-            let said = format!("{line} - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this repair", tree.display());
+        (Err(Some((tree, u))), Some(m)) => {
+            let (said, claimed) = super::unstarted(&line, tree, u, "repair");
             m.insert("line".to_owned(), json!(said));
-            m.insert(CLAIMED.to_owned(), json!(tree.to_string_lossy()));
+            if let Some(c) = claimed {
+                m.insert(CLAIMED.to_owned(), json!(c));
+            }
         }
         _ => {}
     }

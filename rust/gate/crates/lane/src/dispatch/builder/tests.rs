@@ -176,15 +176,25 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert_eq!(refused, None);
     assert_eq!(take_unread(&common), ["lane: r8"]);
     assert!(!deferred(&common, ("lane-9", "r8")));
-    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree (f168)
+    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree and why (f168), r7's builder gone
+    // first, so the tree is no live builder's (477 T556)
+    let proc = Path::new("/proc");
+    let pid = u64::from(built.sent.pid);
+    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+        proc, pid, "lane-9"
+    )));
     let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let failed = owe(&common, &gone, ("lane-9", "r9"), &cmd, "lane: r9").unwrap();
     assert_eq!(failed, None);
-    let want = format!(
-        "lane: r9 - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this fix-up",
+    let head = format!(
+        "lane: r9 - the runner's brief claimed the pool tree {} but its builder did not start (/no/such/claude could not start: ",
         tree.display()
     );
-    assert_eq!(take_unread(&common), [want]);
+    let said = take_unread(&common);
+    assert_eq!(said.len(), 1);
+    assert!(said[0].starts_with(&head), "{said:?}");
+    let tail = said[0].ends_with("): that tree is held for this fix-up");
+    assert!(tail, "{said:?}");
     let last = log::read(&common).pop().unwrap();
     assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
     assert!(last.get("moved").is_none() && last.get(FIELD).is_none());

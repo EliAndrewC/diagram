@@ -26,6 +26,7 @@ use serde_json::{json, Map, Value};
 
 use crate::{log, moves};
 
+pub mod alone;
 pub mod builder;
 pub mod reap;
 pub mod run;

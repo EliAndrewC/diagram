@@ -9,7 +9,7 @@ const LOCK: &str = "builder-pool-turn.lock";
 
 /// The registry's turn, given back when dropped: the open lock file `flock(1)` took, none where this thread already held the turn
 /// (a turn asked inside another is the outer one's) or the file could not be opened (then the registry cannot be written either).
-pub(crate) struct Lock(pub(super) Option<(PathBuf, std::fs::File)>);
+pub struct Lock(pub(super) Option<(PathBuf, std::fs::File)>);
 
 impl Drop for Lock {
     fn drop(&mut self) {
@@ -31,7 +31,8 @@ std::thread_local! {
 /// stderr and goes on. WHY: the turn was a file made with `create_new` and, after 10 s, taken whatever held it; on 2026-12-08 a
 /// take whose turn outlasted that (git calls on each free tree) wrote its earlier read over four releases made meanwhile, and the
 /// registry kept their trees held for 1-2.7 hours.
-pub(crate) fn lock(common: &Path, tries: u32) -> Lock {
+#[must_use]
+pub fn lock(common: &Path, tries: u32) -> Lock {
     lock_by(common, tries, l7r_shared::tool::flock_within)
 }
 
