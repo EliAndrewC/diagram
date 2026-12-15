@@ -1,4 +1,4 @@
-//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `deveop` over a `[blocking]` task's hand-in
+//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
 //! fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
 //! bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; a
 //! non-blocking change main lacks, or main moved ahead (no ancestor), makes it a pick of the blocking change alone (468 T199), one
@@ -122,17 +122,6 @@ pub(super) fn stepped(
 }
 
 pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
-
-/// A blocking hand-in `sha` read as a prefix already run red (a `run` line of the tier naming it), so it is not taken first alone
-/// (468 T44) and one move holds it and the blocking hand-in after it.
-fn not_first(w: &World, sha: &str) {
-    super::super::line(
-        &w.common,
-        "run",
-        &serde_json::json!({"id": "check-0", "snapshot": sha, "code": 2}),
-    )
-    .unwrap();
-}
 
 #[test]
 fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {
