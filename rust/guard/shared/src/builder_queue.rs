@@ -1,3 +1,5 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
+// PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`
 //! THE BUILDERS' QUEUE, AS A FILE CODE READS (feature 451 T313, with T395 and the first half of T297; the GM, 2026-11-26: "what you
 //! are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to keep
 //! our tasks in flight"). Measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`): the three warm pool trees stood

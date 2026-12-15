@@ -101,9 +101,7 @@ pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the lane's runner taking its next task as a tree frees
 /// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees (477 T416, RN-191): [`run_dispatches`].
-///
-/// PROCESS: `POOL_TREES_KEPT_BUSY` - a free pool tree is not left idle while a ready task waits; at `runner` the lane's runner
-/// takes the run list's next task itself, so the tree is filled without a coordinator wake.
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RUN_DISPATCH: &str = "run-dispatch";
 
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs (plan D9, US4 scenarios 2 and 4)

@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
 //! THE HANDOUT WOULD REFUSE EVERY PICK (470 T140; the GM 2026-12-05, of a Stop held over 468 T221 at 21:46Z: "it makes me nervous
 //! that we are once again falling into the trap of making a hook to address a problem that we saw, but then having that hook create
 //! a whole bunch of extra turns"): where `make builder-tree` itself would refuse the pick the Stop names, the Stop passes on its first

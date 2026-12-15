@@ -1,5 +1,7 @@
 //! PROCESS: `COORDINATOR_KEPT_AWAKE`
-//! PROCESS: `POOL_TREES_KEPT_BUSY`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
+// PROCESS: `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
+// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`
+// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 //!
 //! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
 //! actually enforce. Because otherwise you just have to remember to keep our tasks in flight"): THE COORDINATING SESSION DOES NOT END
@@ -9,7 +11,7 @@
 //!
 //! A THIN RULE OVER THE QUEUE: everything it judges is `shared::builder_queue::idle`, which `make builder-next` and `make
 //! builder-done` read too - a pool tree of the session's clone stands free, fewer than the settled count of trees are held
-//! (`L7R_BUILDERS`, 3, a GUESS knob), and a queue of the clone (`specs/<feature>/queue.txt`) holds a READY entry that overlaps no
+// (`L7R_BUILDERS`, 4, a GUESS knob), and a queue of the clone (`specs/<feature>/queue.txt`) holds a READY entry that overlaps no
 //! task in flight. Then the `Stop` is answered `decision: block`, naming the tree, the task and the one command. Where the
 //! coordination moves (the GM is weighing a primary session that only orchestrates), the rule moves with the queue: this module
 //! holds no state and no reading of its own.
@@ -351,6 +353,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let (paused, lifted) = paused::read(event, session, clone);
     // GUARD_EDIT_OK: feature 477 T400 - the pause silences the pool and hold rules alone (each quiet with no clone); the lane rule reads it
     // PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`
+    // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
     // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop, the pool rule's first

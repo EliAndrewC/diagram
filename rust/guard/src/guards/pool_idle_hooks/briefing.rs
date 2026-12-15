@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.brief_is_handout`
 //! A BRIEF STILL RUNNING IS THE HANDOUT (477 T253): `make builder-brief` takes the pick's tree only when it gets there, and a brief
 //! takes minutes when the gate tool rebuilds - so the pool rule, reading the tree still free and the pick still READY, held every Stop
 //! over the brief it had asked for. A `make builder-brief` of the clone (or the `l7r-gate builder-brief` it runs) in `/proc`, or a

@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
 //! THE HANDOUT'S REFUSAL, ONE DECISION (470 T157): whether `make builder-tree` would refuse a new tree to a pick, asked by the
 //! handout itself (the task crate's `builder_tree/memuse.rs` and `count.rs`) and by the pool-idle Stop guard, so the two never
 //! disagree. WHY: at 2026-12-06 ~01:35Z the Stop held the coordinator's Stops naming 468 T247, T245 and T243 while every handout was

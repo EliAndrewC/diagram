@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
 //! EVERY HANDOUT REFUSED FOR THE CLONE'S OWN COMMITS (feature 477 T133): before any tree is touched `make builder-tree` refuses a
 //! take while the coordinator's clone holds work its hand-in's base lacks (the task crate's `builder_tree/settled.rs`: at
 //! `hand-in-base` `staged` its own commits `staging` lacks, filed by `make file-staged`; from `origin`, its commits `origin/main`

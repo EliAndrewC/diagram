@@ -1,0 +1,1149 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/dispatch/run.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.next_named`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "rust/guard/shared/src/base_refused.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/idle.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/run.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
+    },
+    {
+      "file": "rust/guard/shared/src/clone_refused.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
+    },
+    {
+      "file": "rust/guard/shared/src/handout.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold/run.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
+    },
+    {
+      "file": "rust/guard/shared/src/tiers.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/briefing.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.brief_is_handout`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/full.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/paused.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_stop -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/grades.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/review-ledger/2026-12-30.md",
+    "rust/gate/crates/lane/src/dispatch/run.rs",
+    "rust/gate/crates/lane/src/watchdog.rs",
+    "rust/gate/crates/task/src/builder_queue.rs",
+    "rust/guard/shared/src/base_refused.rs",
+    "rust/guard/shared/src/builder_queue.rs",
+    "rust/guard/shared/src/builder_queue/idle.rs",
+    "rust/guard/shared/src/builder_queue/policy/run.rs",
+    "rust/guard/shared/src/clone_refused.rs",
+    "rust/guard/shared/src/handout.rs",
+    "rust/guard/shared/src/pool_hold.rs",
+    "rust/guard/shared/src/pool_hold/run.rs",
+    "rust/guard/shared/src/tiers.rs",
+    "rust/guard/src/guards/builder_brief_hooks/tests.rs",
+    "rust/guard/src/guards/pool_idle_hooks.rs",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs",
+    "scripts/container/builder-brief.md",
+    "specs/477-lane-builder-followups/archive/plan-done/124-T385-T385.md",
+    "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
+    "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md",
+    "specs/477-lane-builder-followups/archive/plan-done/159-T416-T416.md",
+    "specs/477-lane-builder-followups/archive/plan-done/209-T420-T433.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
+    "specs/477-lane-builder-followups/plan-review.json",
+    "specs/485-task-procedures-by-kind/arbiter.jsonl",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "485 T98"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "docs/process/audits/pool-idle-queue.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "docs/records/measurements/2026-11-27/tree-idle/results.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "rust/guard/shared/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "rust/guard/shared/src/pool_hold.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "451 T88"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "451 T183"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "451 T297"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "451 T313"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "451 T395"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T16"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T48"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T136"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T178"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "461 T234"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T87"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T90"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T107"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T108"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T130"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T146"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T209"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T221"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T228"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T45"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T47"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T108"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T132"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T133"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T136"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T140"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T146"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T157"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T31"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T61"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T64"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T67"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T131"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T133"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T229"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T230"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T236"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T246"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T253"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T283"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T344"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T360"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T385"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T401"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T416"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T420"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T436"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T453"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T464"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T493"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T509"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T522"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T526"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T546"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T556"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "479 T03"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "479 T18"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "481 T09"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "485 T65"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "485 T101"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "486 T04"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "486 T09"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "486 T17"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/task/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/guard/shared/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "468 T107"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "468 T209"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "468 T228"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "470 T132"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "470 T133"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "470 T136"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "477 T416"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "477 T420"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
+      "name": "477 T546"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "468 T107"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "468 T228"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "470 T136"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
+      "name": "477 T419"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/dispatch/run.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/watchdog.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/lane/src/watchdog/find.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/task/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/base_refused.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue/idle.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/builder_queue/policy/run.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/clone_refused.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/handout.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/pool_hold.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/pool_hold/run.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/shared/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/briefing.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/full.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks/paused.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/011-T107-T108.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/018-T124-T134.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/019-T135-T144.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/024-T163-T170.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/124-T385-T385.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/159-T416-T416.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/209-T420-T433.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/001-T02-T18.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/019-T129-T133.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/067-T253-T253.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/163-T344-T344.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/204-T416-T416.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/262-T420-T420.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/265-T419-T419.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/274-T446-T446.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/306-T455-T455.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/307-T453-T453.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/311-T520-T520.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/320-T515-T515.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/395-T468-T535.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/400-T459-T459.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/401-T480-T480.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/404-T482-T482.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/405-T486-T486.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/409-T484-T484.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/412-T493-T493.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/414-T450-T450.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/425-T509-T509.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/429-T513-T513.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/438-T546-T546.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/441-T543-T543.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/448-T556-T556.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/tasks/09-t514-to-t569.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/049-T59-T59.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/archive/tasks-done/011-T17-T17.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/queue.txt"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/007-T09-T09.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/010-T16-T16.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/012-T06-T06.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "specs/486-one-writer-one-home/archive/tasks-done/013-T12-T12.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "451 T313"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "468 T107"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "468 T209"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "468 T228"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T115"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T132"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T133"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T136"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T133"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T240"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T253"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T344"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T385"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T400"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T416"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T419"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T420"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T459"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T600"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
+      "name": "477 T601"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/results/2026-12-15T19-41-25Z/commands.txt",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "name": "docs/records/measurements/2026-11-27/tree-idle/results.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "Makefile",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.brief_is_handout"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_stop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/dispatch/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/watchdog.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "rust/guard/shared/src/base_refused.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/idle.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_stop"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/src/clone_refused.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/shared/src/handout.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/shared/src/pool_hold/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/src/tiers.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/briefing.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.brief_is_handout"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/full.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks/paused.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_stop"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks/03-t93-to-t95.md",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_stop"
+    }
+  ]
+}

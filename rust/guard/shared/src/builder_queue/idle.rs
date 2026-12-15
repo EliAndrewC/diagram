@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`
 //! THE IDLE RULE the pool-idle Stop guard asks (451 T313, 461 T82), moved out of `builder_queue.rs` for the file-scale bar by
 //! 470 T143, which added its form over the Stop's one reading of the logs ([`idle_past_in`]).
 // GUARD_EDIT_OK: feature 470 T143 - the idle rule moved to its own module (the file-scale bar), its form over the Stop's reading added

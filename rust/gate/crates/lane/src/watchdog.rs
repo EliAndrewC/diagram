@@ -1,5 +1,5 @@
-//! PROCESS: `POOL_TREES_KEPT_BUSY`
 //! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`
 //! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 //!
 //! THE COORDINATOR WATCHDOG (477 T398, RN-188; the GM's ask of 2026-12-12 in 477's request: a mechanical background check of

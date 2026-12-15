@@ -1,0 +1,7 @@
+make guard-log GUARD=pool-idle SINCE=2026-11-28 > pool.log   # 5668 firing(s), read 2026-12-15T19:41Z
+awk '{print $4}' pool.log | sort | uniq -c | sort -rn
+awk '$4=="escaped/POOL_IDLE_OK"{print $1}' pool.log | sort | sed -n '1p;$p'
+awk '$4=="blocked/POOL_IDLE_OK-undecided"{print $1}' pool.log | sort | sed -n '1p;$p'
+git log main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p'   # the window's start: 483 T55 ticked, 2026-12-13T02:49:29-05:00
+git log main --since=2026-11-28 --format=%s | grep -cE '^[0-9]+ T[0-9]+.* ticked'
+awk '$1 >= "2026-12-13T07:49:29"' pool.log | awk '{print $4}' | sort | uniq -c | sort -rn   # the guard log's times read as UTC

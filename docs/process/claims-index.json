@@ -184,6 +184,518 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`",
+  "code": "1fa3c0db7bf80211",
+  "note": "make queue lists queue.txt with each state computed",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`",
+  "code": "1fa3c0db7bf80211",
+  "note": "queue-add appends through the parser; the PROCEDURE= refusal matches",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@3": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`",
+  "code": "1fa3c0db7bf80211",
+  "note": "pool-hold: recorded hold with reason, CLEAR=1, lifted when a tree is taken, repairs held by id",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@4": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "1fa3c0db7bf80211",
+  "note": "pool-pause silences the Stop, holds filings, and the soft cap's pause lifts itself",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@5": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "1fa3c0db7bf80211",
+  "note": "pool-resume ends the pause and keeps the filings held",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@6": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`",
+  "code": "1fa3c0db7bf80211",
+  "note": "pool-run: listed tasks in order, filings held except the session's tooling or bug filings, FOLLOW depth and cap",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@7": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`",
+  "code": "1fa3c0db7bf80211",
+  "note": "at run-dispatch=runner a list set starts the lane's runner",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#POOL_TREES_KEPT_BUSY@8": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`",
+  "code": "1fa3c0db7bf80211",
+  "note": "builder-next names the policy's pick with its builder-brief command",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "Makefile::lane-wait#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -896,6 +1408,70 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/lane/src/dispatch/run.rs::after_verb#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`",
+  "code": "4bafa8c15e05672a",
+  "note": "starts the runner after pool-run where the lane serves hand-ins, the knob is runner and a list stands",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/lane/src/wake.rs::wait#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -1069,6 +1645,70 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/watchdog.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`",
+  "code": "9c6a1e2958d07d17",
+  "note": "the watchdog's wake is cited to COORDINATOR_KEPT_AWAKE.watchdog_idle_wake",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane/src/watchdog.rs::stop#COORDINATOR_KEPT_AWAKE": {
@@ -2993,6 +3633,134 @@
   "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task/src/builder_queue.rs::dispatch#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.next_named`",
+  "code": "98dfb39571923458",
+  "note": "builder-done's next dispatch is the policy's pick, the same reading as builder-next",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_queue.rs::listing#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`",
+  "code": "29068003abf4202e",
+  "note": "make queue's states computed, with each line's age held",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
@@ -3157,6 +3925,367 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "DRIFTED"
  },
+ "rust/guard/shared/src/base_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
+  "code": "6a3413de9c957420",
+  "note": "a refused base is recorded per pair of tips; an unreadable record holds nothing",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`",
+  "code": "14574560329ceb08",
+  "note": "two positional words, named fields refused by name and line, states computed",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`",
+  "code": "14574560329ceb08",
+  "note": "overlap by whole path components, alone kept, waits read on develop, closing half READY before the carry",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/idle.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`",
+  "code": "57d342411bbfd2c9",
+  "note": "free tree on disk, count unreached (runners' trees left out), a pick stands, every queue walked, an unread queue said only where none has work",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_queue/policy/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`",
+  "code": "7cc79be0e847bba2",
+  "note": "only listed tasks in list order, and any owed lane repair first (T493)",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/clone_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
+  "code": "195a7218d63062ec",
+  "note": "every take is refused for the clone's own commits until staging or origin/main moves",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/coordinator.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
@@ -3293,6 +4422,47 @@
    }
   },
   "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/handout.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
+  "code": "569931934f919bf4",
+  "note": "one refusal decision: the clone's own commits first, then the memory line, the yield within 2.54 GiB, a measurement's share, the arbiter fix's exemption, the count with an owed repair's own pass, and the base at develop's start",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {
@@ -3647,6 +4817,198 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`",
+  "code": "2a5263e43764448a",
+  "note": "a hold is make pool-hold's alone, ends at tick, take or CLEAR; a file that does not parse holds nothing",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "2a5263e43764448a",
+  "note": "filings held under the pause or FILINGS=on; only the soft cap's pause lifts itself",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/pool_hold/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`",
+  "code": "a46a185d48cdafd7",
+  "note": "FOLLOW depth inherited less one, cap per kind, held past it with the run going on, session tooling or bug filings join the end",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/procedure.rs::LISTED#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
@@ -3727,6 +5089,70 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`",
+  "code": "31963a2a2e074acb",
+  "note": "the run-dispatch knob's name",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -7874,6 +9300,88 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/pool_idle_hooks.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`",
+  "code": "977d7bba24f9a168",
+  "note": "the count in the doc now reads 4, as idle_stop's \"(`L7R_BUILDERS`, 4, a GUESS...)\" does, so the last verdict's finding is fixed. The Stop is held only when a tree is free and on disk (l.560-565), the count is unreached (`full::before`, l.590) and a pick stands (`Said::Held`, l.635)",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`",
+  "code": "977d7bba24f9a168",
+  "note": "a POOL_IDLE_OK over a pick is held and recorded undecided (l.633-635); with no pick it passes and is recorded; a reason under the floor is always held (l.546); only SCHED_OK and the walk's waits= or pool-hold clear a pick; the token must start its line",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -8014,6 +9522,70 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "56a5f6e02c308260",
+  "note": "the pause silences the pool and hold rules, the pass is recorded pool-paused, the lane rule still reads it",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -8117,6 +9689,111 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/briefing.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.brief_is_handout`",
+  "code": "e4f531ff1a45907a",
+  "note": "a running builder-brief (in /proc or as an un-notified background call) passes, recorded brief-running",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/full.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
+  "code": "26d347659fe9227f",
+  "note": "passes at the count before asking any pick, which why.md now records (\"At the builder count it passes before asking any pick ... filed to be weighed\"); also passes past a measurement's share and on a SCHED_OK naming a refusal with no release since, then walks the handout's own decision",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
@@ -8572,6 +10249,262 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "ec9da758d2c5fa75",
+  "note": "pool-paused pass recorded; a soft cap's pause lifted and said once; the GM's pause never lifts itself",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->",
+  "code": "6eeb81c99ec55605",
+  "note": "queue.txt one entry a line, states computed, a line stays until landed",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_stop -->",
+  "code": "6eeb81c99ec55605",
+  "note": "a turn ending with a free tree, the count (4) unreached and a READY entry is refused",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@3": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->",
+  "code": "6eeb81c99ec55605",
+  "note": "record why with waits=, pool-hold or SCHED_OK; POOL_IDLE_OK clears no pick",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder/build-half.md::The build half's own rules#PLAN_REVIEWED_BEFORE_TICK": {
