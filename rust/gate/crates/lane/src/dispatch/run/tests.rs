@@ -8,7 +8,7 @@ use std::process::Command;
 use std::time::Duration;
 
 use l7r_shared::builder_queue::{Idle, Unlisted, Verdict};
-use l7r_shared::lane_wake::take_unread;
+use l7r_shared::lane_wake::{owes as wakes, take_unread};
 use l7r_shared::pool_hold::run::Run;
 use l7r_shared::tempdir::TempDir;
 use l7r_shared::tiers::{set, By, RUN_DISPATCH};
@@ -393,6 +393,8 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     ));
     let made = landed(&common, now);
     assert_eq!(made.len(), 2);
+    // 477 T546: the standing list ticked whole on develop asks the session for its next list, a wake
+    assert!(wakes(&common));
     let woke = take_unread(&common);
     assert_eq!(woke, ["lane: the run list set u1 is ticked whole on develop (3 tasks) - make pool-run lists it; a new list, CLEAR=1 or make pool-resume ends it"]);
     assert!(landed(&common, now).is_empty());
@@ -401,6 +403,8 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
         &["update-ref", "refs/remotes/origin/main", "develop"],
     );
     assert_eq!(landed(&common, now).len(), 2);
+    // 477 T546: the same list landing on origin/main asks nothing more - information
+    assert!(!wakes(&common));
     assert!(take_unread(&common)[0].contains("ticked whole on origin/main"));
     assert!(landed(&common, now).is_empty());
     assert_eq!(moves_named(&common, LANDED).len(), 2);
@@ -433,6 +437,8 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let made = landed(&common, now);
     assert_eq!(made.len(), 2);
     assert_eq!(made[1]["run"], "u1");
+    // 477 T546: a list set again since asks nothing of the session - information
+    assert!(!wakes(&common));
     assert_eq!(
         take_unread(&common),
         ["lane: the run list set u1 (set again since) is ticked whole on develop (2 tasks)"]

@@ -4819,6 +4819,66 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T546 (the task line: the coordinator woken by lane lines that ask nothing of it, three named)": {
+   "sha256": "b992d761943991e2741e65d33bca7eed0439fe450cab15d672680566e256a452",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T546 Approach (checklist part A)": {
+   "sha256": "e18ec9a1542d19fcfa73eafa980d6f380f34c7d2e1631e458c00bac6513d5009",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T547 (<why: the finding or measurement that files it>)": {
+   "sha256": "a984172a327ce509d4f08d8449cb6a7f6b46307ec047ac7c5a40d0641c27c5a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T547 Approach (checklist part A)": {
+   "sha256": "046babed09555cf9f02fd9165b4df0e1b4a1b5877815fa91129f499b8d9aa3d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T548 (<why: the finding or measurement that files it>)": {
+   "sha256": "aee333b7e7eff333f8a98014833139248964edbdd3e1cf82656dfed4201d907b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T548 Approach (checklist part A)": {
+   "sha256": "6eedc66d3bfddd6969d5a0706b6bf8f619153799624e13c7af310379863bb87e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T549 (<why: the finding or measurement that files it>)": {
+   "sha256": "10c89d9ee7165ecbcc818ff177bfed4255bac61d6dbb62366032a2955c72f95a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T549 Approach (checklist part A)": {
+   "sha256": "0cf70f0ca622cec2464bfbe75e7b591554f2e7ec38775812ca1b6a944ddb6e81",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T550 (<why: the finding or measurement that files it>)": {
+   "sha256": "c33b84fc7fa4774fb60cf0d0213bc0865a5c6f65d5ff57879136ff9b36b404ae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T550 Approach (checklist part A)": {
+   "sha256": "c0a4b84c00e4260d7621de57846d13e979407eb8efc1977163f4e6d3f82a49c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18917,6 +18977,61 @@
      "summary": "The information note carries git diff <develop> <snapshot> over the files the eject still reverts (where hand-in lines are missing), not over every file of the task.",
      "class": "within",
      "why": "The task line asks for the net tree diff against develop for that task's files, as information, never a refusal. A task file the eject no longer reverts has every hand-in line in the snapshot, so nothing develop holds is lost there; what may still differ there is the repair's own forward change, carried by the snapshot like any other commit. Leaving those files out of an information note produces no wrong outcome (constitution XIV: a difference with no wrong outcome is not a defect and needs no ruling). Note for the author: the block's stated reason, 'the files that already match develop', is loose - a file no longer reverted need not match develop byte for byte - but the decision itself holds."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T546 (the task line: the coordinator woken by lane lines that ask nothing of it, three named)",
+    "### T546 Approach (checklist part A)",
+    "### T547 (<why: the finding or measurement that files it>)",
+    "### T547 Approach (checklist part A)",
+    "### T548 (<why: the finding or measurement that files it>)",
+    "### T548 Approach (checklist part A)",
+    "### T549 (<why: the finding or measurement that files it>)",
+    "### T549 Approach (checklist part A)",
+    "### T550 (<why: the finding or measurement that files it>)",
+    "### T550 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T546-promotion-tick",
+     "summary": "The promotion-tick wake ('moved develop, but not every hand-in's tick went') is left unchanged: its writer went with 486 T06, nothing writes it now.",
+     "class": "within",
+     "why": "The task line asks that this line stop waking the coordinator; with no writer it cannot wake. The premise carries a date and method (a grep of lane.jsonl's owed lines, 2026-12-14/15: 5 waking, the last 11:34:50Z, before the writer's removal reached develop)."
+    },
+    {
+     "id": "T546-builder-nothing-owed",
+     "summary": "A run-list builder handed in with nothing owed is left unchanged: 477 T486 already writes it info (0 waking, 25 info, measured 2026-12-15).",
+     "class": "within",
+     "why": "The asked outcome (no wake for it) already holds, measured; leaving it is not leaving work undone."
+    },
+    {
+     "id": "T546-ticked-whole-set-again",
+     "summary": "'A run list is ticked whole' is written info when the list was set again since.",
+     "class": "within",
+     "why": "Serves the task line and the GM's 2026-12-12 routine-wakes passage: a superseded list's landing asks nothing, the runner already works its successor."
+    },
+    {
+     "id": "T546-ticked-whole-origin-main",
+     "summary": "'Ticked whole' is written info on origin/main, the standing list included.",
+     "class": "within",
+     "why": "The GM (2026-12-12) asked for one all-landed notification, 'when they have all landed on develop or when they have all landed on main' - one of the two, not both; tasks tick at develop (2026-12-08 decision), so main's line repeats develop's. Still printed, summed ahead of the next wake."
+    },
+    {
+     "id": "T546-ticked-whole-standing-develop-still-wakes",
+     "summary": "'Ticked whole' still wakes for the STANDING list's landing on develop (BRANCHES[0]), though the task line names the line among those that ask nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: 'if there's a set of tasks in flight, then maybe having you be notified when they have all landed on develop ... That makes sense, because then that gives you the opportunity to say, Yep, I'm done' (2026-12-12, request.md). That landing is exactly the case he kept; it asks the session for its next list, so it is ACT under the task line's own test (an answer only the session can make)."
+    },
+    {
+     "id": "T546-general-classing-to-T552",
+     "summary": "The task line's general form - every owed line's writer classed ACT or INFO, held by a check, INFO shown on the status line and in make lane - is filed as T552, landing before T548, not done in T546.",
+     "class": "within",
+     "why": "Nothing asked is dropped: the work is re-partitioned into a filed, ordered open task of the same feature, ordered before T548 (the single wake-up that consumes the ACT lines), by the plan template's own deferral form. Size is not offered as a reason to omit any of it. T552's existence and wording are taken from the block's word (task-lines.md does not carry it; the bundle forbids reading the repo) - if T552 does not carry the whole remainder, this becomes a NOT LEGITIMATE narrowing."
     }
    ]
   }

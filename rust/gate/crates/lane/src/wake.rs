@@ -69,7 +69,7 @@
 //! THE QUIET WAIT (477 T446, RN-191, [`quiet`]): at `run-dispatch=runner` with a run list standing, an `owed` line naming the
 //! repair a builder takes (a fix-up started or appended to, the correctness tier's repair) is held, and a stall line (heartbeat,
 //! frozen tier) is held while a runner, a run-list builder or a repair builder the runner started works the lane (477 T486) - each printed
-//! ahead of the next line that wakes, every other line waking as ever (the run list landed among them); a pick offered, a
+//! ahead of the next line that wakes, every other line waking as ever (the standing run list landed on `develop` among them; its landing again on `origin/main`, or a list set again since, `info` since 477 T546); a pick offered, a
 //! handout served again and the lane drained wake nothing.
 //!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
