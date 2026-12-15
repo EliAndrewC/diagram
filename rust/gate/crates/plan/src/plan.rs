@@ -166,6 +166,8 @@ pub fn tick_gate(
 
 /// [`tick_gate`], the plan's task-free judgment kept in `shared` for every task asked through it (451 T464: a landing's first pass
 /// judges its feature's plan once, not once a task); what each task is told, and what the gate logs and records for it, unchanged.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
 #[must_use]
 pub fn tick_gate_in(
     spec_dir: &Path,
@@ -788,6 +790,7 @@ fn answer(
             None => said(""),
         },
         ("push", 1 | 2) => {
+            // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
             let range = words.get(1).map_or("origin/main...HEAD", String::as_str);
             // at a review tier past the builder's (461 T173), no builder's plan review is owed at the push: the tier's own
             // batched review is asked in its place, `tier_review_owed`
@@ -810,6 +813,7 @@ fn answer(
 
 /// The close-out a task of `spec_dir` owes (485 T04, plan D5): a hold's reason where its procedure replaces the plan review and its
 /// close-out is unrecorded, else None. The tick asks it at every review tier, where past the builder's it asks no plan gate.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 #[must_use]
 pub fn procedure_owed(spec_dir: &Path, task: &str) -> Option<String> {
     procedure::held(spec_dir, task)
@@ -817,6 +821,7 @@ pub fn procedure_owed(spec_dir: &Path, task: &str) -> Option<String> {
 
 /// Whether `task` of `spec_dir` runs a procedure that replaces the plan review, its close-out recorded or not (485 T04): the
 /// builder-stop hold, the hand-in and the tier's batched review leave it out.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 #[must_use]
 pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
     procedure::replaces_review(spec_dir, task)
@@ -826,6 +831,7 @@ pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
 /// gate owes at a review tier past the builder's - each row, its rule and its reason, as [`task::push_owed`]'s rows. A builder's task
 /// owes no plan section there; the tier's one batched review is owed in its place, and this asks it of the push the lane makes for a
 /// batch (`L7R_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn tier_review_owed(
     root: &Path,
@@ -841,6 +847,8 @@ pub fn tier_review_owed(
 /// included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
 /// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it. At
 /// `staged-to-develop` the review is the correctness tier's snapshot's that moved `develop` to the batch's tip ([`staged_review_owed`], 483 T55).
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
@@ -885,6 +893,7 @@ pub fn tier_review_owed_for(
 /// correctness tier `moved` line of the lane's log `lane` that carried a review (its `review`, the snapshot's id, the lane's
 /// `snapshot/review.rs`) - ONE row `row` while that review is not green, a move made round the tier's own ask. A tip no reviewed move
 /// names (a move before the switch, a filing) owes nothing.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 fn staged_review_owed(
     common: &Path,
     lane: &[serde_json::Value],

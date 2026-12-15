@@ -26,6 +26,7 @@
 //! runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
 //!
 //! PROCESS: `BUILDER_STOPS_READY_TO_LAND`
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;

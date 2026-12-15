@@ -2,43 +2,224 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
+    },
+    {
       "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK"
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/decisions.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
+      "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
       "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/briefed.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/briefed.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
       "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
       "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_stop_hooks.rs",
+      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+    },
+    {
+      "file": "scripts/container/builder/build-half.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
+    },
+    {
+      "file": "scripts/gates/plan-gate.sh",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "scripts/gates/plan-gate.sh",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
     }
   ],
   "named_by": [
+    ".claude/agents/spec-cycle.md",
     "Makefile",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
@@ -51,13 +232,29 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/land/src/land/hand_in.rs",
+    "rust/gate/crates/land/src/land/hand_in/decisions.rs",
     "rust/gate/crates/land/src/land/hand_in/procedure.rs",
     "rust/gate/crates/plan/src/plan.rs",
+    "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/history/index.rs",
+    "rust/gate/crates/plan/src/plan/lint.rs",
     "rust/gate/crates/plan/src/plan/procedure.rs",
     "rust/gate/crates/plan/src/plan/procedure/close.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
+    "rust/gate/crates/plan/src/plan/record.rs",
+    "rust/gate/crates/plan/src/plan/sections.rs",
+    "rust/gate/crates/plan/src/plan/status.rs",
+    "rust/gate/crates/plan/src/plan/status/scope.rs",
+    "rust/gate/crates/plan/src/plan/task.rs",
+    "rust/gate/crates/task/src/tick/briefed.rs",
+    "rust/gate/crates/task/src/tick/refusal.rs",
     "rust/guard/shared/src/procedure.rs",
+    "rust/guard/src/guards/builder_stop_hooks.rs",
+    "scripts/container/builder/build-half.md",
+    "scripts/container/builder/common.md",
+    "scripts/gates/plan-gate.sh",
+    "scripts/sync-with-main.sh",
     "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
     "specs/483-process-ident-format/archive/plan-done/030-T45-T45.md",
     "specs/483-process-ident-format/archive/plan-done/031-T47-T47.md",
@@ -93,7 +290,8 @@
     "specs/485-task-procedures-by-kind/tasks/04-t49-to-t59.md",
     "specs/486-one-writer-one-home/archive/plan-done/019-T14-T14.md",
     "specs/486-one-writer-one-home/request.md",
-    "specs/486-one-writer-one-home/spec/01-user-scenarios.md"
+    "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
+    "tests/hooks/cited-idents.sh"
   ],
   "names": [
     {
@@ -579,12 +777,40 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "Makefile",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "Makefile",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "Makefile",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/decision.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/decisions.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -617,6 +843,98 @@
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/history/index.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/briefed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick/refusal.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/guard/shared/src/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/guard/src/guards/builder_stop_hooks.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
+    },
+    {
+      "file": "scripts/container/builder/build-half.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "scripts/gates/plan-gate.sh",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "scripts/gates/plan-gate.sh",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
       "file": "specs/483-process-ident-format/archive/plan-done/043-T42-T42.md",
