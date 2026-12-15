@@ -399,6 +399,11 @@ pub struct Facts {
     pub held: Vec<Tree>,
     /// The done lines of the pool's log that name no entry (written before entries were named), counted for each task.
     pub dones: BTreeMap<String, usize>,
+    // GUARD_EDIT_OK: feature 477 T538 - a build half's unentried done line ends no closing-half entry
+    /// THE DONE LINES OF A BUILD HALF NAMING NO ENTRY (477 T538), counted for each task, a part of `dones`: a build half run with no
+    /// queue line (the run list's unlisted work) ends only build-half entries ([`through`]), never its closing half's.
+    #[serde(default)]
+    pub halves: BTreeMap<String, usize>,
     /// The done lines that name an entry: their tasks, as `make builder-done`'s `T=` named them, and the entry's ordinal.
     pub named: Vec<(Vec<String>, usize)>,
     /// The tasks with a done commit not yet carried.
@@ -442,8 +447,21 @@ pub struct Facts {
 /// so two runs for one entry end it once, and a kept tree's one run ends the halves through the one it names. A done line naming
 /// none, or an entry the queue no longer holds, counts one entry, as before. The larger, not the sum: a successor briefed with no
 /// `ENTRY=` after one that named it ends no further entry, so the queue offers an entry again (seen) rather than skip one (unseen).
+///
+/// A BUILD HALF'S DONE LINE NAMING NONE (477 T538) ends no more of a task's entries than the queue holds build halves of it: found
+/// 2026-12-14, 486 T06's and T12's build halves ran from the run list with no queue line, and each one's done line ended the closing
+/// half queued after it - read `built`, never READY, so the runner never briefed it and T10, T13, T14 and T17 sat behind T06.
 fn through(entries: &[Entry], f: &Facts) -> BTreeMap<String, usize> {
     let mut count = f.dones.clone();
+    for (t, h) in &f.halves {
+        let builds = entries
+            .iter()
+            .filter(|e| e.kind == "build-half" && e.tasks.contains(t))
+            .count();
+        if let Some(c) = count.get_mut(t) {
+            *c -= h - (*h).min(builds);
+        }
+    }
     let mut named: BTreeMap<String, usize> = BTreeMap::new();
     for (tasks, k) in &f.named {
         let first = &tasks[0];

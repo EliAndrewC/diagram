@@ -20,8 +20,9 @@ pub(super) fn key_of(dir: &Path) -> String {
 type Answered = (BTreeSet<String>, BTreeMap<String, Vec<String>>);
 
 /// A `done` line of the pool's log ([`Reads`]' `dones`): its tasks as (feature, task), each read by its own feature, and the entry
-/// it names (`"entry": k`), none where it names none.
-type Done = (Vec<(String, String)>, Option<usize>);
+/// it names (`"entry": k`), none where it names none, and whether its commit is a build half's hand-in (477 T538: [`facts_in`]'s
+/// `halves`).
+type Done = (Vec<(String, String)>, Option<usize>, bool);
 
 /// THE READS EVERY BOARD OF A RANKING SHARES (472 T12): the pool's log, the lane's log, the hand-ins and the done refs, read once
 /// a ranking, and which repair-answering commits `origin/main` holds, asked once and only where a board asks it. Each board read
@@ -134,10 +135,18 @@ impl Reads {
     /// The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
     fn dones(&self) -> &[Done] {
         self.dones.get_or_init(|| {
+            // the build halves' hand-in commits, their kinds folded from the briefs (477 T538; the pool's reading keeps no brief line)
+            let halves: BTreeSet<&str> = self
+                .all
+                .iter()
+                .filter(|h| h.build_half)
+                .map(|h| h.commit.as_str())
+                .collect();
             self.pool
                 .iter()
                 .filter(|row| row["event"] == "done")
                 .map(|row| {
+                    let half = row["commit"].as_str().is_some_and(|c| halves.contains(c));
                     let detail = row["detail"].as_str().unwrap_or_default();
                     let (feature, ids) = detail.split_once(' ').unwrap_or_default();
                     let tasks = list(ids)
@@ -146,7 +155,7 @@ impl Reads {
                         .map(|(f, t)| (f.to_owned(), t.to_owned()))
                         .collect();
                     let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
-                    (tasks, entry)
+                    (tasks, entry, half)
                 })
                 .collect()
         })
@@ -384,8 +393,9 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         })
         .collect();
     let (mut dones, mut named): (BTreeMap<String, usize>, Vec<_>) = (BTreeMap::new(), Vec::new());
-    // GUARD_EDIT_OK: feature 470 T135 - the done lines split once a ranking, not once a board
-    for (owned, entry) in reads.dones() {
+    let mut halves: BTreeMap<String, usize> = BTreeMap::new(); // GUARD_EDIT_OK: feature 477 T538 - a build half's unentried dones
+                                                               // GUARD_EDIT_OK: feature 470 T135 - the done lines split once a ranking, not once a board
+    for (owned, entry, half) in reads.dones() {
         // each task read by its own feature (470 T37): `472 472:T26,470:T27` is 472's T26 and 470's T27, never a T27 of 472's
         let tasks: Vec<String> = owned
             .iter()
@@ -399,6 +409,9 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
             Some(k) => named.push((tasks, k)),
             None => {
                 for t in tasks {
+                    if *half {
+                        *halves.entry(t.clone()).or_default() += 1;
+                    }
                     *dones.entry(t).or_default() += 1;
                 }
             }
@@ -418,6 +431,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         ticked,
         held: trees.iter().filter(|t| !t.free()).cloned().collect(),
         dones,
+        halves,
         named,
         uncarried,
         ejected,

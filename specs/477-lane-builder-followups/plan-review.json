@@ -4769,6 +4769,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T538 (a closing half queued behind a build half run with no queue line was never READY: 486 T06's and T12's build halves, briefed from the run list, wrote done lines naming no entry, and each ended its closing half's entry, 2026-12-14)": {
+   "sha256": "42b98dd32fbb402affafe76db3aa1aac750485e29a66aa76fdd5587ae0b95dcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T538 Approach (checklist part A)": {
+   "sha256": "7c7fab3389b76c51ec9fc51dda6c1a368d75bfaef088230b7ea4a0617db75b84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18746,6 +18758,99 @@
      "summary": "A hand make builder-brief of a tick-only task not refused; filed as T541",
      "class": "within",
      "why": "The line asks the run list's offer, not a refusal in the gate crate's brief; the gap is filed, not hidden."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)",
+    "### T538 (a closing half queued behind a build half run with no queue line was never READY: 486 T06's and T12's build halves, briefed from the run list, wrote done lines naming no entry, and each ended its closing half's entry, 2026-12-14)",
+    "### T538 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T515 bound-make",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "The 600 s silence bound grows by MAKING_S (600 s) while a guard-held foreground make runs under the builder.",
+     "why": "The task line asks the runner to end a builder silent past agent-stall's 600 s; its purpose is ending HUNG builders. A foreground make legitimately runs up to 600,000 ms with no transcript write, so the bare bound would end working builders and defeat that purpose. The bound stays finite (1,200 s), so a make hung on an outage is still ended, and the stall line names any builder past the bare bound regardless."
+    },
+    {
+     "id": "T515 bound-hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "The bound grows by HANDING_IN_S (1,800 s) while a hand-in runs under the builder.",
+     "why": "Adjudicated separately from the make case: a hand-in's apply, first pass and commit write no transcript, and an end mid-hand-in leaves the tree half handed in, which would break the 're-dispatches it' half of the ask (the work briefed again onto a broken tree). The bound stays finite, so a hand-in hung on the outage is ended too, and the stall line still names the builder at the bare 600 s, so nothing sits unflagged."
+    },
+    {
+     "id": "T515 restart-caps",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "summary": "Re-dispatch is capped: RESTARTS 2 silent ends per fix-up batch, RESUMES 2 (T522's) per run-list task; past the cap the session is woken saying so.",
+     "why": "The task line says 're-dispatches it' with no cap; the cap is a case where the runner stops re-dispatching. It does not drop the work: past the cap the session is woken and owns it. Its purpose is the task's own - a hang that nothing flags (the 5+ hours with the watchdog down); an unbounded silent relaunch of a builder that hangs for a non-network cause would be exactly such an unflagged loop, so the literal reading would defeat the purpose, and the GM's 2026-12-12 words ask that a stopped state wake the coordinator."
+    },
+    {
+     "id": "T515 run-list-rebrief-via-T522",
+     "class": "within",
+     "summary": "Run-list re-briefing is left to 477 T522's run/resume.rs (landed on staging); T515's own first draft of the same was dropped at the merge.",
+     "why": "One mechanism rather than two serves 're-dispatches it'. Premise recorded: a silent reap writes no report, so the end owes the session and the resume re-briefs it in its tree; the block concedes no silent run-list end that is not re-briefed."
+    },
+    {
+     "id": "T515 tree-transcripts",
+     "class": "within",
+     "summary": "Silence is read from the tree's ~/.claude/projects/<tree> directory (newest write three levels down, counted from the later of it and the dispatch), not a --session-id on the launch.",
+     "why": "How 'transcript is silent' is measured; the naming was measured 2026-12-14 by ls, and counting from the dispatch keeps an earlier builder's files from reading as this one's. Covers fix-up builders already started."
+    },
+    {
+     "id": "T515 reap-and-kill",
+     "class": "within",
+     "summary": "Ending by reap::Sweep::end (TERM to group and tree, KILL after KILL_S 60 s), a reap move why 'its transcript stood silent', the end line ENDED_SILENT in place of T509's 'outlived its report'.",
+     "why": "The mechanics and wording of 'the runner ends a builder'."
+    },
+    {
+     "id": "T515 stall-line",
+     "class": "within",
+     "summary": "heartbeat.rs's standing_in adds silent_said, naming each silent builder, its tree, pid and silent minutes.",
+     "why": "The task line's 'the lane's stall line names the silent builder'."
+    },
+    {
+     "id": "T515 watchdog-stop-entry",
+     "class": "within",
+     "summary": "A Stop entry 'l7r-hook Watchdog' (asyncRewake) runs --watchdog-start, whose lock starts none while one runs.",
+     "why": "The task line's 'make watchdog ... is restarted by what starts the session's waits': the Stop's async entries start those waits. Idempotent by its lock, so it adds no wake of its own, fitting the GM's 2026-12-12 'doesn't wake you every time'."
+    },
+    {
+     "id": "T515 found-and-left T537",
+     "class": "within",
+     "summary": "The builder-done gap that left T515's code commit off staging is filed as T537 (another crate's mechanism), ordered before T531; the plan_twice hunk carried then dropped at the merge.",
+     "why": "Not part of T515's ask; filed as a task rather than carried silently, so no defect is left unrecorded. Order is a drafter's choice with no task waiting."
+    },
+    {
+     "id": "T538 re-diagnosis",
+     "class": "within",
+     "summary": "The board's through() read a run-list build half's unentried done line as ending the task's first queue entry (the closing half), so it read Built and was never READY; the quoted 'not yet on develop' wait is T17's and T23's met-rule on T12, left working as meant.",
+     "why": "The task line's ask is that a closing half is dispatched, its handout building on the build half's commit and not waiting for it. The re-diagnosis is measured (pool log 486 T12 lines, queue.txt history 75771e5061/4ce8d73f33, read 2026-12-14) and reproduced by a red test (Built, want Ready); the handout already builds on the uncarried commit (builder-tree builds-on). Every observed case (486 T06, T12) becomes READY; the dependents' waits on T06/T12 landing are correct behavior, not the defect, and clear once the closing half lands."
+    },
+    {
+     "id": "T538 fix-at-board",
+     "class": "within",
+     "summary": "Fixed at the board (Facts::halves, through) not by writing an entry on a run-list build half's done line.",
+     "why": "The one reader; reads the existing 486 log lines right without rewriting them."
+    },
+    {
+     "id": "T538 kind-from-handin-fold",
+     "class": "within",
+     "summary": "A done line's build-half kind is read from the hand-ins' fold (HandIn::build_half, matched by commit), not brief lines.",
+     "why": "Implementation choice: the pool's shared reading keeps only done and moot lines."
+    },
+    {
+     "id": "T538 entry-rule-kept",
+     "class": "within",
+     "summary": "451 T313's entry rule kept for every done line but a build half's; an unentried build-half done still ends up to as many build-half lines of its task as the queue holds.",
+     "why": "Preserves existing behavior outside the defect, which the task line did not ask to change; a queued build half briefed without ENTRY= is ended as before and ends no closing half."
     }
    ]
   }
