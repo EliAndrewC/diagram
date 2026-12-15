@@ -882,6 +882,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T106 (TASK_TICK_BRANCH's process-format round 1 of T66: 22 BROKEN, /diagram/.git/l7r-close-out/485-T66-format1.md)": {
+   "sha256": "50a7e25169795fac83ea0c6e951bb51b6e9517dbdc1a6fbf4fc9367b483149ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T106 Approach (checklist part A)": {
+   "sha256": "a6f2eca3c4bd2699142bd60c1e71ee68d5b840a23af3982236606d651bd34aba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4290,6 +4302,58 @@
      "summary": "The arbiter's RULED= waiver (485 T31) stays as the last resort; each case's old refusal is pinned red in scope/tests.rs.",
      "class": "within",
      "why": "Keeps the existing ruled escape for anything these admissions do not cover and adds tests the tooling_fix asks for ('each with a test'); tests that only enforce the requested behavior are within."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T106 (TASK_TICK_BRANCH's process-format round 1 of T66: 22 BROKEN, /diagram/.git/l7r-close-out/485-T66-format1.md)",
+    "### T106 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T106-scope",
+     "summary": "Fix TASK_TICK_BRANCH's three prose files against round 1's 22 BROKEN findings and regenerate refs.json; no code; round 2 judged by T66's close-out.",
+     "class": "within",
+     "why": "A process-format fix round of a conversion built under 485 (T66); the close-out FR-005 names (process-format under its stopping rule) is what judges it. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T106-D1",
+     "summary": "The round-arbiter rows' reopening sentence is cut from why.md rather than named as a rule, the state's owner left to the filed T105.",
+     "class": "within",
+     "why": "The behavior_named finding's FIX allows either naming or cutting; the unowned state is not dropped but carried by a filed task (T105). No clause of request.md or the spec reaches that state's ownership, so leaving it to its own task narrows nothing asked."
+    },
+    {
+     "id": "T106-D2",
+     "summary": "Tested behaviors stated in why.md's rule paragraphs, the card naming each in one clause (card about 1.5 KB, measured 2026-12-15 by wc -c).",
+     "class": "within",
+     "why": "Answers the tested_behaviors_stated and terse_card findings together under process-format.md; a layout choice inside the format standard, no requirement narrowed."
+    },
+    {
+     "id": "T106-D3",
+     "summary": "The staged-only boundary's reason taken from the code (builder_pool::Base: at clone and origin no staging route exists for the tick).",
+     "class": "within",
+     "why": "Sourcing a reason from the code is what reasons_sourced asks; no scope change."
+    },
+    {
+     "id": "T106-D4",
+     "summary": "A tick not found at an eject needs nothing by hand: its ticked name on the eject line and repair entry holds the repair open (eject_revert/tests.rs, 477 T264).",
+     "class": "within",
+     "why": "States existing tested behavior as the format requires; adds and removes no behavior."
+    },
+    {
+     "id": "T106-D5",
+     "summary": "New Reopens thresholds each 'any of the last 50 task hand-ins on develop' (share form, T66's trigger window); the kept ident name reopens on nothing measured, said with why.",
+     "class": "within",
+     "why": "Fills decisions_weighed findings with the threshold form the format's check asks; a wording choice inside the standard, not a narrowing of the GM's request."
+    },
+    {
+     "id": "T106-order-exits",
+     "summary": "After T66's round 1, before its round 2; green is check process-idents clean and plan review CLEAR; red recorded and a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Ordering and exits inside the conversion's close-out; nothing asked is narrowed."
     }
    ]
   }
