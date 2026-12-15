@@ -20,6 +20,13 @@
 //! binary change, or a file of any other kind, is no comment-only change.
 //! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
+// WHAT THE CONVERSION'S OWN CHECKS WRITE (485 T51, T87, T89; ask:t64-procedure-close's tooling fix, after 485 T47, T67 and T64 each
+// cost an arbiter ask for it) is in scope by what it changes, never by a ruling:
+// - [`BASELINE`], where its change is row removals alone, each row's `file` citing `PROCESS: <IDENT>` at the commit - `check
+//   process-idents --prune`'s drop of the settings the conversion now cites (a cited setting still listed is refused);
+// - another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
+//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved).
+
 use std::path::Path;
 use std::process::Command;
 
@@ -48,6 +55,34 @@ impl Scope<'_> {
             path == d || path.starts_with(&format!("{d}/"))
         })
     }
+
+    // The ident `path` is the `refs.json` of, where that is another ident than the task's own (its own is in scope by path).
+    fn other_refs<'p>(&self, path: &'p str) -> Option<&'p str> {
+        path.strip_prefix("docs/process/")
+            .and_then(|r| r.strip_suffix("/refs.json"))
+            .filter(|x| !x.contains('/') && *x != self.ident)
+    }
+}
+
+// The citation baseline `check process-idents` reads (its `settings.rs`'s `BASELINE`; the plan crate builds on no `checks`).
+const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+
+// The first line of `f`, a change of [`BASELINE`], that is no prune of a setting the conversion cites: a line added, a binary
+// change, or a removed row whose `file` cites no `PROCESS: <ident>` at the commit (`text_of`); none where every line is one.
+fn unpruned(f: &Touched, ident: &str, text_of: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    if f.binary {
+        return Some("a binary change".to_owned());
+    }
+    let cited = |row: &String| {
+        serde_json::from_str::<serde_json::Value>(row)
+            .ok()
+            .and_then(|v| v.get("file").and_then(|p| p.as_str()).and_then(text_of))
+            .is_some_and(|t| cites(&t, ident))
+    };
+    f.added
+        .first()
+        .or_else(|| f.removed.iter().find(|r| !r.trim().is_empty() && !cited(r)))
+        .cloned()
 }
 
 /// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
@@ -73,11 +108,12 @@ pub(super) fn cites(text: &str, ident: &str) -> bool {
         })
 }
 
-/// One file of a diff: its path, its changed lines (the `+` or `-` dropped) and whether git called it binary.
+// One file of a diff: its path, its added and removed lines (the `+` or `-` dropped) and whether git called it binary.
 #[derive(Default)]
 struct Touched {
     path: String,
-    lines: Vec<String>,
+    added: Vec<String>,
+    removed: Vec<String>,
     binary: bool,
 }
 
@@ -100,8 +136,10 @@ fn files_of(diff: &str) -> Vec<Touched> {
             in_hunk = true;
         } else if l.starts_with("Binary files ") {
             f.binary = true;
-        } else if in_hunk && (l.starts_with('+') || l.starts_with('-')) {
-            f.lines.push(l[1..].to_owned());
+        } else if in_hunk && l.starts_with('+') {
+            f.added.push(l[1..].to_owned());
+        } else if in_hunk && l.starts_with('-') {
+            f.removed.push(l[1..].to_owned());
         }
     }
     out
@@ -114,21 +152,35 @@ pub(super) fn out_of_scope(
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
-    out_of_scope_at(diff, scope, text_of)
+    out_of_scope_at(diff, scope, text_of, &|_| false)
         .into_iter()
         .map(|(_, w)| w)
         .collect()
 }
 
-/// [`out_of_scope`], each refusal with the path it refuses (485 T31: a ruling's waiver is by path).
+// [`out_of_scope`], each refusal with the path it refuses (485 T31: a ruling's waiver is by path); `regenerated` says whether
+// another ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]).
 fn out_of_scope_at(
     diff: &str,
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
+    regenerated: &dyn Fn(&str) -> bool,
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
     for f in files_of(diff) {
         if scope.by_path(&f.path) {
+            continue;
+        }
+        if f.path == BASELINE {
+            if let Some(row) = unpruned(&f, scope.ident, text_of) {
+                why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
+            }
+            continue;
+        }
+        if let Some(other) = scope.other_refs(&f.path) {
+            if !regenerated(&f.path) {
+                why.push((f.path.clone(), format!("{} is not what make process-refs IDENT={other} writes at the commit - regenerate it there (make process-refs IDENT={other}) in place of the hand edit, or take the change out (485 T89)", f.path)));
+            }
             continue;
         }
         let allowed =
@@ -138,7 +190,7 @@ fn out_of_scope_at(
             continue;
         }
         let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
-            f.lines.iter().all(|l| {
+            f.added.iter().chain(&f.removed).all(|l| {
                 let t = l.trim();
                 t.is_empty() || t.starts_with(o)
             })
@@ -296,9 +348,10 @@ pub(super) fn waived_refusals(
             ));
             continue;
         };
-        for (path, w) in out_of_scope_at(&diff, &scope, &|p| {
-            git(root, &["show", &format!("{c}:{p}")])
-        }) {
+        let same = regenerated(root, &c, &diff, &scope).unwrap_or_default();
+        let text_of = |p: &str| git(root, &["show", &format!("{c}:{p}")]);
+        for (path, w) in out_of_scope_at(&diff, &scope, &text_of, &|p| same.iter().any(|s| s == p))
+        {
             if waived(&path) {
                 gone.push(path);
             } else {
@@ -311,6 +364,49 @@ pub(super) fn waived_refusals(
     gone.sort();
     gone.dedup();
     (why, gone)
+}
+
+// THE OTHER IDENTS' `refs.json` AS REGENERATED (485 T89): of each other ident's `refs.json` `diff` (commit `commit`'s) touches,
+// those whose bytes at the commit are what `make process-refs IDENT=<OTHER>` writes - the tree's own `scripts/gates/l7r-gate.sh
+// check process-idents --refs <OTHER> <checkout>` run in a clean detached checkout of the commit under the common git directory,
+// removed after. None where nothing is touched (no checkout made), or the checkout cannot be made; a run that fails admits nothing.
+// WHY a checkout: the regeneration reads the whole tree at the commit, and the plan crate builds on no `checks` (which builds on it).
+fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<Vec<String>> {
+    let touched: Vec<(String, String)> = files_of(diff)
+        .into_iter()
+        .filter_map(|f| {
+            scope
+                .other_refs(&f.path)
+                .map(|x| (x.to_owned(), f.path.clone()))
+        })
+        .collect();
+    if touched.is_empty() {
+        return None;
+    }
+    let common = git(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    )?;
+    let aside = Path::new(common.trim()).join(format!("l7r-close-refs-{}", std::process::id()));
+    let place = aside.to_string_lossy().into_owned();
+    git(root, &["worktree", "add", "-q", "--detach", &place, commit])?;
+    let script = root.join("scripts/gates/l7r-gate.sh");
+    let same = touched
+        .into_iter()
+        .filter(|(x, path)| {
+            let ran = Command::new(&script)
+                .args(["check", "process-idents", "--refs", x])
+                .arg(&aside)
+                .output()
+                .is_ok_and(|o| o.status.success());
+            ran && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|want| {
+                std::fs::read_to_string(aside.join(path)).is_ok_and(|got| got == want)
+            })
+        })
+        .map(|(_, path)| path)
+        .collect();
+    let _ = git(root, &["worktree", "remove", "--force", &place]);
+    Some(same)
 }
 
 #[cfg(test)]

@@ -320,3 +320,129 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     let ok = got.len() == 1 && got[0].contains("(git rev-list failed in");
     assert!(ok, "{got:?}");
 }
+
+// 485 T51, T87 (ask:t64-procedure-close's tooling fix, first kind): a conversion's new citation forces the citation baseline's row
+// of that setting out (check process-idents refuses a cited setting still listed, its fix `--prune`), so a baseline change made of
+// row removals alone, each row's file citing the ident at the commit, is the conversion's own; a row of a file not citing it, or a
+// row added, is still refused (485 T47, T67 and T64 each cost an arbiter ask for it).
+#[test]
+fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
+    std::fs::write(root.join("rust/w.rs"), "const CEIL: u64 = 5;\n").unwrap();
+    std::fs::write(root.join("rust/o.rs"), "const OTHER: u64 = 5;\n").unwrap();
+    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let w = r#"{"file":"rust/w.rs","name":"CEIL","kind":"const","init":"5"}"#;
+    let o = r#"{"file":"rust/o.rs","name":"OTHER","kind":"const","init":"5"}"#;
+    std::fs::write(root.join(baseline), format!("{w}\n{o}\n")).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["branch", "develop"]);
+    std::fs::write(
+        root.join("rust/w.rs"),
+        "// PROCESS: `X_Y`\nconst CEIL: u64 = 5;\n",
+    )
+    .unwrap();
+    std::fs::write(root.join(baseline), format!("{o}\n")).unwrap();
+    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    // a row of a file that cites no X_Y pruned too, and a row added: neither is the conversion's prune
+    git(&root, &["checkout", "-q", "--detach", "develop"]);
+    std::fs::write(
+        root.join("rust/w.rs"),
+        "// PROCESS: `X_Y`\nconst CEIL: u64 = 5;\n",
+    )
+    .unwrap();
+    std::fs::write(root.join(baseline), "").unwrap();
+    git(&root, &["commit", "-qam", "375 T07: X_Y converted"]);
+    std::fs::write(root.join(baseline), "{\"file\":\"rust/n.rs\"}\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T08: X_Y converted"]);
+    for (task, row) in [("T07", o), ("T08", "{\"file\":\"rust/n.rs\"}")] {
+        let got = refusals(&root, &dir, task, "X_Y");
+        let ok = got.len() == 1
+            && got[0].starts_with(&format!("{baseline} changes more than the prune's removal"))
+            && got[0].contains(row);
+        assert!(ok, "{got:?}");
+    }
+}
+
+// 485 T89 (ask:t64-procedure-close's tooling fix, second kind): a conversion that moves citations between idents moves another
+// ident's `refs.json`, which the hand-in regenerates (`make process-refs`'s write); that file is in scope where its bytes at the
+// commit are what the regeneration writes there, read in a clean checkout of the commit. A hand edit is refused, the checkout
+// removed either way.
+#[test]
+fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
+    std::fs::create_dir_all(root.join("docs/process/OTHER")).unwrap();
+    std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
+    let refs = "docs/process/OTHER/refs.json";
+    std::fs::write(root.join(refs), "old\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["branch", "develop"]);
+    // the regeneration's stand-in, untracked: `<script> check process-idents --refs <IDENT> <tree>` writes the ident's refs.json
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    let script = root.join("scripts/gates/l7r-gate.sh");
+    std::fs::write(
+        &script,
+        "#!/bin/sh\nprintf 'regenerated %s\\n' \"$4\" > \"$5/docs/process/$4/refs.json\"\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(root.join(refs), "regenerated OTHER\n").unwrap();
+    git(
+        &root,
+        &["commit", "-qm", "375 T06: X_Y converted", "--", refs],
+    );
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    std::fs::write(root.join(refs), "a hand edit\n").unwrap();
+    git(
+        &root,
+        &["commit", "-qm", "375 T07: X_Y converted", "--", refs],
+    );
+    let got = refusals(&root, &dir, "T07", "X_Y");
+    let ok = got.len() == 1
+        && got[0].starts_with(&format!(
+            "{refs} is not what make process-refs IDENT=OTHER writes"
+        ));
+    assert!(ok, "{got:?}");
+    assert_eq!(git(&root, &["worktree", "list"]).lines().count(), 1);
+}
+
+// 485 T51: a binary change of the baseline is no prune; a blank removed line is passed over; another ident's refs.json with no
+// regeneration asked is refused, the task's own in scope by path.
+#[test]
+fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "485-f",
+        declared: &[],
+    };
+    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let binary = format!(
+        "diff --git a/{baseline} b/{baseline}\nBinary files a/{baseline} and b/{baseline} differ\n"
+    );
+    let got = out_of_scope(&binary, &scope, &|_| None);
+    let ok = got.len() == 1 && got[0].contains("(`a binary change`)");
+    assert!(ok, "{got:?}");
+    assert!(out_of_scope(&section(baseline, &[], &["  "]), &scope, &|_| None).is_empty());
+    assert!(out_of_scope(
+        &section("docs/process/X_Y/refs.json", &["x"], &[]),
+        &scope,
+        &|_| None
+    )
+    .is_empty());
+    let got = out_of_scope(
+        &section("docs/process/Z/refs.json", &["x"], &[]),
+        &scope,
+        &|_| None,
+    );
+    assert!(got.len() == 1 && got[0].contains("IDENT=Z"), "{got:?}");
+}
