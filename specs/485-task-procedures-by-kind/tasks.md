@@ -69,6 +69,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T57 [kind: local/tooling] [procedure: process-decision-conversion] citation trial 5 of 5 (the GM's gate, 2026-12-13): `PLAN_REVIEWED_BEFORE_TICK` cited after its pre-citation format pass (485 T55), its close-out run by ONE close-out-cycle dispatch (485 T56) - the first trial whose close-out runs off the main session; MEASURED: minutes, tokens, sites found and missed (process-drift on its citations), duplicates, procedure changes, and the main-session turns the close-out cost (trial 4: about 25)
       research: rendering
+- [ ] T58 [kind: local/tooling] a builder skips its compile and checks for a comment-only change (the GM, 2026-12-15: "if we're only updating comments then we should probably not even have the builders recompile, since that can happen at the promotion phase"): make builder-checks (and builder-done's first pass) read the task's diff; where every changed line of a .rs file is a plain // comment (not /// or //!, which rustdoc and clippy read - lane-486's r530 met clippy's doc_lazy_continuation on a //! line) and every other changed line is a # comment in a shell file or the Makefile or a .md line, it runs no build, test, cover or lint and says so, the correctness tier's promotion running them as always; a /// or //! line changed runs clippy alone on that crate; and a PROCESS: citation is written as a plain // comment wherever it stands (485 T54's sweep rewrites the doc-comment ones), so citing costs builders no compile
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
