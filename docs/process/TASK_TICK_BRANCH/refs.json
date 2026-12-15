@@ -111,6 +111,7 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-index.json",
     "rust/gate/crates/land/CLAUDE.md",
     "rust/gate/crates/land/src/land.rs",
     "rust/gate/crates/land/src/land/carry/union.rs",
@@ -536,6 +537,34 @@
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
       "file": "rust/gate/crates/land/src/land.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
@@ -634,6 +663,10 @@
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
       "file": "specs/485-task-procedures-by-kind/tasks.md",
