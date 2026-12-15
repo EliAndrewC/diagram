@@ -52,7 +52,7 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T80 [kind: local/tooling] tick/refusal.rs's procedure branch refuses on procedure_owed without reading ask.escaped, where PLAN_REVIEWED_BEFORE_TICK's why.md says PLAN_REVIEW_OK opens procedure-close-owed at the tick and push, recorded (process-drift DRIFTED, fix: code; found by 485 T57's close-out, /diagram/.git/l7r-close-out/485-T57-drift.md)
       research: rendering
-- [x] T81 [kind: local/tooling] tick/refusal.rs's procedure branch refuses on procedure_owed without reading ask.escaped (process-drift DRIFTED, fix: code; found by 485 T57's close-out) Withdrawn 2026-12-15: duplicate of T80, filed twice by the close-out-cycle
+- [ ] T82 [kind: local/tooling] plan.rs answer: past review-tier builder the push arm asks only tier_review_owed, never push_owed, so a hand-ticked procedure task with no close-out row is not held at the push, where PLAN_REVIEWED_BEFORE_TICK's push_held holds it (process-drift DRIFTED, fix: code; 485 T57's close-out rerun, /diagram/.git/l7r-close-out/485-T57-drift2.md)
       research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
