@@ -63,6 +63,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T55 [kind: docs/tooling] PLAN_REVIEWED_BEFORE_TICK's process-format pass BEFORE citation trial 5 (T44): its pre-citation run found 8 BROKEN (/diagram/.git/l7r-process-format/20261215T130336Z/PLAN_REVIEWED_BEFORE_TICK.md's verdict: a third option rejected inside another's bullet, a duplicated Taken, a push-per-task share, the reason floor's basis, 483 T55 unweighed, a Reopens contradicting 485 T04's line, procedure-close and RULED= unstated, procedure tasks' tick unstated) - fixed under the stopping rule, minutes recorded apart from the trial
       research: rendering
+- [ ] T56 [kind: local/tooling] a close-out cycle agent, as spec-cycle and tier-cycle are (the GM, 2026-12-15: "Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?"): a conversion task's close-out - process-format and its fix rounds under the stopping rule, the decision quiz (writer, readers, grader), process-drift on the task's citations, the claims triage, the round-arbiter asks it owes, make procedure-close, the figures file and the hand-in - runs in ONE dispatched agent (.claude/agents/close-out-cycle.md, its own guards' allowances as spec-cycle's) that returns one line; measured: citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration; the procedure's 'run by the session' becomes 'one close-out-cycle dispatch'
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
