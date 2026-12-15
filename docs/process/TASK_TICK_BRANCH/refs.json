@@ -112,6 +112,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
+    "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/CLAUDE.md",
     "rust/gate/crates/land/src/land.rs",
     "rust/gate/crates/land/src/land/carry/union.rs",
