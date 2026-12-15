@@ -878,6 +878,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+mod generated;
 mod integrate;
 mod late;
 mod page;

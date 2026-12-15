@@ -258,6 +258,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T10 (plan D7's other records: the landing still regenerated and committed the make-targets page, the touched idents' `refs.json`, the claims' moved rows and the gate's `pool/` onto main; red-first on e736b28864, flow case 3 with a hand-in moving the Makefile and an ident: its commit lacked `docs/process/FLOW_RULE/refs.json`)": {
+   "sha256": "cc318acf3eb246df21b669f74402f4afecc3260f395b86b24830a3e502488631",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "fcdf794e2af0312274bcfdf2c65541d75fb890065b3a850fea47e06f378ce741",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2530,6 +2542,53 @@
      "summary": "docs/gm-rulings/part-2.md's 2026-12-08 'Applied:' line, which still says promotion ticks on develop, not fixed here; filed as T24, to land before T17",
      "class": "within",
      "why": "That file is not one of the decision's files, so SC-011 does not reach it. The defect is not left in place: it is filed inside this feature and scheduled to land before T17. The byte-bar figure carries a dated, method-labeled measurement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T10 (plan D7's other records: the landing still regenerated and committed the make-targets page, the touched idents' `refs.json`, the claims' moved rows and the gate's `pool/` onto main; red-first on e736b28864, flow case 3 with a hand-in moving the Makefile and an ident: its commit lacked `docs/process/FLOW_RULE/refs.json`)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-page",
+     "summary": "The make-targets page is written by the hand-in (hand_in/page.rs, every hand-in including staged); the landing's write and commit in cheap.rs records_on_the_way removed.",
+     "class": "within",
+     "why": "D7 classes the page as compared (push make-docs) and puts it at the hand-in that moves the Makefile; removing the landing's write is FR-008 / the GM's 'promotion and landing write nothing of their own'."
+    },
+    {
+     "id": "T10-refs",
+     "summary": "Touched idents' refs.json written at the hand-in (new hand_in/generated.rs, staged too), the tree diffed against the hand-in base including untracked files, a HELD ident written all the same at hand-in; left uncommitted for the hand-in's one commit; the landing's refreshed(.., origin/main, at landing) removed; touched idents only.",
+     "class": "within",
+     "why": "D7 puts each touched ident's refs.json at the hand-in or filing that touches it, for those idents alone (the 2026-12-12 scope kept by the session's ruling recorded in D7); the filing route already does so. Writing a held ident at hand-in is a mechanism choice about an earlier task's coordinator-draft hold, which the GM's words do not touch, and it moves a write off main rather than leaving one there."
+    },
+    {
+     "id": "T10-claims",
+     "summary": "claims rekey moved from the landing's first pass into the hand-in (in process, --delta-base the hand-in base); the landing runs no rekey and commits no claim rows.",
+     "class": "within",
+     "why": "D7 classes the claims index and deferred list as compared (claims gate reads the keys) and puts the rekey at the hand-in that moves the unit."
+    },
+    {
+     "id": "T10-pool",
+     "summary": "New pool_filed.rs files what the gate regenerated under pool/ onto staging (scratch tree at staging's tip, file_staged::file_rows) and restores the landing's tree so the push carries none; with no staging or a stopped filing the regeneration is discarded with a message (the next gate regenerates it); replaces long_runs.rs commit_regenerated.",
+     "class": "within",
+     "why": "D7 rules pool/ is regenerated at landing and its commit filed onto staging. The failure path discards an uncompared, regenerable output rather than writing it to main, so FR-008 holds on every path."
+    },
+    {
+     "id": "T10-record_commit-deferred",
+     "summary": "record_commit keeps two callers: the claims carries and the known drifts (cheap.rs file_carries, file_known, also from claims_wait.rs) still commit onto main at landing, against FR-008; moving them needs the claims gate to read staging's carried rows, filed as T25, landing before T17 (the closing audit). The stale refresh.rs header line is carried in T25 too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows T10 against its task line ('record_commit goes with its callers') and leaves, for now, landing writes FR-008 forbids. It is not an exception to the GM's rule ('promotion and landing write nothing of their own', 'that seems like it should apply to all of the state'): the requirement is not relaxed or carved out, only scheduled into T25 within this same feature, ordered before T17's closing audit, which re-runs the writer search (SC-008) and would fail on any landing commit left. The plan names the writer, says plainly it is against FR-008, and gives a concrete dependency (the claims gate's reading of carried rows, which D7 did not settle). Legitimate ONLY as a deferral: if T25 does not land before T17, or T17 passes with these commits still on main, that is a NOT LEGITIMATE narrowing of FR-008."
+    },
+    {
+     "id": "T10-exits",
+     "summary": "Flow case 3 gains the page / refs.json / no-regenerated-commit assertions, case 4 kept green unchanged; land tests that asserted landing commits now assert the opposite.",
+     "class": "within",
+     "why": "D11 sets exactly these assertions for T10; SC-002's 'main's tree is develop's snapshot's' is what the new assertions check."
     }
    ]
   }

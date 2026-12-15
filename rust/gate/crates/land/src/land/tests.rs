@@ -489,7 +489,8 @@ fn a_clean_landing_pushes_once_and_ticks_nothing() {
     assert!(log.contains("stamp --check origin/main"));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("holding"));
-    assert!(asked.contains("claims rekey"));
+    // the claims rows re-keyed by the hand-in that moved their unit, never the landing (486 T10, plan D7)
+    assert!(!asked.contains("claims rekey"));
 }
 
 #[test]

@@ -1,8 +1,8 @@
 //! PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 //!
 //! Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
-//! and the records the landing writes for itself on the way: the ledger rows, the make-targets page, the claims' moved rows, the carries,
-//! the known drifts (its own escape records are written to the run records' store, outside the tree, 462 T595).
+//! and the records the landing writes for itself on the way: the carries and the known drifts (the ledger rows, 486 T09, and the
+//! make-targets page, `refs.json` and the claims' moved rows, 486 T10, are the hand-in's; its own escape records are written to the run records' store, outside the tree, 462 T595).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -541,69 +541,13 @@ impl Land {
         Ok(format!("push-checks: {}", every_row_said(&out)))
     }
 
-    /// The records the first pass writes and commits for itself: the make-targets page, the claims' moved rows, the carries and the
-    /// known drifts - and the ledger rows owed for a landing's tasks handed in before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`).
+    /// The records the first pass writes: the carries and the known drifts, and the ledger rows owed for a landing's tasks handed in
+    /// before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`). No make-targets page, `refs.json` or claims rows: a
+    /// generated file a check compares is the hand-in's, which writes it into its commit (`hand_in/page.rs`, `hand_in/generated.rs`;
+    /// 486 T10, plan D7), and a landing writes none (spec FR-008).
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
             self.file_owed_rows(&g.d, &g.tasks)?;
-        }
-        // ...and the make-targets page, regenerated where the Makefile moved (feature 405 T46, D19): the push's `make-docs` check
-        // refused T43's landing after its hooks-test, for a page `make docs` writes in a second
-        // asked in process (feature 449 T135, where it ran `scripts/make-docs.py`): a failed write is passed over as the command's
-        // exit was, and the commit below then finds nothing to take
-        if l7r_gate_cohort::make_docs::check(&self.root).code != 0 {
-            let _ = l7r_gate_cohort::make_docs::write(&self.root);
-            self.record_commit(&[
-                "git",
-                "commit",
-                "-q",
-                "-m",
-                "docs/generated/make-targets.html regenerated at landing (make land, 405 T46)",
-                "--",
-                "docs/generated/make-targets.html",
-            ])?;
-        }
-        // ...and each ident's refs.json the batch moved, regenerated and committed so main's copy is current (483 T32): at landing
-        // alone, as `record_commit` commits - at hand-in each branch's own regeneration met the others' at the take (483 T09)
-        if self.hand_in.borrow().is_none() {
-            super::process_refs::refreshed(&self.root, "origin/main", "at landing (make land)")?;
-        }
-        // A MOVED UNIT KEEPS ITS CLAIMS' ROWS (405 T58): a file split into a package at the 1,000-line bar re-keys them, owing nothing;
-        // and a PORTED one (feature 449 T166, Q10): the rows carried onto the port the map names, the deferred list re-keyed with them
-        self.claims(&["rekey"]);
-        // both files asked of one `git status`, each moved where a line names it, as its own status would have listed it (feature 449
-        // T167: a git process fewer a landing)
-        let paths = [
-            "docs/generated/claims-index.json",
-            "docs/settings/claims-deferred.json",
-        ];
-        // unstripped, so each line keeps its two status columns
-        let status = self
-            .run(
-                &["git", "status", "--porcelain", "--", paths[0], paths[1]],
-                &[],
-            )?
-            .1;
-        let moved: Vec<&str> = paths
-            .into_iter()
-            .filter(|path| {
-                status.lines().any(|line| {
-                    line.get(3..)
-                        .is_some_and(|named| named.split(" -> ").any(|p| p == *path))
-                })
-            })
-            .collect();
-        if !moved.is_empty() {
-            let mut cmd = vec![
-                "git",
-                "commit",
-                "-q",
-                "-m",
-                "claim rows carried to the files their units moved to, or to their ports (make land, 405 T58, 449 T166)",
-                "--",
-            ];
-            cmd.extend(moved);
-            self.record_commit(&cmd)?;
         }
         // A FINDING OUTSIDE THE CHANGE IS FILED, NOT REFUSED (feature 405 T36, D10): the carry files every carried claims finding as an
         // open task of this feature - what `make claims-carry` does by hand - and the box lands with the work
