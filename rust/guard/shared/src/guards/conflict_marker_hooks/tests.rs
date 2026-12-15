@@ -6,7 +6,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{
-    assignments, conflicted, decide, declares_exemption, expand, has_conflict, judge, staged_by,
+    assignments, conflicted, decide, declares_exemption, expand, has_conflict, judge, pathspecs,
+    staged_by,
 };
 use crate::protocol::{Answer, Event};
 use crate::session::Session;
@@ -287,4 +288,16 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
     std::fs::write(format!("{at}/a.md"), half).unwrap();
     git(at, &["add", "a.md"]);
     assert!(refused(&run("git commit --no-edit", at), "a.md"));
+}
+
+/// 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
+/// `x` as a pathspec, so the commit's index went unread.
+#[test]
+fn a_clusters_message_is_not_a_path() {
+    let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+    assert!(pathspecs(&words("-am x")).is_empty());
+    assert!(pathspecs(&words("-aF msg.txt")).is_empty());
+    assert!(pathspecs(&words("--message x -a")).is_empty());
+    assert_eq!(pathspecs(&words("-m x -- a.md")), ["a.md"]);
+    assert_eq!(pathspecs(&words("-a a.md")), ["a.md"]);
 }
