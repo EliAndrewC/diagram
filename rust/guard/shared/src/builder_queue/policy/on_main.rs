@@ -41,6 +41,7 @@
 //! closed - ticked, or withdrawn (its box ticked) - so `make tick` makes it ([`super::completes::closed_rests`]). Found
 //! 2026-12-09: 477 T01 (33f5675903, on main) left open to T270; T270 was withdrawn moot and T01 stayed open, offered by the pool,
 //! until the session ticked it by hand. A rest left open in turn holds its task until the rest itself ticks, one step later.
+// PROCESS: TASK_TICK_BRANCH.done_on_develop
 // GUARD_EDIT_OK: feature 477 T298 - a left-open task owed its tick once its rests are closed; no guard loosened
 // GUARD_EDIT_OK: feature 477 T27 - builder-next's owed reading narrowed by the hand-in message's Completes:/Leaves open: lines
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main

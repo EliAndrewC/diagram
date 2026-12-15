@@ -10,6 +10,7 @@
 //!
 //! WHY: before it, a tick in the coordinator's tree wrote tasks.md and its archive and committed nothing, so the tick reached
 //! `staging` only when the session remembered a `make file-staged` - the box written apart from where the queue reads it.
+// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -104,6 +105,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     ))
 }
 
+// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 /// The refusal of a tick in a builder's pool tree (none elsewhere): its tick is its hand-in's.
 fn pool_tree(root: &Path, common: &Path, feature: &str, task: &str) -> Option<String> {
     let real = |p: &Path| std::fs::canonicalize(p).ok();

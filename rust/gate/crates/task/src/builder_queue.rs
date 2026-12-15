@@ -460,8 +460,8 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     for u in &r.oversized {
         let _ = writeln!(rest, "{pad}  {}   ({}: {})", u.command, u.name, u.why);
     }
-    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder; on develop too
-    // since a box ticks there (477 T198, T203: the promotion's tick refused). A hand-in on staging alone is listed apart below
+    // PROCESS: TASK_TICK_BRANCH.done_on_develop
+    // 464 T37: a hand-in already on origin/main or develop owes its tick, never a builder; one on staging alone is listed below
     let (promotion, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.promotion());
     if !tick.is_empty() {
         let _ = writeln!(

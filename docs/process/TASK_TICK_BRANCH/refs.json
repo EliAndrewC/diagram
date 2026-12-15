@@ -1,0 +1,380 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/carry/union.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/cheap.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/eject_revert/untick.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged/tick.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged/tick.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/direct.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/own_tick.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/ticked.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/ticks.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/verbs.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot/direct.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot/promoted.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_brief.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/facts.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/on_main.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/gm-rulings/part-2.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/audits/citation-trials.md",
+    "rust/gate/crates/land/CLAUDE.md",
+    "rust/gate/crates/land/src/land.rs",
+    "rust/gate/crates/land/src/land/carry/union.rs",
+    "rust/gate/crates/land/src/land/cheap.rs",
+    "rust/gate/crates/land/src/land/eject_revert/untick.rs",
+    "rust/gate/crates/land/src/land/file_staged/tick.rs",
+    "rust/gate/crates/land/src/land/hand_in/committed.rs",
+    "rust/gate/crates/land/src/land/hand_in/direct.rs",
+    "rust/gate/crates/land/src/land/hand_in/own_tick.rs",
+    "rust/gate/crates/land/src/land/ticked.rs",
+    "rust/gate/crates/land/src/land/ticks.rs",
+    "rust/gate/crates/land/src/land/verbs.rs",
+    "rust/gate/crates/lane/src/runner/run.rs",
+    "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+    "rust/gate/crates/lane/src/snapshot.rs",
+    "rust/gate/crates/lane/src/snapshot/direct.rs",
+    "rust/gate/crates/lane/src/snapshot/promoted.rs",
+    "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
+    "rust/gate/crates/measure/src/measure/task_time/ticked_tests.rs",
+    "rust/gate/crates/task/src/builder_queue.rs",
+    "rust/gate/crates/task/src/tick.rs",
+    "rust/guard/shared/src/builder_brief.rs",
+    "rust/guard/shared/src/builder_queue.rs",
+    "rust/guard/shared/src/builder_queue/facts.rs",
+    "rust/guard/shared/src/builder_queue/policy.rs",
+    "rust/guard/shared/src/builder_queue/policy/on_main.rs",
+    "rust/guard/shared/src/builder_queue/policy/tests/on_main.rs",
+    "specs/477-lane-builder-followups/arbiter.jsonl",
+    "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/026-T210-T210.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/027-T214-T214.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/028-T208-T208.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/029-T218-T218.md",
+    "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
+    "specs/484-docs-dev-cleanup/archive/tasks-done/003-T45-T48.md",
+    "specs/484-docs-dev-cleanup/archive/tasks-done/004-T47-T47.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/028-T44-T44.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/tasks.md",
+    "specs/486-one-writer-one-home/archive/plan-done/007-T07-T07.md",
+    "specs/486-one-writer-one-home/archive/plan-done/019-T14-T14.md",
+    "specs/486-one-writer-one-home/archive/tasks-done/018-T14-T14.md",
+    "specs/486-one-writer-one-home/plan-review.json",
+    "specs/486-one-writer-one-home/plan.md",
+    "specs/486-one-writer-one-home/request.md",
+    "specs/486-one-writer-one-home/spec.md",
+    "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
+    "specs/486-one-writer-one-home/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "docs/gm-rulings/part-2.md"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T151"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T198"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T203"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T354"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T472"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T03"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T04"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T05"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T06"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T07"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T13"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "486 T14"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/eject_revert/untick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/file_staged/tick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/hand_in/own_tick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/ticks.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane/src/snapshot/promoted.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/guard/shared/src/builder_queue/facts.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/results/2026-12-15T20-14-34Z/output.txt",
+      "name": "477 T569"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/results/2026-12-15T20-14-34Z/output.txt",
+      "name": "477 T570"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/results/2026-12-15T20-14-34Z/output.txt",
+      "name": "485 T57"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/carry/union.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/cheap.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/eject_revert/untick.rs",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/file_staged/tick.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/direct.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/own_tick.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/ticked.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/ticks.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/verbs.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/runner/run/snapshot/pending.rs",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot/direct.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/snapshot/promoted.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_time/ticked.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_queue.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task/src/tick.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_brief.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue.rs",
+      "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/facts.rs",
+      "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/guard/shared/src/builder_queue/policy/on_main.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    }
+  ]
+}

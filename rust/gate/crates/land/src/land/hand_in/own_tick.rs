@@ -16,6 +16,7 @@
 //! - THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where a feature's ticks here close it (its last open boxes, no
 //!   `report.md`), the report is written first by `make feature-report WRITE=1`'s writer (`closing_report::write`) and goes into the
 //!   same commit; a writer's refusal refuses the hand-in as a refused tick does, its words said.
+// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
 use std::path::Path;

@@ -71,6 +71,12 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T102 [kind: local/tooling] a procedure task cannot host another task built inside it: 485 T64 (a conversion, its procedure replacing the plan review) built 485 T35 and named it 'Built here: T35' in its section, yet T35's tick was refused - T35's section is the unfilled stub and tick/refusal.rs inside_refusal asks the host for a CLEAR section verdict, which a procedure task never has (its close-out row stands for it); 2026-12-15 ~20:2xZ, T35 withdrawn by hand to let T64 hand in - a procedure host's close-out row counts as its verdict for a task built inside it, with a test
       research: rendering
+- [ ] T103 [kind: docs/tooling] stale comments still saying a box ticks at its promotion onto develop (477 T198), found by 485 T66's TASK_TICK_BRANCH site search: rust/gate/crates/lane/src/lane/ticked_ejected.rs line 2, lane/src/snapshot/reverts.rs line 3, lane/src/runner/run/snapshot/pending.rs line 12, land/src/land/ticked.rs line 10, measure/src/measure/task_time/ticked.rs line 86 - since 486 T05 the box ticks inside the hand-in on staging and reaches develop with it; reword each against TASK_TICK_BRANCH.tick_in_hand_in
+      research: rendering
+- [ ] T104 [kind: docs/tooling] root CLAUDE.md line 106 says 'make land F= T= NOTE= lands and ticks a task', contrary to TASK_TICK_BRANCH.landing_ticks_nothing (486 T07: a landing ticks nothing, a box ticks inside its hand-in); found by 485 T66, outside its scope (the root cites no ident) - reword it, a line on every launch
+      research: rendering
+- [ ] T105 [kind: structural/tooling] no process ident owns a round-arbiter fix's state in its tracked arbiter.jsonl rows (486 T16, plan D8): the ejection's revert takes out the rows an ejected task's tick added, reopening its fix (rust/gate/crates/land/src/land/eject_revert/untick.rs, reviews closing/landing.rs); TASK_TICK_BRANCH's why.md (eject_unticks) says no ident owns it - name its owner, found by 485 T66
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

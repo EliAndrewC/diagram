@@ -83,6 +83,7 @@ pub(super) fn committed(
         hand.spent()?;
         return Ok(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2));
     }
+    // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
     // 486 T05 (plan D2): the hand-in carries its tick - box, note and archive move - into its one commit
     let (ticked, tick_only) = match own_tick::in_commit(hand, &message, &staged, began)? {
         Ok(done) => done,

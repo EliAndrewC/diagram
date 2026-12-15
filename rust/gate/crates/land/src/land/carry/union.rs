@@ -7,6 +7,7 @@ use l7r_shared::speckit::tasks::POINTER;
 
 use super::{boxes, keep_both, merge_file, once, Kind};
 
+// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 /// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
 /// list line either side added kept by block, a task's block one side removed or ticked winning over the other's edit of its open
 /// box ([`super::settled`]), a bare box given back its lines ([`super::boxes`]), a block both sides hold and git laid twice laid

@@ -1,13 +1,47 @@
 {
   "label": "RULED",
+  "summary": "A task is done when its box stands ticked on `develop`, ticked inside the hand-in that carries its work",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "the process review the GM named on 2026-12-08 rules on it, or a landing says a box still open (its tick owed to make tick) more than once a day"}
+    {
+      "kind": "event",
+      "case": "the process review the GM named on 2026-12-08 rules on it"
+    },
+    {
+      "kind": "event",
+      "case": "of the last 50 task hand-ins on develop, any that completes its task and does not tick it in its own commit, or any tick commit of the promotion's or main's own in their span (0 of 50 measured 2026-12-15); or make tick commits past 5 in that span (10%, a GUESS)"
+    }
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/land/src/land/hand_in/own_tick.rs ticks each task a hand-in completes inside its one commit, a refused tick refusing the hand-in (486 T05; it replaced 477 T198's tick at promotion, 486 T14)"},
-    {"kind": "tool", "what": "rust/gate/crates/lane/src/snapshot/promoted.rs cites it: the promotion ticks nothing (486 T06)"},
-    {"kind": "tool", "what": "rust/gate/crates/land/src/land/ticks.rs cites it: a landing ticks nothing (486 T07)"}
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/hand_in/own_tick.rs and hand_in/committed.rs cite it: a hand-in ticks the tasks it completes inside its one commit, a refused tick refusing the hand-in"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/file_staged/tick.rs cites it: make tick files its commit onto staging, refused in a pool tree"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane/src/snapshot/promoted.rs and snapshot/direct.rs cite it: the promotion and the direct route tick nothing"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/ticks.rs and cheap.rs cite it: a landing ticks nothing and asks a lane batch no tick check"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/builder_queue/facts.rs cites it: a wait reads its task's box on develop"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/eject_revert/untick.rs cites it: an ejection's revert unticks the ejected task"
+    }
   ],
-  "self_assessment": {"none": "no self-assessment checklist yet; the landing's line naming a box still open counts the ticks no hand-in carried"}
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "git log over develop's first parent: of the last 50 task hand-ins, those whose own commit ticks their own task, and the tick commits of make tick, the promotion and main in their span (measurements/results/<run>/commands.sh), recorded under measurements/results/"
+    }
+  ]
 }

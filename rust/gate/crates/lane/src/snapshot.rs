@@ -444,6 +444,7 @@ fn moved_to(
             line(t.common, "moved", &said)?;
             (t.refresh)(t.common);
             direct::after(t, tree, id, d, &to)?;
+            // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
             // the promotion's line, no tick (486 T06, `promoted.rs`)
             promoted::said(t, tree, id, (d, &to)).map(|()| false)
         }

@@ -29,7 +29,7 @@ impl Land {
             ));
             return Ok(2);
         }
-        // PROCESS: TASK_TICK_BRANCH
+        // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
         if !named.is_empty() {
             self.say(&format!("land: {} not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)", named.join(", ")));
         }

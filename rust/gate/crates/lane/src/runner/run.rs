@@ -256,6 +256,7 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     let on_main = log::landed_on(&l.coordinator_tree(), "origin/main", &hand_ins, &lane);
+    // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // a hand-in main holds is ticked by its own commit (486 T05): the step ticks nothing (486 T06, plan D3)
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take

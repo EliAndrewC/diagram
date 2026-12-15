@@ -85,6 +85,7 @@ pub(super) fn route(coordinator: &Path, files: &[String], sha: &str) -> Said {
     Err(lines[from..].join("\n    "))
 }
 
+// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 /// The hand-in's commit `sha`, `staging` moved to it, landed on main by the route where it is [blocking] tooling: the line the
 /// reply adds, `None` where the route is not asked. The paths its own tick alone wrote (`tick_only`: the box, its note and archive
 /// move, 486 T05) are not the work's: left out of what is judged tooling and of what the route lands, the tick reaching main with

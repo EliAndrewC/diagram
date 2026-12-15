@@ -390,6 +390,7 @@ pub struct Facts {
     /// The tasks whose boxes are ticked.
     pub ticked: BTreeSet<String>,
     // GUARD_EDIT_OK: feature 486 T04 - a wait's box read on develop (plan D6)
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
     /// THE BOXES A WAIT READS (486 T04, plan D6): the tasks ticked on `develop` at `hand-in-base` `staged`, `ticked` elsewhere - a
     /// `waits=` on a task ticked on `staging` alone (handed in, not promoted) is not met. Filled by [`board`] where an entry waits
     /// ([`facts::promoted`]).

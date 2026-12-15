@@ -711,6 +711,7 @@ pub const TICK_NOTE: &str =
     "<the owed ticks it names, each made first by its make tick line make builder-next lists>";
 
 // GUARD_EDIT_OK: feature 477 T539 - adding an operation, the session's command for a tick-only piece
+// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 /// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE (477 T539, [`crate::builder_brief::tick_only`]): `make tick` of each of its `tasks`
 /// in feature `key`, never a `make builder-brief` - a pool tree may not tick (486 T03), and the lane's runner takes only a brief
 /// (`run::runners`, the lane crate's `dispatch::run::listed`), so the session's offer names it. WHY: on 2026-12-14 the run list

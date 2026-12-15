@@ -354,6 +354,7 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     };
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
+        // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
         // each hand-in's commit holds its tick (486 T05): main takes it with the work, and the route ticks nothing (486 T06)
         Ok(()) => {
             let refreshed = (t.mirror)(tree);

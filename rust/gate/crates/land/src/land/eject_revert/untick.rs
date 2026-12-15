@@ -17,6 +17,7 @@
 //! fe913f3c0f's tasks.md hunk did not apply at the eject's tip 27ff9e48f4). A task whose tick or blocks cannot be found is left
 //! ticked, as before, and named `ticked` (477 T264). The plan section the tick archived goes back to the open plan with the box
 //! ([`plan`], 477 T380), so the repair's re-tick finds its Approach block there.
+// PROCESS: TASK_TICK_BRANCH.eject_unticks
 
 mod plan;
 

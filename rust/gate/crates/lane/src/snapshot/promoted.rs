@@ -10,7 +10,7 @@
 //! Before 486 T06 the promotion ticked each such hand-in's tasks on `develop` in a commit of its own (the GM 2026-12-08's interim
 //! ruling, `TASK_TICK_BRANCH`), its line's `ticked` and `tick_why` and an `owed` line (`promotion-tick`) for a tick refused: a
 //! second writer of the task's state, which feature 486 removes.
-// PROCESS: TASK_TICK_BRANCH
+// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
 
 use std::path::Path;
 

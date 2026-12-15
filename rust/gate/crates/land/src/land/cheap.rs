@@ -390,6 +390,7 @@ impl Land {
         // each task's tick refusal and `refusal(..., landed=False)`, in process (feature 449 T131, where this ran `tick-task.py
         // --land-check` by path): a raise there is the landing's, as the import's was; the plan section owed but at a build half's or a
         // measurement's hand-in (461 T44)
+        // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
         // ...BUT NONE OF A LANE BATCH (486 T07, plan D3): a landing ticks nothing - a box ticks inside its hand-in, whose first pass
         // asks these checks - so they guard no tick here; they held 26 of 477's hand-ins on 2026-12-13 for three open round-arbiter
         // fixes ("tick: refused - the round arbiter's tooling fix is open", lane-448 and lane-449)

@@ -1,24 +1,88 @@
-# TASK_TICK_BRANCH: history
+## Which branch a task's box ticks on: `main` or `develop` (2026-12-08, 477 T198)
 
-Append-only: one dated entry a change.
+- **Weighed**: the box ticked by the develop-to-main batch's landing (`land/ticks.rs`), as it was, against ticked when the work
+  reaches `develop`, from the GM's question of 2026-12-08 on finding a task ticked only once it landed on `main` (477
+  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"; `docs/gm-rulings/part-2.md`, "A task's box ticks
+  when it reaches develop (2026-12-08)"). A search of every `docs/process/*/decision.md` for "tick" that day found idents on
+  what a tick checks, none on which branch it happens on, so no decision was reversed.
+- **Taken**: `develop`, the GM's interim ruling, pending the process review he named, for the reason why.md's
+  `done_on_develop` gives; 477 T198's mechanism ticked each promoted hand-in's tasks on `develop` in a commit of the
+  promotion's own (`snapshot/promoted.rs`), and the session ticked promoted tasks by hand until it landed.
+- **Reopens**: the process review the GM named rules on it.
 
-## 2026-12-08
+## The readers of a tick as a landing on `main` (2026-12-08, 477 T203)
 
-Made by feature 477 T198, label `RULED`: the GM's interim ruling of 2026-12-08 (`specs/477-lane-builder-followups/request.md`,
-"2026-12-08 - a task's box ticks when it reaches develop"), pending the process review he named, as all idents await. No existing
-ident covered which branch a tick happens on, so nothing was reversed. The tick moved from the develop-to-main batch's landing
-(`land/ticks.rs`) to the correctness tier's promotion (`snapshot/promoted.rs`). Until this landed, the session ticked promoted
-tasks by hand.
+- **Weighed**: leaving the readers that took a tick for a landing on `main` as they were, against rewording or recounting each
+  against the tick on `develop` (477 T203's line: `builder_queue/policy/on_main.rs` listed a task on `develop` with its box
+  open as owed its landing, and `measure` task_time counted a tick on `main` as a landing).
+- **Taken**: each recounted: the owed list says a task on `develop` with its box open is owed its tick, and task_time lands a
+  task at its earliest tick on `develop`'s first parent or `main`'s (why.md's `done_on_develop`).
 
-## 2026-12-14
+## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
 
-Rewritten by feature 486 T14 (plan D10), label still `RULED`: the GM's rule of 2026-12-08 stands (a task is done when its work
-reaches `develop`), and the mechanism 477 T198 built for it is replaced. Under 477 T198 the correctness tier's promotion ticked
-each promoted hand-in's tasks on `develop` in a commit of its own (`snapshot/promoted.rs`, an `owed` line `promotion-tick` for a
-tick refused), and `waits=` read boxes at `staging`. That tick was a second writer of the task's state, apart from the work it
-recorded: an ejection's revert reverted the work and left the box ticked, and the lane's other routes ticked on main, where a
-merge back conflicted with the archive (lane-448's T472, check-2565, 2026-12-13). The GM approved the fix on 2026-12-13
-(`specs/486-one-writer-one-home/request.md`): "A builder's commit that lands its work should include landing the tick that
-indicates the work was done". Since 486 T05 to T08 the hand-in ticks its tasks inside its own commit, `make tick` files onto
-`staging`, promotion and landing tick nothing, `waits=` reads the box on `develop` and an ejection reverts the tick with the work.
-The ident was kept, not renamed (plan D10): 29 files name it, and a rename would touch each for no reader's gain.
+- **Weighed**: the box left ticked, as it was, against unticked in the ejection's revert, from 477 T354's finding: lane-382
+  ejected 477 T151's 034e01d555 as its repair, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
+- **Rejected**: a text revert of the tick commit: `tasks.md` moves between the tick and the eject, and fe913f3c0f's hunk did not
+  apply at the eject's tip 27ff9e48f4 (`eject_revert/untick.rs`).
+- **Taken**: the box reopened by its block and the archive's take-out in the one revert commit, for the reason why.md's
+  `eject_unticks` gives.
+- **Reopens**: an ejected task found ticked on the revert's tip.
+
+## Who writes the tick: the promotion, or the hand-in that carries the work (2026-12-13, 486 T05, T08, T15)
+
+- **Weighed**: 477 T198's promotion tick, a commit of its own on `develop`, against the tick, its archive move and a closing
+  tick's feature report written into the hand-in's one commit (486 plan D2), from the root-cause analysis of 477's follow-up
+  defects and the proposal the GM approved (486 `request.md`, "The proposal the GM approved (477#5)" and "The GM's words,
+  2026-12-13").
+- **Rejected**: the promotion's tick: a second writer of the task's state, apart from the work; an ejection reverted the work
+  and left the box ticked, and the lane's routes ticked on `main`, where a merge back conflicted with the archive (lane-448's
+  477 T472, check-2565, 2026-12-13).
+- **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in (486 plan D2, spec FR-002), for the reasons
+  why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
+  plan D11), since once a hand-in carries its tick an eject reverting only a later tick would leave the box ticked over
+  reverted work.
+- **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`.
+
+## Where a wait reads its task's box: `staging` or `develop` (2026-12-13, 486 T04)
+
+- **Weighed**: `waits=` read at `staging`, as under 477 T198, against at `develop` (486 plan D6).
+- **Rejected**: `staging`: once a hand-in ticks there, a wait would be met before the correctness tier passed the work.
+- **Taken**: `develop` for the wait's read alone, landed before the hand-in's tick (486 plan D11), for the reasons why.md's
+  `waits_read_develop` gives.
+
+## The routes that ticked on `main`: filed onto `staging`, or removed (2026-12-13, 486 T06, T07)
+
+- **Weighed**: the promotion's tick, the lane's direct route, other route and owed tick, and `make land`'s tick, each filed
+  onto `staging`, against each removed (486 plan D3).
+- **Rejected**: filing them onto `staging`: with the tick in the hand-in's commit, `main` holds the tick wherever it holds the
+  work, and the other route and the owed tick met only hand-ins made before it, which 486 T13 ticked by `make tick`.
+- **Taken**: all removed, and the first pass's tick checks under `L7R_LANE_BATCH` with them (the open-fix hold over 26 of 477's
+  hand-ins, 2026-12-13, 486 T07's line), for the reason why.md's `promotion_ticks_nothing` and `landing_ticks_nothing` give.
+
+## A tick with no hand-in: written uncommitted, or filed onto `staging` (2026-12-13, 486 T03)
+
+- **Weighed**: `make tick` writing `tasks.md` and the archive in the coordinator's tree, committed and filed only by a later
+  `make file-staged`, against committing them and filing that commit by the filing's by-ref door (486 plan D5), from the GM's
+  words of 2026-12-13 that a tick should go onto `staging` through the normal tooling that handles merges (486 `request.md`).
+- **Taken**: filed onto `staging`, and refused in a pool tree (the plan's choice: a builder's tick is its hand-in's), for the
+  reasons why.md's `tick_filed_to_staging` gives.
+
+## The ident: renamed, or kept and rewritten (2026-12-13, 486 T14)
+
+- **Weighed**: a new name for a decision whose mechanism 486 replaced, against the ident kept (486 plan D10).
+- **Rejected**: a rename: 29 files named the ident, 26 before 486's own did (`git grep -l TASK_TICK_BRANCH` at 4cd2405d15 and
+  9c6411955e, 2026-12-13), and it would touch each for no reader's gain.
+- **Taken**: kept, its text rewritten to say the hand-in carries the tick and the rule of 2026-12-08 stands.
+
+## The reopening threshold: a count a day, or a share of the hand-ins (2026-12-15, 485 T66)
+
+- **Weighed**: the trigger as written, a landing saying a box still open more than once a day, against a share of the last 50
+  task hand-ins on `develop`, measured on the commits themselves.
+- **Rejected**: the count a day: it counts nothing per task, and since 486 T13 ticked the owed boxes a landing's open box is
+  one no hand-in carried, which the share counts directly.
+- **Taken**: the share: reopened by any of the 50 that completes its task without ticking it, or by any tick commit of the
+  promotion's or `main`'s own in their span (0 of 50 measured), or by `make tick` commits past 5 in that span (10%, a GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-15T20-14-34Z/` - of the last 50 task hand-ins on `develop` (since 2026-12-15T00:33-05:00),
+    46 ticked their own task, 4 left it open by their `Leaves open:` line, 0 completed it without its tick; 0 `make tick`, 0
+    promotion and 0 `main` tick commits in the span.

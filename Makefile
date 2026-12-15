@@ -727,6 +727,7 @@ task-add:       ## [project] file a task box (and its plan section) with the nex
 
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held
+# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 tick: export TICK_NOTE = $(NOTE)
 tick: export PLAN_REVIEW_OK := $(PLAN_REVIEW_OK)
 tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [BOXES=1 ticks the research boxes]; at hand-in-base staged, in the coordinator's tree, the tick and its archive move committed and filed onto staging by make file-staged's by-ref door (l7r-gate tick is l7r-gate land --tick), main and develop unmoved; refused in a builder's pool tree, naming make builder-done (486 T03)

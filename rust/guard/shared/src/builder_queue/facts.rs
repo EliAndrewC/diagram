@@ -462,6 +462,7 @@ fn ticked_in(text: &str) -> BTreeSet<String> {
 }
 
 // GUARD_EDIT_OK: feature 486 T04 - a new operation: a wait's box read on develop, its tasks and archive
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
 /// A WAIT READS ITS TASK'S BOX ON `develop` (486 T04; plan D6, spec FR-006): the tasks of the feature at `dir` whose boxes
 /// [`super::policy::on_main::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
 /// `hand-in-base` `staged`, where the queue's other reads are `staging`'s ([`spec_text`]); elsewhere `ticked`, the clone's own

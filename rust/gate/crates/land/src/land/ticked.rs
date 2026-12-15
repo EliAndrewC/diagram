@@ -22,6 +22,7 @@
 //! third attempt (2026-12-13), on the fix-up ref r491 left, read 485 T17, 477 T453 and T455 open beside their unfilled plan stubs
 //! (archived in the snapshot b32fbd18b4), refused their ticks and ejected all three to repairs r492, r493 and r496 whose reverts
 //! could not be made, though its first attempt had dropped them as ticked.
+// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
 
 use std::path::Path;
 

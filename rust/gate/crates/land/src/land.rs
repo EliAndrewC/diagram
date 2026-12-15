@@ -416,6 +416,7 @@ impl Land {
         }
         // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
         // commit too, so its change lands with the rest
+        // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
         // ...and where every task is ticked, as a hand-in ticks its own box (486 T05), the landing goes on tickless (477 f398, 486 T07)
         let var = self.root.var("L7R_LANE_BATCH");
         let batch = strip(&var);

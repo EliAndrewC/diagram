@@ -205,6 +205,7 @@ pub fn measurement(line: &str) -> Option<usize> {
 }
 
 // GUARD_EDIT_OK: feature 477 T539 - adding an operation, a task's line read as a tick of other tasks (the session's)
+// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 /// Whether a task's line is a TICK OF OTHER TASKS (477 T539): its work is `make tick`, which a pool tree may not make (486 T03), so
 /// the session makes it. Kept simple, as [`measurement`] is: a `[tick]` tag, the opening verb `tick` (the first word past the id's
 /// tags and parentheses), or `owed ticks` anywhere - 486 T13's "the owed ticks of hand-ins made before T05". It MISSES a tick task
