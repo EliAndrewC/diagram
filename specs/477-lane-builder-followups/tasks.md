@@ -65,6 +65,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T553 [kind: local/tooling] the unfilled stubs of T547-T550 (specs/477-lane-builder-followups/plan/88-t546.md and the part holding them) carry T551's text on the 486 T12 eject and r526 repair in items 4 and 12 - stray text a builder reads as its section; clear it to the template (the plan review of T546, 2026-12-15)
       research: rendering
+- [ ] T554 [kind: local/tooling] make builder-tree-release frees a tree whose builder is still running in it: on 2026-12-15 05:31Z the coordinator released 486 T17's tree b4 (meaning the stale b1) while T17's runner resume worked there, and T17's finished, CLEAR hand-in was then refused (holds no pool tree); re-holding was refused by the memory and builder-count gates though no compile was owed, so the pool file was restored by hand - release refuses while a process stands in the tree or a running agent's brief names it (the watchdog's own test), naming the escape; and builder-tree re-holding a tree for the task that held it skips the memory gate
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
