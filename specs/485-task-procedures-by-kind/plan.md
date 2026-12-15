@@ -193,14 +193,14 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 <!-- plan-archive: T45 to T45 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
 
-### T46 (<why: the finding or measurement that files it>)
+### T47 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T46 Approach (checklist part A)
+### T47 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
