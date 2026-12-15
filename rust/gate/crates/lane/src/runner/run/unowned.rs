@@ -31,7 +31,8 @@
 //! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
 //! whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
 //! 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
-//! But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip, once ([`past`], 477 T511).
+//! But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
+//! re-formed one again and at a restart (477 T579).
 
 use std::fmt::Write as _;
 use std::path::Path;

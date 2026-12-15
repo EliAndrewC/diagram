@@ -1,10 +1,12 @@
 //! A STOP ON A STALE SNAPSHOT (477 T511, the round arbiter's ruling `ask:lane-465-stale`): a snapshot batch stopped on a row naming
 //! no change of the batch, where `develop` has moved past the batch's snapshot, is ended by the runner as `make lane-end` would end
 //! it - nothing landed or ejected, one info line naming the row and `develop`'s newer commit - so the next step forms its changes on
-//! `develop`'s tip; a batch so re-formed that stops the same way is the session's stop, never ended a second time.
+//! `develop`'s tip; a batch so re-formed that stops the same way is ended again once develop moves past its own snapshot, at the
+//! restart, no attempt of it run, the session told (477 T579, the round arbiter's ruling `ask:lane-511-stale`).
 
 use super::*;
 use crate::runner::run::unowned::develop::REFORMED;
+use crate::runner::run::unowned::past::AGAIN;
 
 /// The fixture's refusal (`world.rs`'s `RED_LINES`) while the tree holds it.
 const PART: &str = "specs/461-x/archive/refuse.md";
@@ -70,16 +72,25 @@ fn a_stop_on_a_row_naming_no_change_ends_the_batch_once_develop_has_moved_past_i
     );
     assert_eq!(reformed(&w)[0]["develop"], json!(two));
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
-    // the next step forms the batch on develop's tip; refused the same way, it is the session's stop, never ended again
+    // the next step forms the batch on develop's tip; refused the same way, develop at its snapshot, it is the session's stop
     let stop = step(&l).unwrap_err();
     assert!(stop.contains("lane: batch lane-2"), "{stop}");
+    // develop moves past it: the restart ends it again, no attempt run, the session told (477 T579, `ask:lane-511-stale`)
     let three = w.on_develop("T03", "c.txt", "c\n");
-    let again = resume(&l, &open(&w), &[one, two, three]).unwrap_err();
-    assert!(
-        again.contains("the runner stopped, the batch open"),
-        "{again}"
+    assert_eq!(resume(&l, &open(&w), &[one, two, three.clone()]), Ok(()));
+    let all = reformed(&w);
+    assert_eq!(all.len(), 2, "{:?}", w.lane());
+    assert_eq!(
+        (&all[1]["develop"], &all[1]["again"]),
+        (&json!(three), &json!(true))
     );
-    assert_eq!(reformed(&w).len(), 1, "{:?}", w.lane());
+    let said = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "owed")
+        .unwrap();
+    assert!(said.get("info").is_none(), "{said}");
+    assert!(said["line"].as_str().unwrap().contains(AGAIN), "{said}");
 }
 
 /// Develop not past the snapshot (unmoved since it froze): the session's stop, as before - every attempt.
@@ -97,4 +108,64 @@ fn a_stop_on_a_row_naming_no_change_with_develop_at_the_snapshot_stops_as_before
         "{stop}"
     );
     assert!(reformed(&w).is_empty());
+}
+
+/// THE RE-FORMED BATCH REFUSED AGAIN (477 T579, the round arbiter's ruling `ask:lane-511-stale`): lane-510's changes re-formed as
+/// lane-511 on develop's tip, refused there on the same foreign rows, and every restart ran lane-511's frozen snapshot again (5
+/// attempts, the runner dead 3 times in an hour, nothing landed) though develop had answered them. A two-change batch re-formed
+/// once and stopped so is ended again once develop moves past its snapshot - at the restart, no attempt of the old snapshot run -
+/// and its changes land on the tip that answered the rows.
+#[test]
+fn a_re_formed_two_change_batch_refused_on_a_foreign_row_develop_has_since_answered_is_ended_at_the_restart(
+) {
+    let w = world("lane-stale-again");
+    w.staged();
+    w.filing(PART, ROWS);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    step(&l).unwrap_err();
+    // develop moves: the first batch ended, re-formed on its tip, refused there the same way (lane-510, lane-511)
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let set = [one.clone(), two.clone(), three];
+    resume(&l, &open(&w), &set[..2]).unwrap();
+    let stop = step(&l).unwrap_err();
+    assert!(stop.contains("lane: batch lane-2"), "{stop}");
+    let runs = |w: &World| {
+        w.lane()
+            .iter()
+            .filter(|x| x["event"] == "run" && x["batch"] == "lane-2")
+            .count()
+    };
+    assert_eq!(runs(&w), 1);
+    // develop answers the rows: the restart ends lane-2, its frozen snapshot not run again
+    let answer = w.removed_on_develop(PART);
+    resume(&l, &open(&w), &set).unwrap();
+    assert_eq!(runs(&w), 1, "{:?}", w.lane());
+    assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
+    let again = reformed(&w);
+    assert_eq!(again.len(), 2, "{:?}", w.lane());
+    assert_eq!(
+        (&again[1]["batch"], &again[1]["develop"]),
+        (&json!("lane-2"), &json!(answer))
+    );
+    assert!(w.lane().iter().all(|x| x["event"] != "eject"));
+    // the next step forms the changes on develop's tip, which answers the rows, and lands them
+    assert_eq!(step(&l), Ok(true));
+    let last = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(last["batch"], "lane-3");
+    let landed: Vec<&str> = last["landed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert!(
+        landed.contains(&one.as_str()) && landed.contains(&two.as_str()),
+        "{last}"
+    );
 }

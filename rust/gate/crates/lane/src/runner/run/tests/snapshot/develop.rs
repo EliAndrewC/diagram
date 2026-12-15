@@ -189,9 +189,9 @@ fn a_re_formed_batch_refused_again_on_a_pathless_row_is_not_re_formed_twice() {
 }
 
 /// The third fixture: a row beside the pathless one names a change of the batch (lane-292's push-checks row on 454 T17's
-/// `client.rs:25`) - refused as today: the runner stopped naming that change, no wait on `develop`, and a resume runs the batch's
-/// attempt again (477 T153's stop) - which, `develop` moved past the snapshot, ends the batch to re-form on its tip, no re-check run
-/// (477 T511, `stale.rs`).
+/// `client.rs:25`) - refused as today: the runner stopped naming that change, no wait on `develop` (477 T153's stop); a resume,
+/// `develop` moved past the snapshot, ends the batch to re-form on its tip, no attempt and no re-check run (477 T511, T579,
+/// `stale.rs`).
 #[test]
 fn a_row_beside_naming_a_batch_change_is_refused_as_today_with_no_wait_on_develop() {
     let w = world("lane-develop-beside");
@@ -211,7 +211,7 @@ fn a_row_beside_naming_a_batch_change_is_refused_as_today_with_no_wait_on_develo
     assert!(w.of_event(WAIT).is_empty());
     w.on_develop("T02", "b.txt", "b\n");
     resume(&l, &open(&w), std::slice::from_ref(&one)).unwrap();
-    assert_eq!((w.runs_of("lane-1"), w.first_passes()), (2, 0));
+    assert_eq!((w.runs_of("lane-1"), w.first_passes()), (1, 0));
     assert!(w.of_event(WAIT).is_empty());
     assert_eq!(w.of_event(REFORMED)[0]["past"], true);
 }

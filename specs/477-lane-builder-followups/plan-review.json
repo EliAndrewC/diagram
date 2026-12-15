@@ -5154,6 +5154,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T579 (the round arbiter's ruling `ask:lane-511-stale`, process-fault: lane-511 re-ran its frozen snapshot 5 times on rows develop had answered)": {
+   "sha256": "d423cd3ec781a2e993d168a085f942d2fecc3f4c90a4fa299d41135a836ef7bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T579 Approach (checklist part A)": {
+   "sha256": "0123e5f7e3e2c1143113823fcb083659e5e95fce3c2347c6e22a7a5f08f1c539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20394,6 +20406,41 @@
      "summary": "Done is no lane-owed wake in watchdog.jsonl restating a line an earlier wake said, read after landing; red-first test pins the rule.",
      "class": "within",
      "why": "Enforcement and verification of the rule asked, nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T579 (the round arbiter's ruling `ask:lane-511-stale`, process-fault: lane-511 re-ran its frozen snapshot 5 times on rows develop had answered)",
+    "### T579 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T579-1 drop T511's once",
+     "summary": "past::ended no longer stops at one end per re-formed batch: a re-formed batch stopped on foreign rows is ended again once develop moves past its own snapshot.",
+     "class": "within",
+     "why": "lane-511 was itself a batch T511 had re-formed; the tooling_fix asks that such a batch be ended and re-formed on develop's tip at the next restart or attempt, which the once forbade. This is the fix itself."
+    },
+    {
+     "id": "T579-2 stale-stop line read at resume",
+     "summary": "A stop made while develop is not yet past writes a structured stale-stop event (added to lane_log's list and 461's data-model); resume reads it via past::at_resume and ends the batch with no attempt run when develop has since moved past.",
+     "class": "within",
+     "why": "The tooling_fix names 'the next restart' as one of the two points the batch must end; the recorded line is the mechanism for the restart case, and a structured line over parsing owed text is implementation choice inside it."
+    },
+    {
+     "id": "T579-3 second end wakes (AGAIN), first stays info",
+     "summary": "The re-formed batch's repeated end line wakes the session; T511's first end stays info.",
+     "class": "within",
+     "why": "Removing the once makes re-forms uncapped; waking where the session has an act (answering a row develop keeps refusing) follows the T572/T546 rule and keeps the fix from looping unseen. It narrows nothing the ruling asked."
+    },
+    {
+     "id": "T579-4 end only once develop is past the snapshot; unmoved resume still runs the attempt; T151 wait untouched",
+     "summary": "The end (at attempt or restart) is conditioned on develop's tip having moved past the batch's frozen snapshot; with develop unmoved the resume runs the attempt as before, and no new wait is added.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tooling_fix's sentence is unconditioned, but the ruling's own words carry the condition: its red test is 'a foreign row that develop has since answered', and its why rests on 'develop's tip already answers both'. Applied with develop unmoved, ending and re-forming 'on develop's tip' rebuilds the identical snapshot, refused on the identical rows, so the literal reading gains nothing physically and serves no part of the purpose (stop re-running a refusal that can no longer clear when develop could clear it). Adding a wait for the unmoved case would be a design the ruling did not ask for. 'Moved past' is also broader than 'answered the rows', which only widens the ending the ruling asked for."
     }
    ]
   }
