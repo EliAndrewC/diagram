@@ -169,35 +169,33 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T548 repair r532 (take-main-f77a16de5b: origin/main's r531 fix-up stopped in watchdog.rs against T548's watch)
+<!-- plan-archive: T548 to T548 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
 
-- **Approach**: the correctness tier's merge of origin/main f77a16de5b (lane-487 fix-up r531) into staging 10c1b81467 stopped
-  in `rust/gate/crates/lane/src/watchdog.rs`'s `cli`: r531 changed one line of the old `Watch` (the heal's release closure
-  `&|t| release(common, t)` gone for `&release`, `find.rs`'s `Live::heal` now handing `release` its own `common`), while T548
-  (staging's 14aae5c76c line, `git log -1 --format=%s` of the path) had rebuilt that block whole inside `wake::live`, its
-  `take` field replaced by `lane: waiter.step`. Resolved by keeping T548's block and taking r531's one change in it
-  (`live.heal(at, &heal::clean, &release)`); the other files of r531 (find.rs, find/tests.rs, heal.rs) merged clean. No
-  behavior red to show first: the red is the merge stop itself, no test of the old code fails. Measured 2026-12-15 in b4:
-  `make builder-checks CRATE=rust/gate/crates/lane` green, 1159 passed, `rust/gate` built on it checked and its 11 reaching
-  tests green.
+### T558 (<why: the finding or measurement that files it>)
 
-### T548 Approach (checklist part A)
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-1. **The goal, in the world.** staging and develop hold origin/main f77a16de5b, the watchdog doing what T548 and r531 both meant.
-2. **The constraints.** T548's one wake-up (the watch stepping `make lane-wait`'s wait) and r531's lint fix (no redundant closure) both stand.
-3. **Where each comes from.** O: the aborted merge's conflict and the diffs of T548 and r531 against their base d46d1b8e90 (observed 2026-12-15, method: `git diff d46d1b8e90 <each>`).
-4. **Do they describe the world here?** Measured: the merged `Live::heal` takes `&dyn Fn(&Path, &Tree)`, which `release` is.
-5. **The order.** After T548 and r531; before the tier's next take of main.
-6. **The exits.** Green: the lane crate's first tier green on the merge. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one conflict hunk, no other unmerged path.
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T558 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
 8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/lane` green, 2026-12-15.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a - nothing is fitted in this task.
-12. **Before any fix.** A defect: staging and develop cannot take main while the merge stops, holding every later take.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
 
-**Found and left?** none.
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-**Performance work?** no.
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** no.
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
