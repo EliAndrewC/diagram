@@ -44,3 +44,20 @@ Load this file when: you need feature 477's request - the GM's words verbatim, t
 The GM, asked directly:
 
 > when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?
+
+## 2026-12-15: one kind of test, one comment form (477 T574, T576)
+
+> Also, what are our doctests, exactly?  Should they exist?  Should our Clippy tests/checks exist? If those are providing real benefit then that's one thing, but if there's a class of test we have which adds complexity to the project which could instead be converted to a regular test then we should surely just do that, right?!
+>
+> To be clear, I'm not advocating for this rewrite so much as I'm trying to make sure the logic is valid.  So far you're telling me:
+> - we have two types of tests: the main type and the one-off type we use for only 34 tests out of thousands
+> - our tools would have to change a `//!` parser/check to a `//`
+> - something about Clippy though I'm not sure what that is
+>
+> In general, there are big costs over time to having multiple ways of doing things in a project.  Sometimes there are even bigger benefits - sometimes not.  I'm just trying to figure out which is at play here.
+
+> Okay, so what are your recommended adjustments?  I agree we should keep linting, especially since the linter (I believe) applies the fixes automatically. And if the //! parsers are a real cost then is it really no worth a small one-time cost to get rid of them?
+
+> Sounsd good please do all 3 of those.  And don't hold off on any of them
+
+(2026-12-15. "All 3 of those": the session's three adjustments - remove the doc-test step that runs no doctest (the 34 fences were 17 `text` blocks, so there were none; 477 T574), keep clippy, and one comment form, plain `//` everywhere (477 T576).)
