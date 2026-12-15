@@ -43,7 +43,8 @@ use std::process::{Command, Stdio};
 use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
-use super::{start_in, Sent, DISPATCH, WOKE};
+use super::alone::Unstarted;
+use super::{Sent, DISPATCH, WOKE};
 use crate::log::{self, BatchState};
 use crate::moves;
 
@@ -223,14 +224,15 @@ pub fn brief_as(
 /// # Errors
 ///
 /// None where the knob is `session`, the program is refused under a test (`super::program`, 468 T158) or the brief refused; the
-/// tree the brief claimed where the start then failed (468 T87, f168) - the `owed` line is then written unmoved, naming it.
+/// tree the brief claimed and why no builder started there (468 T87, f168; 477 T556: a live builder already works it) - the
+/// `owed` line is then written unmoved ([`unstarted`]).
 pub fn send(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     (batch, repair): (&str, &str),
     brief_cmd: &str,
     mend: &[String],
-) -> Result<Built, Option<PathBuf>> {
+) -> Result<Built, Option<(PathBuf, Unstarted)>> {
     send_as(common, env, batch, brief_cmd, |block| {
         prompt(block, (batch, repair), mend)
     })
@@ -248,7 +250,7 @@ pub fn send_as(
     marker: &str,
     brief_cmd: &str,
     prompt: impl FnOnce(&str) -> String,
-) -> Result<Built, Option<PathBuf>> {
+) -> Result<Built, Option<(PathBuf, Unstarted)>> {
     if !l7r_shared::tiers::runner_dispatches(common) {
         return Err(None);
     }
@@ -256,9 +258,27 @@ pub fn send_as(
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
     let mut cmd = command(&program, &prompt(&block));
     cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree, false));
-    match start_in(common, &tree, marker, &cmd) {
-        Some(sent) => Ok(Built { sent, tree }),
-        None => Err(Some(tree)),
+    // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
+    match super::alone::start(common, &tree, marker, &cmd) {
+        Ok(sent) => Ok(Built { sent, tree }),
+        Err(u) => Err(Some((tree, u))),
+    }
+}
+
+/// The `owed` line `line` of a repair whose builder [`send_as`] did not start in the pool tree `tree` its brief claimed, for
+/// `what` (`fix-up`, `repair`): a tree a live builder works named with it, nothing claimed (477 T556: the session's brief there
+/// would be a third); a failed start's tree claimed for the session's brief (f168), its words said. The line and the claimed tree.
+#[must_use]
+pub fn unstarted(line: &str, tree: &Path, u: &Unstarted, what: &str) -> (String, Option<String>) {
+    match u {
+        Unstarted::Worked(w) => (
+            format!("{line} - the runner's brief took the pool tree {} but started no builder: {w}", tree.display()),
+            None,
+        ),
+        Unstarted::Failed(why) => (
+            format!("{line} - the runner's brief claimed the pool tree {} but its builder did not start ({why}): that tree is held for this {what}", tree.display()),
+            Some(tree.to_string_lossy().into_owned()),
+        ),
     }
 }
 
@@ -298,10 +318,12 @@ pub fn owe_with(
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),
         // the start failed after the brief claimed its tree (f168): the session's line names the tree it is to brief into
-        (Err(Some(tree)), Some(m)) => {
-            let said = format!("{line} - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this fix-up", tree.display());
+        (Err(Some((tree, u))), Some(m)) => {
+            let (said, claimed) = unstarted(&line, tree, u, "fix-up");
             m.insert("line".to_owned(), json!(said));
-            m.insert(CLAIMED.to_owned(), json!(tree.to_string_lossy()));
+            if let Some(c) = claimed {
+                m.insert(CLAIMED.to_owned(), json!(c));
+            }
         }
         _ => {}
     }

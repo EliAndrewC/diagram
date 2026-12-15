@@ -961,7 +961,8 @@ pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start_waiting;
 use start::{cold_at, landed_held, start_of};
-pub(crate) use turn::{lock, Lock};
+// 477 T556: public, so the lane's runner launches a builder into a pool tree under the registry's turn
+pub use turn::{lock, Lock};
 
 pub(crate) use env::Env;
 #[cfg(test)]

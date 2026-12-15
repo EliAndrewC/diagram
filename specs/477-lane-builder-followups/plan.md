@@ -111,35 +111,7 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T556 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T556 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-<!-- plan-archive: T542 to T543 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
+<!-- plan-archive: T556 to T556 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
 ### T557 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -170,32 +142,3 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 
 <!-- plan-archive: T548 to T560 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
-
-
-### T560 repair r536 (snapshot check-2729 red: `starting::tests::the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts` held the open batch, a race in the test's stand-in gate)
-
-- **Approach**: `rust/guard/src/guards/pool_idle_hooks/starting/tests.rs` alone, no guard code changed. The stand-in gate took the lock with `exec flock <lock> sleep 3`: the exec gave up the shell's `l7r-gate.sh lane watchdog` words before `flock` took the lock, so for that moment the lane rule's wait (`starting::watched`, its poll every 50 ms the knob `POLL`, UNRESEARCHED) read neither a held lock nor a starter in `/proc` and ended it with the hold. The stand-in now runs `flock` without `exec`, its shell (a starter by its words) living on while the lock is taken, as the real start does: `l7r-hook Watchdog` and `l7r-guard.sh` exec with the words kept, and the `--watchdog-start` guard lives on as the parent while `l7r-gate.sh` execs `l7r-gate lane watchdog`, which takes the lock itself - so the real chain has no such moment and `starting.rs` stands.
-- **Red first**: measured 2026-12-15 (the old test, 40 copies at once of its built binary, eight rounds, failures counted by exit status): 35 of 320 failed with the gate's own assertion (`Held { why: "batch 461-1 is open" }` against `Quiet`, tests.rs:137), 2026-12-15; the new: 0 of 320 the same way. `make builder-checks CRATE="rust/guard"`: 1101 passed; `make guard-messages SUITE=pool-idle-hooks`: green, no wording changed.
-
-**Decisions.**
-- The test's stand-in mended, not the rule's wait: the real start keeps a starter's words in `/proc` until its lock is held (the exec chain above, read 2026-12-15), so widening the wait would answer only the stand-in's own gap.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** yes - the 35 of 320 against 0 of 320 runs above, measured 2026-12-15 (the test binary run 40 at once, eight rounds, failures counted by exit status).
-
-### T560 Approach (checklist part A)
-
-1. **The goal, in the world.** The correctness tier's snapshot goes green: T560's own end-to-end test passes on every run, the turn end after a watchdog wake still passing the watchdog its Stop is starting.
-2. **The constraints.** T560's rule as landed in `starting.rs` (its plan section, archived); constitution XIII, XVI; the guard crate's tests run 1101 at once on the gate's machine.
-3. **Where each comes from.** R: `/diagram/.git/l7r-lane/attempts/check-2729.log` (the red); `scripts/hooks/l7r-hook`, `scripts/hooks/l7r-guard.sh`, `scripts/gates/l7r-gate.sh` (the real start's exec chain); O: the repeat runs of the section above.
-4. **Do they describe the world here?** Yes: the red reproduced here with the gate's own assertion, measured 2026-12-15 (the test binary run 40 at once).
-5. **The order.** Lands with T560 itself, the change ejected by 3f9cc97745 re-applied beneath it; before nothing.
-6. **The exits.** Green: the guard crate whole and the repeat runs clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one test's stand-in.
-8. **The budget.** One landing.
-9. **Done, measured.** The correctness tier's next snapshot green on `rust/guard`.
-10. **Before moving a constant.** n/a: no constant moved.
-11. **Before fitting things into room.** n/a.

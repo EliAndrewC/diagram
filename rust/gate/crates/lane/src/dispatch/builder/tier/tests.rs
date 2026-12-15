@@ -173,8 +173,12 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     // a start that fails once the brief claimed its tree: the line unmoved, naming that tree
     let gone = env_of("/no/such/claude".to_owned(), sh.clone());
     assert_eq!(owe(&common, &gone, &fields), Ok(None));
-    let want = format!("lane: check-7 red - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this repair", tree.display());
-    assert_eq!(take_unread(&common), [want]);
+    let head = format!("lane: check-7 red - the runner's brief claimed the pool tree {} but its builder did not start (/no/such/claude could not start: ", tree.display());
+    let said = take_unread(&common);
+    assert_eq!(said.len(), 1);
+    assert!(said[0].starts_with(&head), "{said:?}");
+    let tail = said[0].ends_with("): that tree is held for this repair");
+    assert!(tail, "{said:?}");
     let last = log::read(&common).pop().unwrap();
     assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
 }
