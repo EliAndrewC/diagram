@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T539 [kind: local/tooling] make tick refuses a task 'owed its tick by the lane' (477 T421: its done line on origin/main, its rest T459 closed) though the lane ticks nothing since 486 T07 landed - so no one can tick it (2026-12-15); and the run list hands a builder a task that is a tick of other tasks (486 T13), which a pool tree may not make since 486 T03 - make tick takes a task whose work is on main, and the run list offers tick-only tasks to the session
       research: rendering
+- [ ] T551 [kind: local/tooling] the tier's reverts-develop check refuses a snapshot whose eject revert a later handed-in repair of the same task in the same snapshot cancels: lane-484's eject of 486 T12 (afc8c82b28) and r526's re-apply (b9a5d2b6e2) froze the correctness tier from 03:04Z to past 04:32Z 2026-12-15 and took two arbiter asks (ask:tier-reverts-r526, -2) and a make tier-carry - where the snapshot holds a later repair for the reverted task, the revert does not refuse; the net tree diff against develop for that task's files is reported as information (round arbiter's tooling_fix, ~90 min)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
