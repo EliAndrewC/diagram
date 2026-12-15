@@ -362,15 +362,10 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
         assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
     }
     assert_eq!(calls.get(), 0);
+    // let go by `flock -u`, not the drop alone: a child another test thread forked keeps a copy of the descriptor a moment past the
+    // drop, so the supervisor still read live (461 T14's reason; lane-485's attempt 1 red on it in the whole crate's run)
+    assert!(l7r_shared::tool::flock(&held, "-u"));
     drop(held);
-    // read free before the next look: a child another test thread forks in that instant holds a copy of the lock's fd until its
-    // exec (red once in 1,144 under coverage, 486 T12 r526)
-    let which = crate::runner::supervise::Which::Check;
-    let freed = (0..500).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(1));
-        !crate::runner::supervise::held(&w.common, which)
-    });
-    assert!(freed);
     assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);
     assert!(look(&w.ask(4.0 * GRACE_S, true, &start), &mut watch).is_some());
     assert_eq!(calls.get(), 1);

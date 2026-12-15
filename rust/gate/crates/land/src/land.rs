@@ -341,14 +341,9 @@ impl Land {
         self.loud(&[&self.make, "--no-print-directory", target], &[])
     }
 
-    /// `git status --porcelain -- <paths>`, stripped: what is dirty there.
-    fn dirty(&self, paths: &[&str]) -> Result<String, String> {
-        let mut cmd = vec!["git", "status", "--porcelain"];
-        if !paths.is_empty() {
-            cmd.push("--");
-            cmd.extend(paths);
-        }
-        Ok(strip(&self.run(&cmd, &[])?.1).to_owned())
+    /// `git status --porcelain`, stripped: what is dirty in the tree (its paths argument gone with its last caller, 486 T10).
+    fn dirty(&self) -> Result<String, String> {
+        Ok(strip(&self.run(&["git", "status", "--porcelain"], &[])?.1).to_owned())
     }
 
     /// Every path the delta against origin/main changes - at hand-in, the working tree against the hand-in base (461 T06, D4).

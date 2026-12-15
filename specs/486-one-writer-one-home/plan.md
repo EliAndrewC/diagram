@@ -162,3 +162,45 @@ this repair's tests. Filed as 477 T545; lands before T17.
 11. **Before fitting things into room.** n/a.
 12. **Before any fix.** The defect is the batch's: T12's new lines had no test reaching them; fixed by tests alone, no
     behavior changed.
+
+### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main)
+
+- **Approach**: the correctness tier's take of origin/main 35564c9a4b into staging 0dabbdf281 stopped in four paths -
+  `runner/check/revive/tests.rs` and `wake.rs` both modified, `runner/supervise.rs` and `runner/supervise/tests.rs` deleted on
+  staging and modified on main: staging's eject afc8c82b28 had reverted T12 (ac2bf52ba0, in the merge base 7851f836c8), while
+  main kept it and mended its red in fix-up r527 (35564c9a4b). While this repair ran, staging moved to 6df30789e1, which re-applied
+  T12 with its own mend of the same red, repair r526 (b9a5d2b6e2), so the hand-in's carry onto it stopped in `revive/tests.rs`,
+  `supervise/tests.rs` (added on both), `wake.rs` and this `plan.md`. `supervise.rs` is the same on both sides; the two mends
+  differ in three files (observed 2026-12-14, method: `git diff 6df30789e1 35564c9a4b -- rust/gate/crates/lane`), and the resolution takes main's form of each - `wake.rs` with `wake/owed_now.rs` (`wait` under the
+  100-line bar by `owed_now::gave_up_or_awaiting`, its row in `guide/04-wake-rows.md`), `revive/tests.rs` (the lock let go by
+  `flock -u`) and `supervise/tests.rs` (r527's tests of the supervisor's work and lock) - so staging carries main's lane code
+  as main has it and no third form. Everything else stays staging's: the 486 archive (T12 archived by r526), `plan/16-t23-to-t25.md`
+  and staging's own 477 work; this `plan.md` is staging's with this section added. After it the tree differs from staging
+  6df30789e1 by main's r527 alone in `rust/` (the three lane files, `owed_now.rs`, the guide row and r527's land changes)
+  (observed 2026-12-14, method: `git diff --cached 6df30789e1 --stat`).
+- Measured 2026-12-14 in b4: before, the merge with 4 paths unmerged and the carry with 4 more (0 tests ran); after,
+  `make builder-checks CRATE="rust/gate/crates/lane rust/gate/crates/land"` clean (figures below, from that run's log).
+
+### T12 Approach (checklist part A, repair r528)
+
+1. **The goal, in the world.** Staging holds everything main holds, so the tier's snapshots and the next develop-to-main
+   promotion carry T12's supervisor in the form main runs, not a revert of it and not a second form beside it.
+2. **The constraints.** T12 (plan D9, FR-010, SC-007) as landed on main with r527; staging's own commits since the base kept.
+3. **Where each comes from.** O: the merge's and the carry's conflict lists, `git log` of both sides, the checks below.
+4. **Do they describe the world here?** Yes, measured 2026-12-14 (`git diff --cached 6df30789e1 --stat`): it names only r527's
+   lane and land files and the 486 plan record.
+5. **The order.** After r526 on staging and r527 on main; before the tier's next snapshot of staging.
+6. **The exits.** Green: the first tier clean over lane and land. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: `supervise.rs` is identical on both sides (observed 2026-12-14, method: `git diff 6df30789e1 35564c9a4b -- <it>`, empty).
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks` clean on lane and land, measured 2026-12-14 (its run in b4; the test result kept from the same crates' content run at 03:57:47Z): lane 1,145 and land 816 passed, 0 failed, `rust/gate` built on them clean.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a - nothing is fitted in this task.
+12. **Before any fix.** A defect: staging and develop stand without main's 35564c9a4b, and two forms of T12's mend on the two
+    branches would conflict again at every take of main.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.

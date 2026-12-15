@@ -886,7 +886,7 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     assert!(fx.land.loud(&["/no/such/tool"], &[]).is_err());
     assert!(fx.land.run(&["printf", "\\377"], &[]).is_err());
     assert_eq!(fx.land.run(&["sh", "-c", "kill -9 $$"], &[]).unwrap().0, -9);
-    assert_eq!(fx.land.dirty(&[]).unwrap(), "");
+    assert_eq!(fx.land.dirty().unwrap(), "");
 }
 
 /// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).

@@ -229,12 +229,6 @@
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
   },
-  "### T12 Approach (checklist part A)": {
-   "sha256": "aae2599f490c14112d58d68d8705f935b5aa115d9c3a434a70452fdf7b19bcfd",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-15",
-   "declared": "spec-fidelity"
-  },
   "### T13 (plan D3, spec edge case 3: a hand-in made before 486 T05 committed no tick, and since T06 and T07 nothing on the lane ticks it)": {
    "sha256": "93265173fb3b310afead2579a466109cb420545a763e18f336f9107339f0d4a1",
    "verdict": "CLEAR",
@@ -279,6 +273,18 @@
   },
   "### T12 Approach (checklist part A, repair r526)": {
    "sha256": "650d2785b40eb5d091f5533fadc72f78d60eda0279f13ef5513e000365400879",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main)": {
+   "sha256": "9a0ef5782a137cb3a083edf5f5d3ff0cbc7245c8f33272b82d076277e6395feb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A, repair r528)": {
+   "sha256": "0fdd112664ef5093278aac56341da3da918c64f3e6de5414a69b008fb489f02a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -2653,6 +2659,88 @@
      "summary": "Checklist: goal is T12 on staging with lane coverage clean; constraint 100% line coverage of new Rust code and the mend's lint fixes kept; fixed by tests alone, no behavior changed; order before T12 lands again, T23 after.",
      "class": "within",
      "why": "Restates the repair's scope; narrows nothing of FR-010 or the GM's crucial fix (4), a dead runner restarts itself."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A)",
+    "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging 0dabbdf281: T12 ejected on staging, kept and mended on main)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r528-take-main-for-conflicts",
+     "summary": "The four conflicted paths (revive/tests.rs, wake.rs, supervise.rs, supervise/tests.rs) resolved to origin/main 35564c9a4b's version: T12 as landed on main with r527's mend.",
+     "class": "within",
+     "why": "Restores on staging the crucial fix (4) 'a dead runner restarts itself' (FR-010, SC-007, D9) as main already carries it, with the red that got it ejected mended; nothing of the request or of D9 is narrowed."
+    },
+    {
+     "id": "r528-take-main-for-clean-reverts",
+     "summary": "The 18 paths the merge had cleanly reverted to the eject's side are also taken from main, so T12 is not left half reverted (supervise.rs restored, its callers and knobs reverted).",
+     "class": "within",
+     "why": "Necessary for the restored T12 to be whole and working; the search space is stated (git log 7851f836c8..0dabbdf281 over the eject's 22 paths shows only afc8c82b28), so no staging work on those paths is lost."
+    },
+    {
+     "id": "r528-record-as-on-main",
+     "summary": "The 486 record follows main: T12 ticked and archived, the eject's plan/16-t23-to-t25.md removed since main's plan.md holds T23-T25 inline.",
+     "class": "within",
+     "why": "Work and tick travel together (FR-001/FR-004 spirit): the eject took both out, the repair puts both back; the removed file duplicates text main keeps inline."
+    },
+    {
+     "id": "r528-keep-staging-own-commits",
+     "summary": "Staging's own commits since the base (477 T537-T539, the review ledger) are kept; afterwards the tree differs from main only by them (measured git diff --cached 35564c9a4b --stat, 2026-12-14).",
+     "class": "within",
+     "why": "Loses no staged work; no requirement touched."
+    },
+    {
+     "id": "r528-exits-and-done",
+     "summary": "Green is make builder-checks clean over lane, land and shared (measured 2026-12-14: 1145/816/1269 passed, 0 failed); red recorded and set down, a can't-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Verification of the restored requested behavior; SC-007's tests are among those run in the lane crate."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T12 Approach (checklist part A, repair r528)",
+    "### T12 repair r528 (origin/main 35564c9a4b would not merge into staging: T12's red mended twice, r526 on staging and r527 on main)",
+    "(removed) ### T12 Approach (checklist part A)",
+    "(removed) ### T12 repair r528 (origin/main 35564c9a4b would not merge into staging 0dabbdf281: T12 ejected on staging, kept and mended on main)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-r528-main-form",
+     "summary": "Where staging's r526 and main's r527 mend the same T12 red differently (wake.rs with wake/owed_now.rs and its guide row, revive/tests.rs, supervise/tests.rs), the resolution takes main's form of each, so staging carries main's lane code and no third form.",
+     "class": "within",
+     "why": "Both are mends of the same landed T12 (D9, FR-010, SC-007); choosing the form main runs keeps the supervisor and its tests as landed and removes nothing FR-010 or SC-007 require. A difference between two working mends is not a defect, and picking one is a merge choice, not a narrowing of request item (4) 'a dead runner restarts itself'."
+    },
+    {
+     "id": "T12-r528-keep-staging-rest",
+     "summary": "Every other path stays staging's: the 486 archive (T12 archived by r526), plan/16-t23-to-t25.md, staging's 477 work, and plan.md as staging's with this section added - reversing the earlier block's take of main's record layout.",
+     "class": "within",
+     "why": "Record layout and staging's own commits; nothing the request or spec asks for is dropped, and the earlier take of main's version was only needed while staging held the eject, which 6df30789e1 superseded by re-applying T12."
+    },
+    {
+     "id": "T12-r528-exits-lane-land",
+     "summary": "Green exit and Done narrowed from lane, land and shared to lane and land.",
+     "class": "within",
+     "why": "The resolved tree differs from staging only in r527's lane and land files and the 486 plan record (git diff --cached 6df30789e1 --stat, 2026-12-14), so shared is not changed by this repair; the checks cover what changed."
+    },
+    {
+     "id": "T12-r528-removed-blocks",
+     "summary": "The two earlier T12 r528 blocks (eject-era resolution taking main's version of all 22 paths) are removed and replaced by the two blocks above.",
+     "class": "within",
+     "why": "The world they described (staging holding the eject) no longer stands after staging re-applied T12 in r526; the replacement blocks keep the same goal - staging holds T12 as main runs it - without the half-revert risk the earlier text guarded against."
+    },
+    {
+     "id": "T12-r528-defect",
+     "summary": "Item 12 names the defect: staging and develop without main's 35564c9a4b, and two forms of the mend conflicting at every take of main.",
+     "class": "within",
+     "why": "A real wrong outcome (a conflicting take of main stops the tier); fixing it is in scope of keeping T12 landed."
     }
    ]
   }

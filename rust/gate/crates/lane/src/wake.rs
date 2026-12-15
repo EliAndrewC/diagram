@@ -92,6 +92,7 @@ use crate::runner;
 
 pub mod drained;
 pub mod offer;
+mod owed_now;
 mod pair;
 pub mod promotion;
 pub mod quiet;
@@ -707,12 +708,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 )]);
             }
         }
-        // 486 T12: a supervisor past its cap - either runner's - said once a gave-up line
-        if let Some(fields) = gave_up(&full) {
-            owe(w.common, &fields)?;
-            continue;
-        }
-        if owe_awaiting(w, &all)? {
+        if owed_now::gave_up_or_awaiting(w, &full, &all)? {
             continue;
         }
         let stranded = if alive {
@@ -796,19 +792,6 @@ pub fn gave_up(full: &[serde_json::Value]) -> Option<serde_json::Value> {
         .iter()
         .find(|l| l["event"] == runner::supervise::GAVE_UP && !said(&l["utc"]))?;
     Some(json!({"why": GAVE_UP, "gave_up": l["utc"], "runner": l["supervisor"], "line": l["line"]}))
-}
-
-/// A batch awaiting its fix-up past its own bound (461 T120): its `owed` line written, true where one was.
-fn owe_awaiting(w: &Wait, all: &[serde_json::Value]) -> Result<bool, String> {
-    let Some((b, waited, repair)) = awaiting(all, (w.now)(), w.fixup_stall_s) else {
-        return Ok(false);
-    };
-    let said = awaiting_line(w.common, &b, waited, &repair);
-    owe(
-        w.common,
-        &json!({"batch": b.id, "why": STALLED, "line": said}),
-    )?;
-    Ok(true)
 }
 
 /// One `owed` line of `fields` appended to the lane's log at this moment.
