@@ -270,7 +270,12 @@ pub(super) fn reader(
     copy(dir, dir, &to.join("ident"), ident, reader, &mut copied)?;
     // 485 T45: each file named, so no reader takes a file it never opened (ident.json's triggers) for one the bundle lacks
     copied.sort();
-    let files: String = copied.iter().map(|f| format!("- ident/{f}\n")).collect();
+    let files = copied.iter().fold(String::new(), |mut all, f| {
+        all.push_str("- ident/");
+        all.push_str(f);
+        all.push('\n');
+        all
+    });
     write(&to.join("questions.md"), &blind(ident, questions))?;
     let what = match reader {
         Reader::Blind => "ident/ holds the decision's directory as it stands.".to_owned(),
