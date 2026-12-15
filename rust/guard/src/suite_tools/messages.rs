@@ -258,6 +258,7 @@ const CUT: &str = "shorten it - keep its fix command and escape in full; a list 
 // ruled the same loop of reviewer taste. A FIDELITY failure is still a FAIL, fixed. WHY the key is named: guard and kind alone hold
 // several wordings (make-only's refusals, finished-run's four), so a FAIL of the kind matched a sibling's first review too (MODE 4 on
 // T177's plan, round 2, D6c); one FAIL is the first of one second review.
+// PROCESS: GUARD_MESSAGE_TERSE.review_owed
 fn second_review(
     found: &BTreeMap<String, Message>,
     rows: &BTreeMap<String, Row>,
@@ -274,7 +275,7 @@ fn second_review(
 
 // What a message owes: None where its row passes it, else the failure's text with its fix.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
-// PROCESS: GUARD_MESSAGE_TERSE
+// PROCESS: GUARD_MESSAGE_TERSE.review_owed
 fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
     let budget = m.budget();
     let over = m.chars > budget;
@@ -652,6 +653,7 @@ fn verdict(
 // review, 31,680 characters, against what the wording costs a session). `why` carries that measured figure, a number in it. A wording
 // with a verdict keeps it, and one past its budget is cut or ruled needed: neither is baselined.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+// PROCESS: GUARD_MESSAGE_TERSE.review_owed
 fn baselined(
     found: &BTreeMap<String, Message>,
     mut rows: BTreeMap<String, Row>,

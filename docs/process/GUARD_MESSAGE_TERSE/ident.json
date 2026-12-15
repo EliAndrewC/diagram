@@ -1,6 +1,6 @@
 {
   "label": "GUESS",
-  "summary": "A guard message keeps within its kind's length budget; a list in one shows a few items and the command for the rest",
+  "summary": "A guard message keeps its kind's length budget and is reviewed once a wording; a list in one shows a few items",
   "values": [
     {
       "name": "NOTICE_BUDGET",
@@ -44,7 +44,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/suite_tools/messages.rs cites it: make guard-messages and make hooks-test refuse a wording past its kind's budget without a review ruling it needed"
+      "what": "rust/guard/src/suite_tools/messages.rs cites it: make guard-messages and make hooks-test refuse a new or changed wording until message-check's verdict is recorded, and one past its kind's budget without a review ruling it needed"
     },
     {
       "kind": "tool",

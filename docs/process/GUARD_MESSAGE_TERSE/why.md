@@ -12,6 +12,15 @@ written; the length is held by a check that reads the text the guard suites rend
   since nothing then says its length is needed. The check holds only what a guard suite renders (and `worst_case_held`'s
   cases): a message no suite case renders is never held, so a guard that adds or changes a message gives it a suite case that
   renders it.
+- **`review_owed`: a changed wording is read once by a reviewer, whatever its length.** A budget holds a message's length
+  alone; whether its words lose what its reader needs or carry words it can spare is `message-check`'s to judge, so a wording
+  within its budget owes the review too. The review is keyed by the wording, its paths, ids and numbers masked, so a fixture's
+  path or a count does not owe it again, and a verdict is never undone: a changed text is a new key. A second review that
+  faults brevity alone, fidelity passing, ends the loop and the text stands: two reviews of one wording had reversed each
+  other on the same words, so brevity past that is a reviewer's taste. A BASELINE is taken where the review costs more than
+  the wording costs the sessions that read it: one review is 31,680 characters, a `message-check` dispatch's 14.4k tokens read
+  at 2.2 characters a token (the median over 703 guard refusals builders read), both measured 2026-11-23. The check asks only
+  that a baseline's reason hold a number, never that the number is right, and refuses one past its budget.
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
   times its budget: static-runs' refusal at 7,909 characters over 25 crates, review-round's stale-term refusal at 10,345 over
   25 candidates, blocked-fetch's attempts notice at 6,077 over one URL's earlier attempts (measured 2026-11-23 over the

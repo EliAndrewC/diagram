@@ -85,3 +85,18 @@
   - `measurements/results/2026-12-15T21-05-33Z/` - of 520 recorded wordings, 83 notices (longest 833, p90 507), 416 refusals (longest 1,777,
     p90 901) and 21 blocks (longest 772, p90 701), none past its budget and none recorded with an `OVER` reason; of the last
     50 commits on `develop` changing the record (since 2026-12-08), 0 added a row past its budget or with an `OVER` reason.
+
+## The review a changed wording owes: a rule of this card, or of another ident (2026-12-15, 485 T113)
+
+- **Weighed**: the review `suite_tools/messages.rs`'s `owes` holds each new or changed wording to, with its two ways out (a
+  second review failing on brevity alone, and a BASELINE), cited bare to this ident by 485 T68 since no rule of the card named
+  it, named here as a rule of its own, against ruling it another ident's (485 T113's line).
+- **Rejected**: another ident's: no other ident's card or decision names `message-check` or the guard-messages record, and the
+  review is held by the same check, keyed by the same wording, as `budget_by_kind`'s length, its escape that review's verdict.
+- **Taken**: `review_owed`, for the reasons why.md's `review_owed` gives, its break-even 31,680 characters a key from 451 T177's
+  plan section (measured 2026-11-23) and its brevity exit the round arbiter's ruling on `ask:guard-wordings-sleep-and-slot`
+  (451 T177); `owes`, the second review's and the baseline's code and the builder's first-tier step in
+  `scripts/container/builder/common.md` (470 T09) cite it.
+- **Reopens**: the review costing more than it finds: of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv`, more than 25 (half, a GUESS) recording a BASELINE, or a PASS on a first review that
+  changed no word.

@@ -83,6 +83,7 @@ kind that changes source stops at the FIRST TIER's checks.
   because the harness kills a headless run's background call at 10 minutes and the run is lost. A background run stands only for
   the closing run (`closing-checks`, `static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
   has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold it.
+<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
 - A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite
   into the tree's store and judges its wordings alone, with its list-growing worst cases. Red on a new or changed wording, `make
   guard-messages SUITE=<guard> BUNDLE=1` bundles it for one `message-check` dispatch, and `make guard-messages KEY= VERDICT= BY=`

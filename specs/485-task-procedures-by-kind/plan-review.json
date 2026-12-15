@@ -983,6 +983,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T113 (GUARD_MESSAGE_TERSE's unnamed review rule: `owes` cited bare by 485 T68; T68's process-format round 2, /diagram/.git/l7r-close-out/485-T68-format2.md, its three tested_behaviors_stated findings)": {
+   "sha256": "3832e79a527f5fb3d068a859ea7564835917a29f5ef429bad64dc895867851a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T113 Approach (checklist part A)": {
+   "sha256": "76a2b04738fae3ce4bcb5b508a556c0f5a2ec00e9464f2345fcaec4dce7bd80d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4603,6 +4615,64 @@
      "summary": "Exits: green is the new take tests plus the agent-file pins in wait_reply/tests.rs, with red shown first on the old gate. A refused take stops the cycle with its line. A claim that it cannot be done goes to make arbiter-ask.",
      "class": "within",
      "why": "The task line asks for 'with a test'. The pins enforce the requested agent-file change, which serves the request and is not unrequested scope. Stopping on a refused take keeps a close-out from reading a stale tree."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T113 (GUARD_MESSAGE_TERSE's unnamed review rule: `owes` cited bare by 485 T68; T68's process-format round 2, /diagram/.git/l7r-close-out/485-T68-format2.md, its three tested_behaviors_stated findings)",
+    "### T113 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T113-D1",
+     "summary": "The review rule is named on GUARD_MESSAGE_TERSE's card as review_owed rather than ruled another ident's, on a grep finding no other card or decision naming message-check",
+     "class": "within",
+     "why": "The task line offers exactly these two outcomes ('name its rule on GUARD_MESSAGE_TERSE's card or rule it another ident's'); choosing one on a stated, reproducible search is inside what was asked."
+    },
+    {
+     "id": "T113-D2",
+     "summary": "The BASELINE escape's break-even basis (14.4k tokens a review, 2.2 characters a token) is taken from 451 T177's archived plan section",
+     "class": "within",
+     "why": "A source for a figure the card states about existing behavior; the task line itself names 451 T177's break-even. No scope change."
+    },
+    {
+     "id": "T113-D3",
+     "summary": "The brevity exit's reason is taken from second_review's code comment, which records the round arbiter's standing rule (ask:guard-wordings-sleep-and-slot)",
+     "class": "within",
+     "why": "The ruling's tooling_fix states that rule verbatim (second review failing on BREVITY alone with FIDELITY passing stands); stating it on the card documents existing behavior, as process-format's tested_behaviors_stated finding asks."
+    },
+    {
+     "id": "T113-D4",
+     "summary": "'A wording past its budget is never baselined' moves from the budget bullet into review_owed's escape ('within its budget') so the card says it once",
+     "class": "within",
+     "why": "The statement is kept, not dropped; it is relocated to satisfy process-format's no_duplication. No behavior or rule is narrowed."
+    },
+    {
+     "id": "T113-D5",
+     "summary": "The card summary and ident.json summary and first enforcement item reworded to hold the review; summary shortened to 110 characters because check process-idents refuses over 120",
+     "class": "within",
+     "why": "Follows from naming the rule and from an existing check's limit; no requested element is removed."
+    },
+    {
+     "id": "T113-D6",
+     "summary": "Beyond owes, second_review and baselined in messages.rs are also cited to GUARD_MESSAGE_TERSE.review_owed, and common.md's first-tier section is cited to it",
+     "class": "within",
+     "why": "The common.md citation is the task line's own second clause; the two further functions implement the rule's exits (brevity exit, BASELINE escape) the card now states, so citing them to it is the same citation job, not new scope."
+    },
+    {
+     "id": "T113-D7",
+     "summary": "No red-first test: a docs/comment change with no behavior change, done shown by check process-idents clean and builder-checks green",
+     "class": "within",
+     "why": "The task is kind docs/tooling and changes no behavior; enforcement is by the existing citation check. Nothing asked is left unverified."
+    },
+    {
+     "id": "T113-D8",
+     "summary": "Card at 2,138 bytes, over terse_card's 'about 1-1.5 KB', left to T122's process-format round to judge",
+     "class": "within",
+     "why": "Not a defect under constitution XIV (no wrong outcome; 'about' is a soft guideline), and the judgment is routed to the existing process-format round that owns it (T122, the next round of T68's conversion), not dropped. Nothing the GM or the task line asked is narrowed."
     }
    ]
   }

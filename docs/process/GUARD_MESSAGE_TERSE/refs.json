@@ -91,10 +91,6 @@
     },
     {
       "file": "rust/guard/src/suite_tools/messages.rs",
-      "citation": "// PROCESS: GUARD_MESSAGE_TERSE"
-    },
-    {
-      "file": "rust/guard/src/suite_tools/messages.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
@@ -108,10 +104,26 @@
     {
       "file": "rust/guard/src/suite_tools/messages.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/messages.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/messages.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/messages.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "rust/guard/src/suite_tools/messages/worst.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.worst_case_held"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     }
   ],
   "named_by": [
@@ -138,9 +150,11 @@
     "rust/guard/src/guards/static_runs_hooks.rs",
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/worst.rs",
+    "scripts/container/builder/common.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/058-T117-T117.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/058-T117-T117.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
@@ -152,6 +166,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "scripts/container/builder/common.md"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -180,6 +198,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "485 T68"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "485 T113"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -300,8 +322,24 @@
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
+      "file": "rust/guard/src/suite_tools/messages.rs",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
       "file": "rust/guard/src/suite_tools/messages/worst.rs",
       "rule": "GUARD_MESSAGE_TERSE.worst_case_held"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan-review.json",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/plan/32-t112-to-t113.md",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     }
   ]
 }
