@@ -10,6 +10,7 @@
 // GUARD_EDIT_OK: feature 462 T626 - a new operation, the coordinator's kept files the guard and file-staged share
 
 /// Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 #[must_use]
 pub fn kept(parts: &[&str]) -> bool {
     match parts {
@@ -46,6 +47,7 @@ fn notes_part(name: &str) -> bool {
 }
 
 /// [`kept`] for a path as git names it, relative to the clone's root with `/` between its components.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 #[must_use]
 pub fn kept_path(rel: &str) -> bool {
     kept(&rel.split('/').collect::<Vec<_>>())

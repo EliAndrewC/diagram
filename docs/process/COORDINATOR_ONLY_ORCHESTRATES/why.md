@@ -10,7 +10,9 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   apply spends the agent's context, and the session gets back one line. The rule names `spec.md`, `plan.md` and the
   `plan/` parts alone: a dated `spec-<date>.md` beside the spec is `other_writes`', open to a small doc edit; why the line
   stops at those names no source says.
-- **`code_writes` and `other_writes` list what the session keeps, not what it may not write.** Its own files are few and stable;
+- **`code_writes`: code is a builder's.** It holds every file under `rust/` and `scripts/`, their docs among them, as the rule
+  was first drawn; why it stops at those two, leaving a `Makefile` or `tests/hooks/` to `other_writes`, no source says.
+- **`other_writes` lists what the session keeps, not what it may not write.** Its own files are few and stable;
   every other file goes to a builder (`make builder-brief`), and the refusal names the task that automates each hand fix it used
   to make. Each kept file is a record the session writes as the GM's coordinator: a task filed in `tasks.md`, the GM's words
   appended to `request.md`, a process reviewer's note in the reviewer notes, the coverage ledger and the rulings `make
@@ -18,10 +20,22 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   cut into is kept as the whole file is. The list stops there because it grows only when a file the session's own make targets
   write in its tree is found refused; any other file is a builder's. The write rules hold the tree's working files alone: the
   git directory (the records and reports its make targets write, a builder's report), a scratchpad, a pool tree's files and
-  the main checkout are no file of the tree.
+  the main checkout are no file of the tree. The tree is the coordinator's tree the builder pool's registry names; a write
+  naming the main checkout is `SESSION_WRITES_IN_OWN_TREE`'s (`docs/process/SESSION_WRITES_IN_OWN_TREE/`). Why the write rules
+  stop at the tree's working files no source says.
 - **`filings_own_files`: what the session may write and what it commits are one list.** The kept list is one shared list
   (`l7r_shared::coordinator`) that the guard and `make file-staged` both read, so a filing commits only the session's own files
   and the paths `FILES` names, and an agent's half-written draft standing in the tree is left there, named, not swept into it.
+  What the session's own make targets write in its tree is the session's too, so a filing also takes it: the plan sections
+  `make task-add` wrote, a feature's report and its `report/` parts, `arbiter.jsonl` done rows a landing appended, the tick's
+  staged archive writes and the `refs.json` the filing regenerates. That `refs.json` is taken so that the copy on `staging` is
+  current and no batch is refused on a stale one (the develop handout's filing too); an ident whose directory holds a change
+  the filing does not commit has it written from a clean checkout of HEAD, so a draft never enters it. A file is taken only
+  where that is its only change; one holding any other change is left, named. A staged path not the tick's refuses the
+  filing whole, naming it. The rule holds any filing made in the coordinator's tree, whoever
+  runs it (the session, or a headless `tier-cycle` filing its commits by `COMMITTED=1`): the gate cannot tell sessions apart,
+  only a hook's payload can (history.md, `carries`' entry), so it judges by tree. A builder's tree is refused and sent to
+  `make builder-done`, its hand-in.
 - **`git_discards`: a discard brings no text the session wrote.** A git discard puts the committed text back and writes
   nothing new: `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, or `restore` from no source or `HEAD`. A conflict's
   side (`--ours`, `--theirs`, `-m`), another revision's text (`restore --source=<rev>`, `checkout <rev> --`) or a patch brings
@@ -31,10 +45,15 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 - **`carries` treats `git merge` and `git cherry-pick` as `make carry`.** Each is the same carry by another command, and the
   hook, which tells the main session apart (`main_session_alone`), judges it. Only one naming a revision carries; the flags
   that pass end or finish a carry already begun. A carry is a builder's hand-in (`make builder-done`) or the landing lane's; a
-  sync with main is `scripts/sync-with-main.sh sync-in`. `CARRY_HERE_OK` is for a carry neither can make.
+  sync with main is `scripts/sync-with-main.sh sync-in`. `CARRY_HERE_OK` is for a carry neither can make. The line is drawn
+  at those two because they were the carries the hook was found missing: 37 merges in one night wrote 431 held paths with no
+  escape (the 2026-11-29 run, history.md). A `git pull` is no carry and `git_writes` does not read it: none of the 4 pulls
+  counted on 2026-11-30 wrote a held file. A `git am` is no carry and is not read either; no source gives why. A `rebase` or
+  `pull --rebase` is refused to every session as a history rewrite (`HISTORY_NEVER_REWRITTEN`), so it needs no rule here.
 - **`git_writes`: a git write of a held file is that file written.** It is judged as an Edit of the paths it names, and goes the
   route that file's Edit would (`spec-cycle` for a spec or plan, `make builder-brief` for the rest): a
-  `checkout <rev> -- <paths>` or `restore` by its paths, a directory as held where a held file can lie under it, an `apply` by
+  `checkout <rev> -- <paths>` or `restore` by its paths (a write to the index alone, `restore --staged`, writes no working file
+  and passes), a directory as held where a held file can lie under it, an `apply` by
   its patch's `---`/`+++` paths, and `stash pop` or `stash apply` as a write of the whole tree, which `code_writes` holds, since
   a stash names no path. A patch the hook cannot read (a variable, a missing file) is a write of the whole tree, held by
   `code_writes`. Not read: `pull`, `reset`, `revert`, `clean`, `switch` and a whole-tree `checkout`. A patch the same
@@ -49,7 +68,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   drawn at `ONE_LINE_COMMANDS` (2, a GUESS). The count is of one pipeline: two pipelines reading the logs
   (`tail -n 50 <log>; wc -l <log>`) are refused however short, since each read adds a figure the session puts together; a
   width cut (`cut -c`, `head -c`) is not counted, since it shows the same read, and a log only named, not read by a path, is
-  no read. No case is named for `COORDINATOR_EDIT_OK` over a log: the route is always a measurement builder or a read agent.
+  no read, but for a command that runs an interpreter and names a log anywhere, read as the program's own text may open it. No case is named for `COORDINATOR_EDIT_OK` over a log: the route is always a measurement builder or a read agent.
   The event, pool and lane logs are the ones the session had computed task-time and lint figures from by hand; why the guard
   log and git's logs stand outside it no source says.
 - **`unbriefed_edits` holds the coordinator's tree, not the subagent.** A builder dispatched through `make builder-brief` carries
@@ -64,7 +83,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 - **`scratchpad_reads` refuses the Read tool, not the reading.** The harness re-attaches what the Read tool read, not what a
   `cat` printed, so the main session reads a scratchpad file through Bash (`cat`, `sed -n`). A scratchpad file is one under
   `/tmp/claude-<uid>/<project>/<session>/scratchpad/`, of any session; a background task's output file and the directory
-  itself are none. A subagent's Read passes: a builder
+  itself are none, why no source says. A subagent's Read passes: a builder
   reads its brief with the Read tool by design and ends at its report, never living through a compaction. `SCRATCH_READ_OK` is
   for an image, which only the Read tool shows.
 - **`small_doc_edits`: a few lines of a doc are the session's to fix.** Filed straight onto `staging`, the edit meets the checks
@@ -73,7 +92,9 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   says. Its size is counted on the old and new text an Edit states, at most
   `SMALL_LINES` (6) lines and `SMALL_BYTES` (1,200) bytes a side, both GUESS; past them, or with `replace_all`, which edits every
   match and not the one span its text states, the edit falls to `other_writes`. A generated file is one under `docs/generated/` or
-  a feature's `archive/`, a `plan-done.md` or `tasks-done.md`, or one whose first five lines say `DO NOT EDIT`. A quotation is a
+  a feature's `archive/`, a `plan-done.md` or `tasks-done.md`, or one whose first five lines say `DO NOT EDIT` (five a GUESS;
+  the generator `make_docs.rs` marks its first); a pool map's notes are any file under `pool/`, which the engine reads, and a
+  test fixture any under a `fixtures` directory, which a test reads. A quotation is a
   `>` line or a span in straight, curly or corner quotes; one changed, added or removed is refused, and a fence put around one
   removes it. Its quotations are compared across the whole
   file before and after, each whitespace run made one space, so a rewrap changes none and a fragment of one or a span wrapped
@@ -82,14 +103,18 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   (`KEY="value"`, even in prose) are no quotation.
 - **`archive_merge`: a hand merge of an archive breaks it.** An archive's parts and its `index.json` are cut by `make
   archive-split`, and a merge resolved by hand renumbers parts and can leave an `index.json` that is not JSON in a merge base,
-  which stops the runners that read it. So a write under a feature's `archive/` is refused while a merge is in progress, and no
-  escape passes it. Outside a merge an archive write is `other_writes`' like any other file's.
+  which stops the runners that read it; the split writes the parts and the index whole. `make file-staged`, stopped on a
+  conflict under a feature's `archive/`, names the same route, for any filing in the tree as `filings_own_files` holds. The
+  line is drawn at a merge because the 2026-12-12 breakage was a merge. A cherry-pick's archive conflict shows no
+  `MERGE_HEAD` and is left to `other_writes`, which `COORDINATOR_EDIT_OK` passes; a `git pull` that stops on a conflict
+  leaves `MERGE_HEAD`, so this rule holds it. Outside a merge an archive write is `other_writes`' like any other file's.
 - **`edit_permit`: the Edit and Write tools carry no command to hold a token.** Their escape is stated in a Bash command, and so
   holds for a time, `PERMIT_SECONDS` (600, ten minutes, a GUESS), not for one call; `SCRATCH_READ_OK` opens the Read tool the
-  same way. The token must be used, not mentioned: one inside quotes, a heredoc or a search pattern opens nothing, so a commit
-  message or `grep` naming it grants no permit. `COORDINATOR_EDIT_OK` is for a write truly the session's: the repair of a
-  conflict its own `CARRY_HERE_OK` carry left; never a code fix a round arbiter's ruling
-  orders, which `code_writes` still sends to a builder.
+  same way. The permit opens the Edit and Write tools alone; a shell write states the token in its own command. The token
+  must be used, not mentioned: one inside quotes, a heredoc or a search pattern opens nothing, so a commit message or `grep`
+  naming it grants no permit. `COORDINATOR_EDIT_OK` is for a write truly the session's: the repair of a
+  conflict its own `CARRY_HERE_OK` carry left. The escape opens `code_writes` too, but a code fix a
+  ruling orders is not its case: brief a builder.
 - **`escapes_separate`: a carry's conflict repair states both.** The repairs after a carry are writes, a different act from the
   carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. A reason is two words or
   more, a bar set with no figure behind it.

@@ -766,6 +766,7 @@ fn the_arguments_are_checked() {
     let _ = unfinished::git(&root, &["status"]);
 }
 
+mod appended;
 mod blank;
 mod ended;
 mod files;

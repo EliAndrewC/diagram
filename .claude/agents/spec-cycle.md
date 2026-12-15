@@ -9,6 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
+<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work -->
 The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
 amendment, or a new feature's first spec, in place of running the loop itself (feature 464 T84; the GM 2026-11-30: "I'm still
 seeing a LOT of chatter in this session ... and also a lot of stuff about specs and such - I thought that was not a job for the

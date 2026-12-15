@@ -1,3 +1,4 @@
+//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //! `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (feature 470 T13, filed as 462 T484 and 451 T484 by T353's builder, 2026-11-27): A BUILDER BRIEFED BY HAND IS HELD AT
 //! ITS FIRST EDIT OF THE COORDINATOR'S TREE. `builder_brief_hooks` judges a dispatch by its prompt: a pool tree named, a marker, or a
 //! `STOP POINT` line (451 T353). Of the 357 ad-hoc dispatches of 2026-11-20..27 that wrote source naming no pool tree
@@ -41,6 +42,7 @@ fn plain(name: &str) -> bool {
 }
 
 /// The verdict on a subagent's call (the caller has seen its `agent_id`).
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn judge(
     event: &Event,
     session: &Session,

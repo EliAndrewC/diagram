@@ -10,6 +10,13 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   plan-delta F=<n>` bundles it for a `spec-fidelity` MODE 4 review; a BLOCKED block is withdrawn or overruled in `plan.md`,
   which owes a new review; a missing plan is written.
   - Its limit: the reviewer reads the plan, so a narrowing written only in code, never in the plan, is not reached.
+  - A procedure task: a task whose `[procedure: <name>]` file says `replaces: plan review` writes no plan section and asks no
+    `make decide`, so a CLEAR verdict would never come and counts for nothing; its procedure's close-out stands in the
+    review's place. The tick (at every review tier), the push and the landing's first pass hold it until its close-out row is
+    written (`procedure-close-owed`); once it is, its own section's blocks are owed no judgment and `make plan-delta` bundles
+    none, and a push ticking two such tasks names each. The builder's stop and the hand-in ask nothing of it: the close-out's
+    process-format runs and quiz are dispatches the session makes after the hand-in, so a hold there would wait on what
+    cannot yet run. Do instead: the close-out, ended by `make procedure-close`.
 - **`push_held`: a box can be ticked by a hand edit of `tasks.md`, which no tick refuses.** It is asked where the spec's
   review gate is, by the push to `main` (`sync-with-main`), the moment work becomes everyone's, and by each first pass, a
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its
@@ -47,20 +54,32 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   the tier in force: at `develop-to-main`, with hand-in base `staged`, the push the lane makes for a snapshot batch owes one
   row while the batch's review is owed (`tier-review-owed`, its row naming `make tier-review DO=bundle`) or has findings
   open (`tier-review-red`, the fix-up builder's, then `make tier-review DO=fixed`). A finding on a change the batch ejected is
-  answered by the ejection. An `origin` batch, a push naming no batch, another tier or another base owes nothing. The lane's
-  runner asks the same state before it gates, so the push holds only a batch that went round it.
+  answered by the ejection. At `staged-to-develop` the review is the correctness tier's, asked of each snapshot before it
+  moves `develop`: the push for a snapshot batch owes one row while the review of the tier's snapshot that moved `develop`
+  to the batch's tip is owed or has findings open (a finding answered by the tier's ejection of its change), since such a
+  move went round the tier's own ask; a tip no reviewed move names, a move before the switch or a filing, owes nothing. An
+  `origin` batch, a push naming no batch or another base owes nothing. The lane's runner asks the same state before it
+  gates, so the push holds only a batch that went round it.
 - **`reviewer_records`: the author's own labels would let a narrowing through.** A narrowing its author framed as a question
   the spec left open passes any gate over marked decisions, so the reviewer is given the GM's `request.md` verbatim beside the
   spec and the plan and finds the decisions itself, every one the spec does not settle. `make plan-verdict` declines without
   `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
   limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from
-  another, so the declaration is recorded, not proven.
-- **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, two words and eight
-  characters, is for a plan whose review stands where the record cannot show it, such as a review run at a tier the gate does
-  not read; at the push it opens every row owed, a batch's tier-review rows among them. A round arbiter's accept needs none,
-  since its recording marks the blocks CLEAR. It is asked after the gate, so a reason carried from push to push where nothing
-  is owed is told to drop it and written nowhere; an honored one goes to the guard log and the bypass records with each
-  feature, rule and block held, which `make audit` lists.
+  another, so the declaration is recorded, not proven. A procedure task's row (`"as": "procedure"`) is written by `make
+  procedure-close` alone, once it has checked the close-out's evidence: the process-format reply clear under the stopping
+  rule, or a round arbiter's ruling on the format trigger; the quiz's PASS, never `unsampled` while the kind is on trial
+  (the knob `conversion-quiz-every`); the claims triage's reply; and the task's commits held to its opening check's scope,
+  comment lines alone outside the ident's directory. A refusal writes nothing, with no escape. One waiver stands:
+  `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its ruling names by
+  path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format, quiz and triage stand,
+  and nothing else waives the scope.
+- **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and
+  eight characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`: a ruling, feature 170's FR-001, chosen to
+  refuse `ok` and admit `CI is down`, not measured), is for a plan whose review stands where the record cannot show it, such
+  as a review run at a tier the gate does not read; at the push it opens every row owed, a batch's tier-review rows among
+  them. A round arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a
+  reason carried from push to push where nothing is owed is told to drop it and written nowhere; an honored one goes to the
+  guard log and the bypass records with each feature, rule and block held, which `make audit` lists.
 - **`other_holds`: what the neighbors hold is not a review of the plan.** The builder-stop hold keeps a builder working until
   its section is decided; `make decide`'s lint refuses a section before its review, every finding in one run (a quote of the
   GM, a figure the request does not hold, the GM's words found only on the task's line, a deferral out of its form); a missing

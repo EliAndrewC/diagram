@@ -90,6 +90,7 @@ const EDIT_TOKEN: &str = "COORDINATOR_EDIT_OK";
 const CARRY_TOKEN: &str = "CARRY_HERE_OK";
 /// How long a stated reason lets the session's Edit and Write calls through. A GUESS knob (ten minutes, `make phase-read`'s
 /// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 const PERMIT_SECONDS: f64 = 600.0;
 const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
 /// The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
@@ -118,6 +119,8 @@ impl Rule {
 
 /// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it. By
 /// whole components: `<clone>-t271` is another tree, `plan-done.md` and `contracts/x.md` are other files.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(path));
     let inside = real.strip_prefix(realpath(clone)).ok()?;
@@ -142,12 +145,14 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
 /// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_shared::coordinator`, which
 /// `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
 // GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn kept(parts: &[&str]) -> bool {
     matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
 }
 
 /// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
 /// spec's or code's rule, else any file of the clone the coordinator does not keep.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     if let Some(hit) = held(path, clone) {
         return Some(hit);
@@ -168,6 +173,8 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 /// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
 /// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
 /// made it.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
     use crate::shared::tree::written::{discards, written};
     let paths = written(cmd, standing, home);
@@ -177,6 +184,7 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
     {
         return Some(hit);
     }
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.git_discards`: a file only put back passes `other_writes`; the spec and code rules above hold it still
     let put_back = discards(cmd, standing, home);
     paths
@@ -186,7 +194,9 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
 }
 
 /// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
-/// clone itself, `rust`, `scripts`, `specs` or a feature's directory; None for a file or any other directory.
+/// clone itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/` (477 T561: every directory a held file can lie
+/// under; deeper ones are `held`'s own `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(dir));
     if !real.is_dir() {
@@ -200,7 +210,8 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let parts: Vec<&str> = inside.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
-        ["specs"] | ["specs", _] => Rule::Spec,
+        // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is (477 T561)
+        ["specs"] | ["specs", _] | ["specs", _, "plan"] => Rule::Spec,
         _ => return None,
     };
     Some((
@@ -215,6 +226,7 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
 
 /// The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
 /// of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn carry_of(head: &str) -> Option<&'static str> {
     if crate::shared::make::targets(head).contains("carry") {
         return Some("make carry");
@@ -241,6 +253,7 @@ fn carry_of(head: &str) -> Option<&'static str> {
 
 /// The carry the command makes in the clone, if any: each carry of the walk where it runs; one the walk cannot place runs where
 /// the call stands.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str> {
     if !["carry", "merge", "cherry-pick"]
         .iter()
@@ -285,6 +298,7 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
 }
 
 /// The reason of the clone's live permit, or None.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn permit(clone: &Path, at: f64) -> Option<String> {
     let store = common_of(clone).join(PERMIT_FILE);
     let row: Value = serde_json::from_str(&std::fs::read_to_string(store).ok()?).ok()?;
@@ -294,6 +308,7 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
         .then(|| field(&row, "reason").to_owned())
 }
 
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 fn grant(clone: &Path, at: f64, why: &str) {
     let store = common_of(clone).join(PERMIT_FILE);
     let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
@@ -324,6 +339,7 @@ pub(crate) fn judge(
     // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
     // `shared::lane_wake::agent`); of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
     // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
     if crate::shared::lane_wake::agent::started() {
         return Vec::new();
@@ -331,6 +347,7 @@ pub(crate) fn judge(
     if !field(&event.input, "agent_id").is_empty() {
         return unbriefed::judge(event, session, clone, at);
     }
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a session whose tree does not resolve has no pool (the registry's exit below)
     let Some(clone) = clone else {
         return Vec::new();
@@ -344,6 +361,7 @@ pub(crate) fn judge(
         .unwrap_or(field(input, "notebook_path"));
     // the cheap screen, before the pool's registry is read: an Edit's file is held by where it lies (461 T255); a shell write of any
     // file may be (461 T260), so the shell's word screen went with it and a command is walked whenever the clone has a pool
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` 470 T102: a Read is judged only where its file lies under a scratchpad
     let read = event.tool() == "Read";
     let tool = !read && event.tool() != "Bash";
@@ -353,6 +371,7 @@ pub(crate) fn judge(
     if (tool && edit_hit.is_none()) || (read && !scratch::scratch(file)) {
         return Vec::new();
     }
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
     // develop branch layout's switch, D3) is no builder, while the lane's and the correctness tier's trees count, as they did
     if !crate::shared::builder_pool::read_all(&common_of(clone))
@@ -372,11 +391,13 @@ pub(crate) fn judge(
         return answers;
     }
     if let Some((rule, rel)) = edit_hit {
+        // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
         // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of the doc pass and the permit
         if let Some(text) = archive_merge::refusal(&rel, clone) {
             record("blocked", &rel, "archive-merge");
             return vec![Answer::Refuse(text)];
         }
+        // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
         // `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` 477 T273: a small edit of a .md doc is the session's own, filed by make file-staged
         let doc = (rule != Rule::Spec)
             .then(|| doc::judge(event.tool(), input, &rel, clone))
@@ -384,6 +405,7 @@ pub(crate) fn judge(
         if doc == Some(Ok(())) {
             return vec![Answer::Notice(doc::filed(&rel))];
         }
+        // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
         // `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`: the Edit tool's escape is the permit a Bash command opened
         if let Some(why) = permit(clone, at) {
             record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
@@ -397,15 +419,18 @@ pub(crate) fn judge(
         return vec![Answer::Refuse(text)];
     }
     let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of every escape
     let written = crate::shared::tree::written::written(cmd, standing, &home);
     if let Some((rel, text)) = archive_merge::held(&written, clone) {
         record("blocked", &rel, "archive-merge");
         return vec![Answer::Refuse(text)];
     }
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`: the edit token here and the carry token below, each judged alone
     match escape_or_refuse(cmd, EDIT_TOKEN) {
         Escape::Escaped(why) => {
+            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
             // `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`: the reason opens the permit
             grant(clone, at, &why);
             record("escaped", &why, "coordinator-edit-ok");
@@ -415,6 +440,7 @@ pub(crate) fn judge(
             return vec![Answer::Refuse(text)];
         }
         Escape::None => {
+            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
             // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
             let hit = held_shell(cmd, standing, &home, clone);
             if let Some((rule, rel)) = hit {
@@ -427,6 +453,7 @@ pub(crate) fn judge(
                     |bar| doc::refusal(&rel, &bar, &escape(true)),
                 ))];
             }
+            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
             if logs::script(cmd) {
                 record("blocked", cmd, "logs");
                 return vec![Answer::Refuse(logs::refusal(EDIT_TOKEN))];
@@ -436,6 +463,7 @@ pub(crate) fn judge(
     let Some(kind) = carries_here(cmd, standing, clone) else {
         return Vec::new();
     };
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
     // `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`: a COORDINATOR_EDIT_OK reason or permit passes no carry
     match escape_or_refuse(cmd, CARRY_TOKEN) {
         Escape::Escaped(why) => {
@@ -470,6 +498,9 @@ pub(crate) fn judge(
 /// its repair (one reason for both was weighed and left: the repairs were shell writes, which no permit covers, so it would need
 /// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
 /// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> String {
     let escape = escape(shell);
     match rule {
@@ -505,6 +536,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
 
 /// The escape as the call can give it: in the command (`shell`), or a permit first - its case the repair of a carry's conflict
 /// (`refusal`'s WHAT EACH NAMES).
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(crate) fn escape(shell: bool) -> String {
     let own =
         "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";

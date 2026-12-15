@@ -49,6 +49,11 @@ How the checker reads a citation:
 - A citation is read under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs`, from every tracked file
   and every untracked file git does not ignore.
 
+To read what a citation means without loading the decision's files whole, `make process-rule RULES="<IDENT>.<rule> <IDENT> ..."`
+(485 T53) prints, per `<IDENT>.<rule>`, the decision's title (its card's summary line), the rule's CLAUDE.md bullet and the why.md
+bullet whose bold head names it; a bare `<IDENT>` prints its title alone, and an unknown ident or rule is refused naming the
+decision's rules.
+
 ## Checklists (plan D15)
 
 A checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates (or `GUESS`, no ident standing yet), and work done

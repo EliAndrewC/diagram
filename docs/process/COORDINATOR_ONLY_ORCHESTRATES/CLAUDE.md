@@ -1,16 +1,17 @@
 The coordinating session talks to the GM and orchestrates; agents and builders do the work
 
-- `main_session_alone`: every rule but `unbriefed_edits` holds the main session alone, not a subagent or the lane's runner;
+- `main_session_alone`: every rule of the hook but `unbriefed_edits` holds the main session alone, not a subagent or the
+  lane's runner;
 - `pool_required`: a tree with no builder pool resolved passes every rule.
 
-**Refused** by `rust/guard/src/guards/coordinator_hooks.rs`, the main session's; each write rule holds the coordinator's tree's
-working files alone:
+**Refused** by `rust/guard/src/guards/coordinator_hooks.rs`; each write rule holds the coordinator's tree's working files
+alone:
 
 - `spec_and_plan_writes`: write of a `spec.md`, a `plan.md` or a part under `plan/`;
 - `code_writes`: write under `rust/` or `scripts/`;
 - `carries`: `make carry`, or `git merge` or `git cherry-pick` of a revision, in the coordinator's tree; `--abort`,
-  `--continue`, `--quit` and `--skip` pass;
-- `other_writes`: write of any file but the session's kept ones;
+  `--continue`, `--quit` and `--skip` pass; `git pull` and `git am` are no carry;
+- `other_writes`: write of any file but the kept ones;
 - `git_writes`: git write of a held file, judged by the paths it names;
 - `log_scripts`: a read of the event, pool or lane logs past one pipeline of `ONE_LINE_COMMANDS` commands, a loop or an
   interpreter;
@@ -27,7 +28,8 @@ working files alone:
 
 **Filed:**
 
-- `filings_own_files`: `make file-staged` commits only the kept files and the paths its `FILES` names.
+- `filings_own_files`: `make file-staged` commits the kept files, the writes of the session's make targets and `FILES`' paths, for
+  any filing in the coordinator's tree, whoever runs it; a builder's tree is refused, sent to `make builder-done`.
 
 **Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch or
 the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; `archive_merge` has none.

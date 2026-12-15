@@ -64,3 +64,22 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     assert!(refused(&bare, &format!("BLOCKED: {PART}")));
     assert!(!refused(&bare, ROUTE));
 }
+
+/// 477 T562 (485 T47's process-drift DRIFTED): a git write naming the archive directory `specs/<f>/archive` itself - a checkout
+/// of one side, an escaped one or a bare discard - hand-merges every part under it, so a merge in progress refuses it as it does
+/// a file under it, naming the route.
+#[test]
+fn a_git_write_of_the_archive_directory_itself_while_a_merge_is_in_progress_is_refused() {
+    let (_dir, clone) = merging("archive-merge-dir");
+    let dir = "specs/477-lane-builder-followups/archive";
+    for cmd in [
+        format!("COORDINATOR_EDIT_OK=\"merging the archive\" git checkout --theirs {dir}"),
+        format!("git checkout --theirs {dir}"),
+        format!("git checkout -- {dir}/"),
+        format!("git checkout -- {dir}"),
+    ] {
+        let got = bash(&clone, &cmd);
+        assert!(refused(&got, ROUTE), "{cmd}: {got:?}");
+        assert!(refused(&got, &format!("BLOCKED: {dir}")), "{cmd}: {got:?}");
+    }
+}

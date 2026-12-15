@@ -23,3 +23,9 @@ The measurement it answered (2026-12-12, the 483 T33 trial, 50.5 min of wall clo
 > That's fine. Some of these tasks are relevant to the owner of the other account on the laptop, and so I may switch accounts partway through after keeping an eye on the usage because, as I think is documented in the hooks, this is a shared laptop, and so there are two people who use it. And then in some cases, we work on the same projects, and then in some cases, we have our own distinct projects. And so, because these are generalized process tasks that are intended to benefit both of them, then I will probably end up switching accounts partway through as we approach our cap. But in the meantime, please proceed with all of that, and I would like for you to prioritize the things that are blockers for our next trial of the process tasks. Are you able to do that? Like the process decision review. Like, I want to get to that as soon as possible in terms of task prioritization. So please make sure that the tasks are prioritized appropriately so that we are able to do that, which I believe is a supported thing that you are able to do, but let me know if that's a problem.
 
 (the GM, 2026-12-12: 485's conversion kind and the next trial first; the run list of filed fixes after)
+
+## 2026-12-15: a command that expands process rule citations (485 T53)
+
+> We should be able to run a command line tool which takes a list of process rules like NO_POLLING.busy_waits and COORDINATOR_ONLY_ORCHESTRATES.main_session_alone and then prints: the title of the process decision; the rule summary bullet point from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md - Thus avoiding this repetition while still allowing us to pull exactly the information we need without loading the entire file.
+
+(the GM, 2026-12-15, as 485 T53's task line quotes him)

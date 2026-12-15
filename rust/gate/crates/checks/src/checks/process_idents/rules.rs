@@ -30,7 +30,7 @@ const EXTENSIONS: [&str; 16] = [
 ];
 
 /// The rules `name`'s CLAUDE.md names, each with its line, its card's problems pushed.
-fn card(root: &Path, name: &str, problems: &mut Vec<String>) -> Vec<(String, usize)> {
+pub(super) fn card(root: &Path, name: &str, problems: &mut Vec<String>) -> Vec<(String, usize)> {
     let at = format!("{}CLAUDE.md", place(name));
     let text = std::fs::read_to_string(root.join(&at)).unwrap_or_default();
     let mut rules: Vec<(String, usize)> = Vec::new();

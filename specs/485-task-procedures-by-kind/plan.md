@@ -80,8 +80,9 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 - `plan/15-t27-to-t40.md`
 - `plan/15-t27-to-t41.md`
 - `plan/16-t42-to-t47.md`
-- `plan/17-t49-to-t53.md`
+- `plan/17-t49-to-t50.md`
 - `plan/18-t54-to-t57.md`
+- `plan/18-t54-to-t55.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T58 (<why: the finding or measurement that files it>)

@@ -43,6 +43,7 @@ pub fn started_by(var: Option<&str>) -> bool {
 }
 
 /// Whether this process (a hook) runs in a session the lane's runner started.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 #[must_use]
 pub fn started() -> bool {
     started_by(crate::env::opt(ENV).as_deref())

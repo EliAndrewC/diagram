@@ -5088,6 +5088,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T561 (485 T47's citation trial 4: process-drift DRIFTED on `held_under`, fix: code, 2026-12-15)": {
+   "sha256": "f6ef614e88d182ed161b916b6ebf1fe029ec74fb01e253ebee617ef12cf06dbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T561 Approach (checklist part A)": {
+   "sha256": "47a08a51d77ba1b945a6e52acff3d4d33e0ae5a64a7902a036574481a45be5b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T562 (485 T47's citation trial 4: process-drift DRIFTED on `archive_merge`'s `feature_of`, fix: code, 2026-12-15)": {
+   "sha256": "73d6fcc7d536e03112012aa197fa35081b2de1247bf46e4a23d9465ab914de98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T562 Approach (checklist part A)": {
+   "sha256": "8c9bfd3c2cde043a589d87cd6ae718dff3194dd4fadcab0594167cd1de58f58b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T565 Approach (checklist part A)": {
+   "sha256": "4d30024318300b514a6b879da0af96251412eafd9a3683d1c8e83b85c0e2105d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20067,6 +20097,127 @@
      "summary": "Exits and done: green is the guard crate whole and the repeat runs clean, done when the next correctness-tier snapshot on rust/guard is green; red sets the task down with an impossibility claim to make arbiter-ask; budget one landing; order on T560 and repairs r536, r537 on staging.",
      "class": "within",
      "why": "Ordinary completion criteria for a repair of T560; none removes or shrinks any requirement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T561 (485 T47's citation trial 4: process-drift DRIFTED on `held_under`, fix: code, 2026-12-15)",
+    "### T561 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T561-D1",
+     "summary": "held_under gains the arm [\"specs\", _, \"plan\"] => Rule::Spec, so a git write naming a feature's plan/ directory is held with plan.md's rule",
+     "class": "within",
+     "why": "Fixes a defect (a guard passing work it should refuse: the coordinator could restore or overwrite a feature's plan parts by git without spec-cycle, which spec_and_plan_writes closes for plan.md). Fixing known defects in the tooling as found is what the GM asked (2026-12-13: a required fix needs no approval); the fix widens no rule, it makes held_under agree with held (477 T329)."
+    },
+    {
+     "id": "T561-D2",
+     "summary": "'git checkout -- specs/<f>/plan' (a discard) is refused, as a discard of a spec file already is",
+     "class": "within",
+     "why": "Brings the plan/ directory under the existing git_discards rule for spec files; no new behavior beyond the rule the block cites."
+    },
+    {
+     "id": "T561-D3",
+     "summary": "Other directories of a feature (contracts/, checklists/) stay unheld; the test asserts contracts/ stays free",
+     "class": "within",
+     "why": "They hold no held file, so leaving them free leaves no defect; the assertion only guards against the fix over-reaching. Not a narrowing of anything asked."
+    },
+    {
+     "id": "T561-D4",
+     "summary": "Red-first test a_git_write_of_a_features_plan_directory_is_a_spec_write plus the crate suite as the done measure; one landing",
+     "class": "within",
+     "why": "Verification that only fails when the requested fix is absent - enforcement, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T562 (485 T47's citation trial 4: process-drift DRIFTED on `archive_merge`'s `feature_of`, fix: code, 2026-12-15)",
+    "### T562 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T562-pattern",
+     "summary": "feature_of's pattern widens from [\"specs\", dir, \"archive\", _, ..] to [\"specs\", dir, \"archive\", ..], so the archive directory itself (and its trailing-slash form) is held by refusal and held while a merge is in progress.",
+     "class": "within",
+     "why": "The fix the finding names (process-drift DRIFTED, fix: code, filed into 477 under the request's 'review findings ... are filed here', on this feature's own T451): it closes an escape from a rule T451 made escape-free, and strengthens a guard without widening it to anything else."
+    },
+    {
+     "id": "T562-route",
+     "summary": "The refusal of the directory form gives the existing route, git merge --abort then make archive-split F=<f>, with the wording unchanged.",
+     "class": "within",
+     "why": "Reuses T451's existing refusal and route for one more path form; no new behavior or wording."
+    },
+    {
+     "id": "T562-outside-merge",
+     "summary": "Outside a merge the archive's rules stand as before; the existing test with_no_merge_or_outside_an_archive_the_rules_stand_as_before stays unchanged and green.",
+     "class": "within",
+     "why": "Keeps the change to the defect's own scope (a merge in progress); nothing the request or the finding asked is narrowed."
+    },
+    {
+     "id": "T562-feature-dir-left",
+     "summary": "specs/<f> alone (the feature's directory that holds the archive) stays under the spec rules, as before, not this module's matcher.",
+     "class": "within",
+     "why": "The finding filed here names the archive directory itself; specs/<f> is a different path held by a different rule this task does not touch. Leaving another rule's path as it was is not a narrowing of the finding, and the plan records no known defect there."
+    },
+    {
+     "id": "T562-verify-exits",
+     "summary": "Done when the new red-first test passes in its four forms (escaped and bare --theirs, a discard with and without the trailing slash) and make builder-checks CRATE=rust/guard is clean; on red, the failure is recorded and a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "A test whose only effect is to enforce the fix the finding asks for; the red exit is the standing route."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T565 (three criss-cross merges stopped on `specs/*/arbiter.jsonl`, 2026-12-15)",
+    "### T565 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T565-union-arbiter",
+     "summary": "Add `specs/*/arbiter.jsonl merge=union` to .gitattributes",
+     "class": "within",
+     "why": "The task line's own fix, named verbatim."
+    },
+    {
+     "id": "T565-union-claims-carried",
+     "summary": "Also add `specs/*/claims-carried.jsonl merge=union`",
+     "class": "within",
+     "why": "The task line names claims-carried.jsonl among 'any other append-only specs/*/*.jsonl lacking it'; the plan reports its writer appends one line alone."
+    },
+    {
+     "id": "T565-no-union-gm-review-found",
+     "summary": "gm-review.jsonl and found.jsonl are NOT given merge=union, because their writers rewrite the file in place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists both by name, so leaving them out narrows that list. But the task line's condition is 'append-only'. The plan reports that both writers rewrite rows in place (gm_review write_rows marks a row reviewed; found close closes rows by number). On such a file union would keep the old and new state of a changed row side by side and shift later row numbers, which defeats the task's own goal of keeping every row once. A literal reading would defeat the request's stated purpose, and the parenthetical list was the session's guess at which files are append-only. Their conflicts still stop loudly, as they did before, so no behavior regresses."
+    },
+    {
+     "id": "T565-312-files-left",
+     "summary": "312's import-check/kept/redraft.jsonl are left as they are (rewritten by fs::write)",
+     "class": "within",
+     "why": "Not append-only and not named by the task line, so they are outside the stated condition."
+    },
+    {
+     "id": "T565-test",
+     "summary": "New test land::carry::tests::appended runs a two-merge-base criss-cross under the tree's own .gitattributes for both files and checks for clean merges and each row once; the land crate declares .gitattributes as a test input",
+     "class": "within",
+     "why": "The task line asks for a test that a criss-cross of two appended rulings merges clean. Running it on claims-carried too only enforces the second line the task asked for. Declaring the input makes the test read the real attributes file."
+    },
+    {
+     "id": "T565-eject-untick-left",
+     "summary": "Found and left: an eject's untick that removes an arbiter.jsonl's last row can be resurrected by union. Filed as T568, to land before T566",
+     "class": "within",
+     "why": "Nothing the task asked for is narrowed. The interaction is in another writer (eject_revert/untick.rs) and is reasoned, not reproduced. Before this change such a merge stopped for a hand union, which would keep the same row, so the attributes line does not make the outcome worse than the process it replaces. It is filed as its own task with an ordering, not dropped."
     }
    ]
   }

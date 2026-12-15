@@ -1,3 +1,4 @@
+//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //! Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
 //! diffs in this session, even though I thought this was just supposed to be orchestration and talking to me"): a Bash SCRIPT over
 //! the event logs (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) is a
@@ -21,6 +22,7 @@ const LOGS: [&str; 3] = ["l7r-events", "builder-pool.log", "l7r-lane"];
 /// The most commands the one pipeline reading a log runs (`tail -n 50 <log> | grep x`). A GUESS knob: a third command (`| sort |
 /// uniq -c`, `| cut -f2`) is a tally, the hand computation the rule sends to a measurement - but a cut of the shown lines' width
 /// (`| cut -c1-200`, `| head -c 600`) shows the same read, so it is not counted (461 T260).
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 const ONE_LINE_COMMANDS: usize = 2;
 
 /// The programs that run a script: a read through one is a computation, whatever its length.
@@ -77,6 +79,7 @@ fn width_cut(command: &str) -> bool {
 }
 
 /// Whether `cmd` is a script over the logs, longer than a one-line read.
+/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 pub(super) fn script(cmd: &str) -> bool {
     if !named(cmd) {
         return false;
