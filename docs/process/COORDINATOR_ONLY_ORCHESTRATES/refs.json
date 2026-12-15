@@ -336,11 +336,14 @@
     "specs/484-docs-dev-cleanup/moved.md",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/030-T48-T48.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/032-T53-T53.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/030-T48-T48.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/031-T47-T47.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/032-T53-T53.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
+    "specs/485-task-procedures-by-kind/request.md",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/spec.md",
     "tests/hooks/test-coordinator-hooks.sh"
@@ -1641,7 +1644,11 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/032-T53-T53.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/request.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {

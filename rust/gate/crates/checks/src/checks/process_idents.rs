@@ -1,4 +1,4 @@
-//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
 //! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
@@ -30,6 +30,7 @@ mod capture;
 mod checklist;
 mod cite;
 pub mod criteria;
+mod expand;
 mod format;
 mod ident;
 mod measurement;
@@ -309,13 +310,13 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
     let mode = args.first().map(String::as_str).filter(|a| {
         [
-            "--owed", "--prune", "--seed", "--view", "--cite", "--delta", "--refs",
+            "--owed", "--prune", "--seed", "--view", "--cite", "--delta", "--refs", "--rule",
         ]
         .contains(a)
     });
     let owed_flag = mode == Some("--owed");
     let mut rest = &args[usize::from(mode.is_some())..];
-    let named = matches!(mode, Some("--cite" | "--refs"));
+    let named = matches!(mode, Some("--cite" | "--refs" | "--rule"));
     let mut cited = None;
     if named {
         cited = rest.first().filter(|a| !a.starts_with("--"));
@@ -326,15 +327,15 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         || (named && cited.is_none())
     {
         return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
         );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
     if let Some(name) = cited {
-        return if mode == Some("--refs") {
-            refs::run(&root, name)
-        } else {
-            rewrite::run(&root, name)
+        return match mode {
+            Some("--refs") => refs::run(&root, name),
+            Some("--rule") => expand::run(&root, name),
+            _ => rewrite::run(&root, name),
         };
     }
     if let Some(m @ ("--prune" | "--seed")) = mode {
