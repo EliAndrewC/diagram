@@ -93,6 +93,7 @@ pub(crate) fn rule(
             rule: "hour-range",
             phrase: String::new(),
             line: short(s),
+            said: short(s),
         })
         .collect();
     let mine: Vec<&Hit> = hits.iter().collect();

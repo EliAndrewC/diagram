@@ -5034,6 +5034,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T559 (the Stop's STANDING PROMISE hold, 2026-12-15 09:46:05Z-09:46:45Z: held three times after two `make promise-ruled` ALREADY-ENFORCED records, its quote of the promise with the code spans blanked)": {
+   "sha256": "b48ba63102d5cff2e5101400a945f3a5ddf665e98f7048a76e547c85235c12b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T559 Approach (checklist part A)": {
+   "sha256": "3e33a08e4f7066eead3388ffeb8fd374912e5d44fd854edf80b323785d01a786",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19806,6 +19818,53 @@
      "summary": "Ordered after 477 T548. The exits are the red-first test passing and make builder-checks for the lane crate coming back clean. One landing.",
      "class": "within",
      "why": "These are scheduling and exit mechanics that do not narrow the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T559 (the Stop's STANDING PROMISE hold, 2026-12-15 09:46:05Z-09:46:45Z: held three times after two `make promise-ruled` ALREADY-ENFORCED records, its quote of the promise with the code spans blanked)",
+    "### T559 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 no keying change (labeled deviation)",
+     "summary": "The task line asked the hold and promise-ruled to key the promise the same way (backticks kept or both stripped); the plan changes no keying, because rulings are matched to a promise by TIME (owed::rulings_since), never by words, and fixes the misleading quote and refusal instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line is the session's build of a finding filed under FR-006, not the GM's words; request.md says nothing on this hold. Measured on the coordinator's transcript and l7r-promises.jsonl (observed 2026-12-15, jq/tail): both rulings were recorded after promise_at, and the hold read them by time, so 'key the same way' has no object - no wording could have matched or failed to. The literal ask is impossible as stated, not merely awkward. On purpose: replaying the incident under the new code, a hand-recorded ruling meets one hold that names the missing escalation-check dispatch and says re-recording changes nothing, and a dispatch releases it - the wrong outcome (a misleading NOT RULED plus a blanked quote that sent the session to re-record twice) is what changes. Under constitution XIV a defect is a wrong outcome, and none is left by not touching keys."
+    },
+    {
+     "id": "D2 hold stays where it held",
+     "summary": "A ruling recorded by make promise-ruled with no escalation-check dispatch still holds the Stop (as before); only its heading and text change.",
+     "class": "within",
+     "why": "Rests on the block's cited 461 T143 rule (only escalation-check's ruling releases a standing promise; spec-cited.md does not reproduce it, so this rests on the block's citation) and on its measurement that no escalation-check was dispatched in or before the turn. Nothing in request.md asks a hand record to release a promise; the 2026-12-12 'what catches a stopped coordinator' section points toward more catching, not less. The hold was the designed rule, not a check refusing good work, so keeping it leaves no defect."
+    },
+    {
+     "id": "D3 said vs line",
+     "summary": "Hit carries said (the line as written, code spans kept) and listed quotes it; line (blanked), which every match, dedup and owed key reads, is unchanged.",
+     "class": "within",
+     "why": "Directly fixes the task line's reported symptom (the quote 'come in  lines, and my  was filtering') without moving any key, so the hold's behavior is unchanged."
+    },
+    {
+     "id": "D4 new heading STANDING PROMISE, RULED WITHOUT ITS CHECK",
+     "summary": "The no-dispatch case is refused under its own heading naming the missing dispatch.",
+     "class": "within",
+     "why": "Wording only: the block states where it holds is unchanged (it held before as NOT RULED). It adds no new reach, agent, command or condition; it replaces a false message ('its ruling on it is not recorded') with a true one."
+    },
+    {
+     "id": "D5 message mask and suite step 15",
+     "summary": "The new heading joins suite_tools/messages.rs's quoted-line mask and the escalation-hooks suite asserts it; red-first test a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said.",
+     "class": "within",
+     "why": "Enforcement of the change itself: delete D3/D4 and these have nothing left to check."
+    },
+    {
+     "id": "D6 promise-ruled left unchanged",
+     "summary": "The task line named make promise-ruled too; the plan leaves it as is ('Found and left? none').",
+     "class": "within",
+     "why": "Since rulings match by time, promise-ruled's recorded wording affects no outcome; no concrete wrong outcome in promise-ruled is shown, so leaving it is design, not a defect left."
     }
    ]
   }

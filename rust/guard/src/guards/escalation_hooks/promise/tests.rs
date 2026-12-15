@@ -382,7 +382,7 @@ fn a_standing_change_is_held_across_the_check_s_return() {
             "set_down_hooks.rs",
         ],
     );
-    assert!(refused(&stop(&d, &rows, last), "NOT RULED"));
+    assert!(refused(&stop(&d, &rows, last), "RULED WITHOUT ITS CHECK"));
     std::fs::remove_file(d.join(".git/l7r-promises.jsonl")).unwrap();
     dispatch(&d);
     rows.push(filter());
@@ -462,6 +462,31 @@ fn a_standing_change_is_held_across_the_check_s_return() {
     );
     let rows = [user("1970-01-12T13:46:40Z", "go"), filter()];
     assert!(stop(&e, &rows, "From now on, I check the lane hourly.").is_empty());
+}
+
+/// 477 T559, 2026-12-15 09:46Z: a promise with code spans was quoted with them blanked (`come in  lines, and my  was filtering`),
+/// and two `make promise-ruled` records, one in each wording, left it held three times as NOT RULED. The hold reads a ruling by its
+/// time, never its words: what it lacked was the `escalation-check` dispatch. It now quotes the line as said and, a ruling recorded
+/// with no dispatch, names the dispatch as what is missing.
+#[test]
+fn a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said() {
+    let d = world("spans");
+    let said = "The watchdog's findings come in `lane:` lines, and my `grep \"^watchdog: \"` was filtering them out. I'll read the whole output from now on.";
+    let mut rows = vec![user("1970-01-12T13:46:40Z", "<task-notification>")];
+    let got = stop(&d, &rows, said);
+    assert!(refused(&got, "STANDING PROMISE, NOT RULED"));
+    assert!(refused(&got, &format!("  {said}\n")));
+    run(&d, &["promise-ruled", "ALREADY-ENFORCED", said, "477 T558"]);
+    let got = stop(&d, &rows, said);
+    assert!(refused(&got, "STANDING PROMISE, RULED WITHOUT ITS CHECK"));
+    assert!(refused(
+        &got,
+        "a ruling was recorded without an `escalation-check` dispatch"
+    ));
+    assert!(refused(&got, &format!("  {said}\n")));
+    assert!(!refused(&got, "NOT RULED"));
+    rows.push(filter());
+    assert!(stop(&d, &rows, said).is_empty());
 }
 
 /// `PROMISE_OK` with a reason passes; with none it is held; both rules' refusals come together.

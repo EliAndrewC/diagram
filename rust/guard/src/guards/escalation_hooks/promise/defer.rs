@@ -219,6 +219,7 @@ pub(crate) fn rule(
             rule: "deferred-defect",
             phrase: String::new(),
             line: short(&s),
+            said: short(&s),
         });
     }
     let mine: Vec<&Hit> = hits.iter().collect();

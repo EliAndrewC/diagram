@@ -124,12 +124,15 @@ static NO_GUARANTEE: LazyLock<Regex> =
 pub(crate) const DEFERRAL: &str = "deferred-one-off";
 pub(crate) const CHANGE: &str = "standing-change";
 
-/// One promise read: its rule, the words that matched and its line.
+/// One promise read: its rule, the words that matched, its line as read (code spans and quotations blanked) and its line as SAID,
+/// the one a refusal quotes (477 T559: quoted blanked, `come in  lines, and my  was filtering`, the session recorded its ruling
+/// in that wording too, as though the hold matched words; it reads a ruling by its time alone).
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub(crate) struct Hit {
     pub rule: &'static str,
     pub phrase: String,
     pub line: String,
+    pub said: String,
 }
 
 fn found(pattern: &Regex, text: &str) -> Option<String> {
@@ -140,9 +143,10 @@ fn found(pattern: &Regex, text: &str) -> Option<String> {
 /// The promises `text` makes, each line once a rule: fences, code spans, quotations and quoted lines are not the session's words.
 pub(crate) fn detect(text: &str) -> Vec<Hit> {
     let body = blank(&FENCE, text).replace('\u{2019}', "'");
-    let lines: Vec<String> = body
-        .lines()
-        .map(|raw| blank(&QUOTED, &blank(&CODE, raw.trim())))
+    let raws: Vec<&str> = body.lines().map(str::trim).collect();
+    let lines: Vec<String> = raws
+        .iter()
+        .map(|raw| blank(&QUOTED, &blank(&CODE, raw)))
         .collect();
     let mut out: Vec<Hit> = Vec::new();
     for (at, s) in lines.iter().enumerate() {
@@ -167,9 +171,14 @@ pub(crate) fn detect(text: &str) -> Vec<Hit> {
         let hits = [(DEFERRAL, deferred), (CHANGE, found(&STANDING, s))];
         for (rule, phrase) in hits {
             let Some(phrase) = phrase else { continue };
-            let line = short(s);
+            let (line, said) = (short(s), short(raws[at]));
             if !out.iter().any(|h| h.rule == rule && h.line == line) {
-                out.push(Hit { rule, phrase, line });
+                out.push(Hit {
+                    rule,
+                    phrase,
+                    line,
+                    said,
+                });
             }
         }
     }
@@ -330,7 +339,7 @@ fn escape(token: &str, message: &str) -> Option<String> {
 }
 
 fn listed(hits: &[&Hit]) -> String {
-    let lines: Vec<String> = hits.iter().map(|h| format!("  {}", h.line)).collect();
+    let lines: Vec<String> = hits.iter().map(|h| format!("  {}", h.said)).collect();
     lines.join("\n")
 }
 
@@ -494,6 +503,11 @@ fn promise_rule(
             return None;
         }
         return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason>`."));
+    }
+    // GUARD_EDIT_OK: feature 477 T559 - a ruling recorded with no dispatch is named as such; it was held as NOT RULED, and the
+    // session re-recorded it in the quoted wording, the hold reading no wording at all. It holds exactly where it held.
+    if !ruled.is_empty() && !filtered {
+        return block("ruled-unchecked", format!("STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an `escalation-check` dispatch; only the check's ruling counts (re-recording changes nothing):\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each promise line above - a Stop passes while it is out - then record the ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason of two words or more>`."));
     }
     if ruled.is_empty() || !filtered {
         return block("promise-unruled", format!("STANDING PROMISE, NOT RULED: you promised a change in how you work, and escalation-check's ruling on it is not recorded:\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each line - a Stop passes while it is out - then record each ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason>`."));

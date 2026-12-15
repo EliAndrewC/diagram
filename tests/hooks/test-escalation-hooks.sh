@@ -350,7 +350,7 @@ rc=0; final_stop "$P" || rc=$?
 grep -q "MODE: PROMISE" "$HOOK_ERR" && grep -q "make promise-ruled RULING=" "$HOOK_ERR" && grep -q "PROMISE_OK: <reason>" "$HOOK_ERR" && ok "...naming the mode, the command and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
 out=$(owe_cmd promise-ruled "$FIX" EXTEND "amendments go to an agent" "set_down_hooks.rs")
 rc=0; final_stop "$P" || rc=$?
-[ "$rc" -eq 2 ] && ok "a ruling with no escalation-check dispatched this turn is not the filter's" || no "a hand ruling passed" "(rc=$rc) $out"
+[ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, RULED WITHOUT ITS CHECK" "$HOOK_ERR" && ok "a ruling with no escalation-check dispatched this turn is not the filter's, and the refusal names the missing dispatch (477 T559)" || no "a hand ruling passed, or was called not ruled" "(rc=$rc) $out $(cat "$HOOK_ERR")"
 filtered
 rc=0; final_stop "$P" || rc=$?
 [ "$rc" -eq 0 ] && ok "the filter dispatched and its ruling recorded: the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
