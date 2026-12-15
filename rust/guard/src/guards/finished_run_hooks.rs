@@ -97,6 +97,7 @@ impl crate::guards::set_down_hooks::Procs for Ctx {
         self.procs.running(fragment)
     }
 
+    // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
     fn stale(&self) -> Vec<(u32, String)> {
         self.procs
             .stale_waiters(&self.tree, None)
@@ -334,6 +335,7 @@ fn starter(
 
 /// THE TURN MAY NOT CLOSE OVER A RUN THAT IS STILL GOING, unless the run will wake the session (feature 246) or a builder still
 /// running started it (451 T85); and a waiter on a dead producer is reported. The refusal's words, when there is one.
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
 fn hold(
     clone: &Path,
     c: &Ctx,

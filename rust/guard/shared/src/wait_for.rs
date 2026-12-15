@@ -38,11 +38,12 @@ pub const MAIN: &str = "origin/main";
 /// "polling git refs and the lane log at a modest interval is fine").
 pub const POLL_S: u64 = 15;
 
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
-///
-/// GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so - the no-poll
-/// guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes the
-/// session once a ceiling rather than never.
+// PROCESS: GUESS
+//
+// GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so - the no-poll
+// guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes the
+// session once a ceiling rather than never.
+// No ident owns make wait-for's ceiling yet (485 T88).
 pub const CEILING_S: u64 = 5400;
 
 /// A condition the waiter reads.

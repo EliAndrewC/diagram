@@ -3267,6 +3267,34 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
+  "code": "f26de7ae25f23312",
+  "note": "the idle check's record of a waiting shell (id, pid, file) matches CLAUDE.md's \"each among the shells writing into its `tasks/<id>.output`\"",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -3809,6 +3837,170 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait.rs::WAIT_CEILING_S#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "85055161fa699a45",
+  "note": "90 * 60 s, which is ident.json's 90 minutes",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait.rs::add_ceiling#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "336cb02ebd90e426",
+  "note": "ORed into an until head, ANDed into a while head, first statement of a for body, exit 4, skips a command already holding the timeout text",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait.rs::proof_of_life#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
+  "code": "e2c11d2cee44e018",
+  "note": "last file operand, `|| exit 3`, until/while forms as decided, a loop that already has a liveness part is left alone",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/wait.rs::self_matching#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
+  "code": "382d5611a2920fc6",
+  "note": "finds process-match patterns that match the command's own text",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/wait_for.rs::holds#COORDINATOR_KEPT_AWAKE": {
@@ -7099,6 +7291,554 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
+  "code": "e4a713455d9ec9a8",
+  "note": "line 103 calls `stale_waiters(&self.tree, None)`, and that function's doc says it limits the list to one clone only \"when one is named\", so `None` skips the `belongs(p, c)` tree filter and the Stop lists loops from every tree; CLAUDE.md says \"each loop run in that tree\" and why.md says \"no loop run from another tree\"; fix: code (pass the session's tree as the clone); effect: at a Stop, a session is told to stop other sessions' waiters by pid",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::hold#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
+  "code": "9709bc0f3a3a61ae",
+  "note": "reports only when no live run of the tree is going, scoped to the clone, does not hold the turn",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runner_of#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`",
+  "code": "4d425fc26690d9a0",
+  "note": "only a write counts, ancestry, waiters with their children and readers set aside, scripts read up to SCRIPT_BYTES",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.stale_waiters#WAIT_BOUNDED_BY_PRODUCER": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
+  "code": "5bec0d137dc84ae8",
+  "note": "it finds loops holding a `sleep`, skips its own process and ancestors by pid, checks each path that exists except the shell snapshot and executables with writer-alive, and reports a loop on the first path that reads gone, as why.md says",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
+  "code": "52019e7dd019836d",
+  "note": "file_wait adds the proof of life to file waits only",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "52019e7dd019836d",
+  "note": "ceiling added on the file-wait, POLL_OK and bracketed paths",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@3": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
+  "code": "52019e7dd019836d",
+  "note": "self-matching patterns refused on the escaped and unescaped paths",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
+  "code": "d1a71cc5a3c9c76c",
+  "note": "refuses after bracketing and scoping",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "d1a71cc5a3c9c76c",
+  "note": "ceiling added to the bracketed process wait",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
+  "code": "74967ef0c9971ec1",
+  "note": "proof of life added through writer-alive.sh",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "74967ef0c9971ec1",
+  "note": "ceiling added at WAIT_CEILING_S",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@3": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
+  "code": "74967ef0c9971ec1",
+  "note": "self-match refused after the proof is added",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::judge#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
+  "code": "5ec60253fb6fd4b5",
+  "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/guard/src/guards/no_poll_hooks.rs::refuse_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
+  "code": "975ae579ed27e2a1",
+  "note": "refuses and names the PID, log and own-make ways to wait instead",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -7996,6 +8736,75 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#WAIT_BOUNDED_BY_PRODUCER": {
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported",
+  "code": "e92d9a0962458edd",
+  "note": "passes `stale` on to the guard's census",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/lib/writer-alive.sh::set -uo pipefail#WAIT_BOUNDED_BY_PRODUCER": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
+    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "# PROCESS: WAIT_BOUNDED_BY_PRODUCER.writer_alive",
+  "code": "4934aed3ae95206c",
+  "note": "the header's answers match writer_alive (missing, open for writing, within STALE, a live process writes it, else gone); the unit's body is not in the bundle",
+  "pages": {
+   "WAIT_BOUNDED_BY_PRODUCER": {
+    "blocks": [
+     "3416eab59c958636",
+     "ba6b0ee550584733",
+     "26a2ac331fa84b74",
+     "4d09cd09659c1e47",
+     "c16c3738b8021c3a",
+     "06a90d7a91f9ed7a",
+     "12801c6f98699c70",
+     "18ee6b01520a3502",
+     "728a9a7e54620648",
+     "b7743abaeee250a6",
+     "df07d11d53f05b32",
+     "1fe1da2b5e269222",
+     "4698830b41fd26cc"
+    ],
+    "ident": "e1e0ba91e6121298"
+   }
+  },
+  "research": "48045f4f63601c9a",
+  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#PLAN_REVIEWED_BEFORE_TICK": {

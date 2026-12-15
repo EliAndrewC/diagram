@@ -286,6 +286,7 @@ fn secs_of(name: &str, default: u64) -> u64 {
 
 /// A listed shell that waits on a dead producer (451 T193, the gap audit's item 1: a page session's runner that dies never writes
 /// `ALL DONE`, so the wait it printed spins for good).
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
 struct Waiter {
     id: String,
     pid: u32,

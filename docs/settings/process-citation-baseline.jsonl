@@ -456,7 +456,6 @@
 {"file":"rust/guard/shared/src/tree/program/root.rs","name":"DEPTH","kind":"rust","init":"4"}
 {"file":"rust/guard/shared/src/tree/python.rs","name":"SCRIPT_BYTES","kind":"rust","init":"1 << 20"}
 {"file":"rust/guard/shared/src/tree/quoted.rs","name":"HELD","kind":"rust","init":"0xF_0000"}
-{"file":"rust/guard/shared/src/wait.rs","name":"WAIT_CEILING_S","kind":"rust","init":"90 * 60"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"SHARED","kind":"rust","init":"2000"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"CAP","kind":"rust","init":"65536"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"KEEP","kind":"rust","init":"30"}

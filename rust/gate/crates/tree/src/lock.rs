@@ -86,7 +86,6 @@ fn reply(stderr: String, code: i32) -> Reply {
 
 /// Is a process under `proc_root` a make of this target, working inside `top`?
 /// PROCESS: `NO_POLLING.make_waits_scoped`
-/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 fn own_make(proc_root: &Path, top: &Path, target: &str) -> bool {
     let Ok(pattern) = l7r_shared::regex::build(&format!("make {target}")) else {
         return false;

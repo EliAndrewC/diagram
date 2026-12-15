@@ -374,6 +374,7 @@ impl Procs {
     /// what it asks, never the file's growth. A waiter, with its children (its `grep`), names the file and is set aside; a reader -
     /// the Monitor tool's `tail -f f | grep`, a file-test wait `until [ -s f ]` - names it too, inside the harness's `bash -c` wrapper,
     /// so naming is no proof: counted, each held a dead run's wait to its 90-minute ceiling. Only a write is.
+    // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`
     pub(crate) fn runner_of(&self, file: &Path) -> Option<String> {
         let file = realpath(file);
         let mut skip: BTreeSet<u32> = self.ancestors(self.mine).into_iter().collect();
@@ -456,6 +457,7 @@ impl Procs {
 
     /// `<pid> <file>` per waiter loop whose producer is dead, this clone's alone when one is named. A waiter is a loop watching a file;
     /// when the thing writing that file dies, the loop spins for ever (the GM found three in their status line, eight hours old).
+    // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
     pub(crate) fn stale_waiters(&self, tree: &Path, clone: Option<&Path>) -> Vec<String> {
         let clone = clone.map(realpath);
         let mut ancestry = self.ancestors(self.mine);

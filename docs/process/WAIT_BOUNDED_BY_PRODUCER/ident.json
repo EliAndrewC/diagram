@@ -1,23 +1,34 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [
+  "summary": "Every wait the no-poll guard lets through ends: with its writer gone, at its ceiling, and never on its own shell",
+  "values": [
     {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
-  ],
-  "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/src/guards/no_poll_hooks.rs adds a proof of life and a ceiling to a permitted wait"
+      "name": "WAIT_CEILING_S",
+      "value": 90,
+      "date": "2026-09-30",
+      "measurement": null,
+      "at": "rust/guard/shared/src/wait.rs:WAIT_CEILING_S#1"
     },
     {
-      "kind": "tool",
-      "what": "scripts/hooks/finished-run-hooks.sh cites it"
+      "name": "STALE",
+      "value": 45,
+      "date": "2026-09-12",
+      "measurement": null,
+      "at": "scripts/hooks/lib/writer-alive.sh:STALE"
+    },
+    {
+      "name": "SCRIPT_BYTES",
+      "value": 256,
+      "date": "2026-11-21",
+      "measurement": 1,
+      "at": "rust/guard/src/guards/finished_run_hooks/runs.rs:SCRIPT_BYTES#1"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "triggers": [{"kind": "event", "case": "a live run read gone (outside why.md's stated limit), or a reader or a name read as a writer, in the span of more than 5% of the last 50 landed tasks (a bound from above: each such wait taken as a task of its own; a GUESS), a waiter on a dead producer unreported or a live one reported, or a refused pattern that could not have found its own shell"}],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks.rs adds the proof of life and the ceiling to a permitted wait and refuses a pattern that matches its own command (rust/guard/shared/src/wait.rs)"},
+    {"kind": "tool", "what": "scripts/hooks/lib/writer-alive.sh answers whether a file's writer is alive"},
+    {"kind": "tool", "what": "rust/guard/src/guards/finished_run_hooks.rs reports a waiter on a dead producer at the Stop (runs.rs)"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll and GUARD=finished-run count the proof-of-life, ceiling and self-match firings and the dead-producer reports since 2026-11-28, recorded under measurements/results/"}]
 }

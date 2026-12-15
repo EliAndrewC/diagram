@@ -67,6 +67,14 @@
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
       "citation": "//! PROCESS: `NO_POLLING`"
     },
     {
@@ -142,6 +150,16 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-43-25Z/answers-no-history.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-43-25Z/answers-reader.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-43-25Z/grades.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-53-10Z/answers-reader.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-53-10Z/grades.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/iteration-loop.md",
@@ -390,6 +408,26 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
       "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
+      "rule": "NO_POLLING.file_waits"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
+      "rule": "NO_POLLING.file_waits"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "NO_POLLING.file_waits"
     },
     {
       "file": "docs/process/claims-blocks.json",
