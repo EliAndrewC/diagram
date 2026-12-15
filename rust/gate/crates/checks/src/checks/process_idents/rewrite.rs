@@ -68,7 +68,11 @@ fn file(root: &Path, path: &str, cited: &[(&Citation, &str)], count: &mut Count)
             }
         }
     }
-    let out: String = lines.iter().map(|(b, e)| format!("{b}{e}")).collect();
+    let mut out = String::with_capacity(text.len());
+    for (b, e) in &lines {
+        out.push_str(b);
+        out.push_str(e);
+    }
     if out != text && std::fs::write(&full, out).is_ok() {
         count.files.insert(path.to_owned());
     }
