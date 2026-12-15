@@ -116,8 +116,8 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     // the wake: the watchdog's lines reach the session, and it exits
     crate::shared::env::set(GATE_VAR, &gate);
-    let wake = cli(&stop.to_string());
-    assert_eq!(wake.code, 2, "{wake:?}");
+    let waking = cli(&stop.to_string());
+    assert_eq!(waking.code, 2, "{waking:?}");
     // the turn's end: the Stop's restart and the lane rule side by side
     let (g, s) = (gate.clone(), stop.to_string());
     let restart = std::thread::spawn(move || {
