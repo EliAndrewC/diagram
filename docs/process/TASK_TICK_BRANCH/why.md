@@ -1,14 +1,16 @@
 A task's box is the record the queue, the measures and the session read to say a task is done, and it used to be written apart
 from the work it records: by the landing on `main`, then by the promotion onto `develop` in a commit of its own. Written apart, it
 went wrong twice. An ejection reverted the work and left the box ticked: lane-382 ejected 034e01d555 on 2026-12-10, its task's
-box ticked by fe913f3c0f stayed ticked and the round arbiter's fix that tick settled stayed recorded done. And a landing's tick on
-`main`, merged back beside the task's still-open line, conflicted with the archive and check-2565 refused it (lane-448,
-2026-12-13). So the box ticks inside the hand-in that carries the work, and goes wherever that commit goes.
+box ticked by fe913f3c0f stayed ticked and the round arbiter's fix that tick settled stayed recorded done. And lane-448's landing archived a
+task's tick on `main`, the merge of `main` back kept its open line beside it, and check-2565 refused the task's second line
+(8d1f7e9c28, 2026-12-13). So the box ticks inside the hand-in that carries the work, and goes wherever that commit goes.
 
 - **`done_on_develop`: done when the work reaches `develop`, not `main`.** The GM's interim ruling of 2026-12-08 (`history.md`
   names it) reasons that work branches off `develop`, so a task whose work stands there is done. The line stops short of `staging` because `staging` holds work the correctness tier has
   not passed (`waits_read_develop`). The queue's owed list reads it so: a task whose hand-in `develop` holds with its box still
-  open is owed its tick, one on `staging` alone its promotion. The task-time measure counts a task landed at its earliest tick
+  open is owed its tick, one on `staging` alone its promotion. A task its hand-in leaves open (`Leaves open: T -> rest`) is
+  not done by that hand-in: it waits on its rest as a `waits=` would, and is owed its tick once every rest is closed (ticked or
+  withdrawn), as one its message completed is. The task-time measure counts a task landed at its earliest tick
   on `develop`'s first parent or on `main`'s, not at the later `make land` end line, which no longer ticks.
 - **`tick_in_hand_in`: the work and its tick are one commit.** The tick is `make tick`'s own, run in the tree after the apply
   verifies and the first pass is clear, so every check a tick asks (the plan review, the closing check, an open round-arbiter
@@ -21,28 +23,37 @@ box ticked by fe913f3c0f stayed ticked and the round arbiter's fix that tick set
   ticking one `tasks.md` meet at the carry's rules as two edits of one file do, the pointer line a feature's first tick writes
   laid on each side so they differ in their boxes alone.
 - **`tick_filed_to_staging`: a tick with no hand-in takes the hand-ins' route.** A session's own task or a research box has no
-  hand-in to ride. Before this rule its tick wrote `tasks.md` and the archive uncommitted in the coordinator's tree, and reached
-  `staging` only when the session remembered a `make file-staged`, the box written apart from where the queue reads it. Now the
-  tick's writes are one commit filed by the filing's own by-ref door, which merges as every filing does. The rule holds at
-  `hand-in-base` `staged`, in the coordinator's tree; at any other base, and for the forms that write no tracked file (the
-  landing's tick, the first pass's question, the resolve), the tick runs alone as before. In a builder's pool tree it is
+  hand-in to ride, so the tick's writes are one commit filed by the filing's own by-ref door, which merges as every filing does.
+  Only the tick's own writes (`tasks.md`, `plan.md`, their parts, the archive) go in the commit; any other tracked change in the
+  tree is left uncommitted and named, since it is no part of the record the tick writes. A filing that stops leaves the tick
+  committed but not on `staging`, said with its stop: answer the stop, then `make file-staged COMMITTED=1` files it. The rule
+  holds at `hand-in-base` `staged`, in the coordinator's tree, because only there do hand-ins go onto `staging`: at the other two
+  bases the hand-ins land in the coordinator's tree or on `main`, there is no `staging` route for the tick to take, and it runs alone as
+  those bases' hand-ins expect. The forms that write no tracked file (the landing's tick, the first pass's question, the
+  resolve) have nothing to commit, so they too run alone. A `make tick` is refused, nothing ticked, where the filing would file
+  nothing (unfinished work in the tree, a staged change or a merge in progress: finish it, then tick), and in a tree with
+  `main` checked out under the tiers, naming the filing onto `staging`, since a tick reaches `main` only inside its work. In a builder's pool tree it is
   refused before anything is read: a builder's tick is its hand-in's, so hand in with `make builder-done`, naming a task built
   inside with `ALSO=`.
 - **`promotion_ticks_nothing` and `landing_ticks_nothing`: no second writer.** With the tick in the hand-in's commit, `develop`
-  and `main` hold the tick wherever they hold the work, so a tick of their own could only write the record twice. The lane's
-  routes onto `main` (the direct route, and the other route and the owed tick that met only hand-ins made before the hand-in
-  ticked) went for the same reason. A lane batch's first pass asks no tick check: their open-fix hold kept 26 hand-ins back on
-  2026-12-13, though the batch writes no tick for them to guard. A box still open at a landing is one handed in before the hand-in carried its
+  and `main` hold the tick wherever they hold the work, so a tick of their own could only write the record twice. A lane batch's
+  first pass asks no tick check, since the batch writes no tick for them to guard and each of its tasks was asked them at its
+  own hand-in. A hand landing still asks them of its open boxes and is refused by them (an open round-arbiter fix, no open
+  task, the closing check): it lands what no hand-in may have carried, so no first pass of a hand-in asked them for it. A box still open at a landing is one handed in before the hand-in carried its
   tick; it is said once, and the session ticks it with `make tick F= T= NOTE=`.
 - **`waits_read_develop`: a wait is met when the work is promoted, not when it is handed in.** Once a hand-in ticks on
   `staging`, a wait read there would be met before the correctness tier passed the work, earlier than the ruling's moment.
   Only the wait's read moves: the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again. A
   `develop` the read cannot reach holds no box, so every wait stays unmet, the safe side. A wait unmet is waited out; the
-  promotion meets it.
+  promotion meets it. A wait is also met by the waited-on task's done commit in the tree the entry's handout starts from:
+  `develop` or `origin/main`, or at `start-base` `develop` `staging`'s tip for an entry whose line names or waits on the task,
+  which `make builder-brief` starts there; the builder works on that tree, so the work it waits for is already under it.
 - **`eject_unticks`: an ejected task is open again.** The revert keeps the record as the tip has it but for this: the box goes
   back where the tick took it, in task order, its archive part taken out (a part left empty removed), and its plan section
-  back in the open plan, so the repair's re-tick finds its Approach there. It is no text revert of the tick, since `tasks.md`
-  moves between the tick and the eject: fe913f3c0f's `tasks.md` hunk did not apply at the eject's tip 27ff9e48f4. The tick
-  sought is the ejected commit itself or one after it, since a tick that came after its work was the mechanism before the
-  hand-in carried it. A task whose tick or block is not found is left ticked and named. The same commit takes out the round
-  arbiter's rows that task's tick added, which reopens its fix; that state is no rule of this ident, and no ident owns it yet.
+  back in the open plan, so the repair's re-tick finds its Approach there. The tick
+  sought is the ejected commit itself, since a hand-in carries its tick and an untick of later ticks alone would leave the box
+  ticked over reverted work, or one after it, since a tick that came after its work was the mechanism before the hand-in
+  carried it. A task whose tick or block is not found is left ticked and named `ticked` on the `eject` line and the repair's
+  entry, which keeps the repair open in the queue until its own hand-in: the session does nothing by hand. An untick that
+  cannot write stops the whole eject, the revert included, nothing moved and the tree back at the tip, so no revert lands
+  with its task's box half written.

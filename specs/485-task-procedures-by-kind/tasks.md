@@ -37,14 +37,10 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T105 [kind: structural/tooling] no process ident owns a round-arbiter fix's state in its tracked arbiter.jsonl rows (486 T16, plan D8): the ejection's revert takes out the rows an ejected task's tick added, reopening its fix (rust/gate/crates/land/src/land/eject_revert/untick.rs, reviews closing/landing.rs); TASK_TICK_BRANCH's why.md (eject_unticks) says no ident owns it - name its owner, found by 485 T66
       research: rendering
-- [ ] T106 [kind: local/tooling] TASK_TICK_BRANCH process-format fix round 1 of T66: /diagram/.git/l7r-close-out/485-T66-format1.md, 22 BROKEN
-      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
 - [ ] T50 [kind: docs/tooling] duplicate for WHO_MAY_WRITE_WHERE's conversion: its decision.md line 15 (THE THIN COORDINATOR, HELD BY A GUARD, 461 T129) records the whole of COORDINATOR_ONLY_ORCHESTRATES's coordinator_hooks rules a second time (folded there by 481 T10), and rust/guard/src/guards/coordinator_hooks.rs lines 1-2 cite both idents; found by 485 T47's citation run - WHO_MAY_WRITE_WHERE is unconverted, so the dedup is its conversion's
-      research: rendering
-- [ ] T51 [kind: local/tooling] procedure-close's scope (rust/gate/crates/plan/src/plan/procedure/close/scope.rs) refuses docs/settings/process-citation-baseline.jsonl, which check process-idents makes a citation run prune: 485 T47 citing PERMIT_SECONDS (coordinator_hooks.rs) and ONE_LINE_COMMANDS (coordinator_hooks/logs.rs) left 2 baseline lines that check refuses until 'check process-idents --prune' drops them, a change outside the opening check's files= - admit the prune's deletions of lines naming a file that cites the ident
       research: rendering
 - [ ] T52 [kind: docs/tooling] no process decision records make file-staged's hold-back of a feature directory the landing's first pass would refuse (468 T13, rust/gate/crates/land/src/land/file_staged/held.rs); COORDINATOR_ONLY_ORCHESTRATES's why.md (filings_own_files) points to it as unrecorded, found by 485 T47's fix round 1 - name its owning ident
       research: rendering

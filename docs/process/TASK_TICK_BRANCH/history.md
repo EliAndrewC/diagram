@@ -17,6 +17,8 @@
   open as owed its landing, and `measure` task_time counted a tick on `main` as a landing).
 - **Taken**: each recounted: the owed list says a task on `develop` with its box open is owed its tick, and task_time lands a
   task at its earliest tick on `develop`'s first parent or `main`'s (why.md's `done_on_develop`).
+- **Reopens**: a reader found dating a task's landing by `main` rather than by its tick on `develop`: any of the last 50 task
+  hand-ins on `develop` that the owed list or task-time counts at `main`.
 
 ## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
 
@@ -35,12 +37,12 @@
   defects and the proposal the GM approved (486 `request.md`, "The proposal the GM approved (477#5)" and "The GM's words,
   2026-12-13").
 - **Rejected**: the promotion's tick: a second writer of the task's state, apart from the work; an ejection reverted the work
-  and left the box ticked, and the lane's routes ticked on `main`, where a merge back conflicted with the archive (lane-448's
-  477 T472, check-2565, 2026-12-13).
+  and left the box ticked, and the lane's routes ticked on `main`, where lane-448's landing archived 477 T472's tick, the merge
+  of `main` back kept its open line beside it, and check-2565 refused the second T472 line (commit 8d1f7e9c28, 2026-12-13; 486
+  `spec.md`; 486 T07's plan section).
 - **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in (486 plan D2, spec FR-002), for the reasons
   why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
-  plan D11), since once a hand-in carries its tick an eject reverting only a later tick would leave the box ticked over
-  reverted work.
+  plan D11), for the reason why.md's `eject_unticks` gives.
 - **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`.
 
 ## Where a wait reads its task's box: `staging` or `develop` (2026-12-13, 486 T04)
@@ -49,6 +51,8 @@
 - **Rejected**: `staging`: once a hand-in ticks there, a wait would be met before the correctness tier passed the work.
 - **Taken**: `develop` for the wait's read alone, landed before the hand-in's tick (486 plan D11), for the reasons why.md's
   `waits_read_develop` gives.
+- **Reopens**: a wait met before its task's promotion: any of the last 50 task hand-ins on `develop` that a waiting entry was
+  handed out on before `develop` held its tick, but for an entry started at `staging`'s tip that holds its done commit.
 
 ## The routes that ticked on `main`: filed onto `staging`, or removed (2026-12-13, 486 T06, T07)
 
@@ -58,14 +62,20 @@
   work, and the other route and the owed tick met only hand-ins made before it, which 486 T13 ticked by `make tick`.
 - **Taken**: all removed, and the first pass's tick checks under `L7R_LANE_BATCH` with them (the open-fix hold over 26 of 477's
   hand-ins, 2026-12-13, 486 T07's line), for the reason why.md's `promotion_ticks_nothing` and `landing_ticks_nothing` give.
+- **Reopens**: a lane batch landing work a tick check would have refused: any of the last 50 task hand-ins on `develop` landed
+  by a lane batch with its round-arbiter fix open or its plan review not CLEAR.
 
 ## A tick with no hand-in: written uncommitted, or filed onto `staging` (2026-12-13, 486 T03)
 
 - **Weighed**: `make tick` writing `tasks.md` and the archive in the coordinator's tree, committed and filed only by a later
   `make file-staged`, against committing them and filing that commit by the filing's by-ref door (486 plan D5), from the GM's
   words of 2026-12-13 that a tick should go onto `staging` through the normal tooling that handles merges (486 `request.md`).
+- **Rejected**: the uncommitted write: the tick wrote `tasks.md` and the archive in the coordinator's tree and reached
+  `staging` only when the session remembered a `make file-staged`, the box written apart from where the queue reads it.
 - **Taken**: filed onto `staging`, and refused in a pool tree (the plan's choice: a builder's tick is its hand-in's), for the
   reasons why.md's `tick_filed_to_staging` gives.
+- **Reopens**: a `make tick` commit left off `staging`: any in the span of the last 50 task hand-ins on `develop` that
+  `staging` does not hold by the next promotion.
 
 ## The ident: renamed, or kept and rewritten (2026-12-13, 486 T14)
 
@@ -73,6 +83,8 @@
 - **Rejected**: a rename: 29 files named the ident, 26 before 486's own did (`git grep -l TASK_TICK_BRANCH` at 4cd2405d15 and
   9c6411955e, 2026-12-13), and it would touch each for no reader's gain.
 - **Taken**: kept, its text rewritten to say the hand-in carries the tick and the rule of 2026-12-08 stands.
+- **Reopens**: none measured: the name says where a task's box ticks, which 486 left as it was; a change of that subject is a
+  decision of its own, weighed then.
 
 ## The reopening threshold: a count a day, or a share of the hand-ins (2026-12-15, 485 T66)
 

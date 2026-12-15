@@ -5208,6 +5208,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T581 (483's 2026-12-15 amendment closed FAITHFUL at round 7 and the next amendment was held as round 8 of pass 10, owing a third arbiter ruling)": {
+   "sha256": "898ad9a9f8a6b312c09c441ec8e090c5e52b2ea0cb15def58528d4c2b34ec600",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T581 Approach (checklist part A)": {
+   "sha256": "d0cf23666a46485dea97aee87d112977894c62bf9e3dd2921c23db37dc93970a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20776,6 +20788,94 @@
      "summary": "No change to clippy. Its doc lints read doc attributes only, so they do not apply to //.",
      "class": "within",
      "why": "The GM agreed to keep linting ('I agree we should keep linting'), and the task line says 'clippy's doc lints become moot'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T581 (483's 2026-12-15 amendment closed FAITHFUL at round 7 and the next amendment was held as round 8 of pass 10, owing a third arbiter ruling)",
+    "### T581 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T581-D1a",
+     "summary": "A Review history entry recording a close that a reviewer's FAITHFUL or a round arbiter's ruling directed (483's 'round 7: FAITHFUL, closed on the round arbiter's ruling @7'), new since the round's dispatch snapshot in spec.md or a dated spec-*.md part, ends the pass: the next dispatch is round 1 of a new pass.",
+     "class": "within",
+     "why": "This is the GM's 2026-09-12 rule as it stands: the five rounds count to the INITIAL acceptance only, and a spec amended after acceptance is reviewed on a counter reset to zero. An amendment accepted on the arbiter's direction is accepted. Reading the dated parts as well as spec.md is needed to reach 483's case, where the history lives in spec-2026-12-15.md (Part A item 4)."
+    },
+    {
+     "id": "T581-D1b",
+     "summary": "The same mechanism also counts as a close ANY Review history entry that verdict_of reads as FAITHFUL and that is new since the snapshot, whether or not a reviewer's FAITHFUL or an arbiter's ruling is behind it. Nothing in either block ties the entry to the transcript or to arbiter.jsonl.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This narrows the GM's five-round cap. Under it, a line the session writes into its own spec resets the counter the cap is enforced by. The GM's rule resets the counter on ACCEPTANCE, meaning a reviewer's verdict or an arbiter's close, and the plan's own Part A item 1 states the goal as exactly those two ('the reviewer's word, or the session's close on the arbiter's direction'). Item 2 names 477 T431 ('the previous verdict is a reviewer's') as a constraint, and the mechanism does not honor it: a verdict that is neither a reviewer's nor a ruling's ends a pass. The cap exists so that a session that cannot express a request in five rounds goes to the arbiter. A guard that one unverified line can clear passes the very case it exists to stop, which is a check passing bad work and so a defect. A word-level argument that 'a recorded close is a close' does not survive the purpose. Remedy: count the entry as a close only when something independent backs it. Either the transcript holds the reviewer's FAITHFUL for that round, or the entry names an arbiter ruling (for example '@7') that is present in the feature's arbiter.jsonl for that pass and directs a close. Add a red-first case in closed_tests.rs in which an unbacked FAITHFUL line added after a CHANGES REQUIRED round still counts the next round, not round 1. Note: the bundle carries no arbiter ruling (rulings.md is empty), so the #10@7 'apply them and close' premise is the author's word. The remedy is stated so that it holds either way."
+    },
+    {
+     "id": "T581-D2",
+     "summary": "A FAITHFUL entry already present in the dispatch snapshot belongs to an earlier pass and ends nothing.",
+     "class": "within",
+     "why": "Without this, every later round of a pass would read an old close and restart at round 1, and the cap would never bind. It keeps the GM's cap working. It does not narrow 'a FAITHFUL verdict ends the pass', because that close already ended its own pass."
+    },
+    {
+     "id": "T581-D3",
+     "summary": "The recorded close is honoured both in later_round (round 1, the NEW PASS preamble, pass + 1) and in accepted_pass (the REVIEW_ROUND_OK path).",
+     "class": "within",
+     "why": "These are the two places that open a pass (read_pass(state) + 1). Applying the same rule in both keeps the escape path from counting differently from the ordinary one. The 'only places' claim in Part A item 7 rests on a token, not a stated search command; this is a note, not a ruling."
+    },
+    {
+     "id": "T581-D4",
+     "summary": "Found and left: the review_history fallback for the preamble's 'previous verdict' still reads spec.md alone. The block calls this 'no defect' because it shapes only text, never the count, and files nothing.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "By the project's own definition this is a defect: a tool that answers wrongly. When no transcript answers, the preamble tells the reviewer the previous verdict was spec.md's last entry. For a feature whose Review history now lives in dated parts (483, by the plan's own item 4) that entry is a stale verdict from an earlier amendment. The previous verdict's items are what a later round (spec-fidelity-verify) confirms, so the wrong text can steer a review onto the wrong items. That is a check that can pass bad work, not a difference no one sees. It is also the same cause T581 fixes for the count ('reads spec.md alone'), half-fixed. 'It shapes only the text' does not make it harmless when that text is what the review works from. Remedy: either read the same file set closed.rs reads (spec.md and the dated spec-*.md parts, latest entry) in the review_history fallback within T581, or file it as its own task and name that task under 'Found and left?' instead of 'none'. It is not legitimate to leave it unfixed and unfiled while recording that nothing was found."
+    },
+    {
+     "id": "T581-D5",
+     "summary": "Red-first closed_tests.rs (2 of 5 failing on the old code, 3 controls, a sixth case for the escape path). 'Nothing else changes.' Exits and budget: one landing.",
+     "class": "within",
+     "why": "The tests enforce what the task line asks ('with a test'): they fail only when a close does not end the pass. Figures carry a date and a command. The scope adds nothing the task did not ask for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T581 (483's 2026-12-15 amendment closed FAITHFUL at round 7 and the next amendment was held as round 8 of pass 10, owing a third arbiter ruling)",
+    "### T581 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T581-D1",
+     "summary": "A Review history entry read as FAITHFUL (verdict_of), in spec.md or a dated spec-*.md part, new since the round's dispatch snapshot, ends the pass ONLY when it names an @<n> ruling that arbiter.jsonl holds for this pass as closing (accept, process-fault) or as a continue whose what directs a close.",
+     "class": "within",
+     "why": "The GM's 2026-09-12 rule counts five rounds to an acceptance and resets the counter for an amendment after it; an arbiter ruling directing the close stands where the GM was asked (feature 379), so a close on it is an acceptance. Tying the line to a ruling the session cannot write answers round 1's NOT LEGITIMATE D1b: an unbacked line ends nothing, so the author cannot reset the cap by writing its own verdict."
+    },
+    {
+     "id": "T581-D2",
+     "summary": "A close already present in the dispatch snapshot is an earlier pass's and ends nothing; a reviewer's own FAITHFUL still ends the pass from its transcript, as before.",
+     "class": "within",
+     "why": "Keeps one acceptance to one reset; leaves the existing reviewer-FAITHFUL opener untouched."
+    },
+    {
+     "id": "T581-D3",
+     "summary": "The new opener is applied in both later_round (round 1, NEW PASS preamble, pass + 1) and escaped's accepted_pass (the REVIEW_ROUND_OK path), the only places a new pass opens, enumerated by a stated grep over review_round_hooks.rs.",
+     "class": "within",
+     "why": "Both are the paths through which the miscounted round reaches the cap; the enumeration now carries its search space (round 1 lacked the command)."
+    },
+    {
+     "id": "T581-D4",
+     "summary": "closed::last_entry now serves the preamble's fallback previous verdict (review_history): the newest dated part's last entry, else spec.md's, where it read spec.md alone and showed 483's reviewer a stale entry.",
+     "class": "within",
+     "why": "Round 1 ruled leaving this NOT LEGITIMATE as a known defect (a reviewer shown a stale previous verdict is a wrong outcome); fixing it now is the fix-as-we-go rule, not unrequested scope."
+    },
+    {
+     "id": "T581-D5",
+     "summary": "Tests: red-first closed_tests.rs (2 of 5 failed on old code), plus cases for an unbacked line, a continue that does not direct a close, the escape path and the dated-part fallback; exits, order, budget as stated.",
+     "class": "within",
+     "why": "Each case only fails when the requested behavior (a closed pass resets the count, and only a backed close does) is absent: enforcement of the request."
     }
    ]
   }
