@@ -1,0 +1,127 @@
+//! A FILLED SECTION TAKES ITS STUB'S PLACE AT THE HAND-IN (477 T542). The coordinator's `make task-add` writes a task's box and its
+//! unfilled plan stub (`plan::template::stubs`); where the box reached `staging` before the stub (its plan.md left uncommitted beside
+//! another change, 462 T626), or the stub after the tree was handed out, the builder wrote its own section in a tree holding no stub,
+//! and the hand-in's apply onto the base kept both - `carry/sections.rs` keys a section by its whole heading line, and the stub's
+//! `### T<n> (<why: ...>)` is no heading of the builder's. The tick then archived both. On 2026-12-14 about four hand merges took such
+//! stubs out (T511, T61, T527 and an archive stub), each under `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+//!
+//! So, after the apply, each of the hand-in's tasks whose unfilled stub stands in its feature's plan (plan.md or a rolled-over part)
+//! BESIDE another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section (a build
+//! half hands in with its section still to come) is kept, and a section filled in is never touched: the one stub test is
+//! `plan::template::stubs`, byte for byte.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_shared::speckit::archive::plan_parts;
+
+/// `plan` without each block of `task`'s unfilled stub (a heading headed by the task and its text to the next heading, the template's
+/// block byte for byte, `template::stub_block`) where a block of the task that is no stub's stands in `plan` or in `rest` (the plan's
+/// other files); `None` where `plan` holds no stub block of it, or the stub's blocks are the task's only ones. By block, not the stub
+/// whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
+fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
+    let heading = l7r_shared::regex::build(&format!(
+        r"^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
+        fancy_regex::escape(task)
+    ))
+    .unwrap_or_else(|e| unreachable!("{e}"));
+    let headed = |line: &str| heading.is_match(line).unwrap_or(false);
+    let stub = |block: &str| l7r_gate_plan::plan::template::stub_block(task, block);
+    // a filled block of the task, in `text`: its blocks headed by the task, any one no stub's
+    let filled = |text: &str| blocks(text).iter().any(|b| headed(b) && !stub(b));
+    let all = blocks(plan);
+    let cut: Vec<bool> = all.iter().map(|b| headed(b) && stub(b)).collect();
+    if !cut.contains(&true) || !(filled(plan) || filled(rest)) {
+        return None;
+    }
+    Some(
+        all.iter()
+            .zip(cut)
+            .filter(|(_, c)| !c)
+            .map(|(b, _)| *b)
+            .collect(),
+    )
+}
+
+/// `text` cut at each heading of level 2 to 6: a preamble, then each heading line with its text to the next heading.
+fn blocks(text: &str) -> Vec<&str> {
+    let mut starts = vec![0];
+    let mut at = 0;
+    for line in text.split_inclusive('\n') {
+        let n = line.bytes().take_while(|b| *b == b'#').count();
+        if at > 0 && (2..=6).contains(&n) && line[n..].starts_with(' ') {
+            starts.push(at);
+        }
+        at += line.len();
+    }
+    starts.push(text.len());
+    starts.windows(2).map(|w| &text[w[0]..w[1]]).collect()
+}
+
+/// Each of `tasks`' stubs standing beside its filled section in feature directory `dir` of `tree`, dropped and staged; a line each.
+pub(super) fn dropped(tree: &Path, dir: &Path, tasks: &[String]) -> Result<String, String> {
+    let files = plan_parts::files(dir);
+    let mut texts: Vec<String> = files
+        .iter()
+        .map(|f| std::fs::read_to_string(f).unwrap_or_default())
+        .collect();
+    let mut said = String::new();
+    for task in tasks {
+        for i in 0..texts.len() {
+            let rest: String = (0..texts.len())
+                .filter(|j| *j != i)
+                .map(|j| texts[j].as_str())
+                .collect();
+            let Some(left) = beside(&texts[i], &rest, task) else {
+                continue;
+            };
+            let rel = files[i]
+                .strip_prefix(tree)
+                .unwrap_or(&files[i])
+                .display()
+                .to_string();
+            std::fs::write(&files[i], &left).map_err(|e| format!("{rel}: {e}"))?;
+            super::super::must(tree, &["add", "--", &rel])?;
+            texts[i] = left;
+            let _ = writeln!(
+                said,
+                "hand-in: {rel}: {task}'s unfilled stub dropped - its filled section takes its place (477 T542)"
+            );
+        }
+    }
+    Ok(said)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::beside;
+
+    #[test]
+    fn a_stub_goes_only_beside_another_section_of_its_task() {
+        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        let plan = format!("# P\n\n{stub}\n### T70 (other)\n");
+        // the task's only section: kept
+        assert_eq!(beside(&plan, "", "T7"), None);
+        // beside its filled section in another file, or in its own
+        let cut = "# P\n\n### T70 (other)\n".to_owned();
+        assert_eq!(beside(&plan, "### T7 (the fix)\n", "T7"), Some(cut.clone()));
+        let own = format!("{plan}### T7 (the fix)\n");
+        assert_eq!(
+            beside(&own, "", "T7"),
+            Some(format!("{cut}### T7 (the fix)\n"))
+        );
+        // no stub of it: nothing
+        assert_eq!(beside(&cut, "### T7 (the fix)\n", "T7"), None);
+        // the builder's section put between the stub's blocks, as the apply's section merge lays it
+        let parts = super::blocks(&stub);
+        let between = format!(
+            "{}### T7 (the fix)\n\nx\n\n{}",
+            parts[0],
+            parts[1..].concat()
+        );
+        assert_eq!(
+            beside(&between, "", "T7"),
+            Some("### T7 (the fix)\n\nx\n\n".to_owned())
+        );
+    }
+}

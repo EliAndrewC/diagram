@@ -478,3 +478,23 @@ fn a_folded_note_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_
         "nothing was filed onto staging"
     );
 }
+
+/// 477 T542: a filing goes onto `staging` at once from the coordinator's tree at `hand-in-base` `staged` alone - not off `staged`,
+/// not from a pool tree, not from a directory in no repository; `cli_kind_wrote` (`make task-add`'s own entry, its kind asked) names
+/// what a kept filing wrote, which the lane's `review::at_once` commits alone.
+#[test]
+fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alone() {
+    use super::super::coordinator::at_staged;
+    let (_dir, b1) = pool("at-staged", &[], "staged", 0);
+    assert!(at_staged(&coordinator(&b1)));
+    assert!(!at_staged(&b1));
+    let nowhere = l7r_shared::tempdir::TempDir::new("at-staged-nowhere");
+    assert!(!at_staged(nowhere.path()));
+    let (_dir, b1) = pool("at-origin", &[], "", 0);
+    assert!(!at_staged(&coordinator(&b1)));
+    // the CLI's own filing, its kind refused where none is given (the process names no TASK_KIND in a test)
+    let (said, wrote) =
+        super::super::cli_kind_wrote(&words(&["9001"]), &coordinator(&b1), "a finding");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(wrote.inserted.is_empty());
+}

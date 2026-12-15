@@ -4879,6 +4879,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T547 (<why: the finding or measurement that files it>)": {
+   "sha256": "a984172a327ce509d4f08d8449cb6a7f6b46307ec047ac7c5a40d0641c27c5a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T542 (a task-add stub filed beside its builder's filled section, about 4 hand merges on 2026-12-14 - T511, T61, T527 and an archive stub - each CARRY_HERE_OK or COORDINATOR_EDIT_OK; 1d92445c12 removed T527's stubs from plan/85 and archive parts 269, 270)": {
+   "sha256": "534a2d120a17fc406226775d7618abc1a18525b06384cf9e277c795d6ad0ae3a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T542 Approach (checklist part A)": {
+   "sha256": "46a49d173d496b37165fd0a51a58f8be187e97a691d93104c35f9af429f85035",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -19095,6 +19113,159 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T542 (a task-add stub filed beside its builder's filled section, about 4 hand merges on 2026-12-14 - T511, T61, T527 and an archive stub - each CARRY_HERE_OK or COORDINATOR_EDIT_OK; 1d92445c12 removed T527's stubs from plan/85 and archive parts 269, 270)",
+    "### T542 Approach (checklist part A)",
+    "### T547 (<why: the finding or measurement that files it>)",
+    "### T547 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T547-stub",
+     "summary": "T547's two blocks are the task-add stub, unfilled but for items 4, 8, 12 and the exits' Red half",
+     "class": "within",
+     "why": "No decision is made: the approach, order, exits and done-measure are placeholders the builder fills. Not a narrowing. Note for the session (no ruling): items 4 and 12 describe an eject of 486 T12, repair r526 and reverts.rs `undone` (the reverts-develop matter), not T547's watchdog task line, and item 12's method cites a task line that holds none of it; the first block also carries a table header (step / alone off / fresh block / pool manifests / last resort) belonging to neither. A builder must not take that as T547's world."
+    },
+    {
+     "id": "T542-route",
+     "summary": "At hand-in-base staged, in the coordinator's tree, task-add commits what it wrote (tasks.md, plan.md, the archive step's moved records, via released::paths) on HEAD and runs land --file-staged COMMITTED=1",
+     "class": "within",
+     "why": "Carries the task line's first half, 'task-add files its stub onto staging at once', and serves the request's standing intake of tooling findings into 477 (the GM 2026-12-12: 'Should filing just go into the same commit queue the builders use?' - filings taken by ref, 477 T355)."
+    },
+    {
+     "id": "T542-cli_wrote",
+     "summary": "The tier review's carry (cli_wrote) is untouched",
+     "class": "within",
+     "why": "The task line names the coordinator's make task-add; the carry already commits its own lines (477 T132). Nothing asked is left out."
+    },
+    {
+     "id": "T542-off-staged",
+     "summary": "Off hand-in-base staged: as before",
+     "class": "within",
+     "why": "The task's subject is a stub missing from staging when builders are briefed off staging; with no staging base there is no staging to file onto, and the hand-in drop (part 2) still applies on any base."
+    },
+    {
+     "id": "T542-pool-tree",
+     "summary": "In a released pool tree: as before",
+     "class": "within",
+     "why": "A pool tree's filing is already committed and filed at once (464 T147); this task reuses that path list."
+    },
+    {
+     "id": "T542-refused",
+     "summary": "A refused filing is not committed: as before",
+     "class": "within",
+     "why": "A filing make quick refuses is not a filing; committing it would push refused work. Not a narrowing of what was asked."
+    },
+    {
+     "id": "T542-draft-carveout",
+     "summary": "A filing whose files held an uncommitted change before task-add began is left uncommitted, says so and names make file-staged; the resulting stub-beside-section is deferred as T555 ('lands before T542's next coordinator filing beside a draft, no task order')",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Presumed not legitimate and none of the three grounds is met. (a) Not impossible: the same block records that the carry already commits only its own lines (477 T132), so committing task-add's own lines and leaving the draft in the tree (462 T626) is shown possible in this codebase; 'another door' and the difficulty of separating the archive step's moves from a draft are cost, not impossibility. (b) Nothing in the GM's words implies it. (c) Purpose: the block's own WHY says the stub stayed behind because file-staged refuses plan.md 'beside any other plan.md change' - the carve-out keeps exactly that case on the old behavior, and the block's Found-and-left admits the outcome (stub beside the builder's section, hand merge, plan gate refusing batches) still happens there, against the task line's 'never beside it'. The mitigation 'the filing says the order to keep' relies on the session remembering, which the GM ruled the tooling must carry (2026-12-12: 'when I ask for something to be prioritized that's not something our tooling supports, i.e. you need to remember to do something about it?') and is a known defect left in place (2026-12-13: 'wouldn't that kind of pause just leave a bunch of known bugs in place?'). The deferral names no open task to land before, and T555's existence is unconfirmed by this bundle. To clear: commit task-add's own lines beside a draft, or carry the stub drop into file-staged's merge in this task, so no path leaves a stub beside its task's section."
+    },
+    {
+     "id": "T542-drop-by-block",
+     "summary": "The hand-in drops, block by block, each block of the task's stub (template::stub_block, byte for byte) where a non-stub block of the task stands, in plan.md or a rolled-over part, staged and said",
+     "class": "within",
+     "why": "Carries the task line's second half, 'a builder's hand-in takes the stub's place'. Byte-for-byte here identifies the template, not an exactness standard. Aside (no ruling): T547's own stub in this bundle carries filled items 4 and 12; a stub block task-add wrote with filled items must still match stub_block or it will stay beside the builder's Approach - worth a test."
+    },
+    {
+     "id": "T542-only-section-kept",
+     "summary": "A stub that is its task's only section (a build half's) is kept",
+     "class": "within",
+     "why": "With no filled section of the task in the plan there is nothing to take the stub's place; keeping it leaves no stub beside a section."
+    },
+    {
+     "id": "T542-order",
+     "summary": "Coordinator's commit after make quick's checks pass and the in-flight mark is gone; the stub drop runs after the apply and before the roll-over",
+     "class": "within",
+     "why": "Sequencing inside the task's own mechanism; narrows nothing."
+    },
+    {
+     "id": "T542-closed-move",
+     "summary": "task_add's closed (470 T153) moved unchanged to task_add/closed.rs, task_add.rs at 1,000 lines",
+     "class": "within",
+     "why": "A housekeeping move to keep the file under its line limit; no behavior changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T542 (a task-add stub filed beside its builder's filled section, about 4 hand merges on 2026-12-14 - T511, T61, T527 and an archive stub - each CARRY_HERE_OK or COORDINATOR_EDIT_OK; 1d92445c12 removed T527's stubs from plan/85 and archive parts 269, 270)",
+    "### T542 Approach (checklist part A)",
+    "### T547 (<why: the finding or measurement that files it>)",
+    "### T547 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T547-stub",
+     "summary": "T547's two blocks are the unfilled task-add stub; only items 4 and 8 and 12 carry text, and no design decision is made",
+     "class": "within",
+     "why": "A stub decides nothing the spec or task line left open. Note for the session, not a narrowing: items 4 and 12 describe the tier's reverts-develop check holding a snapshot an r526 repair had answered (afc8c82b28/b9a5d2b6e2, reverts.rs) - that is T551's subject, landed as 426a09c492 - while T547's task line is make watchdog exiting on every finding. The premise belongs to another task and should be replaced with the watchdog's own measured world before a builder is briefed on T547."
+    },
+    {
+     "id": "T542-route",
+     "summary": "task-add routed through the lane crate's review/at_once.rs, which runs the task crate's filing (cli_kind_wrote) and then commits and files it",
+     "class": "within",
+     "why": "Where the code lives (own.rs lays by land's lay, which the task crate does not build on) is design, not scope; it carries the task line's 'task-add files its stub onto staging at once'."
+    },
+    {
+     "id": "T542-commit-alone",
+     "summary": "The filing's box, plan stub and archive moves are committed ALONE onto HEAD by own::commit (the file less the filing's text as base, private index, CAS of HEAD), another writer's uncommitted draft of the same files left in the tree, then filed by land --file-staged COMMITTED=1",
+     "class": "within",
+     "why": "This replaces round 1's NOT LEGITIMATE draft carve-out: beside a draft too, box and stub now reach staging together, which is exactly the task line's 'files its stub onto staging at once'; leaving the other writer's draft uncommitted preserves 462 T626 without leaving the stub behind."
+    },
+    {
+     "id": "T542-scope-of-at-once",
+     "summary": "The at-once filing runs only for the coordinator's tree at hand-in-base staged; off staged, in a pool tree, or on a refused filing, task-add behaves as before; the tier review's carry (cli_wrote) untouched",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated case by case. Off staged: with no staging as the hand-in base there is no staging to file onto, so the literal rule is impossible there. Pool tree: the task line names the coordinator's task-add, and a released pool tree's filing is already committed and filed (464 T147). Refused filing: nothing was written to file. cli_wrote: the tier review's carry already commits its own lines (477 T132) by its own route, so it is not the coordinator's filing the line describes. In every case part (2) - the hand-in dropping the stub - still runs, so the purpose (no stub beside a filled section) is not gutted."
+    },
+    {
+     "id": "T542-failure-said",
+     "summary": "A commit whose lines do not lay on HEAD, or a door that refuses, is said with the command that does it, exit code 1",
+     "class": "within",
+     "why": "An error exit that names its remedy is not a carve-out of the rule; it is the rule failing loudly rather than leaving the stub silently behind."
+    },
+    {
+     "id": "T542-stub-drop",
+     "summary": "In plan::rolled, after the apply and before the roll-over, each block of a hand-in task's unfilled stub (template::stub_block byte for byte) standing in plan.md or a rolled-over part is dropped, staged and said, where a non-stub block of the task stands; a stub that is its task's only section is kept",
+     "class": "within",
+     "why": "Carries 'a builder's hand-in takes the stub's place, never beside it'. Keeping a stub that is its task's only section is not beside anything, so nothing the request asks is withheld; dropping by block rather than the stub whole follows from the measured interleaving of the section merge."
+    },
+    {
+     "id": "T542-partly-filled",
+     "summary": "A stub block a session has partly filled is not dropped by the hand-in; it is left for the plan review to name",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's object is task-add's stub (the task line: 'the coordinator's make task-add writes a plan stub ... the builder's hand-in takes the stub's place'). A block carrying words a session wrote is no longer that stub, and dropping it mechanically would discard written plan content unread - applying the rule literally there would destroy what the plan review exists to read. The four observed hand merges were all task-add stubs; this case is a different class and is named, not hidden."
+    },
+    {
+     "id": "T542-closed-move",
+     "summary": "closed (470 T153) moved unchanged to task_add/closed.rs to keep task_add.rs under its size limit",
+     "class": "within",
+     "why": "A file-size move with no behavior change."
+    },
+    {
+     "id": "T542-T555-withdrawn",
+     "summary": "T555, filed for round 1's deferred draft case, withdrawn as built inside T542",
+     "class": "within",
+     "why": "The draft case is now fixed here by own::commit, so the deferral no longer exists; nothing the request asks is left open."
+    },
+    {
+     "id": "T542-exits-done",
+     "summary": "Exits and done: the red-first tests (land's stub-takes-place test, task's at-once test, lane's at_once tests) green and make builder-checks clean on land and task",
+     "class": "within",
+     "why": "Tests that only fail when the requested behavior is absent enforce the request."
+    }
+   ]
   }
  ]
 }

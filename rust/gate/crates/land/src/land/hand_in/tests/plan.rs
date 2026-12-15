@@ -265,3 +265,41 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
         grown.trim_end()
     );
 }
+
+/// 477 T542, RED FIRST: the coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own
+/// section in a tree that never held the stub; the hand-in lays the work onto a base holding the stub, and the filled section takes
+/// the stub's place - the stub dropped, never kept beside it. Old code: the stub stood beside the filled section (4 hand merges on
+/// 2026-12-14: T511, T61, T527 and an archive stub). A stub with no other section of its task (a build half's) is kept.
+#[test]
+fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile() {
+    let (_dir, root, tree) = pool("hand-in-stub-place");
+    let tasks = "specs/9001-x/tasks.md";
+    commit(
+        &root,
+        "the plan",
+        &[(PLAN, "# Plan\n\n"), (tasks, "- [ ] T01 one\n")],
+    );
+    handed_out(&root, &tree);
+    let stub = l7r_gate_plan::plan::template::stubs("T01")[1].clone();
+    commit(
+        &root,
+        "T01's stub filed",
+        &[(PLAN, &format!("# Plan\n\n{stub}"))],
+    );
+    put(&tree, PLAN, "# Plan\n\n### T01 (the fix)\n\nFilled in.\n");
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    // the tick archived T01's sections with its box (486 T05): the whole plan is plan.md and plan-done.md
+    let whole = ["plan.md", "plan-done.md"]
+        .map(|f| git(&root, &["show", &format!("{DONE}:specs/9001-x/{f}")]))
+        .concat();
+    let stood = whole.contains("<why: the finding");
+    assert!(!stood, "the stub stands beside the filled section: {whole}");
+    assert!(
+        whole.contains("Filled in."),
+        "the filled section is lost: {whole}"
+    );
+    let told = "hand-in: specs/9001-x/plan.md: T01's unfilled stub dropped - its filled section takes its place (477 T542)";
+    assert!(said.stdout.contains(told), "{}", said.stdout);
+}

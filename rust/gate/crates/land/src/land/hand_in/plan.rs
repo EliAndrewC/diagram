@@ -14,7 +14,16 @@ use super::Hand;
 /// The roll-over of `hand`'s feature's plan in its tree; what the hand-in says of it, "" where it stood within the bar (or the tree
 /// holds no spec directory of the feature).
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
-    Ok(plan_rolled(hand)? + &tasks_rolled(hand)? + &request_rolled(hand)? + &guides_rolled(hand)?)
+    // 477 T542: a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
+    let stubs = match l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature()) {
+        Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
+        None => String::new(),
+    };
+    Ok(stubs
+        + &plan_rolled(hand)?
+        + &tasks_rolled(hand)?
+        + &request_rolled(hand)?
+        + &guides_rolled(hand)?)
 }
 
 /// THE OPEN TASKS ROLLED OVER AT THE HAND-IN (477 T330), as the plan is: the hand-in's feature's tasks.md past the md-size bar - the
@@ -115,3 +124,5 @@ fn guides_rolled(hand: &Hand) -> Result<String, String> {
 }
 
 pub(in crate::land) mod guides;
+
+mod stubs;
