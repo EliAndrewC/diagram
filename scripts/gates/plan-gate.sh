@@ -20,6 +20,8 @@
 # push to push was recorded where the gate owed nothing: 7 of 12 escape records replayed at their commits (451 T261's builder,
 # 2026-11-26), and 155 of the 160 records of 2026-11-25/26 named a cause the gate never had. A clean gate now says so in one line,
 # passes and records nothing; an honored escape's record carries each feature held, its rule and the blocks listed.
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held
 set -uo pipefail
 
 # GUARD_EDIT_OK: three dots, the merge base - see review-gate.sh; another session's push is not this clone's delta

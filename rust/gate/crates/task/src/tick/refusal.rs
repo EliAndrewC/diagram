@@ -455,6 +455,8 @@ fn inside_refusal(
 ///
 /// # Errors
 /// What the Python raised: a file that cannot be read, a feature state that cannot be read, a wording check that cannot say.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> {
     let Ask {
         root,

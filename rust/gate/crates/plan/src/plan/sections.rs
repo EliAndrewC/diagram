@@ -184,6 +184,7 @@ fn words(text: &str) -> Vec<String> {
 /// Whether `new` differs from `old` by typos alone (FR-005(b), plan D6): whitespace, re-wrapping, case and punctuation; at most three
 /// words replaced, each by a near spelling, none of them a digit or a guarded word; no word added or removed. Anything else adds or
 /// changes a decision - the conservative side, since a missed decision is the incident this gate exists for (feature 239).
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn typo_only(old: &str, new: &str) -> bool {
     let (a, b) = (words(old), words(new));
     if a.len() != b.len() {
@@ -388,6 +389,7 @@ pub(super) fn below_heading(text: &str) -> String {
 }
 
 /// Does the task section's Decisions block declare wording only, with no decision beside it (feature 385 T118, D137)?
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn wording_only(section: &str) -> bool {
     let Ok(Some(m)) = DECISIONS_BLOCK.find(section) else {
         return false;

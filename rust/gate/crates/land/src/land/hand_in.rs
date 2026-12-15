@@ -127,6 +127,7 @@ pub(super) struct Asked<'a> {
 /// tick still asked it, so 462 T278's batch stopped at the tick on its stub (2026-11-28) and a closing half was sent to write it;
 /// the measurement now writes it and has it reviewed before it hands in, and a stub is refused here, where its builder answers it.
 /// The kind is read from the pool's log, written by `make builder-brief`, never named by the builder.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`
 pub(super) fn section_of(kind: &str) -> Section {
     if kind == "build-half" {
         Section::Closing

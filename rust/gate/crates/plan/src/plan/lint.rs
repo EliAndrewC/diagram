@@ -2,6 +2,7 @@
 //! The evening of 2026-10-18 sent 42 plan reviews, and four came back unreviewable for what a script can see first.
 //!
 //! PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
+//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 
 use std::fmt::Write as _;
 use std::path::Path;

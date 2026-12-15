@@ -725,6 +725,8 @@ task-add:       ## [project] file a task box (and its plan section) with the nex
 	@if [ -z "$(F)" ]; then printf 'make task-add: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-add "$(F)" $(if $(SECTION),--section "$(abspath $(SECTION))",) $(if $(filter physical,$(RESEARCH)),--physical,) $(if $(PERF),--performance,) $(if $(BUGFIX),--bugfix,) $(if $(BLOCKING),--blocking,)
 
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held
 tick: export TICK_NOTE = $(NOTE)
 tick: export PLAN_REVIEW_OK := $(PLAN_REVIEW_OK)
 tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [BOXES=1 ticks the research boxes]; at hand-in-base staged, in the coordinator's tree, the tick and its archive move committed and filed onto staging by make file-staged's by-ref door (l7r-gate tick is l7r-gate land --tick), main and develop unmoved; refused in a builder's pool tree, naming make builder-done (486 T03)
@@ -735,6 +737,7 @@ tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [
 ##  PLAN_REVIEW_OK=<reason>  tick although the plan has no current CLEAR review (feature 243) - recorded
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" tick "$(F)" "$(T)" --note-from-env $(if $(BOXES),--boxes,)
 
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
 plan-verdict:   ## [project] {internal} record a plan review - the spec-fidelity SUBAGENT runs this; ARBITER=<trigger> applies the round arbiter's accept past the plan-round cap   F=243 FILE=<json> AS=spec-fidelity | F=<n> ARBITER=<trigger>
 ##  F=<feature>        the feature number or slug whose plan.md was reviewed
 ##  FILE=<json>        the reviewer's JSON: plan_sha256, decisions, verdict (feature 243 plan P3)
@@ -1095,7 +1098,7 @@ decide:         ## [project] the spec-fidelity dispatch that rules on one task's
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make decide: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan decide "$(F)" "$(T)"
 
-# PROCESS: PLAN_REVIEWED_BEFORE_TICK
+# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
 procedure-close: ## [project] record a procedure task's close-out as the plan review's verdict is (485 T04, plan D6): its process-format verdict, quiz summary and claims triage checked, its row written into plan-review.json; no escape but a round arbiter's accept naming the task, which waives the scope refusals of the files it names (485 T31)   F=485 T=T12 FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply> [RULED=<trigger>]
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(QUIZ)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT=, QUIZ= and TRIAGE= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(if $(filter unsampled,$(QUIZ)),unsampled,$(abspath $(QUIZ)))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")

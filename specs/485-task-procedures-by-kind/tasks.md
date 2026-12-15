@@ -36,6 +36,10 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T72 [kind: docs/tooling] The Makefile's PROCESS: citations of GATE_PREFLIGHT_FIRST, COORDINATOR_KEPT_AWAKE, NO_POLLING and PLAN_REVIEWED_BEFORE_TICK lack their idents' summaries word for word (15 lines, e.g. Makefile:77, 979, 1098, 1146, 1566), so any builder whose delta touches the Makefile is red at builder-checks' process-idents --delta - found by 485 T69 in b3 on 2026-12-15 (its comment-only Makefile edit reverted for it); make process-cite IDENT=<each> pastes the lines
       research: rendering
+- [ ] T73 [kind: docs/tooling] PLAN_REVIEWED_BEFORE_TICK's instructing site .claude/agents/spec-fidelity.md MODE 4 (reviewer_records, blocks_judged) left uncited by 485 T57: the file stands at 24,094 bytes, its md-size baseline, and the two citation lines took it to 24,214 (check md-size, make quick) - trim or split the agent file, then cite both rules
+      research: rendering
+- [ ] T74 [kind: docs/tooling] a behavior no card rule names, outside PLAN_REVIEWED_BEFORE_TICK's code, its owner unsettled (found by 485 T57, not cited to it): rust/gate/crates/land/src/land/hand_in/review_again.rs - a repair's hand-in owes its plan review (or a procedure task's close-out) again when its section is the ejected commit's, unchanged (461 T136, 461 D21 step 3 rule iv; 485 T19) - rule it PLAN_REVIEWED_BEFORE_TICK's (blocks_judged) or another ident's, then cite it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
