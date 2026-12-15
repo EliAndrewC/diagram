@@ -16,14 +16,13 @@ fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());
     for (trigger, kind, ruling, asked, t) in rows {
         let unit = l7r_shared::checks::arbiter::unit_of(trigger);
-        own += &format!(
-            "{}\n",
-            serde_json::json!({"trigger": trigger, "kind": kind, "unit": unit, "ruling": ruling, "asked": asked, "utc": FUTURE})
+        let row = serde_json::json!({"trigger": trigger, "kind": kind, "unit": unit, "ruling": ruling, "asked": asked, "utc": FUTURE});
+        own.push_str(&row.to_string());
+        own.push('\n');
+        noted.push_str(
+            &serde_json::json!({"trigger": trigger, "feature": FEATURE, "t": t}).to_string(),
         );
-        noted += &format!(
-            "{}\n",
-            serde_json::json!({"trigger": trigger, "feature": FEATURE, "t": t})
-        );
+        noted.push('\n');
     }
     put(root, &format!("specs/{FEATURE}/arbiter.jsonl"), &own);
     put(root, ".git/arbiter-ruled.jsonl", &noted);
@@ -189,4 +188,24 @@ fn no_ruling_of_the_queue_answers_nothing() {
         )
     );
     assert_eq!(run(&root, &["--ruled-since", "soon"]).code, 2);
+}
+
+/// A HEAD sharing no commit with `origin/main` has no merge base: each unit stood at the rev is fingerprinted against an empty record,
+/// so every one the rev holds is there.
+#[test]
+fn a_rev_with_no_merge_base_fingerprints_its_units_against_an_empty_record() {
+    let root = record("owed-ruled-no-base");
+    let git = |args: &[&str]| {
+        l7r_gate_core::record::repo::git(&root, args)
+            .trim()
+            .to_owned()
+    };
+    // `origin/main` a history of its own: the empty tree, committed with no parent
+    let empty = git(&["hash-object", "-t", "tree", "-w", "/dev/null"]);
+    let orphan = git(&["commit-tree", &empty, "-m", "a history of its own"]);
+    git(&["update-ref", "refs/remotes/origin/main", &orphan]);
+    let mut delta = crate::record::delta::Delta::new(&root);
+    assert_eq!(delta.merge_base(), "");
+    let at = super::super::fingerprints_at(&mut delta, "HEAD").unwrap();
+    assert!(at.contains_key("record-format:0094"), "{at:?}");
 }

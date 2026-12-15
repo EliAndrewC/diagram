@@ -45,6 +45,8 @@ pub(super) fn in_commit(
     staged: &[String],
     began: SystemTime,
 ) -> Result<Result<(String, Vec<String>), Reply>, String> {
+    // the index as the work staged it: a refused tick's own staged writes (an archive part it added) are put back to it
+    let index = must(&hand.tree, &["write-tree"])?;
     let ticks = if staged::build_half(hand.f) {
         Ok(String::new())
     } else {
@@ -55,6 +57,7 @@ pub(super) fn in_commit(
     let said_ticks = match ticks {
         Ok(said_ticks) => said_ticks,
         Err(why) => {
+            must(&hand.tree, &["read-tree", index.trim()])?;
             must(&hand.tree, &["checkout", "-q", "--", "."])?;
             must(&hand.tree, &["clean", "-q", "-f", "-d"])?;
             let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));

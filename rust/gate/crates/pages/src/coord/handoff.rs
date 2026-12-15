@@ -64,7 +64,7 @@ pub fn roll(path: &Path, line: &str) -> Result<Option<PathBuf>, String> {
         return Ok(None);
     }
     let text = std::fs::read_to_string(path).unwrap_or_default();
-    if text.len() + line.len() + 1 <= BAR {
+    if text.len() + line.len() < BAR {
         return Ok(None);
     }
     let marks = headings(&text);

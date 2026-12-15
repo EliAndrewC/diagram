@@ -405,10 +405,6 @@ impl Land {
     /// (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
     /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
     /// their number, and for each group its own rows, records, hold and fixes.
-    #[expect(
-        clippy::too_many_lines,
-        reason = "the landing's passes in their order, each phase line written in place (451 T06, 461 T101)"
-    )]
     fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
         self.landing_tasks.replace(groups::asked(groups));
         self.landing_feature.replace(name_of(&groups[0].d));

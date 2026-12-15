@@ -14,6 +14,9 @@ const REASON: &str = "carried in substance by 477 T520/T521's repair()";
 const TRIGGER: &str = "ask:r521-moot";
 const WHAT: &str = "The session closes r521 by hand as moot on this ruling.";
 
+/// A refused `make repair-moot` case: its variables, its exit code and a line its output holds.
+type Case<'a> = (&'a [(&'a str, &'a str)], i32, &'a str);
+
 struct World {
     dir: TempDir,
     common: PathBuf,
@@ -98,7 +101,8 @@ fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     assert_eq!(last["ruling"], TRIGGER);
     assert_eq!(last["changes"], json!([w.change]));
     assert_eq!(mooted(&w.pool(), "r521"), Some(REASON));
-    assert!(!open(&w.common).iter().any(|r| r.id == "r521"));
+    // r521 the world's one entry: nothing is left open
+    assert!(open(&w.common).is_empty());
 }
 
 /// Each refusal names what is missing and writes nothing: the usage, an entry not open, no ruling, a process-fault, a ruling that
@@ -116,7 +120,7 @@ fn each_refusal_names_what_is_missing_and_writes_nothing() {
         row("ask:r5210-moot", "accept", "Close r5210 by hand as moot."),
     ];
     let w = world("moot-ruled-refused", &rows);
-    let cases: [(&[(&str, &str)], i32, &str); 8] = [
+    let cases: [Case; 8] = [
         (
             &[("REASON", REASON), ("RULING", TRIGGER)],
             2,

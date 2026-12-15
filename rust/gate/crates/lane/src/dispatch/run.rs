@@ -421,7 +421,7 @@ pub fn ended(
         };
         let (rebriefed, note) = again.said();
         if let resume::Again::Started(_, kept) = &again {
-            report = kept.clone();
+            report.clone_from(kept);
         }
         owed = owed.map(|o| format!("{o}{note}"));
         let report = report.as_str();

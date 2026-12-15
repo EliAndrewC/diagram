@@ -9,9 +9,9 @@ use super::{env, real_length, run, words, world, TASKS};
 
 const STAGING: &str = "refs/heads/staging";
 
-/// The fixture's tasks with T50 citing `ask:9002-stuck` (open, in another feature's record) and T51 `ask:9001-fixed` (made).
+/// The fixture's tasks with T50 citing `ask:9002-stuck` twice (open, in another feature's record) and T51 `ask:9001-fixed` (made).
 fn cited(root: &std::path::Path) {
-    let lines = format!("{TASKS}- [ ] T50 [bugfix] the tier is stuck (ruling ask:9002-stuck, 2026-12-05, process-fault): mend it\n- [ ] T51 [bugfix] the lane stopped (ruling ask:9001-fixed): mend it\n");
+    let lines = format!("{TASKS}- [ ] T50 [bugfix] the tier is stuck (ruling ask:9002-stuck, 2026-12-05, process-fault): mend it as ask:9002-stuck asks\n- [ ] T51 [bugfix] the lane stopped (ruling ask:9001-fixed): mend it\n");
     put(root, "specs/9001-x/tasks.md", &lines);
     let open = |t: &str| {
         format!("{{\"trigger\": \"{t}\", \"kind\": \"ask\", \"ruling\": \"process-fault\", \"fix\": \"open\", \"tooling_fix\": \"the tier ejects no innocent change\"}}\n")
@@ -36,6 +36,13 @@ fn a_line_citing_an_open_ask_is_briefed_to_hand_its_fix_in() {
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(HAND_IN), "{}", said.stdout);
+    // cited twice, named once
+    assert_eq!(
+        said.stdout.matches("ask:9002-stuck").count(),
+        1,
+        "{}",
+        said.stdout
+    );
     assert!(real_length(&said.stdout, &dir) < 2000, "{}", said.stdout);
     // a made fix (its done row) and a line citing no ask owe nothing
     for t in ["T51", "T03"] {

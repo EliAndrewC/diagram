@@ -131,7 +131,7 @@ fn landed(said: &Reply) {
 }
 
 /// Every refusal with nothing committed: no done ref, the tree still held.
-fn nothing_done(root: &Path, said: &Reply, code: i32, why: &str) {
+pub(super) fn nothing_done(root: &Path, said: &Reply, code: i32, why: &str) {
     assert_eq!((said.code, said.stdout.as_str()), (code, ""));
     has(&said.stderr, why);
     assert!(!holds(root, DONE));

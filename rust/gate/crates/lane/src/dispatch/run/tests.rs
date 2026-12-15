@@ -338,7 +338,13 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     assert!(woke[1].contains("477 T3 ended - it wrote no report"));
     assert!(woke[2].contains("477 T4 ended - it wrote no report"));
     // read once
-    assert!(ended(&common, &|_: &str| None, "2026-12-12T22:00:00Z", &proc).is_empty());
+    assert!(ended(
+        &common,
+        &crate::lane::tests::no_env,
+        "2026-12-12T22:00:00Z",
+        &proc
+    )
+    .is_empty());
     assert!(!in_flight(&common, &proc));
 }
 
@@ -665,7 +671,7 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
         "run-477-T2"
     ));
     // its end read once it is gone: the line says the runner ended it
-    let ends = ended(&common, &|_: &str| None, late, proc);
+    let ends = ended(&common, &crate::lane::tests::no_env, late, proc);
     assert_eq!(ends.len(), 2, "{ends:?}");
     assert!(
         ends[0]["line"]

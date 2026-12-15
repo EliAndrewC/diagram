@@ -442,6 +442,19 @@ fn the_real_clock_reads_the_time_and_sleeps() {
     assert!(super::RealClock.now() > before);
 }
 
+/// The stand-in ledger's write dirties [`Answers::ledger_writes`]'s path, as a real write would: the first-pass tests that set it
+/// and find no `review-ledger` change (486 T09) could see one were a write asked.
+#[test]
+fn the_stand_in_ledger_write_dirties_its_path() {
+    let dir = TempDir::new("land-fake-ledger-write");
+    let at = dir.path().join("docs/records/review-ledger/2026-11.md");
+    let answers = Rc::new(Answers::default());
+    *answers.ledger_writes.borrow_mut() = Some(at.clone());
+    let said = Fake(answers).ledger(&["--write".to_owned()], dir.path());
+    assert_eq!(said.code, 0);
+    assert_eq!(std::fs::read_to_string(&at).unwrap(), "| a | b |\n");
+}
+
 pub(super) const NOTE: &str = "checked";
 
 fn tasks(t: &[&str]) -> Vec<String> {

@@ -65,13 +65,17 @@ fn named(e: &Entry, f: &Facts) -> Vec<String> {
                 .map_while(Result::ok)
                 .map(|c| c[1].to_owned()),
         );
-        out.extend(f.open.iter().filter_map(|(o, l)| {
-            BEFORE
-                .captures_iter(l)
-                .map_while(Result::ok)
-                .any(|c| &c[1] == t)
-                .then(|| o.clone())
-        }));
+        out.extend(
+            f.open
+                .iter()
+                .filter(|&(_, l)| {
+                    BEFORE
+                        .captures_iter(l)
+                        .map_while(Result::ok)
+                        .any(|c| &c[1] == t)
+                })
+                .map(|(o, _)| o.clone()),
+        );
     }
     let mut seen = BTreeSet::new();
     out.retain(|t| boxed.contains(t) && !e.tasks.contains(t) && seen.insert(t.clone()));

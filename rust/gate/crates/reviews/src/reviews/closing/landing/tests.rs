@@ -95,8 +95,8 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let open: Vec<String> = open_fixes(&a).into_iter().map(|(t, _)| t).collect();
     assert_eq!(open, ["t2"]);
     let hold = fix_hold(&a);
-    let held = !hold.contains("t1:") && hold.contains("    t2: two\n");
-    assert!(held, "{hold}");
+    let only_t2 = !hold.contains("t1:") && hold.contains("    t2: two\n");
+    assert!(only_t2, "{hold}");
     // T175 ticks: done too
     put(&root, "specs/477-z/tasks.md", "- [x] T175 the chain\n");
     assert!(open_fixes(&a).is_empty());

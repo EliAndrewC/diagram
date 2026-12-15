@@ -84,3 +84,32 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let all = l7r_shared::speckit::tasks::all_text_at(&root, DONE, "9001");
     assert!(l7r_shared::speckit::tasks::archived(&all, "T01"), "{all}");
 }
+
+/// 486 T05 (FR-002, SC-005): a hand-in whose tick refuses commits nothing - the work stands applied, uncommitted, the tick's words
+/// said; a task its message builds inside it that its tasks.md does not hold is such a refusal.
+#[test]
+fn a_hand_in_whose_tick_refuses_commits_nothing() {
+    let (_dir, root, tree) = super::pool("hand-in-tick-refused");
+    commit(
+        &root,
+        "the tasks",
+        &[(AT, "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n")],
+    );
+    handed_out(&root, &tree);
+    put(&tree, "rust/a.rs", "fn a() {}\n");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let base = l7r_shared::builder_pool::hand_in_base(Some("clone"));
+    let msg = "9001 T01: the work\n\nBuilt here: T05 - built in full by this hand-in (make builder-done ALSO=)";
+    let said = super::run(&args, &tree, (msg, "", ""), &base, &clear);
+    super::nothing_done(
+        &root,
+        &said,
+        2,
+        "hand-in: refused by the tick - nothing committed",
+    );
+    super::has(&said.stderr, "9001 T05's tick refused:");
+    // the work staged as the hand-in staged it; T01's tick, run before T05's refused, wrote nothing that stays (its archive part)
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "A  rust/a.rs");
+    let tasks = std::fs::read_to_string(tree.join(AT)).unwrap();
+    assert!(tasks.contains("- [ ] T01 one"), "{tasks}");
+}
