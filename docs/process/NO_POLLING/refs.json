@@ -152,6 +152,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+    "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
     "docs/records/review-ledger/2026-12-21.md",
     "rust/gate/crates/checks/src/checks/process_idents/expand.rs",
     "rust/gate/crates/checks/src/checks/process_idents/rewrite.rs",
@@ -401,6 +402,10 @@
       "rule": "NO_POLLING.producer_elsewhere"
     },
     {
+      "file": "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/process_idents/expand.rs",
       "rule": "NO_POLLING.busy_waits"
     },
@@ -515,6 +520,10 @@
     {
       "file": "specs/483-process-ident-format/spec.md",
       "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/arbiter.jsonl",
+      "rule": "NO_POLLING.producer_elsewhere"
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
