@@ -5,4 +5,4 @@
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T10 fix crates=- files=- waits=alone note=next free tree; T420 took b4 first (T416's prerequisite)
 T15 fix crates=- files=- waits=T14 note=T14's builder may fold it in
-T24 fix crates=- files=docs/process/GATE_PREFLIGHT_FIRST,Makefile,rust/gate/crates/checks/src/checks/documents/derived_quick.rs,rust/gate/crates/measure/src/preflight.rs,specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md,specs/477-lane-builder-followups/plan-review.json,specs/485-task-procedures-by-kind/tasks.md procedure=process-decision-conversion
+T24 fix crates=- files=docs/process/GATE_PREFLIGHT_FIRST,Makefile,rust/gate/crates/checks/src/checks/documents/derived_quick.rs,rust/gate/crates/measure/src/preflight.rs,specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md,specs/477-lane-builder-followups/plan-review.json,specs/485-task-procedures-by-kind/tasks.md procedure=process-decision-conversion waits=T23
