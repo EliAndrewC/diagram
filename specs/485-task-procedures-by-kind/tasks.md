@@ -39,6 +39,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T111 [kind: local/tooling] TASK_TICK_BRANCH process-format fix round 2 of T66: /diagram/.git/l7r-close-out/485-T66-format2.md, 9 BROKEN; read the source notes /diagram/.git/l7r-handoffs/485-T66-sources.md first
       research: rendering
+- [ ] T115 [kind: mechanism/tooling] hand-in's conflict resolve (rust/gate/crates/land/src/land/carry/resolve.rs) regenerates every ident's refs.json but records only the conflicted ones resolved; a regenerated file back at the base's text makes carry.rs missing() report the work's change lost though it is only out of date - 485 T65's hand-in on GATE_PREFLIGHT_FIRST and NO_POLLING refs.json, a hand put-back and an extra rerun (/diagram/.git/l7r-close-out/485-T65-handin.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
