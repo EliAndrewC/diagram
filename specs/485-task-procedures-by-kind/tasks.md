@@ -43,6 +43,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T111 [kind: local/tooling] TASK_TICK_BRANCH process-format fix round 2 of T66: /diagram/.git/l7r-close-out/485-T66-format2.md, 9 BROKEN; read the source notes /diagram/.git/l7r-handoffs/485-T66-sources.md first
       research: rendering
+- [ ] T116 [kind: mechanism/tooling] close-out-cycle and the conversion close-out, from 485 T65's run (docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md): the printed builder-brief block resent for each fix round trips the prompt-prefix guard from round 2 (AGENT_PREFIX_OK each time); process-drift's CANNOT-TELL has no route in close-out-cycle.md step 4 (only DRIFTED is a fix round's), here a fourth fix round past the stopping rule's cap; the triage and claims-bundle owe a rerun after that round (3 TOUCHES); process-drift wrote an off-bundle '@0' VERDICT line and make claims-checked exits 1 on it though all 32 claims recorded; a corrected guard-file //! doc line is refused as newly written and comment-form-fix makes it a // line inside the //! block; make task-time prints no line for a task not yet landed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
