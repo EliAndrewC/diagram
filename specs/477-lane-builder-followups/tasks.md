@@ -27,8 +27,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/08-t493-to-t509.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T510 [kind: local/tooling] segment::tests::kept's a_blank_redraw_logs_its_cause_beside_the_kept_line asserts the kept line's age as exactly 600 s by the wall clock, so a loaded run reads 605 s and fails (rust/gate/crates/lane/src/segment/tests/kept.rs:237; red in 477 T500's builder-checks 2026-12-13, 1130 passed 1 failed, green alone): pin the clock or assert the age at least 600 s
-      research: rendering
 - [ ] T514 [kind: mechanism/tooling] rebuild 477 T488's session-start watchdog (l7r-guard --watchdog-start, pool_idle_hooks/autostart.rs, its SessionStart asyncRewake entry routed by T498's l7r-hook Watchdog, the Unwoken block naming make watchdog first), reverted from staging by repair r514: batch lane-468's rust/guard cover red on autostart.rs lines 72 and 81 (the gate's spawn and its map_or_else over the spawn's result, no test reaching them) - with a test of a gate that runs and one that cannot be spawned
       research: rendering
 - [ ] T516 [kind: mechanism/tooling] lane-466's first pass refused 477:T462's tick as 'the unfilled make task-add stub' though staging, develop and the batch's commits all hold T462's written section (plan/55-t462.md): origin/main's plan.md (470bf0a867, still 5ddeddaaef) holds T462's stub at line 99, which the tick appears to read - find which tree the first pass's tick reads, make a section written in a plan part answer a stub main's plan.md still holds, so T462's re-landing is not refused again (r509, rust/gate/crates/land cheap.rs / task refusal)
