@@ -1,0 +1,17 @@
+---
+kind: adopted
+title: the citation trials - each converted decision's rule sites listed and cited by the conversion procedure's citation step, one trial at a time, before the rollout to the other decisions
+for: a rule's every enforcing and instructing site names its ident, so its refs.json lists its readers; the GM's gate (2026-12-13) holds the rollout until he reviews trials 1-5's minutes, tokens, missed sites, duplicates and procedure changes
+measured: measured
+first-audit: after trial 5, the five figures files side by side - minutes and tokens per trial, sites missed (found later by a check or review), and whether each trial's procedure changes cut the next one's close-out
+measurement: docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md - trial 1 (485 T24): 25.6 min builder, about 33 min and about 649k tokens close-out, 8 sites and 13 citation lines (refs.json 1 -> 18), 0 duplicates, 3 procedure changes made and 5 filed
+command: make process-refs IDENT=GATE_PREFLIGHT_FIRST
+falsifier: a trial's close-out costs more than its citation step twice running after the procedure changes trial 1 filed (the close-out is the step to cut, not the citations), or a site the step missed is found after a trial closes
+threshold: either, once (GUESS)
+cost: one builder and one close-out per converted decision
+last-audited: never
+cadence-days: 14
+---
+485 T23 wrote the citation step into `docs/process/procedures/process-decision-conversion.md`; 485 T24 ran it on
+GATE_PREFLIGHT_FIRST (trial 1). The GM's words: `specs/486-one-writer-one-home/request.md`, the 2026-12-13 entries. Trials
+2-5 (NO_POLLING, COORDINATOR_KEPT_AWAKE, TASK_TICK_BRANCH, PLAN_REVIEWED_BEFORE_TICK) add their figures files here.
