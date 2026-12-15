@@ -38,6 +38,7 @@ mod staged;
 mod stray;
 mod ticks;
 mod tools;
+mod waived;
 mod wording;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";

@@ -4745,6 +4745,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T537 (477 T515's hand filing under ask:t515-hand-in, 90f1884a89, skipped the audit register's delta check; lane-474 to lane-478 landed nothing, 2026-12-14)": {
+   "sha256": "2a0f15e62157cb3571845f1ebbcfdbe658d82919d4a23779477f7450c0e29218",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T537 Approach (checklist part A)": {
+   "sha256": "fb49e7ef84262b36f388a9d38e2d6a2320737b0fa7862c1d1fa0417b9559929d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18511,6 +18523,110 @@
      "summary": "Red first on the stall line and the Stop entry; the new silent reader and runner modules carry new cases with no old behavior to fail; green after by make builder-checks over the three crates.",
      "class": "within",
      "why": "Verification of the requested behavior only; enforcement of the request, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)",
+    "### T537 (477 T515's hand filing under ask:t515-hand-in, 90f1884a89, skipped the audit register's delta check; lane-474 to lane-478 landed nothing, 2026-12-14)",
+    "### T537 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T515-silence-by-tree",
+     "summary": "A builder's silence is read from its pool tree's transcript directory under ~/.claude/projects (newest write three levels down, counted from the later of that and the dispatch), not from a --session-id added to the launch.",
+     "class": "within",
+     "why": "How silence is detected is a means; the task line asks that a builder whose transcript is silent be ended and does not fix the detection. Counting from the dispatch keeps an earlier builder's files from reading as this one's, and the already-running fix-up builders are covered."
+    },
+    {
+     "id": "T515-bound",
+     "summary": "LANE_RUN_SILENT_S = 600 s, a GUESS knob, ended by reap::Sweep::end (TERM, KILL after 60 s) with a reap move 'its transcript stood silent'.",
+     "class": "within",
+     "why": "The task line's own figure (agent-stall's 600 s) and its 'the runner ends a builder'."
+    },
+    {
+     "id": "T515-making-extension",
+     "summary": "While a make runs under the builder the bound grows by MAKING_S (600 s), so a builder in a guard-held foreground make (up to 600,000 ms with the transcript unwritten) is not ended at 600 s.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's 'silent past a bound' is a proxy for a hung builder; a foreground make writes no transcript until it returns, so the literal 600 s would end healthy builders mid-make and re-dispatch work that was progressing - defeating the rule's purpose, which is to end builders that cannot proceed. The extended bound is still finite (1,200 s), so an outage-hung builder is still ended within minutes, and the stall line names any builder past the bare bound."
+    },
+    {
+     "id": "T515-handing-in-extension",
+     "summary": "While a hand-in runs under the builder the bound grows by HANDING_IN_S (1,800 s); still finite, so a hand-in hung on the outage is ended too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately from the make case: the hand-in's apply, first pass and commit write no transcript, and ending one mid-way leaves the tree half handed in - a wrong outcome the rule exists to prevent, not cause. The bound stays finite (round 1's BLOCKED 'never ended' is answered), the hang is still ended at about 40 minutes rather than 5+ hours, and the stall line names it from the bare 600 s, so the coordinator sees it in minutes. Purpose kept."
+    },
+    {
+     "id": "T515-rebrief-run-list",
+     "summary": "A silently ended run-list task is briefed again by 477 T522's run/resume.rs (at most its RESUMES, 2); this task's own first draft of re-briefing dropped for it, keeping ENDED_SILENT on the end's line.",
+     "class": "within",
+     "why": "The task line's 're-dispatches it', done by one existing mechanism rather than two; the end is still re-dispatched."
+    },
+    {
+     "id": "T515-fixup-restart",
+     "summary": "A silently ended fix-up builder is restarted from its stranded owed line with the brief its dispatch move records; past RESTARTS (2) silent ends a batch, the session is woken saying so.",
+     "class": "within",
+     "why": "'Re-dispatches it' is met (once or twice); past the cap the work is not dropped but handed to the coordinator with the reason, so nothing hangs unseen."
+    },
+    {
+     "id": "T515-stall-line",
+     "summary": "heartbeat.rs's standing_in adds each silent builder ('has written no transcript for <m> minutes') to what the stall line waits on.",
+     "class": "within",
+     "why": "The task line's 'the lane's stall line names the silent builder'."
+    },
+    {
+     "id": "T515-watchdog-stop-entry",
+     "summary": "A Stop entry 'l7r-hook Watchdog' (asyncRewake) beside the idle check runs the same --watchdog-start, whose lock starts none while one runs.",
+     "class": "within",
+     "why": "The task line's 'make watchdog ... is restarted by what starts the session's waits'; the Stop's async entries are what start those waits."
+    },
+    {
+     "id": "T515-found-and-left",
+     "summary": "plan_twice fix carried from T522 then dropped at the merge; builder-done's missing road for a dropped hunk filed as T537, landing before T531.",
+     "class": "within",
+     "why": "A defect found is filed, not left; the order is a drafter's choice with no task waiting on it."
+    },
+    {
+     "id": "T537-ruled-road",
+     "summary": "make builder-done RULED=<trigger> reads the ruling's arbiter.jsonl row and holds at the verified end the files its what names, everything else of the hand-in (first pass incl. the audit register's delta check, commit, release) still run.",
+     "class": "within",
+     "why": "The task line's 'a make target files a ruled hand-in through builder-done's own checks'."
+    },
+    {
+     "id": "T537-D1",
+     "summary": "Files held are only those the ruling's what names, by whole path or a tail of two or more components; a bare file name names nothing.",
+     "class": "within",
+     "why": "Keeps the waiver to the ruling's own scope ('waives one thing only'); stricter matching narrows nothing the GM or task line asked for, and the motivating ruling's two files (a full path and 'spec_lint/tests.rs') both match."
+    },
+    {
+     "id": "T537-D2",
+     "summary": "Only continue and accept rulings waive; process-fault and others, a missing row, or a what naming no file of the work are refused with the stop standing.",
+     "class": "within",
+     "why": "A ruling that does not permit the hand-in cannot be its waiver; refusing leaves the existing guard in force."
+    },
+    {
+     "id": "T537-D3",
+     "summary": "The ruling is read from the tree's arbiter.jsonl, else the coordinator's tree's.",
+     "class": "within",
+     "why": "Implementation of where the ruling stands before its filing; the motivating ruling was acted on before filing."
+    },
+    {
+     "id": "T537-D4",
+     "summary": "The commit message carries a line naming the ruling after the subject.",
+     "class": "within",
+     "why": "Records what a hand commit recorded by hand; the reply prints no kept list, so the message is the record."
+    },
+    {
+     "id": "T537-found-and-left",
+     "summary": "round-arbiter.md not naming RULED= filed as T540 (before T531); relocated.rs header's wrong claim fixed here.",
+     "class": "within",
+     "why": "The defect is filed, not dropped, and the not-verified reply already names the road to the builder; the doc error is fixed in place."
     }
    ]
   }
