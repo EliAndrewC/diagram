@@ -199,11 +199,24 @@ fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, 
 /// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
 fn commits_of(root: &Path, number: &str, task: &str) -> Result<Vec<String>, String> {
     let name = format!("{number}-{task}");
-    let tips = git(root, &[&["for-each-ref", "--format=%(refname)"][..], &INTEGRATION[..]].concat())
-        .ok_or_else(|| format!("the task's diff could not be read: the integration branches were not read (git for-each-ref failed in {})", root.display()))?;
+    // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
+    let (tips, refs) = git(
+        root,
+        &[
+            &["for-each-ref", "--format=%(refname)"][..],
+            &INTEGRATION[..],
+        ]
+        .concat(),
+    )
+    .ok_or_else(|| {
+        format!(
+            "the integration branches were not read (git for-each-ref failed in {})",
+            root.display()
+        )
+    })
+    .and_then(|tips| task_refs::read(root).map(|refs| (tips, refs)))
+    .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
-    let refs =
-        task_refs::read(root).map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let mut commits: Vec<String> = Vec::new();
     for r in refs.into_iter().filter(|r| r.name == name) {
         for c in own_commits(root, &r.commit, &tips)? {

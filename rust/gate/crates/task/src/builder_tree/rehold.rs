@@ -6,6 +6,7 @@
 //! or a process standing in it - is that hold put back: no memory or count gate, the tree not moved, brought to no base nor
 //! pre-warmed, its recorded start and base restored from the line. A tree clean and empty takes the ordinary handout.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -26,7 +27,7 @@ fn last_hand_release(common: &Path, t: &Tree, holder: &str) -> Option<Value> {
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|v| v["tree"] == tree.as_str() && HOLDS.iter().any(|e| v["event"] == *e))
-        .last()?;
+        .next_back()?;
     (last["event"] == HAND_RELEASE && last["detail"] == holder).then_some(last)
 }
 
@@ -77,11 +78,12 @@ pub(super) fn rehold(
             );
         }
     }
-    said.push_str(&format!(
-        "builder-tree: {} is held again by {holder}, as its hand release left it (it still carries its builder's work): not moved, no memory or builder-count gate, its start {} restored\n",
+    let _ = writeln!(
+        said,
+        "builder-tree: {} is held again by {holder}, as its hand release left it (it still carries its builder's work): not moved, no memory or builder-count gate, its start {} restored",
         tree.display(),
         if start.is_empty() { "unrecorded, none" } else { start }
-    ));
+    );
     said.push_str(&crate::pool_hold::go(&p.common, tasks, feature));
     Some(reply(format!("{}\n", tree.display()), said, 0))
 }
