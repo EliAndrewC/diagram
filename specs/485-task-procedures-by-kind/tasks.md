@@ -73,6 +73,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T118 [kind: local/tooling] TASK_TICK_BRANCH process-format last fix round of T66 (no further run; ask:TASK_TICK_BRANCH-format ruled continue, /diagram/.git/l7r-close-out/485-T66-arbiter-format.md): from run 3's verdict /diagram/.git/l7r-close-out/485-T66-format3.md fix the new ground (paraphrase the 8d1f7e9c28 quotation in history.md 486 T05's Rejected bullet; add the 1-of-50 basis parenthetical, e.g. '(1 of the last 50, the window a GUESS)', to the 477 T203, 477 T261/T298 and 486 T05/T08/T15 Reopens) and the ruling's three (cut 'and the session ticked promoted tasks by hand until it landed' from 477 T198's Taken; the same parenthetical on the 486 T04 and 486 T06/T07 Reopens; cut 'as under 477 T198' from 486 T04's Weighed); nothing else; read /diagram/.git/l7r-handoffs/485-T66-sources.md first
       research: rendering
+- [ ] T119 [kind: local/tooling] Is the lane's pre-gate hold on a round-arbiter fix pending on a task outside the batch (rust/gate/crates/lane/src/runner/run/snapshot/pending.rs, tests/snapshot/held_out.rs) still meant under TASK_TICK_BRANCH.landing_ticks_nothing? Settle it: state the hold on the card or file its removal (ask:TASK_TICK_BRANCH-format's ruling, finding 14 of /diagram/.git/l7r-close-out/485-T66-format3.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
