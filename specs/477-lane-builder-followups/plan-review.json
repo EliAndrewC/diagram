@@ -5118,6 +5118,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T566 (a refused spec-fidelity dispatch used up its review round: 483's amendment of 2026-12-15, ruled one more round by the arbiter, had round 6 written and its snapshot retaken by `review-round-hooks` on a dispatch `agent-prefix-hooks` refused in the same PreToolUse, so the next try was held as round 7)": {
+   "sha256": "aa2ffd59a6a726fcc17544080f8a76dabf8f566ffccdabf1dcfda92dfc0f3339",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T566 Approach (checklist part A)": {
+   "sha256": "c3c27110f937fb18f37e02f37d38f6756d3d2c476e9a0dbab5e8d39135af3255",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20218,6 +20230,52 @@
      "summary": "Found and left: an eject's untick that removes an arbiter.jsonl's last row can be resurrected by union. Filed as T568, to land before T566",
      "class": "within",
      "why": "Nothing the task asked for is narrowed. The interaction is in another writer (eject_revert/untick.rs) and is reasoned, not reproduced. Before this change such a merge stopped for a hand union, which would keep the same row, so the attributes line does not make the outcome worse than the process it replaces. It is filed as its own task with an ordering, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T566 (a refused spec-fidelity dispatch used up its review round: 483's amendment of 2026-12-15, ruled one more round by the arbiter, had round 6 written and its snapshot retaken by `review-round-hooks` on a dispatch `agent-prefix-hooks` refused in the same PreToolUse, so the next try was held as round 7)",
+    "### T566 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T566-D1",
+     "summary": "Defer the round/snapshot write in the protocol merge (Answer::OnPass, applied only when no guard refused and none held a Stop) rather than counting at SubagentStart",
+     "class": "within",
+     "why": "The task line names both options ('counted only when the dispatch passes every PreToolUse guard (or counted at the reviewer's start)'); choosing the first is choosing among what was asked, and it does what the task is for: a refused dispatch spends no round."
+    },
+    {
+     "id": "T566-D2",
+     "summary": "All four of review-round-hooks' writes (first-round snapshot and round 1, NOT-REVIEWABLE first reading, later round's snapshot/round/pass, REVIEW_ROUND_OK escape) become kept writes",
+     "class": "within",
+     "why": "Each is a round-state write made on a dispatch; deferring all of them is the task's rule (count only a dispatch that passes) applied to every write that counts, not added behavior."
+    },
+    {
+     "id": "T566-D3",
+     "summary": "OnPass holds a plain fn(&Value) plus JSON facts, not a closure, to keep Answer's Clone/Debug/PartialEq derives",
+     "class": "within",
+     "why": "Implementation form only; does not change what is counted."
+    },
+    {
+     "id": "T566-D4",
+     "summary": "A stop-block withholds the kept writes as a refusal does",
+     "class": "within",
+     "why": "A held call does not reach a reviewer; the task's 'passes every PreToolUse guard' covers it and the goal (round spent only on a dispatch that reaches a reviewer) requires it."
+    },
+    {
+     "id": "T566-D5",
+     "summary": "The guard's log::fire line still records its decision ('rewrote ... round N') at decision time; the refusal is logged by the refusing guard",
+     "class": "within",
+     "why": "The task concerns the round counter, pass and snapshot, which are deferred; the log records the guard's decision, not the round state, and leaving it is not a defect the task names (no round is spent by it)."
+    },
+    {
+     "id": "T566-D6",
+     "summary": "Test helpers (tests::passed) apply kept writes so cycle/frozen round sequences hold; the new red-first case goes in its own refused_tests.rs module",
+     "class": "within",
+     "why": "Test structure enforcing the asked behavior ('with a test'); the red-first case fails on the old code and pins the fix."
     }
    ]
   }

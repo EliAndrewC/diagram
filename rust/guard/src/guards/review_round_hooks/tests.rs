@@ -11,7 +11,7 @@ use crate::shared::session::Session;
 const NO_STALE: &str = "true";
 const NO_ACTIVE: &str = "true";
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
+pub(super) fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-round-{tag}"));
     std::fs::create_dir_all(d.join("specs/301-x")).unwrap();
@@ -55,20 +55,30 @@ fn ruled(d: &Path, rows: &[&str]) {
     std::fs::write(d.join("specs/301-x/arbiter.jsonl"), lines).unwrap();
 }
 
-fn plain(d: &Path) -> Ctx {
+pub(super) fn plain(d: &Path) -> Ctx {
     ctx(d, NO_STALE, NO_ACTIVE)
 }
 
 fn dispatch(kind: &str, prompt: &str, transcript: &str, d: &Path, c: &Ctx) -> Option<Outcome> {
     let input = json!({"session_id": "t", "transcript_path": transcript, "tool_input": {"subagent_type": kind, "prompt": prompt, "description": "x"}});
-    verdict(&input, "Agent", &d.to_string_lossy(), c)
+    verdict(&input, "Agent", &d.to_string_lossy(), c).map(passed)
 }
 
-fn spec(prompt: &str, d: &Path, c: &Ctx) -> Outcome {
+/// `o` as a dispatch that passed every guard: its kept writes applied, as the protocol's merge applies them (477 T566).
+pub(super) fn passed(o: Outcome) -> Outcome {
+    for a in &o.answer {
+        if let Answer::OnPass(w) = a {
+            (w.apply)(&w.with);
+        }
+    }
+    o
+}
+
+pub(super) fn spec(prompt: &str, d: &Path, c: &Ctx) -> Outcome {
     dispatch("spec-fidelity", prompt, "", d, c).unwrap()
 }
 
-fn round_file(d: &Path, feature: &str) -> PathBuf {
+pub(super) fn round_file(d: &Path, feature: &str) -> PathBuf {
     d.join(".git/review-round").join(feature).join("round")
 }
 
@@ -91,7 +101,7 @@ fn refused(o: &Outcome, words: &str) -> bool {
 }
 
 /// A subagent transcript of `prompt` ending in `last`, the session transcript's path.
-fn subagent(d: &Path, name: &str, prompt: &str, last: &str, when: u64) -> String {
+pub(super) fn subagent(d: &Path, name: &str, prompt: &str, last: &str, when: u64) -> String {
     let sub = d.join("sess/subagents");
     std::fs::create_dir_all(&sub).unwrap();
     let lines = [
@@ -178,7 +188,9 @@ fn the_first_dispatch_snapshots_and_a_history_says_so() {
     let o = spec("MODE 2 of specs/302-y", &d, &c);
     assert_eq!(o.rule, "history-without-snapshot");
     assert!(rewrite_of(&o).is_none());
-    assert!(matches!(&o.answer[..], [Answer::Notice(t)] if t.contains("no earlier snapshot")));
+    assert!(
+        matches!(&o.answer[..], [Answer::Notice(t), Answer::OnPass(_)] if t.contains("no earlier snapshot"))
+    );
     assert_eq!(
         std::fs::read_to_string(round_file(&d, "302-y")).unwrap(),
         "1\n"
@@ -725,7 +737,11 @@ fn the_answers_and_the_command_line() {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/301-x"}}),
     };
-    assert!(answer(&e, &Session::from_input(&e.input), &d.to_string_lossy(), &c).is_empty());
+    let first = answer(&e, &Session::from_input(&e.input), &d.to_string_lossy(), &c);
+    let [Answer::OnPass(w)] = &first[..] else {
+        panic!("{first:?}")
+    };
+    (w.apply)(&w.with);
     let other = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "quote-check"}}),

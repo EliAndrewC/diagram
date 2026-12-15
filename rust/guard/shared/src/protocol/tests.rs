@@ -400,3 +400,30 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
     crate::env::unset("GUARD_LOG_DIR");
     assert_eq!(rows().len(), 3);
 }
+
+fn mark(with: &Value) {
+    std::fs::write(with["path"].as_str().unwrap(), "kept").unwrap();
+}
+/// A write kept for the call's passing, at the path the call's command names.
+fn keeps(e: &Event, _: &Session) -> Vec<Answer> {
+    let path = e.input["tool_input"]["command"].clone();
+    vec![Answer::OnPass(super::OnPass {
+        apply: mark,
+        with: json!({ "path": path }),
+    })]
+}
+
+/// 477 T566: a guard's kept write is applied only when no guard refuses or holds the call, whichever guard decides first.
+#[test]
+fn a_kept_write_waits_for_the_call_to_pass() {
+    let d = crate::tempdir::TempDir::new("protocol-on-pass");
+    let at = d.join("mark");
+    let call = || bash(&at.to_string_lossy());
+    let refused = run(&mut call(), &[guard(refuse), guard(keeps)]);
+    assert_eq!(refused.code, 2);
+    run(&mut call(), &[guard(keeps), guard(refuse)]);
+    assert!(!at.exists());
+    let passed = run(&mut call(), &[guard(keeps), guard(note)]);
+    assert_eq!(passed.code, 0);
+    assert_eq!(std::fs::read_to_string(&at).unwrap(), "kept");
+}
