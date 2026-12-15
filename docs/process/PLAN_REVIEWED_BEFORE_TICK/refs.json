@@ -74,7 +74,9 @@
     "specs/483-process-ident-format/gm-review.jsonl",
     "specs/483-process-ident-format/plan-review.json",
     "specs/485-task-procedures-by-kind/archive/plan-done/004-T02-T02.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/001-T01-T10.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/033-T55-T55.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
     "specs/485-task-procedures-by-kind/queue.txt",
@@ -187,7 +189,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "483 T33"
+      "name": "483 T36"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -203,7 +205,19 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "485 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "485 T31"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",

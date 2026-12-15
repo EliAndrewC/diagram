@@ -202,6 +202,74 @@
      "docs/settings/process-citation-baseline.jsonl"
     ]
    }
+  },
+  "T55": {
+   "section_sha256": "8f05cac6ed29cea6fb56317997e2c2e42a999e164566957dde827cee24220ca4",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "approach-eight-fixes",
+     "summary": "The eight BROKEN findings of the 2026-12-15T13:03:36Z process-format run fixed in docs/process/PLAN_REVIEWED_BEFORE_TICK/ by their FIX lines, refs.json by make process-refs, no code; fix round 1 of the stopping rule's two, the next run the session's.",
+     "class": "within",
+     "why": "Exactly the task line's scope (the eight findings, fixed under the stopping rule); the confirming run left to the session follows the stopping rule and D5's reason that process-format runs are dispatches a builder may not make."
+    },
+    {
+     "id": "floor-labeled-ruling",
+     "summary": "The escape reason floor's basis stated as 170 FR-001's ruling, 'not measured', rather than a GUESS.",
+     "class": "within",
+     "why": "170 FR-001's 'Why two words and eight characters' paragraph chooses the figure by the cases it admits and refuses with no measurement; labeling it a ruling is accurate and narrows nothing. (The cited 170 SC-001 is not in the bundle and was not verified here.)"
+    },
+    {
+     "id": "t31-history-entry",
+     "summary": "A 485 T31 history entry added beyond the reply's eight findings, weighing the RULED= waiver the card now names.",
+     "class": "within",
+     "why": "Serves only history_on_change for a behavior this round's card newly states, in the same ident directory; it expands no behavior and avoids a known next-run finding."
+    },
+    {
+     "id": "ruled-waiver-documented",
+     "summary": "rules_testable fix: make procedure-close named as the row's writer; why.md lists its checks (FORMAT, QUIZ, TRIAGE, scope) and the RULED=<trigger> waiver, its case, and that nothing else waives the scope.",
+     "class": "within",
+     "why": "Describes behavior already landed by 485 T31 (read from close.rs) rather than deciding it; D6 itself admits an arbiter ruling of accept in place of FORMAT's pass. Whether T31's waiver squares with D6's 'there is no escape' is T31's and the spec's question, and the block surfaces it by adding the history entry that weighs it rather than hiding it."
+    },
+    {
+     "id": "decisions-weighed-source",
+     "summary": "The hold-at-stop-or-hand-in option given its own Rejected bullet; its source changed from the unverifiable '483 T33's brief' to 485 plan D5, which gives the reason and cites 483 T36's line.",
+     "class": "within",
+     "why": "D5 as cited does give the reason (a hold there would wait on dispatches that cannot run yet) and cites 483 T36's line; a sourcing correction, no scope change."
+    },
+    {
+     "id": "share-threshold-method",
+     "summary": "task_share_thresholds: the push-per-task share bounded by plan-gate refusals of features below 243 over the last 50 landed tasks, each refusal counted as its own task, by make guard-log in the span of main's tick commits.",
+     "class": "within",
+     "why": "States a method and basis for a figure in history.md, matching the form the ident's first entry already uses; a documentation correction, narrows nothing asked."
+    },
+    {
+     "id": "staged-to-develop-row",
+     "summary": "why.md's builder_tier states the staged-to-develop push's owed review, read from plan.rs's staged_review_owed and its test; history.md gains a 483 T55 entry.",
+     "class": "within",
+     "why": "Documents landed behavior the run found unweighed; history_on_change asks it."
+    },
+    {
+     "id": "reopens-corrected",
+     "summary": "485 T04's Reopens no longer says the diff's scope is unchecked (contradicting T04's line); it names the case the close-out cannot catch, a narrowing landed in a procedure task whose plan no one reviewed.",
+     "class": "within",
+     "why": "Brings the ident into line with D6, under which procedure-close checks the scope; no narrowing."
+    },
+    {
+     "id": "tick-push-held-stated",
+     "summary": "tick_held/push_held state a procedure task held on its close-out row at the tick, the push and the landing's first pass, the hand-in aside, its blocks owed no judgment and bundled by no plan-delta, a push of two naming each.",
+     "class": "within",
+     "why": "Restates D5 and SC-001 as the spec has them; adds no behavior."
+    },
+    {
+     "id": "done-exits",
+     "summary": "Done measured by check process-idents reporting no problem for this ident, step 2 green but for BUILDER_PRE_REVIEW's owed measurement; red exit records and sets down, a cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "The excepted line belongs to another ident and another task, not a defect of this ident left unfixed; the red exit follows the project's ordinary route."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -579,6 +647,18 @@
   },
   "### T53 Approach (checklist part A)": {
    "sha256": "798346a21b871e873c7733031f38970a80a9a6360739e33de69c4615a764188e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (PLAN_REVIEWED_BEFORE_TICK's pre-citation process-format run: 8 BROKEN, fix round 1 under the stopping rule)": {
+   "sha256": "6e5ea68a4373c4a2f6a889f6accd472b92221b8006de6483f02ae088b97728f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "bab1b60e1fb7c7caafbec43b0b1caf15a0b1494d50fc84077c238a33ab568c39",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -3256,6 +3336,76 @@
      "summary": "Checklist part A: goal, constraints, order before T54, exits via make builder-checks, done measured by 8 expand cases and the real-tree run",
      "class": "within",
      "why": "Restates the request's goal and the three printed items unchanged; no scope dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T55 (PLAN_REVIEWED_BEFORE_TICK's pre-citation process-format run: 8 BROKEN, fix round 1 under the stopping rule)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach-eight-fixes",
+     "summary": "The eight BROKEN findings of the 2026-12-15T13:03:36Z process-format run fixed in docs/process/PLAN_REVIEWED_BEFORE_TICK/ by their FIX lines, refs.json by make process-refs, no code; fix round 1 of the stopping rule's two, the next run the session's.",
+     "class": "within",
+     "why": "Exactly the task line's scope (the eight findings, fixed under the stopping rule); the confirming run left to the session follows the stopping rule and D5's reason that process-format runs are dispatches a builder may not make."
+    },
+    {
+     "id": "floor-labeled-ruling",
+     "summary": "The escape reason floor's basis stated as 170 FR-001's ruling, 'not measured', rather than a GUESS.",
+     "class": "within",
+     "why": "170 FR-001's 'Why two words and eight characters' paragraph chooses the figure by the cases it admits and refuses with no measurement; labeling it a ruling is accurate and narrows nothing. (The cited 170 SC-001 is not in the bundle and was not verified here.)"
+    },
+    {
+     "id": "t31-history-entry",
+     "summary": "A 485 T31 history entry added beyond the reply's eight findings, weighing the RULED= waiver the card now names.",
+     "class": "within",
+     "why": "Serves only history_on_change for a behavior this round's card newly states, in the same ident directory; it expands no behavior and avoids a known next-run finding."
+    },
+    {
+     "id": "ruled-waiver-documented",
+     "summary": "rules_testable fix: make procedure-close named as the row's writer; why.md lists its checks (FORMAT, QUIZ, TRIAGE, scope) and the RULED=<trigger> waiver, its case, and that nothing else waives the scope.",
+     "class": "within",
+     "why": "Describes behavior already landed by 485 T31 (read from close.rs) rather than deciding it; D6 itself admits an arbiter ruling of accept in place of FORMAT's pass. Whether T31's waiver squares with D6's 'there is no escape' is T31's and the spec's question, and the block surfaces it by adding the history entry that weighs it rather than hiding it."
+    },
+    {
+     "id": "decisions-weighed-source",
+     "summary": "The hold-at-stop-or-hand-in option given its own Rejected bullet; its source changed from the unverifiable '483 T33's brief' to 485 plan D5, which gives the reason and cites 483 T36's line.",
+     "class": "within",
+     "why": "D5 as cited does give the reason (a hold there would wait on dispatches that cannot run yet) and cites 483 T36's line; a sourcing correction, no scope change."
+    },
+    {
+     "id": "share-threshold-method",
+     "summary": "task_share_thresholds: the push-per-task share bounded by plan-gate refusals of features below 243 over the last 50 landed tasks, each refusal counted as its own task, by make guard-log in the span of main's tick commits.",
+     "class": "within",
+     "why": "States a method and basis for a figure in history.md, matching the form the ident's first entry already uses; a documentation correction, narrows nothing asked."
+    },
+    {
+     "id": "staged-to-develop-row",
+     "summary": "why.md's builder_tier states the staged-to-develop push's owed review, read from plan.rs's staged_review_owed and its test; history.md gains a 483 T55 entry.",
+     "class": "within",
+     "why": "Documents landed behavior the run found unweighed; history_on_change asks it."
+    },
+    {
+     "id": "reopens-corrected",
+     "summary": "485 T04's Reopens no longer says the diff's scope is unchecked (contradicting T04's line); it names the case the close-out cannot catch, a narrowing landed in a procedure task whose plan no one reviewed.",
+     "class": "within",
+     "why": "Brings the ident into line with D6, under which procedure-close checks the scope; no narrowing."
+    },
+    {
+     "id": "tick-push-held-stated",
+     "summary": "tick_held/push_held state a procedure task held on its close-out row at the tick, the push and the landing's first pass, the hand-in aside, its blocks owed no judgment and bundled by no plan-delta, a push of two naming each.",
+     "class": "within",
+     "why": "Restates D5 and SC-001 as the spec has them; adds no behavior."
+    },
+    {
+     "id": "done-exits",
+     "summary": "Done measured by check process-idents reporting no problem for this ident, step 2 green but for BUILDER_PRE_REVIEW's owed measurement; red exit records and sets down, a cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "The excepted line belongs to another ident and another task, not a defect of this ident left unfixed; the red exit follows the project's ordinary route."
     }
    ]
   }

@@ -43,7 +43,9 @@
   through the incident the gate exists for (243 research R1).
 - **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day, his words in 239's
   `request.md`.
-- **Reopens**: pushes held on a feature numbered below 243 above 10% of the last 50 landed tasks, a GUESS (483 T45).
+- **Reopens**: the gate's refusals of a feature numbered below 243 above 10% of the last 50 landed tasks, the tasks by
+  main's tick commits, the refusals in their span by `make guard-log GUARD=plan-gate`, each refusal taken as a task of its
+  own, so a bound; the share and the window a GUESS (483 T45).
 
 ## A plan's verdict: one for the whole plan, or one per block (2026-10-13, 375 amendment 11, FR-043, D60)
 
@@ -168,8 +170,7 @@
 - **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read. T309's line had a brief line with no tier
   recorded read as develop-to-main; its commit (f61cc77a1b) reads one by its time instead, develop-to-main before 477 T308's
   brief (2026-12-09T14:48:38Z) and builder from it, since the ruling put the trial's start at the first brief line carrying
-  builder and a task briefed at builder still owes its section's review. A task no brief names, the session's own work, is
-  read at the tier in force (the same commit).
+  builder and a task briefed at builder still owes its section's review.
 - **Reopens**: a task briefed twice across a switch judged by the wrong brief.
 
 ## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)
@@ -194,12 +195,36 @@
 ## A procedure task's plan review: its close-out record, or a CLEAR verdict (2026-12-12, 485 T04)
 
 - **Weighed**: judging a task whose procedure replaces the plan review (485 plan D2, D5) on a CLEAR verdict of its section, as
-  every task is, against judging it on the close-out record `make procedure-close` writes into `plan-review.json`.
+  every task is, against judging it on the close-out record `make procedure-close` writes into `plan-review.json`; and
+  holding it there at the builder's stop or the hand-in, against at the tick, the push and the landing's first pass alone.
 - **Rejected**: a CLEAR verdict: such a task writes no plan section and asks no `make decide`, so the plan review would hold
-  every one of its ticks on a stub nobody reviews; and a hold at the builder's stop or the hand-in, since the close-out's
-  process-format runs and quiz are the session's dispatches after it (483 T33's brief).
+  every one of its ticks on a stub nobody reviews.
+- **Rejected**: a hold at the builder's stop or the hand-in: the close-out's process-format runs and quiz are dispatches the
+  session makes after the hand-in, which a builder may not make, so the hold would wait on what cannot yet run (485 plan D5,
+  citing 483 T36's line).
 - **Taken**: `tick_held`, `push_held` and `reviewer_records` changed: the tick (at every review tier), the push and the
   landing's first pass (`plan decided`) hold such a task until its row (`"as": "procedure"`) is written, its own blocks owed by
   no judgment and bundled by no `make plan-delta`; `make procedure-close` writes the row after checking its evidence, with no
   escape.
-- **Reopens**: a procedure task whose close-out was recorded on evidence the first cut does not check (the diff's scope, D6).
+- **Reopens**: a narrowing landed in a procedure task whose close-out passed, its plan never reviewed.
+
+## The push past review-tier builder at staged-to-develop: owes nothing, or the correctness tier's review (2026-12-13, 483 T55)
+
+- **Weighed**: the push at `staged-to-develop` owing nothing, as every tier but `develop-to-main` did (464 T09's rows), against
+  it owing the review of the correctness tier's snapshot that moved `develop` to the batch's tip.
+- **Rejected**: owing nothing: once 483 T55 had the correctness tier ask each snapshot's review before it moves `develop`, a
+  move made round that ask would reach `main` read by no review (483 T55's plan section, the push's refusal).
+- **Taken**: `builder_tier`'s rows at `staged-to-develop`, the reason in why.md (commit dbcdfc1dca, its test
+  `at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop`).
+- **Reopens**: a change on `develop` that reaches `main` read by no review at `staged-to-develop`.
+
+## A close-out refused on its scope: no waiver, or a round arbiter's accept (2026-12-15, 485 T31)
+
+- **Weighed**: `make procedure-close` taking no waiver, as `reviewer_records` has no escape, against a round arbiter's accept
+  naming the task waiving the scope refusals of the files its ruling names by path.
+- **Rejected**: no waiver: 485 T24's close-out stayed refused after the arbiter accepted it (`ask:t24-procedure-close`), its
+  scope holding the session's filing commit `485 T24 (citation trial 1): ...` as the task's own, so a binding ruling could not
+  be recorded (485 T31's line).
+- **Taken**: `RULED=<trigger>` in `reviewer_records`, the reason in why.md; the row records `ruled` and `waived` (commit
+  1293bd3e5e).
+- **Reopens**: a scope waived on a file its ruling does not name by path, or `RULED=` taken where no arbiter was asked.
