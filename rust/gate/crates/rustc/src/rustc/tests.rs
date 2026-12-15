@@ -21,7 +21,6 @@ mod assertline;
 mod caller;
 mod ceiling;
 mod changed;
-mod comments;
 mod compiled;
 mod cover;
 mod dependents;

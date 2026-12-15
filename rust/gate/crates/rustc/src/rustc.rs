@@ -24,7 +24,6 @@ mod across;
 mod alive;
 mod assertline;
 mod changed;
-mod comments;
 mod cover;
 mod dependents;
 mod drain;
@@ -875,7 +874,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n       l7r-gate rust comments --base REV\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -922,11 +921,6 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let cmd = args.first().map_or("", String::as_str);
-    // a delta's comment-only reading (485 T58, `comments.rs`) runs no check: no lock, no world
-    if cmd == comments::STEP {
-        let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
-        return comments::run(&tree, &args[1..]);
-    }
     // the pre-warm (feature 451 T316, `prewarm.rs`) is no run of the checks: it joins no run's lock - a real run in its tree is what
     // ends it - and its phase lines name it, never the `make builder-tree` that started it and is gone
     if cmd == prewarm::STEP {
