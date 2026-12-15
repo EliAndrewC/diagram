@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T574 [kind: local/tooling] the Rust checks run 'cargo test --doc' for crates that hold no doctest (the GM, 2026-12-15, asking whether a second kind of test should exist): the workspace's 34 doc-comment fences are 17 ```text pairs, which rustdoc never runs, so rustc/run.rs:231 (with("--doc")) and rustc/side.rs:119 ('test --doc --quiet') spend a cargo invocation per crate per check run on zero tests - remove the doc-test step (measure the seconds it took per crate before and after), and have a check refuse a new runnable doctest (a fenced block in a doc comment that is not text) so tests stay one kind, naming the unit-test route
       research: rendering
+- [ ] T575 [kind: local/tooling] make task-add (since 477 T542 commits and files its stub) leaves the plan.md index staged with the stub REMOVED while the work tree and HEAD hold it: twice on 2026-12-15 (T569/T570/T59/T60 at ~13:4xZ, T574 at ~14:3xZ), each blocking the next make file-staged as 'unfinished work in the clone' until 'git restore --staged' - the index left matching HEAD after its commit, with a test that a task-add then a file-staged files clean
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
