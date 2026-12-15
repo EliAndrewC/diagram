@@ -63,8 +63,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T550 [kind: local/tooling] make check-bundle builds a record check's bundle from a tree behind develop and the check judges stale text - on 2026-12-14 two 0359 bundles were built before the coordinator's tree took 480 T10's edits, and their quote-check and record-format answers had to be redone: check-bundle refuses (or syncs first) when the tree lacks develop's tip for the files it bundles
       research: rendering
-- [ ] T551 [kind: local/tooling] the tier's reverts-develop check refuses a snapshot whose eject revert a later handed-in repair of the same task in the same snapshot cancels: lane-484's eject of 486 T12 (afc8c82b28) and r526's re-apply (b9a5d2b6e2) froze the correctness tier from 03:04Z to past 04:32Z 2026-12-15 and took two arbiter asks (ask:tier-reverts-r526, -2) and a make tier-carry - where the snapshot holds a later repair for the reverted task, the revert does not refuse; the net tree diff against develop for that task's files is reported as information (round arbiter's tooling_fix, ~90 min)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

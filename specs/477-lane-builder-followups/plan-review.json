@@ -2571,6 +2571,32 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T551": {
+   "section_sha256": "251517e3de2380eaa9a45cc04952d14d669e85de31f793c3e22c0812b93c7f23",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T551-D1 repair read from the chain's subjects",
+     "summary": "A later repair is recognized from the snapshot chain's own commit subjects: '<feature key> <task list>' opening it naming one of the eject's tasks and 'repair r<digit>' in it; a repair whose subject lacks that form cancels nothing and the eject is held as before.",
+     "class": "within",
+     "why": "The task line asks that the revert not refuse where the snapshot holds a later repair for the reverted task; recognising a repair by the hand-in's own subject form (measured 60 of 60 repair subjects on staging carry it, 2026-12-15) is how 'a later handed-in repair of the same task' is identified, not a cut of it. The fallback keeps 477 T481's existing hold for anything not identifiable as such a repair, which the task line does not ask to change."
+    },
+    {
+     "id": "T551-D2 a repair a later eject reverts cancels nothing",
+     "summary": "If a later eject in the chain reverts the repair, the repair does not cancel the first eject's revert; that eject stays held.",
+     "class": "within",
+     "why": "The task line's cancellation rests on the repair re-applying the task in the snapshot; a repair that is itself ejected re-applies nothing in the snapshot, so the first eject's revert still stands against develop. Holding it is exactly the case the task line leaves to 477 T481, not a narrowing of what it asks to pass."
+    },
+    {
+     "id": "T551-D3 net diff over the files the eject still reverts",
+     "summary": "The information note carries git diff <develop> <snapshot> over the files the eject still reverts (where hand-in lines are missing), not over every file of the task.",
+     "class": "within",
+     "why": "The task line asks for the net tree diff against develop for that task's files, as information, never a refusal. A task file the eject no longer reverts has every hand-in line in the snapshot, so nothing develop holds is lost there; what may still differ there is the repair's own forward change, carried by the snapshot like any other commit. Leaving those files out of an information note produces no wrong outcome (constitution XIV: a difference with no wrong outcome is not a defect and needs no ruling). Note for the author: the block's stated reason, 'the files that already match develop', is loose - a file no longer reverted need not match develop byte for byte - but the decision itself holds."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4778,6 +4804,18 @@
   },
   "### T538 Approach (checklist part A)": {
    "sha256": "7c7fab3389b76c51ec9fc51dda6c1a368d75bfaef088230b7ea4a0617db75b84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T551 (the tier's reverts-develop check held a snapshot whose eject a later repair of the same task re-applied: lane-484's eject of 486 T12, afc8c82b28, and r526's re-apply, b9a5d2b6e2, froze the correctness tier from 03:04Z to past 04:32Z 2026-12-15, two arbiter asks and a make tier-carry)": {
+   "sha256": "3bac88726ed7f2a490eefe0ef00fad0f06ed6f20ded1ff71c78682f9d5f58a7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T551 Approach (checklist part A)": {
+   "sha256": "ff3bd233149073bdacba82e4e4972148605fd9bc9eaf51f719c3329fe75ab853",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -18851,6 +18889,34 @@
      "class": "within",
      "summary": "451 T313's entry rule kept for every done line but a build half's; an unentried build-half done still ends up to as many build-half lines of its task as the queue holds.",
      "why": "Preserves existing behavior outside the defect, which the task line did not ask to change; a queued build half briefed without ENTRY= is ended as before and ends no closing half."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T551 (the tier's reverts-develop check held a snapshot whose eject a later repair of the same task re-applied: lane-484's eject of 486 T12, afc8c82b28, and r526's re-apply, b9a5d2b6e2, froze the correctness tier from 03:04Z to past 04:32Z 2026-12-15, two arbiter asks and a make tier-carry)",
+    "### T551 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T551-D1 repair read from the chain's subjects",
+     "summary": "A later repair is recognized from the snapshot chain's own commit subjects: '<feature key> <task list>' opening it naming one of the eject's tasks and 'repair r<digit>' in it; a repair whose subject lacks that form cancels nothing and the eject is held as before.",
+     "class": "within",
+     "why": "The task line asks that the revert not refuse where the snapshot holds a later repair for the reverted task; recognising a repair by the hand-in's own subject form (measured 60 of 60 repair subjects on staging carry it, 2026-12-15) is how 'a later handed-in repair of the same task' is identified, not a cut of it. The fallback keeps 477 T481's existing hold for anything not identifiable as such a repair, which the task line does not ask to change."
+    },
+    {
+     "id": "T551-D2 a repair a later eject reverts cancels nothing",
+     "summary": "If a later eject in the chain reverts the repair, the repair does not cancel the first eject's revert; that eject stays held.",
+     "class": "within",
+     "why": "The task line's cancellation rests on the repair re-applying the task in the snapshot; a repair that is itself ejected re-applies nothing in the snapshot, so the first eject's revert still stands against develop. Holding it is exactly the case the task line leaves to 477 T481, not a narrowing of what it asks to pass."
+    },
+    {
+     "id": "T551-D3 net diff over the files the eject still reverts",
+     "summary": "The information note carries git diff <develop> <snapshot> over the files the eject still reverts (where hand-in lines are missing), not over every file of the task.",
+     "class": "within",
+     "why": "The task line asks for the net tree diff against develop for that task's files, as information, never a refusal. A task file the eject no longer reverts has every hand-in line in the snapshot, so nothing develop holds is lost there; what may still differ there is the repair's own forward change, carried by the snapshot like any other commit. Leaving those files out of an information note produces no wrong outcome (constitution XIV: a difference with no wrong outcome is not a defect and needs no ruling). Note for the author: the block's stated reason, 'the files that already match develop', is loose - a file no longer reverted need not match develop byte for byte - but the decision itself holds."
     }
    ]
   }

@@ -169,3 +169,59 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
 }
+
+/// 477 T551, RED FIRST: an eject a later repair of the same task in the same snapshot cancels - lane-484's eject of 486 T12
+/// (afc8c82b28) and r526's re-apply (b9a5d2b6e2), which mended the hand-in's code (a line it added changed) - does not refuse;
+/// the net change against `develop` of the eject's files is written to the attempt as information. A repair a later eject reverts
+/// cancels nothing.
+#[test]
+fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
+    let w = World::new("check-reverts-repaired");
+    let m = green();
+    let mut seen = None;
+    let code = "rust/run.rs";
+    let handed = w.on_staging(&[(code, Some("fn run() {}\nfn wait() {}\n"))], "486 T12");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    let short = &handed[..10];
+    let msg =
+        format!("eject: revert 486-one-writer-one-home T12 ({short}) of snapshot {short} - red");
+    w.on_staging(&[(code, None)], &msg);
+    let repair = w.on_staging(
+        &[(code, Some("fn run() {}\nfn wait_lock_free() {}\n"))],
+        "486 T12 repair r526: lane-484's cover red mended",
+    );
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), repair, "the repaired eject held develop");
+    let own = lines(&w.common);
+    assert!(!own.iter().any(|l| l["why"] == REVERTS), "{own:?}");
+    let run = own.iter().rfind(|l| l["event"] == "run").unwrap();
+    let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
+    let noted = attempt.contains("486-one-writer-one-home T12")
+        && attempt.contains("+fn wait_lock_free() {}");
+    assert!(noted, "{attempt}");
+    // a repair a later eject reverts cancels nothing: the first eject stands, held
+    let short = &repair[..10];
+    let again =
+        format!("eject: revert 486-one-writer-one-home T12 ({short}) of snapshot {short} - red");
+    w.on_staging(&[(code, None)], &again);
+    let r = w.on_staging(
+        &[(code, Some("fn run() {}\n"))],
+        "486 T12 repair r600: half",
+    );
+    let short = &r[..10];
+    let gone =
+        format!("eject: revert 486-one-writer-one-home T12 ({short}) of snapshot {short} - red");
+    w.on_staging(&[(code, None)], &gone);
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(
+        w.tip(DEVELOP),
+        repair,
+        "an eject whose repair was ejected moved develop"
+    );
+    let own = lines(&w.common);
+    assert_eq!(
+        own.iter().rfind(|l| l["event"] == "owed").unwrap()["why"],
+        REVERTS
+    );
+}
