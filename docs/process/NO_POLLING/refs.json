@@ -192,8 +192,8 @@
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/025-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/plan-done/032-T53-T53.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/044-T69-T69.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/048-T54-T54.md",
+    "specs/485-task-procedures-by-kind/archive/plan-done/049-T69-T69.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/021-T33-T33.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/024-T38-T38.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/032-T53-T53.md",
@@ -525,7 +525,7 @@
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/043-T54-T54.md",
+      "file": "specs/485-task-procedures-by-kind/archive/plan-done/048-T54-T54.md",
       "rule": "NO_POLLING.busy_waits"
     },
     {
