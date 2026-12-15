@@ -236,6 +236,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+    "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/land/hand_in.rs",
     "rust/gate/crates/land/src/land/hand_in/decisions.rs",
@@ -845,6 +846,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in.rs",
