@@ -2597,6 +2597,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T548": {
+   "section_sha256": "0ec7e13cee962fa04c8b26280c733dbdc06e6199307095f127102d58b829fd07",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One wake-up process a session: make lane-wait's loop body cut into wake/step.rs Waiter::step, and make watchdog steps that same live Wait every LANE_WAIT_POLL_S between its own checks.",
+     "class": "within",
+     "why": "This is what the task line asks: one wake-up process per session that covers the lane's lines and the watchdog's findings."
+    },
+    {
+     "id": "D2",
+     "summary": "The watchdog's lane wakes fire at once, not after LANE_WATCHDOG_IDLE_S as T494's lane-owed finding did.",
+     "class": "within",
+     "why": "It keeps the timing make lane-wait already had for the lines it now replaces. The GM's idle rule of 2026-12-12 was about the periodic check's own conditions, and those keep their idle gate. A step takes the lines, so holding the wake back could lose it."
+    },
+    {
+     "id": "D3",
+     "summary": "The watchdog's lane-owed and stall findings (T494) are removed because the step gives both.",
+     "class": "within",
+     "why": "It stops one event waking the session twice, which is the defect the task line names. No wake is lost because the step still gives each one."
+    },
+    {
+     "id": "D4",
+     "summary": "make lane-wait stays a command, refused only beside a running watchdog; a lane-wait running in /proc still counts as a wake source.",
+     "class": "within",
+     "why": "It enforces one wake-up a session without removing the command from its suite, its tests or a session that uses it alone."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane-wait's transcript reading (470 T33) is kept as T543 bounded it (counted only while its output file was written within GONE_S), not removed as the first draft did; T543's landed fix is taken whole.",
+     "class": "within",
+     "why": "The task line's dead-record defect is fixed by the bound: a stale or gone output is no wait, so the Stop holds. The short GONE_S window is the 470 T33 race allowance. The watchdog, restarted by the Stop entry, is still the session's wake source, so COORDINATOR_KEPT_AWAKE still holds. Taking a fix already landed for the same finding does not narrow what was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "The pool-idle Stop passes a stall under a running watchdog whether a runner lives or not.",
+     "class": "within",
+     "why": "The watchdog now gives the stall and heartbeat lines, so it is the wake source the Stop was asking for."
+    },
+    {
+     "id": "D7",
+     "summary": "The Held, Stalled and Unwoken blocks name make watchdog alone.",
+     "class": "within",
+     "why": "Naming the wait alongside it would tell the session to start the second wake-up that the task removes."
+    },
+    {
+     "id": "D8",
+     "summary": "The wording of docs/process/COORDINATOR_KEPT_AWAKE still says to start make lane-wait; it is left for T557, ordered to land before T549.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process decision's words change through their own review route, not a builder's edit. The stale wording is recorded and filed with an order, so it is deferred rather than left. This is unchanged from round 1's LEGITIMATE ruling."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4845,7 +4902,7 @@
    "declared": "spec-fidelity"
   },
   "### T548 Approach (checklist part A)": {
-   "sha256": "6eedc66d3bfddd6969d5a0706b6bf8f619153799624e13c7af310379863bb87e",
+   "sha256": "31c0b210db3e03e5501aabd4c5789906d3c97247dabcc39b4d4e67ae08f51174",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -4900,6 +4957,12 @@
   },
   "### T550 (on 2026-12-14 two 0359 bundles were built before the coordinator's tree took 480 T10's edits, and their quote-check and record-format answers had to be redone)": {
    "sha256": "ef34ea9a81aa284a2e7b9c31ab73b8f0682101280e83a822f12b440c9eb869d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T548 (T543's finding of 2026-12-15: two wake-ups, `make lane-wait` and `make watchdog`, fired for the same lane line and were restarted apart, and the pool-idle hook trusted a lane-wait record, bgd1vetek, whose process was gone)": {
+   "sha256": "06671c5c8c29844b6a82ec721bfa49260279af9c0333c927f0ea2606dea53119",
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
@@ -19401,6 +19464,139 @@
      "summary": "the empty T547 template section is deleted",
      "class": "within",
      "why": "Its earlier text is the bare template (placeholders only, no approach, no decision), so its removal withdraws no decision and narrows nothing of the request or spec."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T548 (T543's finding of 2026-12-15: two wake-ups, `make lane-wait` and `make watchdog`, fired for the same lane line and were restarted apart, and the pool-idle hook trusted a lane-wait record, bgd1vetek, whose process was gone)",
+    "### T548 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 lane wakes at once",
+     "summary": "The watchdog's lane wakes (the step's lines) fire at once, idle or not, as make lane-wait woke; not held for LANE_WATCHDOG_IDLE_S as 477 T494's lane-owed finding was.",
+     "class": "within",
+     "why": "The GM (2026-12-12) put the idle condition on the periodic background check ('every five minutes it could check for the kinds of conditions that the stop hooks also check for ... we don't want to have you get woken up for a thing that you had already begun to do'), and named the lane tooling's wakes ('the tooling around the lanes and the promotion and validation and landings and such, making sure to wake you') as a separate class. These wakes are that lane class, moved unchanged from make lane-wait into the watchdog process, at the timing lane-wait already had; the set of lines woken on is unchanged, so the 'routine wakes' concern (2026-12-12) is neither worsened nor touched. The watchdog's own periodic checks are not de-gated by this block. Consolidating two processes into one keeps each wake's existing behavior, which is what the task asks."
+    },
+    {
+     "id": "D2 stall finding removed",
+     "summary": "The watchdog's stall finding (Live::stall) is removed with lane-owed; the step's heartbeat line (runner alive) and dead-runner line wake instead.",
+     "class": "within",
+     "why": "As the block states it, every stall the finding woke on is still woken on by the step (a live runner's stall by the heartbeat line, a dead one by the dead-runner line), so no wake class is lost; the finding would only wake a second time for the same event, the double wake the task exists to remove. A lane stall is a lane event lane-wait already woke on at once, not the coordinator-idle 'nothing is happening' check the GM's idle gate spoke to, so the seam with D1 holds."
+    },
+    {
+     "id": "D3 lane-wait kept, refused beside a watchdog",
+     "summary": "make lane-wait stays a command, refused (again.rs) only while the clone's watchdog runs; a live one in /proc still counts as a wake source.",
+     "class": "within",
+     "why": "The refusal enforces the task's one wake-up process per session and nothing beyond it (it refuses only the second process); keeping the command for its suite and a session without a watchdog removes nothing anyone asked removed."
+    },
+    {
+     "id": "D4 transcript record no longer read",
+     "summary": "The pool-idle Stop no longer reads a lane-wait's transcript record (470 T33); a lane-wait counts only while /proc holds it, at the cost of one held Stop in the exit-notice race.",
+     "class": "within",
+     "why": "This is the T543 defect the task names (a hook trusted a dead lane-wait record and the session sat unwoken). The race's cost is one extra held Stop, which errs toward keeping the coordinator awake, the direction the GM's 2026-12-11 and 2026-12-12 messages (hours idle with work owed) ask for; it leaves no wake unfired."
+    },
+    {
+     "id": "D5 stall passes under a running watchdog",
+     "summary": "The pool-idle Stop passes a stall under a running watchdog whether a runner lives or not (old code held when a runner lived).",
+     "class": "within",
+     "why": "The Stop's purpose (COORDINATOR_KEPT_AWAKE: never end a turn with work owed and nothing set to wake it) is kept: the running watchdog now steps the wait and wakes on the stall's heartbeat or dead-runner line, so something is set to wake the session. The premise is that 'running' is a live process; the block names the watchdog's lock for it, and a kernel-held lock dies with its process, unlike the transcript record D4 removes. Holding here would only refuse a correct stop."
+    },
+    {
+     "id": "D6 blocks name make watchdog alone",
+     "summary": "The Held, Stalled and Unwoken blocks name make watchdog alone; again.rs never names a transcript-only record.",
+     "class": "within",
+     "why": "Follows from one wake-up process per session; telling the session to start the wait the guard now refuses beside the watchdog would be wrong."
+    },
+    {
+     "id": "D7 step cadence",
+     "summary": "The watchdog steps the wait every LANE_WAIT_POLL_S (5 s, the wait's existing knob) between its LANE_WATCHDOG_S checks; no knob moves.",
+     "class": "within",
+     "why": "Keeps the wait's own polling interval, so the merged process wakes as promptly as make lane-wait did; no number is changed."
+    },
+    {
+     "id": "D8 COORDINATOR_KEPT_AWAKE wording deferred to T557",
+     "summary": "The process decision's CLAUDE.md and why.md still tell the session to start make lane-wait; not edited here, filed as T557, ordered to land before T549.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: on 2026-12-12 he asked that process-design changes go through the review process ('how do we make it so that ... that kind of change goes through the review process we're designing?'), and asked that lane-waking fixes reach the process-decision documentation, which a filed, ordered task through the decision's own route does. Nothing is dropped: the wording is filed with its evidence and ordered before the next task, and a reader who follows the stale line is refused with a message naming make watchdog, so no wake is lost meanwhile."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T548 (T543's finding of 2026-12-15: two wake-ups, `make lane-wait` and `make watchdog`, fired for the same lane line and were restarted apart, and the pool-idle hook trusted a lane-wait record, bgd1vetek, whose process was gone)",
+    "### T548 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One wake-up process a session: make lane-wait's loop body cut into wake/step.rs Waiter::step, and make watchdog steps that same live Wait every LANE_WAIT_POLL_S between its own checks.",
+     "class": "within",
+     "why": "This is what the task line asks: one wake-up process per session that covers the lane's lines and the watchdog's findings."
+    },
+    {
+     "id": "D2",
+     "summary": "The watchdog's lane wakes fire at once, not after LANE_WATCHDOG_IDLE_S as T494's lane-owed finding did.",
+     "class": "within",
+     "why": "It keeps the timing make lane-wait already had for the lines it now replaces. The GM's idle rule of 2026-12-12 was about the periodic check's own conditions, and those keep their idle gate. A step takes the lines, so holding the wake back could lose it."
+    },
+    {
+     "id": "D3",
+     "summary": "The watchdog's lane-owed and stall findings (T494) are removed because the step gives both.",
+     "class": "within",
+     "why": "It stops one event waking the session twice, which is the defect the task line names. No wake is lost because the step still gives each one."
+    },
+    {
+     "id": "D4",
+     "summary": "make lane-wait stays a command, refused only beside a running watchdog; a lane-wait running in /proc still counts as a wake source.",
+     "class": "within",
+     "why": "It enforces one wake-up a session without removing the command from its suite, its tests or a session that uses it alone."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane-wait's transcript reading (470 T33) is kept as T543 bounded it (counted only while its output file was written within GONE_S), not removed as the first draft did; T543's landed fix is taken whole.",
+     "class": "within",
+     "why": "The task line's dead-record defect is fixed by the bound: a stale or gone output is no wait, so the Stop holds. The short GONE_S window is the 470 T33 race allowance. The watchdog, restarted by the Stop entry, is still the session's wake source, so COORDINATOR_KEPT_AWAKE still holds. Taking a fix already landed for the same finding does not narrow what was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "The pool-idle Stop passes a stall under a running watchdog whether a runner lives or not.",
+     "class": "within",
+     "why": "The watchdog now gives the stall and heartbeat lines, so it is the wake source the Stop was asking for."
+    },
+    {
+     "id": "D7",
+     "summary": "The Held, Stalled and Unwoken blocks name make watchdog alone.",
+     "class": "within",
+     "why": "Naming the wait alongside it would tell the session to start the second wake-up that the task removes."
+    },
+    {
+     "id": "D8",
+     "summary": "The wording of docs/process/COORDINATOR_KEPT_AWAKE still says to start make lane-wait; it is left for T557, ordered to land before T549.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process decision's words change through their own review route, not a builder's edit. The stale wording is recorded and filed with an order, so it is deferred rather than left. This is unchanged from round 1's LEGITIMATE ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "(removed) ### T547 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T547-stub-removed",
+     "summary": "Removes the unfilled task-add stub for T547 (template placeholders and an empty table header only).",
+     "class": "within",
+     "why": "The removed text carried no approach, scope, measurement or decision - only the task-add template's placeholders - so removing it narrows nothing asked for in request.md or the spec; it is housekeeping of a stub."
     }
    ]
   }

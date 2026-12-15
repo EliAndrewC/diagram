@@ -1,4 +1,5 @@
-//! 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named.
+//! 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named;
+//! 477 T548: and while the clone's watchdog runs.
 
 use std::path::Path;
 
@@ -88,5 +89,22 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
         "{}",
         pending.stderr
     );
+    // a transcript with no running wait of its own
+    let t = dir.join("t2.jsonl");
+    // RED FIRST (477 T548): the clone's watchdog running (its lock held), a lane-wait beside it is refused - it would wake the
+    // session a second time for the lane's lines the watchdog already takes
+    let lock = crate::shared::lane_wake::dir(&clone.join(".git"))
+        .join(crate::shared::lane_wake::WATCHDOG_LOCK);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let watch = crate::shared::tool::flock_within(&lock, 5.0)
+        .unwrap()
+        .unwrap();
+    let beside = ask("Bash", &wait, &t);
+    assert!(
+        beside.code == 2 && beside.stderr.contains("the watchdog of this clone runs"),
+        "{}",
+        beside.stderr
+    );
+    assert!(crate::shared::tool::flock(&watch, "-u"));
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }

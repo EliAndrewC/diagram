@@ -54,7 +54,7 @@ fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_
     let block = lane_refusal(&said).unwrap_or_default();
     assert!(block.contains("#2"), "{said:?}");
     assert!(!block.contains("#1"), "{block}");
-    let wait = format!("make -C {} lane-wait", clone.display());
+    let wait = format!("make -C {} watchdog", clone.display());
     assert!(block.contains(&wait), "{block}");
     assert!(block.contains("run_in_background: true"), "{block}");
     assert!(block.contains("LANE_WAIT_OK"), "{block}");
@@ -133,7 +133,7 @@ fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
     let out = crate::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
     crate::shared::env::unset("POOL_IDLE_PROC");
     crate::shared::env::unset("POOL_IDLE_ROOT");
-    let held = out.contains("\"decision\":\"block\"") && out.contains("lane-wait");
+    let held = out.contains("\"decision\":\"block\"") && out.contains("watchdog");
     assert!(held, "{out}");
 }
 
@@ -165,7 +165,7 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
     let cap = "the weekly soft cap (60%) is reached; Eli raises it with usage_cap.py cap <N>";
     crate::shared::pool_hold::pause(&common, cap, "t").unwrap();
     let out = guard_says(&clone, &proc, stop("done"));
-    let held = out.contains("\"decision\":\"block\"") && out.contains("lane-wait");
+    let held = out.contains("\"decision\":\"block\"") && out.contains("watchdog");
     assert!(held, "{out}");
     let gm = "LANE_WAIT_OK: the GM stopped the run";
     assert_eq!(guard_says(&clone, &proc, stop(gm)), "");
@@ -217,12 +217,27 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
 // GUARD_EDIT_OK: feature 477 T488 - the watchdog named first, the session's one standing wake source, its case
 /// RED FIRST (477 T488, owed #251): the block named `make lane-wait` first and the watchdog after it, so the coordinator started
 /// the wait alone and the watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z; the watchdog is named first.
+/// RED FIRST (477 T548): and alone - the watchdog runs the wait's own step, so a lane-wait beside it only wakes the session twice;
+/// the lane rule's `Held` and `Stalled` blocks name it alone too.
+// GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: every lane-rule block names the watchdog alone
 #[test]
-fn the_unwoken_block_names_the_watchdog_before_the_wait() {
+fn the_lane_rule_s_blocks_name_the_watchdog_alone() {
     let rows = [row("land a repair", "T384 reaches develop", "open")];
     let (_dir, clone, proc) = owed_world("first", &rows);
     let block = lane_refusal(&judge_lane(&stop("done"), Some(&clone), &proc)).unwrap_or_default();
-    let watch = block.find(&format!("make -C {} watchdog", clone.display()));
-    let wait = block.find(&format!("make -C {} lane-wait", clone.display()));
-    assert!(watch.is_some() && wait.is_some() && watch < wait, "{block}");
+    let watch = format!("make -C {} watchdog", clone.display());
+    let alone = |block: &str| block.contains(&watch) && !block.contains("lane-wait");
+    assert!(alone(&block), "{block}");
+    let held = Lane::Held {
+        why: "batch 477-1 is open".to_owned(),
+        clone: clone.clone(),
+    };
+    let stalled = Lane::Stalled {
+        line: "lane: origin/main has not moved".to_owned(),
+        clone: clone.clone(),
+    };
+    for lane in [held, stalled] {
+        let block = lane_refusal(&lane).unwrap_or_default();
+        assert!(alone(&block), "{block}");
+    }
 }

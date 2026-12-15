@@ -13,61 +13,36 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         due: &|| vec![(3, "#3 brief T5 (when: 2026-12-12)".to_owned())],
         free_pick: &|| vec!["477 T5".to_owned(), "477 T6".to_owned()],
         dispatch: &|| Some(("review lane-9".to_owned(), "/b/9.md".to_owned())),
-        stall: &|| Some("main has not moved for 2 h".to_owned()),
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
-        lane: &|| {
-            vec![
-                "lane: batch lane-9 landed".to_owned(),
-                "lane: repair r5 filed".to_owned(),
-            ]
-        },
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
-    assert_eq!(
-        kinds,
-        [
-            "owed-due",
-            "pick",
-            "dispatch",
-            "lane-owed",
-            "stall",
-            "orphan",
-            "unwoken"
-        ]
-    );
+    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "orphan", "unwoken"]);
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
-    // 477 T494: the lane's owed lines past the mark, one finding, a line each
-    assert_eq!(
-        all[3].line,
-        "lane: batch lane-9 landed\nlane: repair r5 filed"
-    );
-    assert_eq!(all[3].evidence, json!({"lines": 2}));
-    assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
+    // 477 T548: the lane's owed lines and the heartbeat's stall are the wait's own step's, no finding
+    assert!(all[4].line.contains("#3, #4"), "{}", all[4].line);
     let (gone, b4) = (
-        &all[5].line,
+        &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
     );
     assert!(gone.contains(b4), "{gone}");
     assert_eq!(
-        all[5].evidence,
+        all[3].evidence,
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 6);
+    assert_eq!(find(&r).len(), 4);
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
         dispatch: &|| None,
-        stall: &|| None,
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
-        lane: &Vec::new,
     };
     assert!(find(&none).is_empty());
 }
@@ -89,7 +64,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
     assert_eq!(last_write(None), None);
 }
 
-/// The live readers over a clone: the dispatch owed until an event log or the transcript holds it, no stall while a runner lives,
+/// The live readers over a clone: the dispatch owed until an event log or the transcript holds it,
 /// and busy with a builder's tree held or an agent of the session running.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
@@ -106,7 +81,6 @@ fn the_live_readers_read_the_clone_s_files() {
     };
     assert!(live.due(1e10).is_empty());
     assert_eq!(live.dispatch(), None);
-    assert_eq!(live.stall(1e10), None);
     assert!(!live.busy());
     // a review owed on the lane's open batch
     let bundle = "/c/.git/l7r-lane/reviews/9.md";
@@ -135,10 +109,6 @@ fn the_live_readers_read_the_clone_s_files() {
     // an agent of the session still running
     std::fs::write(&file, "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n").unwrap();
     assert!(told.busy());
-    // a runner alive: no stall said
-    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
-    let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
-    assert_eq!(live.stall(1e10), None);
     // a builder's tree held
     let held = l7r_shared::builder_pool::Tree {
         tree: t.path().join("b1"),
@@ -148,41 +118,6 @@ fn the_live_readers_read_the_clone_s_files() {
     };
     l7r_shared::builder_pool::write(&common, &[held]).unwrap();
     assert!(live.busy());
-}
-
-/// The stall reader with no runner alive: `origin/main` unmoved past the heartbeat's ceiling while `develop` stands ahead of it is
-/// the heartbeat's own stall line.
-#[test]
-fn a_main_unmoved_with_develop_ahead_and_no_runner_is_a_stall() {
-    let t = TempDir::new("lane-watchdog-stall");
-    let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(t.path())
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
-        assert!(out.status.success(), "{args:?}");
-        String::from_utf8_lossy(&out.stdout).trim().to_owned()
-    };
-    git(&["init", "-q"]);
-    git(&["commit", "-q", "--allow-empty", "-m", "main"]);
-    let main = git(&["rev-parse", "HEAD"]);
-    git(&["update-ref", "refs/remotes/origin/main", &main]);
-    git(&["commit", "-q", "--allow-empty", "-m", "ahead"]);
-    let tip = git(&["rev-parse", "HEAD"]);
-    git(&["update-ref", "refs/heads/develop", &tip]);
-    let common = t.path().join(".git");
-    let events = t.path().join("events");
-    let live = Live {
-        common: &common,
-        events: &events,
-        transcript: None,
-    };
-    let said = live.stall(1e12).unwrap();
-    assert!(said.contains("has not moved"), "{said}");
-    assert!(said.contains("develop 1 commit(s) ahead"), "{said}");
 }
 
 /// r497's tree b4, held by 477 T440 since 13:57Z.

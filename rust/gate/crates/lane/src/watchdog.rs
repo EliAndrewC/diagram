@@ -11,7 +11,16 @@
 //! ends at its next check. A held tree whose run-list builder ended with its report written and nothing left in it is freed by
 //! the watch itself, a `release` line, and the watch goes on; one whose end owed the session is left to that end's own line
 //! ([`heal`], 477 T547). One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
-//! Stop's unwoken rule (477 T385) reads the lock as a wake source. WHY: on 2026-12-11 the coordinator sat idle about 16 hours with
+//! Stop's unwoken rule (477 T385) reads the lock as a wake source.
+//!
+//! ONE WAKE-UP A SESSION (477 T548): the watch also steps `make lane-wait`'s own wait each [`crate::wake::WAIT_POLL_S`]
+//! (`crate::wake::step`) - the lines it writes (a dead runner, a stall, the heartbeat) written and the lines it wakes on (the
+//! lane's owed lines, an owed item come due, a handout served again, a pick offered, the lane drained) a wake of kind
+//! [`find::LANE`] at once, the session idle or not, as the wait woke it - so no lane-wait runs beside it, and the `Watchdog` entry
+//! of the session's `Stop` (`l7r-guard --watchdog-start`, 477 T515) starts it again after each wake or death. WHY: two wake-ups
+//! fired for the same lane line and were restarted apart, and a dead lane-wait's record held the pool-idle Stop quiet (477 T543).
+//! A DECISION: the lane's lines wake at once, as the wait woke on them, not after [`IDLE_S`] as 477 T494's finding did - a wake the
+//! wait gave and the watch held could be lost to a busy session's next prompt, which takes the same lines. WHY (the watch): on 2026-12-11 the coordinator sat idle about 16 hours with
 //! work owed and nothing to wake it, and on 2026-12-12 it owed an act whose condition already held (477 request.md).
 
 use std::fmt::Write as _;
@@ -56,6 +65,8 @@ pub const LOG: &str = "watchdog.jsonl";
 /// One watch, its seams handed in so a test drives it.
 pub struct Watch<'a> {
     pub common: &'a Path,
+    /// The seconds between two steps of the wait ([`Self::lane`]), at most [`Self::every_s`].
+    pub poll_s: f64,
     pub every_s: f64,
     pub idle_s: f64,
     pub now: &'a dyn Fn() -> f64,
@@ -64,8 +75,8 @@ pub struct Watch<'a> {
     pub find: &'a dyn Fn() -> Vec<Finding>,
     /// The session's last activity, epoch seconds; none where it cannot be read (then any finding wakes).
     pub active: &'a dyn Fn() -> Option<f64>,
-    /// The lane's owed lines taken at a wake on them, the mark moved (477 T494, `crate::wake::take_owing`).
-    pub take: &'a dyn Fn() -> Vec<String>,
+    /// One step of the wait (477 T548, `crate::wake::step::Waiter::step`): the lines it wakes on, where it wakes.
+    pub lane: &'a dyn Fn() -> Result<Option<Vec<String>>, String>,
     /// The trees freed this check, one line each ([`heal`], 477 T547): each check's, whether the session is idle or not.
     pub heal: &'a dyn Fn() -> Vec<Value>,
 }
@@ -120,24 +131,41 @@ fn stopped_since(common: &Path, since: f64) -> Option<String> {
         .find_map(|l| l["reason"].as_str().map(str::to_owned))
 }
 
-/// The watch: a start line, then a check every `every_s` until a stop recorded since the start ends it (its line), or a finding
-/// holds with the session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first
-/// frees the trees that mend themselves (`heal`, a `release` line each), waking no one.
+/// The watch: a start line, then a step of the wait every `poll_s` and a check every `every_s` until a stop recorded since the start
+/// ends it (its line), the wait's step wakes - its lines said at once ([`find::LANE`], 477 T548) - or a finding holds with the
+/// session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first frees the trees
+/// that mend themselves (`heal`, a `release` line each), waking no one.
 ///
 /// # Errors
-/// A line of the log cannot be written.
+/// A line of the log, or of the lane's log by the wait's step, cannot be written.
 pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
     let started = (w.now)();
     record(
         w.common,
         &json!({"utc": stamp(started), "t": started, "event": "start"}),
     )?;
+    let mut checked = started;
     loop {
-        (w.sleep)(w.every_s);
+        (w.sleep)(w.poll_s);
         let now = (w.now)();
         if let Some(why) = stopped_since(w.common, started) {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
         }
+        let idle = || (w.active)().map(|t| (now - t).max(0.0));
+        if let Some(lines) = (w.lane)()? {
+            let line = lines.join("\n");
+            let said =
+                [json!({"kind": find::LANE, "line": line, "evidence": {"lines": lines.len()}})];
+            record(
+                w.common,
+                &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle(), "found": said}),
+            )?;
+            return Ok(lines.into_iter().chain([RESTART.to_owned()]).collect());
+        }
+        if now - checked < w.every_s {
+            continue;
+        }
+        checked = now;
         // 477 T547: what mends itself is mended, recorded, and the watch goes on
         for freed in (w.heal)() {
             let mut line = json!({"utc": stamp(now), "t": now, "event": heal::EVENT});
@@ -147,22 +175,9 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             record(w.common, &line)?;
         }
         let found = (w.find)();
-        let idle = (w.active)().map(|t| (now - t).max(0.0));
+        let idle = idle();
         if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
             continue;
-        }
-        // 477 T494: the lane's lines taken as the wait takes them; where another reader (the prompt's) took them first, none
-        let mut found = found;
-        if let Some(i) = found.iter().position(|f| f.kind == find::LANE) {
-            let taken = (w.take)();
-            if taken.is_empty() {
-                found.remove(i);
-            } else {
-                found[i].line = taken.join("\n");
-            }
-            if found.is_empty() {
-                continue;
-            }
         }
         let said: Vec<Value> = found
             .iter()
@@ -179,7 +194,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
 }
 
 /// The wake's last line: what the session does next.
-pub const RESTART: &str = "watchdog: act on it, then start it again with run_in_background: true (make watchdog); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";
+pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -245,31 +260,35 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         due: &|| live.due(now()),
         free_pick: &|| crate::wake::offer::free_pick(common),
         dispatch: &|| live.dispatch(),
-        stall: &|| live.stall(now()),
         open: &|| l7r_shared::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
-        lane: &|| {
-            crate::wake::owing(common, now(), &|| {
-                crate::wake::quiet::alive(common, Path::new("/proc"))
-            })
-        },
     };
-    let w = Watch {
-        common,
-        every_s,
-        idle_s,
-        now: &now,
-        sleep: &|s| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0))),
-        find: &|| find::find(&readers),
-        active: &|| find::last_write(transcript.as_deref()),
-        take: &|| crate::wake::take_owing(common),
-        heal: &|| {
-            let at = (now(), orphan_s, Path::new("/proc"));
-            live.heal(at, &heal::clean, &|t| release(common, t))
-        },
-    };
-    lines_reply(watch(&w))
+    // 477 T548: the wait `make lane-wait` waits by, stepped by the watch; a killed one's trial tree removed as it starts
+    let _ = crate::wake::pair::sweep(common);
+    let got = crate::wake::live(common, env, &mut |wait| {
+        let waiter = std::cell::RefCell::new(crate::wake::step::Waiter::start(wait));
+        let w = Watch {
+            common,
+            poll_s: wait.poll_s.min(every_s),
+            every_s,
+            idle_s,
+            now: &now,
+            sleep: &|s| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0))),
+            find: &|| find::find(&readers),
+            active: &|| find::last_write(transcript.as_deref()),
+            lane: &|| waiter.borrow_mut().step(wait),
+            heal: &|| {
+                let at = (now(), orphan_s, Path::new("/proc"));
+                live.heal(at, &heal::clean, &|t| release(common, t))
+            },
+        };
+        watch(&w)
+    });
+    match got {
+        Ok(watched) => lines_reply(watched),
+        Err(e) => reply(String::new(), e, 2),
+    }
 }
 
 /// The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree

@@ -83,7 +83,7 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::Reply;
 use l7r_shared::base_refused::{self, Refused};
 use l7r_shared::lane_hold::Hold;
-use l7r_shared::lane_wake::{heartbeat, owes, take_unread_split, wake_lines, INFO};
+use l7r_shared::lane_wake::{heartbeat, INFO};
 use l7r_shared::owed_due;
 use serde_json::json;
 
@@ -93,9 +93,11 @@ use crate::runner;
 pub mod drained;
 pub mod offer;
 mod owed_now;
-mod pair;
+pub(crate) mod pair;
 pub mod promotion;
 pub mod quiet;
+// 477 T548: the wait's poll, its own module, which the watchdog steps too
+pub mod step;
 
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
 /// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
@@ -479,34 +481,6 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
         .collect()
 }
 
-/// THE LANE'S OWED LINES AS THE WATCHDOG READS THEM (477 T494): the `line` of each unread `owed` line of `common` ([`unread_owed`],
-/// the mark not moved) where `make lane-wait` would end on them at `now` - one owes an action, no appended red holds the window
-/// ([`settling`], at [`SETTLE_S`]), and under the quiet wait ([`quiet::on`]) one wakes it, `working` its [`quiet::Quiet::alive`].
-#[must_use]
-pub fn owing(common: &Path, now: f64, working: &dyn Fn() -> bool) -> Vec<String> {
-    let unread = unread_owed(common);
-    let quiet = || quiet::on(common) && !quiet::owes(&unread, &quiet::Quiet { alive: working });
-    if settling(common, now, SETTLE_S) || !owes(common) || quiet() {
-        return Vec::new();
-    }
-    unread
-        .iter()
-        .filter_map(|l| l["line"].as_str().map(str::to_owned))
-        .collect()
-}
-
-/// The lines a wake on [`owing`] prints, taken as `make lane-wait` takes them (the mark moved, the `info` lines summed up ahead);
-/// none where another reader took every line that owes first.
-#[must_use]
-pub fn take_owing(common: &Path) -> Vec<String> {
-    let taken = take_unread_split(common);
-    if taken.iter().any(|(_, info)| !info) {
-        wake_lines(taken)
-    } else {
-        Vec::new()
-    }
-}
-
 /// The lane's log's events that are a batch moving (468 T129, review f195): the landing runner's own steps - a batch formed, run,
 /// run beside, fixed up, taken, landed, ejected, reverted, carried, snapshotted, moved, pushed, and a take of main. NOT the log's
 /// other writers: `backup-push` (land's backup.rs, on every filing), the `knob` of `make tiers` and the sampler, `tree-held`, `hold`
@@ -647,130 +621,17 @@ fn served_line(r: &Refused, develop: &str, main: &str) -> String {
     )
 }
 
-/// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
+/// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed - its
+/// [`step::Waiter`] stepped, a poll's sleep between two steps.
 ///
 /// # Errors
 ///
 /// The dead runner's line that could not be written.
 pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
-    // when the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded
-    let mut since: Option<f64> = None;
-    let stops_before = error_stops(&lane_only(log::read(w.common))).len();
-    // 470 T114: the owed items due as the wait starts (the session has seen them) and a handout refusal standing now
-    let due_before: BTreeSet<usize> = owed_due::due_open(w.common, secs((w.now)()))
-        .into_iter()
-        .map(|(id, _)| id)
-        .collect();
-    let mut refused = base_refused::standing(w.common);
-    // 468 T184: the pick offered as the wait starts (the session has seen it)
-    let mut seen = offer::Seen::start(w.offer.as_ref());
-    // 468 T275: the lane idle as the wait starts (the session has seen it)
-    let drain = drained::Seen::start(w.drained);
-    // 477 T104: when the open repairs were last asked (never yet)
-    let mut asked = f64::MIN;
+    let mut waiter = step::Waiter::start(w);
     loop {
-        // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
-        // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
-        // 477 T446: a quiet wait ends only on a line owed the session, the list's landing or a stall nothing alive works
-        // ([`quiet`]); the rest stay past the mark, printed ahead of the line that wakes it
-        let quiet_owes = || {
-            w.quiet
-                .as_ref()
-                .is_none_or(|q| quiet::owes(&unread_owed(w.common), q))
-        };
-        if !settling(w.common, (w.now)(), w.settle_s) && owes(w.common) && quiet_owes() {
-            let taken = take_unread_split(w.common);
-            // the prompt's reader may have taken the owing line between the two reads: nothing owed is no wake
-            if taken.iter().any(|(_, info)| !info) {
-                return Ok(wake_lines(taken));
-            }
-        }
-        // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a handout served again
-        let outside = outside(w, &due_before, &mut refused, &mut seen, &drain);
-        if !outside.is_empty() {
-            let mut lines = wake_lines(take_unread_split(w.common));
-            lines.extend(outside);
+        if let Some(lines) = waiter.step(w)? {
             return Ok(lines);
-        }
-        // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
-        // 477 T104: the log whole, the correctness tier's lines kept, for the tier's freeze
-        let full = log::read(w.common);
-        let all = lane_only(full.clone());
-        // THE RUNNER STOPPED ON AN ERROR WHILE THIS WAIT RAN (464 T67): its own `owed` line may have been shown first at a prompt,
-        // which moves the same mark, and its `stopped` field tells the death, so nothing else would come - lane-24's runner stopped
-        // at 21:45Z on 2026-11-29 and the wait blocked on. Said as the wait's own line, never written: the log already holds the stop
-        // the lock asked once a poll, as every branch below reads it
-        let alive = (w.alive)();
-        if !alive {
-            if let Some(why) = error_stops(&all).get(stops_before) {
-                return Ok(vec![format!(
-                    "lane: the runner stopped ({why}) - make lane shows the lane's state; make lane-start resumes it"
-                )]);
-            }
-        }
-        if owed_now::gave_up_or_awaiting(w, &full, &all)? {
-            continue;
-        }
-        let stranded = if alive {
-            // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
-            if let Some((b, quiet)) = stalled(&all, (w.now)(), w.stall_s) {
-                let said = stalled_line(w.common, &b, quiet);
-                owe(
-                    w.common,
-                    &json!({"batch": b.id, "why": STALLED, "line": said}),
-                )?;
-                continue;
-            }
-            None
-        } else if let Some(h) = crate::hold::standing(w.common) {
-            // A HELD LANE IS A STATED STATE (461 T152): no runner is the hold's doing, so neither a batch it left open nor the
-            // hand-ins queued under it are said as a death; `make lane` and the prompt name the hold, and its release starts the
-            // runner, whose lines wake this wait. A hold gone STALE over waiting work is said once ([`held_stale`]): the log and
-            // the hand-ins are read only past the bound
-            if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
-                let lane = lane_only(log::read(w.common));
-                let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
-                if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
-                    owe(
-                        w.common,
-                        &json!({"why": HOLD, "held_since": h.utc, "line": line}),
-                    )?;
-                    continue;
-                }
-            }
-            None
-        } else {
-            dead(&all)
-                .map(|b| (json!({"batch": b.id}), dead_line(&all, &b)))
-                .or_else(|| {
-                    let hs = unserved(&all, &(w.waiting?)());
-                    let shas: Vec<&str> = hs.iter().map(|h| h.commit.as_str()).collect();
-                    (!hs.is_empty()).then(|| (json!({"unserved": shas}), unserved_line(&all, &hs)))
-                })
-        };
-        if let Some((mut fields, line)) = stranded {
-            let first = *since.get_or_insert((w.now)());
-            if (w.now)() - first >= w.grace_s {
-                fields["why"] = json!(DEAD);
-                fields["line"] = json!(line);
-                owe(w.common, &fields)?;
-                continue;
-            }
-        } else {
-            since = None;
-            // THE HEARTBEAT (464 T160): main unmoved past its ceiling while the lane has work, said once a ceiling - asked
-            // only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first, after
-            // its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); its lane work read only past the
-            // ceiling
-            if beat(w, &all)? {
-                continue;
-            }
-            // 477 T104: the correctness tier frozen, else a repair no builder holds, past their own bounds
-            if let Some(p) = &w.promotion {
-                if promotion::step(w.common, p, &full, (w.now)(), &mut asked)? {
-                    continue;
-                }
-            }
         }
         (w.sleep)(w.poll_s);
     }
@@ -861,6 +722,34 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             code: 2,
         };
     }
+    // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
+    let mut stderr = String::new();
+    match live(common, env, &mut |w| {
+        for l in pair::sweep(common) {
+            let _ = writeln!(stderr, "{l}");
+        }
+        wait(w)
+    }) {
+        Ok(got) => replied(stderr, got),
+        Err(stderr) => Reply {
+            stdout: String::new(),
+            stderr,
+            code: 2,
+        },
+    }
+}
+
+/// THE WAIT OVER THE LIVE CLONE (477 T548): `f` asked of the [`Wait`] `make lane-wait` waits by - its knobs read from `env`, the
+/// standing seams over `common` - so the watchdog steps the same wait ([`step::Waiter`]). A knob that is no number is the error.
+///
+/// # Errors
+///
+/// A knob of `env` that is no number, said as `runner::knob` says it.
+pub fn live<R>(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    f: &mut dyn FnMut(&Wait) -> R,
+) -> Result<R, String> {
     let knobs = runner::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,
@@ -886,16 +775,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         offer_grace_s,
         frozen_s,
         unheld_s,
-    ) = match knobs {
-        Ok(k) => k,
-        Err(stderr) => {
-            return Reply {
-                stdout: String::new(),
-                stderr,
-                code: 2,
-            }
-        }
-    };
+    ) = knobs?;
     let now = || {
         SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -946,12 +826,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         }),
         quiet: quiet::on(common).then_some(quiet::Quiet { alive: &working }),
     };
-    // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
-    let mut stderr = String::new();
-    for l in pair::sweep(common) {
-        let _ = writeln!(stderr, "{l}");
-    }
-    replied(stderr, wait(&w))
+    Ok(f(&w))
 }
 
 /// [`wait_cli`]'s reply: the wait's lines printed after `stderr`'s sweep lines, exit 0; its error, exit 1.

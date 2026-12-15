@@ -49,13 +49,14 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
     };
     let w = Watch {
         common,
+        poll_s: 60.0,
         every_s: 60.0,
         idle_s: 60.0,
         now: &now,
         sleep: &sleep,
         find: &find,
         active: &active,
-        take: &Vec::new,
+        lane: &|| Ok(None),
         heal: &Vec::new,
     };
     let said = watch(&w).unwrap();
@@ -92,6 +93,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     };
     let w = Watch {
         common,
+        poll_s: 60.0,
         every_s: 60.0,
         idle_s: 60.0,
         now: &|| clock.get(),
@@ -99,7 +101,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         // the stop said in the first wait ends the watch before it asks either
         find: &Vec::new,
         active: &Option::default,
-        take: &Vec::new,
+        lane: &|| Ok(None),
         heal: &Vec::new,
     };
     assert_eq!(
@@ -286,65 +288,61 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
 /// RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
 /// moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
 /// at a later check for the other condition.
+/// 477 T548: the wait's step polled every `poll_s` between the checks every `every_s`: its lines wake the watch at once, the
+/// session at work or not, recorded as a wake of kind `lane-owed`; a step that errs is the watch's error.
 #[test]
-fn the_lane_s_owed_lines_wake_it_as_taken_and_none_where_another_reader_took_them() {
+fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     let t = TempDir::new("lane-watchdog-lane");
     let common = t.path();
     lane(common);
     let clock = Cell::new(1_000.0);
-    let checks = Cell::new(0);
-    let sleep = |s: f64| {
-        clock.set(clock.get() + s);
-        checks.set(checks.get() + 1);
+    let steps = Cell::new(0);
+    let finds = Cell::new(0);
+    let sleep = |s: f64| clock.set(clock.get() + s);
+    let find = || {
+        finds.set(finds.get() + 1);
+        vec![finding("pick")]
     };
-    let lane_owed = || finding(super::find::LANE);
-    let find = || match checks.get() {
-        1 => vec![lane_owed()],
-        _ => vec![lane_owed(), finding("pick")],
-    };
-    let takes = Cell::new(0);
-    let take = || {
-        takes.set(takes.get() + 1);
-        match takes.get() {
-            1 => Vec::new(),
-            _ => vec![
+    let step = || {
+        steps.set(steps.get() + 1);
+        Ok((steps.get() == 3).then(|| {
+            vec![
                 "lane: meanwhile, owing nothing: x".to_owned(),
                 "lane: r5 filed".to_owned(),
-            ],
-        }
+            ]
+        }))
     };
+    // the session at work: the pick is never said, the step's lines are
     let w = Watch {
         common,
-        every_s: 60.0,
+        poll_s: 5.0,
+        every_s: 10.0,
         idle_s: 60.0,
         now: &|| clock.get(),
         sleep: &sleep,
         find: &find,
-        active: &Option::default,
-        take: &take,
+        active: &|| Some(clock.get()),
+        lane: &step,
         heal: &Vec::new,
     };
     let said = watch(&w).unwrap();
-    assert_eq!(checks.get(), 2);
-    let want = [
-        "lane: meanwhile, owing nothing: x\nlane: r5 filed",
-        "watchdog: pick holds",
-        RESTART,
-    ];
-    assert_eq!(said, want);
-    // a lane finding alone that another reader took is dropped too, and the take's line said where it holds
-    checks.set(0);
-    takes.set(0);
-    let first_only = || match checks.get() {
-        1 => vec![lane_owed()],
-        _ => vec![finding("pick")],
-    };
-    let w = Watch {
-        find: &first_only,
-        ..w
-    };
-    assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
-    assert_eq!(takes.get(), 1);
+    assert_eq!(
+        said,
+        [
+            "lane: meanwhile, owing nothing: x",
+            "lane: r5 filed",
+            RESTART
+        ]
+    );
+    // steps at 5, 10 and 15 s; the check at 10 s alone
+    assert_eq!((steps.get(), finds.get()), (3, 1));
+    let wake = lines(common).pop().unwrap();
+    assert_eq!(wake["found"][0]["kind"], super::find::LANE);
+    assert_eq!(wake["found"][0]["evidence"]["lines"], 2);
+    assert_eq!(wake["idle_s"], 0.0);
+    let erring = || Err("lane: the log cannot be written".to_owned());
+    let w = Watch { lane: &erring, ..w };
+    assert_eq!(watch(&w).unwrap_err(), "lane: the log cannot be written");
 }
 
 /// The command's live lane reader and take: a stall the lane owes past the mark, the wait quiet (`run-dispatch=runner`, a run list
@@ -402,13 +400,14 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
     };
     let w = Watch {
         common,
+        poll_s: 60.0,
         every_s: 60.0,
         idle_s: 60.0,
         now: &|| clock.get(),
         sleep: &sleep,
         find: &find,
         active: &Option::default,
-        take: &Vec::new,
+        lane: &|| Ok(None),
         heal: &heal,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -442,4 +441,41 @@ fn the_release_is_builder_tree_release_s_own_call() {
     let said = super::release(&t.path().join("repo/.git"), &held);
     assert_ne!(said.code, 0, "{said:?}");
     assert!(said.stderr.contains("builder-tree"), "{said:?}");
+}
+
+/// 477 T548: ONE WAKE-UP A SESSION - the watchdog runs `make lane-wait`'s own step, so what the wait writes and wakes on (here a
+/// dead runner over an open batch, its line written after the grace) wakes the watchdog, no lane-wait running beside it.
+#[test]
+fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
+    let t = TempDir::new("lane-watchdog-dead");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let at = "2026-11-28T03:00:00Z";
+    crate::log::append(
+        &common,
+        at,
+        "start",
+        &json!({"pid": 7, "why": "make lane-start"}),
+    )
+    .unwrap();
+    let batch = json!({"batch": "461-1", "changes": ["a1b2c3d4e5", "f6a7b8c9d0"]});
+    crate::log::append(&common, at, "batch", &batch).unwrap();
+    // an owed item due: the old watchdog's one finding here, so a watch that never takes the wait's step still ends
+    let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
+    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{row}\n")).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" | "LANE_WAIT_POLL_S" | "LANE_DEAD_GRACE_S" => Some("0".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        _ => None,
+    };
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    assert!(
+        woke.stdout
+            .contains("lane: the runner is not running and batch 461-1 is open"),
+        "{}",
+        woke.stdout
+    );
+    let wake = lines(&common).pop().unwrap();
+    assert_eq!(wake["found"][0]["kind"], super::find::LANE, "{wake}");
 }

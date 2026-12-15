@@ -122,13 +122,14 @@ pub(super) fn judge_lane_in(
         )
     };
     // GUARD_EDIT_OK: feature 470 T33 - a lane-wait the transcript says still runs counts: `/proc` read after it exited, its notice on its way
+    // (477 T543: only while its output was written lately - a dead wait's record counts no more)
     let waiting = || waits(proc, clone) || launched::launched(transcript, clone, proc);
     // GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the Held hold as a lane-wait does, and the Stalled one where no runner lives
-    // A RUNNING WATCHDOG (477 T494): it takes the lane's owed lines past the read mark as the wait does, so it passes the Held hold;
-    // a stall it finds itself only where no lane runner lives (`watchdog/find.rs`), so only there does it pass the Stalled one -
-    // with a runner alive the wait alone writes the heartbeat each ceiling
+    // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the watchdog steps the wait itself, so it passes the stall a runner alive or not
+    // A RUNNING WATCHDOG (477 T494, T548): it steps `make lane-wait`'s own wait (the lane crate's `wake::step`) - the lane's owed
+    // lines past the read mark taken, the heartbeat written each ceiling the stall lasts - so it passes the Held and Stalled holds
     let watched = || lane_wake::lock_held(read.common(), lane_wake::WATCHDOG_LOCK);
-    let stall_watched = || watched() && !lane_wake::runner_lives(read.common());
+    let stall_watched = watched;
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,
@@ -239,7 +240,8 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             "pool-idle: {LANE_TOKEN} with no reason. Start a line with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n"
         )),
         Lane::Held { why, clone } => Some(format!(
-            "pool-idle: {why} on the lane, and no make lane-wait of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why not, two words or more>\n",
+            // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the block names the watchdog, which steps the wait
+            "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why not, two words or more>\n",
             clone.display()
         )),
         Lane::Owed(owed) => Some(format!(
@@ -247,7 +249,8 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
         )),
         // GUARD_EDIT_OK: feature 464 T160 - the stall's block: its line, the wait that wakes the session each ceiling, the escape's one ground
         Lane::Stalled { line, clone } => Some(format!(
-            "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the wait that wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} lane-wait\n{LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n",
+            // GUARD_EDIT_OK: feature 477 T548 - the stall's block names the watchdog, which writes the heartbeat each ceiling
+            "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the watchdog, which wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} watchdog\n{LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n",
             clone.display()
         )),
         // GUARD_EDIT_OK: feature 477 T385 - the owed list's block: the open ids, the wait that wakes the session, the escape (message-check's cuts)
@@ -256,9 +259,9 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             Some(format!(
                 // GUARD_EDIT_OK: feature 477 T398 - the block names the watchdog as the other wake source to start
                 // GUARD_EDIT_OK: feature 477 T488 - the watchdog named first, the session's standing wake source; the wait second
-                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, lane-wait, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nor the wait:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
+                // GUARD_EDIT_OK: feature 477 T548 - the watchdog named alone: it steps the wait, a lane-wait beside it a second wake
+                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
                 ids.join(", "),
-                clone.display(),
                 clone.display()
             ))
         }

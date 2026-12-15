@@ -244,7 +244,7 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
             clone: clone.clone()
         }
     );
-    let want = format!("pool-idle: batch 461-1 is open on the lane, and no make lane-wait of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} lane-wait\nOr start a line of your final message with: LANE_WAIT_OK: <why not, two words or more>\n", clone.display());
+    let want = format!("pool-idle: batch 461-1 is open on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: LANE_WAIT_OK: <why not, two words or more>\n", clone.display());
     assert_eq!(lane_refusal(&said), Some(want));
     // no wait: another process, a wait of another clone
     process(&proc, "10", "make\0static\0", &clone);
@@ -321,9 +321,9 @@ fn the_guard_says_the_free_tree_and_the_lane_in_one_block_and_records_each() {
     };
     // GUARD_EDIT_OK: feature 470 T133 - the pick passed over by a SCHED_OK, a decision: POOL_IDLE_OK no longer clears it
     let both = ask("done");
-    assert!(both.contains("make builder-brief T=T3") && both.contains("lane-wait"));
+    assert!(both.contains("make builder-brief T=T3") && both.contains("watchdog"));
     let lane = ask("SCHED_OK: 451 T3 held for a measurement");
-    assert!(!lane.contains("builder-brief") && lane.contains("lane-wait"));
+    assert!(!lane.contains("builder-brief") && lane.contains("watchdog"));
     let lane = ask("SCHED_OK: 451 T3 held for a measurement\nLANE_WAIT_OK:");
     assert!(lane.contains("LANE_WAIT_OK with no reason"));
     assert_eq!(
@@ -511,7 +511,7 @@ fn the_guard_blocks_over_a_stale_hold_ends_another_rule_s_block_with_it_and_says
     // the lane rule holds this stop too (a hand-in waits, no make lane-wait runs): one block, both rules
     let both = ask("done");
     assert!(both.contains("\"decision\":\"block\""));
-    assert!(both.contains("lane-wait") && both.contains("Release it before this turn ends"));
+    assert!(both.contains("watchdog") && both.contains("Release it before this turn ends"));
     // the lane rule escaped, the hold's bare: its form
     let bare = ask("LANE_WAIT_OK: the GM asked to stop\nLANE_HOLD_OK:");
     assert!(bare.contains("LANE_HOLD_OK with no reason"));
@@ -525,9 +525,9 @@ fn the_guard_blocks_over_a_stale_hold_ends_another_rule_s_block_with_it_and_says
     let blocked = ask("done");
     assert!(
         blocked.contains("\"decision\":\"block\"")
-            && blocked.contains("no make lane-wait of this clone runs")
+            && blocked.contains("no watchdog of this clone runs")
     );
-    assert!(blocked.contains("lane-wait\\nOr start a line of your final message with: LANE_WAIT_OK: <why not, two words or more>\\npool-idle: the lane is HELD ("));
+    assert!(blocked.contains("watchdog\\nOr start a line of your final message with: LANE_WAIT_OK: <why not, two words or more>\\npool-idle: the lane is HELD ("));
     // a knob that is no number is the default's: stale again
     crate::shared::env::set("LANE_HOLD_STALE_S", "soon");
     assert!(ask("LANE_WAIT_OK: the GM asked to stop").contains("Release it before this turn ends"));
@@ -739,7 +739,7 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
     let ahead = block.contains("develop 1 commit(s) ahead of origin/main");
     assert!(ahead, "{block}");
     assert!(block.contains("the runner is not running"), "{block}");
-    let wait = block.contains(&format!("make -C {} lane-wait", clone.display()));
+    let wait = block.contains(&format!("make -C {} watchdog", clone.display()));
     assert!(wait, "{block}");
     // a claim that the runners will wake it is refused while the line stands
     let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
@@ -981,7 +981,7 @@ fn the_pools_pause_silences_the_stop() {
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     put(&common.join("l7r-lane/lane.jsonl"), &format!("{batch}\n"));
     let lane = ask(stop("done"));
-    let waits = lane.contains("lane-wait") && !lane.contains("builder-brief");
+    let waits = lane.contains("watchdog") && !lane.contains("builder-brief");
     assert!(waits, "{lane}");
     crate::shared::pool_hold::resume(&common).unwrap();
     assert!(ask(stop("done")).contains("make builder-brief T=T3"));

@@ -196,8 +196,8 @@ expect_allow 'no queue'
 P="$W/proc"; mkdir -p "$P/self" "$CM/l7r-lane"
 export POOL_IDLE_PROC="$P"
 printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$CM/l7r-lane/lane.jsonl"
-expect_block 'an open batch with no wait' "batch 461-1 is open on the lane, and no make lane-wait of this clone runs"
-expect_block 'with the command to start' "make -C $C lane-wait"
+expect_block 'an open batch with no wait' "batch 461-1 is open on the lane, and no watchdog of this clone runs"
+expect_block 'with the command to start' "make -C $C watchdog"
 expect_block 'the bare lane escape' 'LANE_WAIT_OK with no reason' 'LANE_WAIT_OK: later'
 expect_allow 'the lane escape' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
 grep -rqs '"rule": *"LANE_WAIT_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the lane escape's use is not in the guard log"; }
@@ -224,6 +224,11 @@ pre "make -C $C -s lane-wait"
 rm -r "$P/12"
 pre "make -C $C -s lane-wait"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
+# 477 T548: the clone's watchdog running (its lock held), a lane-wait beside it is refused - the watchdog steps the same wait
+exec 9>"$CM/l7r-lane/watchdog.lock"; flock -n 9
+pre "make -C $C -s lane-wait"
+[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone runs and steps the lane' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait beside a running watchdog is not refused, got rc=$RC: $OUT"; }
+flock -u 9; exec 9>&-
 # --- 477 T216: a session's tier-cycle for a batch whose runner-started tier-cycle runs, or whose reply is recorded, is refused
 agent() {  # agent <prompt> -> sets RC and OUT
   OUT=$(jq -nc --arg p "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Agent", cwd: $d, tool_input: {subagent_type: "tier-cycle", prompt: $p}}' | "$HOOK" pretool 2>&1)
@@ -342,7 +347,7 @@ rm -rf "$P/12"; mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; 
 expect_allow 'an open owed item with the wait running'
 rm -rf "$P/12"
 expect_block 'an open owed item with nothing to wake the session' 'pool-idle: the owed list holds open item(s) #1 (make owed names them), and nothing will wake this session'
-expect_block '...with the wait to start' "make -C $C lane-wait"
+expect_block '...with the watchdog to start' "make -C $C watchdog"
 expect_allow 'the owed rule escaped' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
 printf '{"note": "land T384", "when": "T384 reaches develop", "state": "done"}\n' > "$CM/l7r-owed.jsonl"
 expect_allow 'every owed item done'

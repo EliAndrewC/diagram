@@ -78,12 +78,12 @@
 //!
 //! THE HEARTBEAT (464 T160, T158's part 3): while `origin/main` has not moved for `LANE_HEARTBEAT_S` (an hour, a GUESS knob) and the
 //! lane has work - `develop` ahead of it, a batch open, a hand-in waiting (`shared::lane_wake::heartbeat`) - the Stop is held naming
-//! what the lane waits on, unless a `make lane-wait` of the clone runs (it writes the stall's line each ceiling, and so wakes the
-//! session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
+//! what the lane waits on, unless a `make watchdog` (477 T548: it steps the wait) or a `make lane-wait` of the clone runs (it
+//! writes the stall's line each ceiling, and so wakes the session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
 //! the session - lane-43 held the lane 12 h with no runner's line said.
 //!
 //! THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
-//! the Stop is held naming `make watchdog` first (477 T398; first by 477 T488), then `make lane-wait`, unless a wait or watchdog of the clone, or an agent or
+//! the Stop is held naming `make watchdog` alone (477 T398; first by 477 T488, alone by 477 T548), unless a wait or watchdog of the clone, or an agent or
 //! background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY:
 //! the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
 //! Stops after it landed passed under a pause.

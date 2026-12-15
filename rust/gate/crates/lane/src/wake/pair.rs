@@ -164,7 +164,7 @@ fn trial(common: &Path, develop: &str, main: &str) -> Option<Vec<String>> {
 /// `git worktree remove --force`, the directory itself where that leaves it (a kill before its registration) - and prunes the
 /// registrations, a line said for each; a live pid's tree (this wait's own, or another wait's trial) is kept. Label: the literal
 /// thing (the task line's "remove a dead pid's trial tree at the next lane-wait start ... and prune its registration, logged").
-pub(super) fn sweep(common: &Path) -> Vec<String> {
+pub(crate) fn sweep(common: &Path) -> Vec<String> {
     let mut said = Vec::new();
     let prefix = format!("{TRIAL}-");
     for e in std::fs::read_dir(common).into_iter().flatten().flatten() {

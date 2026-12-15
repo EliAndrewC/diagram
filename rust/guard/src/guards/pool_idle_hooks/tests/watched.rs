@@ -1,7 +1,8 @@
 //! RED FIRST (477 T494, T488's third part): a running `make watchdog` of the clone - its lock held - is a wake source for the lane
 //! rule's `Held` block as a lane-wait is (it takes the lane's owed lines past the read mark), and for its `Stalled` block where no
-//! lane runner lives (its own stall finding's case); with a runner alive the stall still asks the wait, which alone writes the
-//! heartbeat each ceiling.
+//! lane runner lives (its own stall finding's case) - and since 477 T548 where one lives too: it runs the wait's own step, which
+//! writes the heartbeat each ceiling.
+// GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the watchdog passes the stall a runner alive or not
 // GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its cases
 
 use std::path::Path;
@@ -29,11 +30,11 @@ fn a_running_watchdog_passes_an_open_batch_as_a_lane_wait_does() {
 }
 
 #[test]
-fn a_running_watchdog_passes_a_stall_only_where_no_runner_lives() {
+fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
     let (_dir, clone, proc) = stalled_world("watched", Some("2026-11-30T12:26:00Z"));
     let stalled = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(stalled, Lane::Stalled { .. }), "{stalled:?}");
-    let _watch = hold(&clone, WATCHDOG_LOCK);
+    let watch = hold(&clone, WATCHDOG_LOCK);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
     // a claim that the runners will wake the session stands while the watchdog runs, as it does while a lane-wait runs
     let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
@@ -41,8 +42,13 @@ fn a_running_watchdog_passes_a_stall_only_where_no_runner_lives() {
         judge_lane(&stop(claim), Some(&clone), &proc),
         Lane::Escaped("the runners will wake me when the batch lands".to_owned())
     );
-    // a runner alive: the watchdog finds no stall then, so the wait is still asked
+    // RED FIRST (477 T548): a runner alive, the watchdog still passes it - it runs the wait's own step, which writes the heartbeat
+    // each ceiling, so no lane-wait need run beside it
     let _runner = hold(&clone, RUNNER_LOCK);
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    // let go by `flock -u`, not the drop alone (461 T14: a forked child keeps a copy of the descriptor)
+    assert!(crate::shared::tool::flock(&watch, "-u"));
+    drop(watch);
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
 }
