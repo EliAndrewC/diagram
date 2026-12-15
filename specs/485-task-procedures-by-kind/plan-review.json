@@ -486,6 +486,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T37 (485 T33's citation writes to guard files refused twice as a GUARD FILE written from a shell)": {
+   "sha256": "414d88d5b23f58edd699ca923559102211914db1c32b930e208bc730312c8160",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "34d22941d8fa574e5b9715d3cd5be6b90d2f05092f1acf05acfdbd56a5807670",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2805,6 +2817,34 @@
      "summary": "Green: process/tests/ident.rs passes and builder-checks clean; red: recorded, set down, or arbiter-ask; no ordering prerequisite, T40 follows; one landing.",
      "class": "within",
      "why": "Execution bookkeeping; decides nothing the request or spec leaves to fidelity."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T37 (485 T33's citation writes to guard files refused twice as a GUARD FILE written from a shell)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T37-pitfall",
+     "summary": "Add a pitfall under the conversion procedure's citation step (List every SITE) naming the guard files by l7r_shared::guard_files::named, the two ways to write one (trailing # GUARD_EDIT_OK on a shell command, or make guard-edit FILE= WHY= before the Edit tool, the root Makefile taking only the second), and the hand-in's GUARD= on make builder-done.",
+     "class": "within",
+     "why": "The GM asked for a kind's checklist 'with specific instructions for avoiding some of the pitfalls'; FR-001/FR-005 give each working-checklist step its pitfall. Adding the pitfall T33 hit at the citation step is that request; naming make guard-edit and the Makefile's limit alongside the marker and GUARD= is the full content of the task line, not an addition beyond it."
+    },
+    {
+     "id": "T37-order",
+     "summary": "Lands before T39 (citation trial 3), which takes trials 1-2's lessons.",
+     "class": "within",
+     "why": "The GM asked that blockers for the next process trial be prioritized (2026-12-12); ordering the procedure fix ahead of the trial it feeds is that priority."
+    },
+    {
+     "id": "T37-exits-done",
+     "summary": "Green when the citation step names the guard files, the trailing marker, make guard-edit and GUARD=, with make builder-checks clean; red recorded and ruled through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "The done measure checks exactly the content the task asks the step to carry; nothing requested is left out and no scope is added."
     }
    ]
   }

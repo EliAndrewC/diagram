@@ -76,6 +76,13 @@ earlier conversion's text, not the citations (`docs/records/measurements/2026-12
   - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
     and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
     close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
+  - Pitfall: a site in a GUARD FILE (`l7r_shared::guard_files::named`: `rust/guard/src/` and `rust/guard/shared/src/` but
+    their tests, the guard's `Cargo.toml`, the root `Makefile`, a `-hooks.sh` under `scripts/`, `.claude/settings.json`) is
+    refused a plain write. From a shell, end the command with a trailing comment, `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT>
+    citation comment lines only` (a marker inside the text written does not count); with the Edit tool, run `make guard-edit
+    FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` takes only this). The hand-in then carries
+    `GUARD="<the same reason>"` on `make builder-done`, which refuses a changed guard file without it. 485 T33's writes to
+    `rust/guard/` and the `Makefile` were refused twice before it took the marker (485 T37).
   - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
     both, the owner's first, a line each where either has a summary (`summary.rs` refuses `PROCESS: <OWNER>, <IDENT>` then;
     the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the
