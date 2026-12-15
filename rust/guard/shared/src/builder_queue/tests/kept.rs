@@ -192,8 +192,13 @@ fn a_change_to_any_input_moves_the_print() {
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, t);
     for lock in [crate::lane_wake::RUNNER_LOCK, crate::lane_wake::CHECK_LOCK] {
-        let held = crate::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0).unwrap();
+        let held = crate::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
+            .unwrap()
+            .unwrap();
         assert!(!print.still(&clone, &common, t), "{lock} held");
+        // let go by `flock -u`, not the close: a child another test's thread forks holds a copy of the descriptor until its exec,
+        // and the lock read as held by the next print failed the run under coverage's load (lane-513, 2026-12-15)
+        assert!(crate::tool::flock(&held, "-u"));
         drop(held);
     }
     // a pass lapsing: the clock is read only through the passes' bound

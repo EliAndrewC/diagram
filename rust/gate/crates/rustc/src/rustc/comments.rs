@@ -82,17 +82,17 @@ pub(super) fn strip(src: &str) -> Option<String> {
             out.extend(&s[i..=j]);
             i = j + 1;
         } else if c == '\'' || (!prev_ident && c == 'b' && next == Some('\'')) {
-            let q = if c == '\'' { i } else { i + 1 };
-            let j = match (s.get(q + 1), s.get(q + 2)) {
+            let quote = if c == '\'' { i } else { i + 1 };
+            let j = match (s.get(quote + 1), s.get(quote + 2)) {
                 // an escape: to the closing quote
-                (Some('\\'), _) => s[q + 3..]
+                (Some('\\'), _) => s[quote + 3..]
                     .iter()
                     .position(|&x| x == '\'')
-                    .map(|n| q + 3 + n)?,
+                    .map(|n| quote + 3 + n)?,
                 // one char, then its quote
-                (Some(_), Some('\'')) => q + 2,
+                (Some(_), Some('\'')) => quote + 2,
                 // a lifetime or a label: the quote alone
-                _ => q,
+                _ => quote,
             };
             out.extend(&s[i..=j]);
             i = j + 1;
@@ -125,8 +125,9 @@ fn shell(path: &str, text: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     let first = text.lines().next().unwrap_or("");
     name == "Makefile"
-        || name.ends_with(".mk")
-        || name.ends_with(".sh")
+        || std::path::Path::new(name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("mk") || ext.eq_ignore_ascii_case("sh"))
         || (first.starts_with("#!") && (first.contains("sh") || first.contains("bash")))
 }
 

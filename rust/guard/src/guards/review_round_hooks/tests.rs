@@ -738,10 +738,10 @@ fn the_answers_and_the_command_line() {
         input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/301-x"}}),
     };
     let first = answer(&e, &Session::from_input(&e.input), &d.to_string_lossy(), &c);
-    let [Answer::OnPass(w)] = &first[..] else {
-        panic!("{first:?}")
-    };
-    (w.apply)(&w.with);
+    assert!(matches!(&first[..], [Answer::OnPass(_)]), "{first:?}");
+    if let [Answer::OnPass(w)] = &first[..] {
+        (w.apply)(&w.with);
+    }
     let other = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "quote-check"}}),
