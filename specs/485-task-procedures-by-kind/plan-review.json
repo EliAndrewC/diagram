@@ -510,6 +510,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T45 (the 2026-12-15T10-31-11Z rerun of COORDINATOR_KEPT_AWAKE's quiz: the reader answered Q10 \"cannot tell\" on the reopen triggers, saying ident.json \"is not in the bundle\")": {
+   "sha256": "a28dd94cf9ac2114b9c26e8a49392a1546131d3619732d093285a748534923d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "d2f5fe75e34b20ce04b7cc2173fc480d60d525599f6c677d2dc2a83287fa9529",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2910,6 +2922,46 @@
      "summary": "CLAUDE.md line 87's NO_POLLING citation is left in place here and filed as T41, to land before T26.",
      "class": "within",
      "why": "It is a change to NO_POLLING's site list and refs.json, which is outside this procedure's text. It is filed with a landing order, so it is not dropped or carried past the next step unrecorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T45 (the 2026-12-15T10-31-11Z rerun of COORDINATOR_KEPT_AWAKE's quiz: the reader answered Q10 \"cannot tell\" on the reopen triggers, saying ident.json \"is not in the bundle\")",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-D1",
+     "summary": "The task line's premise (ident.json missing from the reader bundle) is found false by a dated ls; the defect is re-located to bundle.md naming no file, so the reader took the unread ident.json for missing.",
+     "class": "within",
+     "why": "Re-diagnosing a session-written task line against the observed bundle is the task's own work; the wrong outcome (a reader answering 'cannot tell' when the answer is in its bundle) is still the thing fixed. The task line is the session's build, not the GM's words, and the GM's request does not speak to the quiz bundle's layout."
+    },
+    {
+     "id": "T45-D2",
+     "summary": "Fix: reader() in decision_quiz/bundles.rs lists every file it copied, '- ident/<path>' a line, sorted, under 'Its files, each to be read before you answer'; copy returns what it wrote.",
+     "class": "within",
+     "why": "Makes the reader read ident.json's triggers, which is the task line's first branch in effect (the bundle carries the triggers and the reader is now pointed at them). Tooling only; no map or requested behavior narrowed."
+    },
+    {
+     "id": "T45-D3",
+     "summary": "Held-back files (the quiz; the control's history.md) are never listed, and the list names the bundle's ident/ copy, not docs/process/<IDENT>/.",
+     "class": "within",
+     "why": "Preserves the spec's US7 scenario 6 / US8 control blindness and 483 T41's blindness; keeps existing constraints rather than narrowing anything asked."
+    },
+    {
+     "id": "T45-D4",
+     "summary": "The task line's alternative branch (procedure says reopen triggers must also stand in prose) is not taken; ident.json stays the triggers' one home.",
+     "class": "within",
+     "why": "The task line offers the two as alternatives ('or'); choosing one that removes the defect is within it. Nothing in the GM's request requires triggers in prose."
+    },
+    {
+     "id": "T45-D5",
+     "summary": "Done is measured by the end-to-end test asserting the reader's and control's file lists (red first on old code); a later quiz run's reader citing ident.json is left for the session to observe.",
+     "class": "within",
+     "why": "A test that fails only when the bundle omits its file list enforces the fix; the plan does not claim more than it measures, and it declares no narrowing of what was asked."
     }
    ]
   }

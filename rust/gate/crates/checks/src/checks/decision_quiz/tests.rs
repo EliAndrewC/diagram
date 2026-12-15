@@ -201,6 +201,19 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
         .join("reader/ident/measurements/results/2026-12-09T08-13-54Z/counts.tsv")
         .exists());
     assert!(!out.join("no-history/ident/history.md").exists());
+    // 485 T45: the bundle names each file ident/ holds, ident.json's triggers among them, never the held-back
+    let told = std::fs::read_to_string(out.join("reader/bundle.md")).unwrap();
+    for file in [
+        "decision.md",
+        "history.md",
+        "ident.json",
+        "measurements/results/2026-12-09T08-13-54Z/counts.tsv",
+    ] {
+        assert!(told.contains(&format!("- ident/{file}\n")), "{told}");
+    }
+    let control = std::fs::read_to_string(out.join("no-history/bundle.md")).unwrap();
+    let listed = control.contains("- ident/ident.json\n") && !control.contains("ident/history.md");
+    assert!(listed, "{control}");
     let blind = std::fs::read_to_string(out.join("reader/questions.md")).unwrap();
     assert!(blind.contains("## Q2\nquestion: Which git writes are judged?"));
 

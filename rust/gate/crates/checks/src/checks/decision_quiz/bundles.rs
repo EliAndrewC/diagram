@@ -223,8 +223,15 @@ fn refs_seen(text: &str, ident: &str, reader: Reader) -> String {
     serde_json::to_string_pretty(&refs).unwrap_or_default() + "\n"
 }
 
-/// The ident's directory copied for `reader` into `to`, what it may not see left out.
-fn copy(from: &Path, base: &Path, to: &Path, ident: &str, reader: Reader) -> Result<(), String> {
+/// The ident's directory copied for `reader` into `to`, what it may not see left out, each file copied added to `copied`.
+fn copy(
+    from: &Path,
+    base: &Path,
+    to: &Path,
+    ident: &str,
+    reader: Reader,
+    copied: &mut Vec<String>,
+) -> Result<(), String> {
     for entry in std::fs::read_dir(from).into_iter().flatten().flatten() {
         let path = entry.path();
         let rel = path.strip_prefix(base).unwrap_or(&path);
@@ -232,7 +239,7 @@ fn copy(from: &Path, base: &Path, to: &Path, ident: &str, reader: Reader) -> Res
             continue;
         }
         if path.is_dir() {
-            copy(&path, base, to, ident, reader)?;
+            copy(&path, base, to, ident, reader, copied)?;
             continue;
         }
         let Ok(text) = std::fs::read_to_string(&path) else {
@@ -244,6 +251,7 @@ fn copy(from: &Path, base: &Path, to: &Path, ident: &str, reader: Reader) -> Res
             text
         };
         write(&to.join(rel), &text)?;
+        copied.push(rel.display().to_string());
     }
     Ok(())
 }
@@ -258,7 +266,11 @@ pub(super) fn reader(
     sources: &[String],
 ) -> Result<PathBuf, String> {
     let to = fresh(out, reader.word());
-    copy(dir, dir, &to.join("ident"), ident, reader)?;
+    let mut copied = Vec::new();
+    copy(dir, dir, &to.join("ident"), ident, reader, &mut copied)?;
+    // 485 T45: each file named, so no reader takes a file it never opened (ident.json's triggers) for one the bundle lacks
+    copied.sort();
+    let files: String = copied.iter().map(|f| format!("- ident/{f}\n")).collect();
     write(&to.join("questions.md"), &blind(ident, questions))?;
     let what = match reader {
         Reader::Blind => "ident/ holds the decision's directory as it stands.".to_owned(),
@@ -283,6 +295,7 @@ pub(super) fn reader(
     let text = format!(
         "# {ident}: the decision quiz, the {word}'s bundle\n\n\
          You answer the decision quiz of {ident} (spec US7 scenario 6). {what}\n\n\
+         Its files, each to be read before you answer:\n\n{files}\n\
          {reads}. Answer each question of questions.md from what you read. Where it does not settle a question, write `cannot tell` - \
          never guess past what it says: a confident wrong answer is graded worse than cannot tell. Write {answers} in this form, \
          every question under its own id, then report:\n\n\

@@ -25,6 +25,7 @@
   "named_by": [
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/audits/citation-trials.md",
+    "rust/gate/crates/checks/src/checks/decision_quiz/CLAUDE.md",
     "rust/guard/src/guards/pool_idle_hooks.rs",
     "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
     "rust/guard/src/guards/pool_idle_hooks/lane.rs",
@@ -40,6 +41,8 @@
     "specs/477-lane-builder-followups/tasks.md",
     "specs/483-process-ident-format/archive/plan-done/052-T60-T60.md",
     "specs/483-process-ident-format/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/request.md"

@@ -53,5 +53,3 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T41 [kind: docs/tooling] NO_POLLING's root CLAUDE.md citation (line 87, PROCESS: NO_POLLING.busy_waits, 136 bytes on every session launch) moves to its full-text page docs/process/efficiency-tooling/part-4.md line 46 ('never poll'), by 485 T38's ruling of the conversion procedure's citation step; make process-refs rewrites docs/process/NO_POLLING/refs.json
       research: rendering
-- [ ] T45 [kind: local/tooling] the decision quiz's reader bundle (make decision-quiz) carries CLAUDE.md, why.md and history.md but not ident.json, so a decision whose reopen triggers stand in ident.json's triggers (COORDINATOR_KEPT_AWAKE after 485 T39's fix round 2, as process-format asked) reads as 'cannot tell' on the reopen question (Q10, the rerun of 2026-12-15T10-31-11Z) - the reader bundle carries ident.json's triggers (or the procedure says where reopen triggers must also stand in the prose)
-      research: rendering
