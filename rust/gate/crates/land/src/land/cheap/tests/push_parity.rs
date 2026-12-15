@@ -77,6 +77,8 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
         &format!("holding {}/specs/450-y []", fx.root.display()),
     );
     drop(asked);
+    // a feature the delta touches whose holding answer is clean holds nothing
+    fx.in_delta("specs/450-w/tasks.md", "- [x] T1 done\n");
     // a spec directory with no tasks.md asks nothing
     fx.in_delta("specs/450-z/notes.md", "z\n");
     fx.in_delta("specs/450-y/spec.md", "# y\n\n**Status**: Done - closed\n");

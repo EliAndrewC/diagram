@@ -116,3 +116,31 @@ fn a_failed_commit_is_a_stop() {
     let err = fx.said().1;
     has(&err, "could not be filed onto staging (its commit failed: ");
 }
+
+#[test]
+fn a_blank_line_or_a_row_head_holds_is_no_row_to_file() {
+    let fx = staged("carry-filed-head-rows");
+    let row = "{\"task\": \"T9\", \"keys\": [\"k\"]}\n";
+    put(&fx.root, CARRIED, row);
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "a carry at HEAD"]);
+    let was = git(&fx.root, &["rev-parse", STAGING]);
+    put(&fx.root, CARRIED, &format!("{row}\n  \n"));
+    assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+    assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
+    assert_eq!(std::fs::read_to_string(fx.root.join(CARRIED)).unwrap(), row);
+    assert_eq!(fx.said(), (String::new(), String::new()));
+}
+
+#[test]
+fn a_written_file_that_cannot_be_removed_is_an_error() {
+    use std::os::unix::fs::PermissionsExt;
+    let fx = staged("carry-filed-no-remove");
+    put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
+    let dir = fx.root.join("specs/449-x");
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+    let got = fx.land.file_records(&paths(), "m");
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let err = got.unwrap_err();
+    has(&err, "land: specs/449-x/claims-carried.jsonl: ");
+}

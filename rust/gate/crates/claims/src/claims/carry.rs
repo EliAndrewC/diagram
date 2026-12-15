@@ -310,7 +310,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     let tasks = if task.is_empty() {
         d.join("tasks.md")
     } else {
-        l7r_shared::speckit::archive::tasks_parts::holding(&d, task)
+        l7r_shared::speckit::archive::tasks_parts::holding(d, task)
     };
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
@@ -318,11 +318,11 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     } else {
         format!("the round arbiter's ruling {ruling}")
     };
-    let done = l7r_shared::speckit::tasks::done_text(&d)?;
+    let done = l7r_shared::speckit::tasks::done_text(d)?;
     let (text, task) = if task.is_empty() {
         // the next id over every task, a rolled-over part's too
         let ids = l7r_shared::speckit::tasks::joined(
-            &l7r_shared::speckit::archive::tasks_parts::full(&d),
+            &l7r_shared::speckit::archive::tasks_parts::full(d),
             &done,
         );
         new_box(&text, &ids, keys, ruling)
