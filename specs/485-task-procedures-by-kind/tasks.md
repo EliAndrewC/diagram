@@ -63,6 +63,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T112 [kind: mechanism/tooling] The pool-idle Stop passes at the builder count without asking whether an owed lane repair's own handout would get past it, which make builder-tree serves (shared::handout::counted's own()): rust/guard/src/guards/pool_idle_hooks/full.rs before() returns the count refusal, and builder_queue/idle.rs walk_as is quiet at held_at for the session's walk (only the runner's walk asks, 477 T496); decide whether the session's Stop should hold over an owed repair the session briefs at the count, or record why not (POOL_TREES_KEPT_BUSY.no_handout_passes; found by 485 T65's process-drift CANNOT-TELL)
       research: rendering
+- [ ] T115 [kind: mechanism/tooling] hand-in's conflict resolve (rust/gate/crates/land/src/land/carry/resolve.rs) regenerates every ident's refs.json but records only the conflicted ones resolved; a regenerated file back at the base's text makes carry.rs missing() report the work's change lost though it is only out of date - 485 T65's hand-in on GATE_PREFLIGHT_FIRST and NO_POLLING refs.json, a hand put-back and an extra rerun (/diagram/.git/l7r-close-out/485-T65-handin.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
