@@ -4733,6 +4733,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)": {
+   "sha256": "ca2c094f6440643d6d2aca3bffb70238321b115f96c6b61d09ee14b9c248e36a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T515 Approach (checklist part A)": {
+   "sha256": "8e8a8dd287f2bdfd7f74bc0d09b369275b238454ea53c8450bc20b1285355efd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -18413,6 +18425,92 @@
      "summary": "ruled.rs's closings ends the ROUND scan of an ask's words on its first regex error (.map_while(Result::ok)) instead of skipping errors (.filter_map(Result::ok)), as regex_scans.rs's check requires.",
      "class": "within",
      "why": "A repair that makes T534's code pass an existing check (a skipped engine-limit error repeats without advancing, so the old scan could spin). Behavior is unchanged for every input scanned without error; on an erroring input the triggers past the error are not read, so their units stay owed - the conservative side of T534's rule, which already leaves units owed when the ruling does not name them. It narrows nothing the GM asked for and carries no known defect forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T515 (a network outage hung three runner builders 5+ hours with nothing ending them, and the watchdog was down from 01:25Z)",
+    "### T515 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 silence read by tree",
+     "summary": "A builder's silence is read from its pool tree's transcript directory under ~/.claude/projects/ (newest write three levels down, counted from the later of that and the dispatch), not from a --session-id added to the launch.",
+     "class": "within",
+     "why": "How to detect 'a builder whose transcript is silent' is the task's own ask; the choice of mechanism narrows nothing and covers fix-up builders already started."
+    },
+    {
+     "id": "D2 bound and end",
+     "summary": "LANE_RUN_SILENT_S 600 s (GUESS knob, from the task's 'agent-stall's 600 s'); the end is reap::Sweep::end, TERM then KILL after KILL_S 60 s, a reap move 'its transcript stood silent'.",
+     "class": "within",
+     "why": "The task names the bound and asks that the runner end the builder; this is that, with the bound a declared GUESS knob."
+    },
+    {
+     "id": "D3 bound grows by MAKING_S under a make",
+     "summary": "While a guard-held foreground make runs under the builder, the bound grows by MAKING_S (600 s).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An except-when on 'past a bound'. Applying 600 s literally would end builders that are working rather than hung: a guard-held make legitimately runs up to 600,000 ms with the transcript unwritten, and the task's purpose is to end HUNG builders and re-dispatch their work, not to kill live ones mid-make. The extension is finite (a hung builder in a make is ended at about 20 minutes, not 5+ hours) and the stall line still names it at the bare bound."
+    },
+    {
+     "id": "D4 bound grows by HANDING_IN_S under a hand-in",
+     "summary": "While a hand-in runs under the builder, the bound grows by HANDING_IN_S (1,800 s); the stall line names any builder past the bare bound, hand-in or not.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately from D3 (unlike case). A hand-in's apply, first pass and commit write no transcript, and an end mid-hand-in leaves the tree half handed in, so a literal 600 s end would damage the very work the task asks be re-dispatched. The bound stays finite (about 40 minutes, against the 5+ hours the task was filed on), so a hand-in hung on the outage is still ended, and the coordinator is told at the bare bound by the stall line, which is the 'nothing flagged the hang' purpose (and the GM's 2026-12-12 wish that a stopped state wake the session when its conditions are met)."
+    },
+    {
+     "id": "D5 run-list re-brief by T522's resume",
+     "summary": "A silently ended run-list task is re-briefed by 477 T522's run/resume.rs (its kept brief command run again in the tree it held, at most RESUMES 2); this task's own draft of the same was dropped at the merge; past the cap the end owes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Using the already-landed mechanism for 're-dispatches it' is within; the RESUMES cap is the narrowing. Past the cap the end writes no report and so owes the session, which is woken: the work is not dropped and the hang is not hidden. Unbounded re-dispatch through a multi-hour outage would end and restart the builder silently forever and never flag the hang to the session, defeating the task's stated purpose ('which is why nothing flagged the hang') and the GM's 2026-12-12 ask that the coordinator be woken when the proper conditions are met."
+    },
+    {
+     "id": "D6 fix-up restart capped at RESTARTS",
+     "summary": "A fix-up builder's silent end is repaired by restart_fixups (owe_with on its stranded owed line with the brief its dispatch move now records), at most RESTARTS 2 per batch; past them the end wakes the session saying so.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same purpose argument as D5, adjudicated for the fix-up case: after the cap the session is woken with the reason, so the work stays owed and the hang is surfaced rather than looped silently; an unbounded restart would hide a persistent outage from the coordinator, the exact failure the task was filed on."
+    },
+    {
+     "id": "D7 ENDED_SILENT wording",
+     "summary": "A silent end's line says ENDED_SILENT ('its transcript stood silent past its bound and the runner ended it') in place of T509's 'outlived its report'.",
+     "class": "within",
+     "why": "Tells the coordinator why the builder ended; serves the task's naming of the silent builder."
+    },
+    {
+     "id": "D8 stall line names silent builders",
+     "summary": "heartbeat.rs's standing_in adds silent_said, each silent builder named with its work, tree, pid and minutes silent.",
+     "class": "within",
+     "why": "The task line's 'the lane's stall line names the silent builder', verbatim in effect."
+    },
+    {
+     "id": "D9 watchdog restarted by a Stop asyncRewake entry",
+     "summary": ".claude/settings.json gains a Stop entry 'l7r-hook Watchdog', asyncRewake, running --watchdog-start, whose lock starts none while one runs.",
+     "class": "within",
+     "why": "The task's 'restarted by what starts the session's waits'. Starting a locked watchdog is not a wake of the session; the watchdog still wakes only on its conditions, consistent with the GM's 2026-12-12 'doesn't wake you every time'."
+    },
+    {
+     "id": "D10 order after T522",
+     "summary": "Silent reader, runner reap and fix-up restart, stall line, Stop entry, after 477 T522's resume.",
+     "class": "within",
+     "why": "Ordering only."
+    },
+    {
+     "id": "D11 found and left: hand-in verified end filed as T537",
+     "summary": "The missing builder-done road for a dropped hunk (90f1884a89 reaching staging with its constants unregistered) is not fixed in T515; it is another crate's mechanism (rust/gate/crates/land), filed as T537, landing before T531.",
+     "class": "within",
+     "why": "A defect found outside what T515 was asked to do (ending, naming and re-dispatching silent builders, restarting the watchdog), filed onward rather than left unfiled; nothing T515 was asked for is left undone. The plan_twice fix carried and then dropped at the merge leaves staging holding it."
+    },
+    {
+     "id": "D12 red-first and green-after",
+     "summary": "Red first on the stall line and the Stop entry; the new silent reader and runner modules carry new cases with no old behavior to fail; green after by make builder-checks over the three crates.",
+     "class": "within",
+     "why": "Verification of the requested behavior only; enforcement of the request, not scope."
     }
    ]
   }
