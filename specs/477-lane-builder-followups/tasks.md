@@ -45,6 +45,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T585 [kind: local/tooling] the conflict-marker guard's index read (rust/guard/shared/src/guards/conflict_marker_hooks.rs, index_conflicted, 477 T578) skips every commit naming paths, so a 'git commit -i <paths>' (or --include) whose OTHER staged files hold a conflict mended in the work tree alone is read only by the work tree and passes: -i commits those staged copies too; treat -i/--include as the default commit for the index read, with a test (the plan review's aside, round 2, 2026-12-15)
       research: rendering
+- [ ] T586 [kind: local/tooling] the runner's repair brief embeds the tier's whole refusal line, so a long one keeps the builder from starting: check-2820's red on 485 T76 (2026-12-16 ~00:2xZ) listed every file a stacked revert would touch - after 477 T580's comment sweep, most of the tree, an 857 KB lane line - and the runner's brief for integrate repair r554 failed 'claude could not start: Argument list too long (os error 7)', holding tree b2 with no builder; a hand brief of the same repair was 3.5 KB - the runner caps what it carries of the refusal (the files counted, a path to the log) and passes the brief by file or stdin, never argv; and the lane line itself is capped the same way
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
