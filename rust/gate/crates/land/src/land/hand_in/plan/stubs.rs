@@ -124,4 +124,38 @@ mod tests {
             Some("### T7 (the fix)\n\nx\n\n".to_owned())
         );
     }
+
+    /// A plan rolled over into a part: the stub in plan.md beside its task's section in the part, dropped from plan.md and
+    /// staged; a plan.md that cannot be written refuses, naming it.
+    #[test]
+    fn a_stub_beside_its_section_in_a_part_is_dropped_and_an_unwritable_plan_said() {
+        use l7r_gate_core::ci::fixtures::{git, put, repo};
+        use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+        use std::os::unix::fs::PermissionsExt;
+        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        let plan = format!("# P\n\n{MARK}\n- `plan/01-a.md`\n{END}\n\n{stub}");
+        let world = |tag: &str| {
+            let tree = repo(tag);
+            put(&tree, "specs/9-x/plan.md", &plan);
+            put(&tree, "specs/9-x/plan/01-a.md", "### T7 (the fix)\n\nx\n");
+            tree
+        };
+        let tree = world("stubs-part");
+        let dir = tree.join("specs/9-x");
+        let said = super::dropped(&tree, &dir, &["T7".to_owned()]).unwrap();
+        assert_eq!(
+            said,
+            "hand-in: specs/9-x/plan.md: T7's unfilled stub dropped - its filled section takes its place (477 T542)\n"
+        );
+        let left = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+        assert_eq!(left, format!("# P\n\n{MARK}\n- `plan/01-a.md`\n{END}\n\n"));
+        assert!(git(&tree, &["diff", "--cached", "--name-only"]).contains("specs/9-x/plan.md"));
+        let tree = world("stubs-unwritable");
+        let file = tree.join("specs/9-x/plan.md");
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+        let out = super::dropped(&tree, &tree.join("specs/9-x"), &["T7".to_owned()]);
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let said = out.unwrap_err();
+        assert!(said.starts_with("specs/9-x/plan.md: "), "{said}");
+    }
 }
