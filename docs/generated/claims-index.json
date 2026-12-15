@@ -34980,12 +34980,12 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::BuildingType#the building types' reader": {
-  "body": "d35469f103b15351",
+  "body": "d284ffe02bc8453a",
   "claim": "the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`",
-  "code": "8fccc20a254932d2",
+  "code": "f1ff4d7d3f3e1299",
   "core": "308cee9819c5f6e1",
-  "date": "2026-11-17",
-  "note": "data holder",
+  "date": "2026-12-15",
+  "note": "a plain record of fields read from the declaration; it decides nothing physical and nothing about how anything is drawn; the added comment only describes map_keys",
   "pages": {},
   "research": "",
   "rests": [],
@@ -35112,12 +35112,12 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::RequiredItem#the building types' reader": {
-  "body": "e6df8b90d74ceeec",
+  "body": "47f2a4917da35b4f",
   "claim": "the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`",
-  "code": "8376d59edcdaee37",
+  "code": "639ea1ebd30ee94e",
   "core": "6beb836c53917a4e",
-  "date": "2026-11-17",
-  "note": "data holder",
+  "date": "2026-12-15",
+  "note": "a plain record of fields read from the declaration; bands, forms, site and kind come from types.json, so nothing is decided here; the added comments only describe the fields",
   "pages": {},
   "research": "",
   "rests": [],
