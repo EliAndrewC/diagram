@@ -1,8 +1,8 @@
 ## A written rule to background the gate, or a hook refusing the poll (2026-07-25, commit 638b972aaf)
 
 - **Weighed**: the documented rule to background the final gate, against a PreToolUse hook refusing a `pgrep -f` on a literal
-  pattern, any loop holding a `sleep`, and the `command`, `env` and `/bin/` forms of `sleep`, with `POLL_OK` for a wait on
-  external state.
+  pattern, any loop holding a `sleep`, and the `command`, `env`, `busybox`, `\` and `/bin/` or `/usr/bin/` forms of
+  `sleep`, with `POLL_OK` for a wait on external state.
 - **Rejected**: the written rule alone: the session followed it and then blocked on the gate anyway, the third control of the
   kind for the same reason.
 - **Taken**: the hook, `busy_waits` and `disguised_sleeps`, for the reason why.md gives. A transcript profile of a 31-minute
@@ -90,8 +90,8 @@
 - **Weighed**: a periodic report kept as a backgrounded watcher, as the session wrote it (`POLL_OK='hourly progress report on
   ...' bash watch.sh 3600`), against a cron.
 - **Rejected**: the watcher: it loses its schedule across a usage-limit window (295 item 5).
-- **Taken**: the cron, `periodic_reports`, refused with the exact `CronCreate` call and `CRON_OK` (295 FR-006); an event-driven
-  wait never caught.
+- **Taken**: the cron, `periodic_reports`, refused with the exact `CronCreate` call and `CRON_OK` (295 FR-006), for the reason
+  why.md gives.
 - **Weighed**: a `sleep` anywhere in a command holding a loop, against one inside the loop.
 - **Rejected**: anywhere: a command with a `for` loop and an unrelated `sleep 1` before it was refused (295 item 7).
 - **Taken**: a `sleep` inside a loop, `busy_waits`.
@@ -106,7 +106,7 @@
   since one hit of the 3 was `setsid` as a word of a `for` list. Of R4's five waits re-read, three bare `wait` and one `wait
   $!` pass as written.
 - **Rejected**: following `P=$!; ... wait $P` to its job: more parsing for one observed run; the plan review's fix named the
-  three covering forms (451 T01 round 1).
+  three covering forms (plan D12).
 - **Reopens**: a needed detached run the covering forms refuse, or a detached run that passes them.
 
 ## A main-session wait's pace: free, or bounded by a knob (2026-11-20, 451 T16)
@@ -119,6 +119,14 @@
 - **Reopens**: the main session's waits, as FR-004's data records them, setting a different knob; or an idle agent missed
   under it.
 
+## A detached cargo run by its path: the bare name alone, or every spelling (2026-11-27, 451 T306)
+
+- **Weighed**: `untracked_runs` reading cargo by its bare name alone, against every spelling, by its path or behind a `\`.
+- **Rejected**: the bare name alone: `~/.cargo/bin/cargo build &` detached past the guard, red first (451 plan, T306-D3).
+- **Taken**: every spelling, one pattern, for the reason why.md's `untracked_runs` gives; 213 cargo runs by path in the week
+  of 2026-11-20 to 27, none detached.
+- **Reopens**: a detached cargo spelling the pattern misses, or a run by path it refuses wrongly.
+
 ## The guard's other waits: in this decision, or `WAIT_BOUNDED_BY_PRODUCER`'s (2026-12-12, 483 T33)
 
 - **Weighed**: one decision for everything `no_poll_hooks.rs` does, against splitting at the wait's end; both idents carried
@@ -129,3 +137,13 @@
 - **Taken**: the split, `producer_elsewhere`; feature 295's fixes to the finished-run guard, the review-round guard and the
   page-session runner, carried in the same row, belong to those guards and are not this decision's.
 - **Reopens**: a change to the guard that one of the two decisions cannot hold alone.
+
+## A conditional waiter: spawned by `make owe`, or the call itself, backgrounded (2026-12-12, 477 T397)
+
+- **Weighed**: `make owe WHEN=<condition>` spawning a waiter process, against the call blocking as the waiter, as `make
+  wait-for` does, a foreground one backgrounded by this guard.
+- **Rejected**: a spawned waiter: only a `run_in_background` Bash call's exit wakes the session, so it would wake nothing (477
+  T397's plan section reads the waiter the task line names as the call itself, which blocks, not a process it spawns; the
+  GM's redesign, RN-188).
+- **Taken**: `waiter_backgrounded`, for the reason why.md gives; 2 unit tests and 3 suite cases, written after the code.
+- **Reopens**: a foreground waiter left holding the turn, or a call backgrounded that returns at once.

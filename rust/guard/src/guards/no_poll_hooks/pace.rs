@@ -42,10 +42,12 @@ static DO_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;\n&])\s*(do|done)
 /// 1,500 s between checks of an agent's output, so an agent gone idle sat unnoticed for minutes; a minute is the spec's knob, retuned
 /// from the waits FR-004's data records.
 /// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 pub(super) const POLL_CHECK_S: u64 = 60;
 
 /// A main-session wait loop slower than its check refused, or stood aside by `SLOW_POLL_OK` and its reason (D13); None where the
 /// wait may go on - a subagent's, one at the knob or quicker, or one whose loop has no sleep a number gives.
+/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 pub(super) fn slow_poll(cx: &Ctx) -> Option<Vec<Answer>> {
     if !field(&cx.event.input, "agent_id").is_empty() {
         return None;

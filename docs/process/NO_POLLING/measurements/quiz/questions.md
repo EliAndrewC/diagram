@@ -79,7 +79,7 @@ source: specs/164-guards-that-correct/research.md R5 (options A, B, C) and spec.
 kind: history
 question: Why does a wait escaped with POLL_OK still get its pgrep pattern bracketed, and why is a wait on a make run scoped to the session's own tree rather than just bracketed?
 answer: POLL_OK used to skip the self-match correction; an escaped waiter on a detached page-check carried a literal `pgrep -f`, matched its own shell and looped for hours on a gate that finished in 7 s, so the GM ruled (2026-09-08) that the escape permits the wait but does not skip the fix. A bracketed pattern like "[m]ake done" still matched other clones' gates across the host and held a waiter six hours past its own (failed) gate, so make waits were scoped to the asking tree with own-make (GM 2026-09-28). Neither was recorded by a feature.
-source: commits 7cb721e11f (GM 2026-09-08) and 937960da3b (GM 2026-09-28: "Yes please"); the reasons also kept in no_poll_hooks.rs comment lines 810-815 and the ESCAPED_BRACKET / SCOPED texts.
+source: commits 7cb721e11f (GM 2026-09-08) and 937960da3b (approved by the GM 2026-09-28, the commit's message its one record); the reasons also kept in no_poll_hooks.rs comment lines 810-815 and the ESCAPED_BRACKET / SCOPED texts.
 
 ## Q10
 kind: history

@@ -84,6 +84,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").
 
+<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded -->
 - Everything runs through `make`: `make quick` while iterating, `make done` once at the end, backgrounded, never polled;
   `make done` reports every failure together - fix them all, re-run once.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held

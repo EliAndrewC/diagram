@@ -54,6 +54,8 @@ const PROMPT_FILES: [&str; 2] = [
 ];
 /// The wait the launch prints, with its escape as an invocation: the no-poll guard refused this wait without it (feature 412,
 /// 2026-10-24). `{run_log}` is the run log's path; `tests/hooks/test-no-poll-hooks.sh` reads this line from here and fills it.
+/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 pub const WAIT: &str = "    POLL_OK='a detached page-session queue the harness cannot track'; until grep -q '^ALL DONE' {run_log}; do sleep 60; done; tail -20 {run_log}";
 
 /// Why the runner stopped: a brief the write cap does not admit (exit 2 at launch, `STOPPED` in a queue), or what the Python raised.

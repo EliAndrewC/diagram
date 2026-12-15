@@ -2,6 +2,66 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: NO_POLLING - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: NO_POLLING.busy_waits - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded -->"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "citation": "/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "citation": "/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/lock.rs",
+      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.patterns_bracketed` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
       "file": "rust/guard/shared/src/wait_for.rs",
       "citation": "/// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
     },
@@ -10,12 +70,75 @@
       "citation": "//! PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
     },
     {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.disguised_sleeps` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.escape_still_corrects` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.every_session` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.patterns_bracketed` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.untracked_runs` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "/// PROCESS: `NO_POLLING.untracked_runs` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
+      "citation": "/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
+      "citation": "/// PROCESS: `NO_POLLING.slow_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
       "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
       "citation": "/// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/waiter.rs",
+      "citation": "/// PROCESS: `NO_POLLING.waiter_backgrounded` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
     }
   ],
   "named_by": [
+    "CLAUDE.md",
+    "Makefile",
     "docs/process/audits/citation-trials.md",
+    "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -23,13 +146,17 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/review-ledger/2026-12-21.md",
+    "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",
     "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/task/src/task_add/tests/procedure.rs",
+    "rust/gate/crates/tree/src/lock.rs",
+    "rust/guard/shared/src/wait.rs",
     "rust/guard/shared/src/wait_for.rs",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
+    "rust/guard/src/guards/no_poll_hooks/waiter.rs",
     "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md",
     "specs/477-lane-builder-followups/archive/plan-done/136-T397-T397.md",
     "specs/477-lane-builder-followups/archive/plan-done/142-T397-T402.md",
@@ -49,16 +176,13 @@
     "specs/483-process-ident-format/plan-review.json",
     "specs/485-task-procedures-by-kind/arbiter.jsonl",
     "specs/485-task-procedures-by-kind/archive/plan-done/012-T17-T17.md",
+    "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/spec.md",
     "specs/485-task-procedures-by-kind/tasks.md",
     "specs/486-one-writer-one-home/request.md"
   ],
   "names": [
-    {
-      "file": "docs/process/NO_POLLING/CLAUDE.md",
-      "name": "rust/guard/src/guards/no_poll_hooks.rs"
-    },
     {
       "file": "docs/process/NO_POLLING/history.md",
       "name": "docs/gm-rulings.md"
@@ -69,15 +193,19 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
-      "name": "451 T01"
-    },
-    {
-      "file": "docs/process/NO_POLLING/history.md",
       "name": "451 T15"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
       "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "477 T397"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
@@ -214,6 +342,50 @@
   ],
   "rules": [
     {
+      "file": "CLAUDE.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "rule": "NO_POLLING.slow_waits"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/lock.rs",
+      "rule": "NO_POLLING.make_waits_scoped"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.file_waits"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.make_waits_scoped"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.patterns_bracketed"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.periodic_reports"
+    },
+    {
+      "file": "rust/guard/shared/src/wait.rs",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
       "rule": "NO_POLLING.busy_waits"
     },
@@ -256,6 +428,18 @@
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
       "rule": "NO_POLLING.untracked_runs"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
+      "rule": "NO_POLLING.slow_waits"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks/waiter.rs",
+      "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "specs/485-task-procedures-by-kind/tasks.md",
+      "rule": "NO_POLLING.producer_elsewhere"
     }
   ]
 }

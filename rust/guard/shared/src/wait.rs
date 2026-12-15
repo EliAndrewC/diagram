@@ -280,6 +280,8 @@ fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
 }
 
 /// `cmd` with a proof-of-life clause added to each file-watching loop that lacks one, or None (`proof_of_life`).
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
     insert_at_heads(cmd, |kw, cond| {
@@ -302,6 +304,8 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
 }
 
 /// Would `cmd` be the permitted file-watching wait were it backgrounded (`file_watching_loop`)?
+/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn file_watching_loop(cmd: &str) -> bool {
     let heads = heads(cmd);
@@ -312,6 +316,7 @@ pub fn file_watching_loop(cmd: &str) -> bool {
 }
 
 /// Is this the one permitted wait - backgrounded, and watching a file (`file_watching_wait`)?
+/// PROCESS: `NO_POLLING.file_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn file_watching_wait(tool_input: &Value) -> bool {
     background(tool_input)
@@ -337,6 +342,8 @@ pub fn background(tool_input: &Value) -> bool {
 }
 
 /// `cmd` with every literal process-match pattern bracketed, or None (`bracket_pattern`).
+/// PROCESS: `NO_POLLING.patterns_bracketed` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn bracket_pattern(cmd: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -367,6 +374,8 @@ pub fn bracket_pattern(cmd: &str) -> Option<String> {
 }
 
 /// `cmd` with every `pgrep -f "make <target>"` replaced by `<helper> <target>`, or None (`scope_make_waits`).
+/// PROCESS: `NO_POLLING.make_waits_scoped` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -382,6 +391,8 @@ pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
 }
 
 /// Every process-match pattern in `cmd` that matches `cmd`'s own text (`self_matching`); one no dialect compiles is skipped.
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn self_matching(cmd: &str) -> Vec<String> {
     caps(&PROCMATCH, cmd)
@@ -394,6 +405,8 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
 }
 
 /// `cmd` with a deadline clause in every loop head, or None where there is no loop or the ceiling is there (`add_ceiling`).
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
+/// PROCESS: `NO_POLLING.producer_elsewhere` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
     if cmd.contains(TIMED_OUT) {
@@ -463,6 +476,8 @@ fn done_of(text: &str, at: usize) -> Option<(usize, usize)> {
 }
 
 /// Does a `sleep` run inside a `while`/`until`/`for` loop of `scan`, a sanitized command (`sleep_in_loop`)?
+/// PROCESS: `NO_POLLING.busy_waits` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
+/// PROCESS: `WAIT_BOUNDED_BY_PRODUCER`
 #[must_use]
 pub fn sleep_in_loop(scan: &str) -> bool {
     LOOP_KW.find_iter(scan).map_while(Result::ok).any(|m| {
@@ -570,6 +585,7 @@ pub fn poll_reason(cmd: &str) -> String {
 
 /// The report period (s) where a backgrounded command is a periodic report, else None (`periodic`); a script the command runs is
 /// read from `cwd` as the Python read it.
+/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
     if !background(tool_input) {
@@ -694,6 +710,7 @@ fn round_even(x: f64) -> u64 {
 }
 
 /// The recurring cron for a period: `*/m` under an hour, else the given minute every h hours (`cron_for`).
+/// PROCESS: `NO_POLLING.periodic_reports` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 #[must_use]
 pub fn cron_for(period: u64, minute: u64) -> String {
     #[expect(

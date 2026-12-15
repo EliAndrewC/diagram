@@ -1157,6 +1157,7 @@ owe:            ## [project] write a one-off you have put off onto the owed list
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed "$$root"
+# PROCESS: NO_POLLING - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded
 wait-for:       ## [project] the conditional waiter, run with run_in_background: true - exits 0 (waking the session) the moment its condition holds, AT ONCE where it already holds as it starts; reads git refs and the lane's and pool's logs every L7R_WAIT_FOR_POLL_S (15, a GUESS knob) and gives up, exit 1 naming the wait to arm again, after L7R_WAIT_FOR_CEILING_S (5400, a GUESS knob; 0 none) (477 T397, the GM 2026-12-12, RN-188)   COND="on-develop:<F> T<n>[,T<n>] (each task's line on develop) | landed:<F> T<n>[,T<n>] (each task's hand-in on origin/main) | ref:<ref> <commit> (the ref at or past it) | batch:<lane batch> (the batch landed)" or OWED=<id> (an owed item's own WHEN=)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation wait-for "$$root" "$${OWED:-$$COND}"
 owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=<n> [NOTE="<what was done>"]
