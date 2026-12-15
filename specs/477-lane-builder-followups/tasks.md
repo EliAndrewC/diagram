@@ -48,6 +48,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T536 [kind: local/tooling] make file-pages (a stopped page-session queue's end run again by hand, rust/gate/crates/land/src/land/file_staged/pages.rs) does not run T534's rulings answer (record record-owed --ruled-since, rust/gate/crates/owed/src/record/owed/ruled.rs), so a queue stopped before its end leaves the units its round-arbiter ACCEPTs closed owed and the lane's RECORD GATE refuses on them until answered by hand
       research: rendering
+- [ ] T537 [kind: local/tooling] a hand-in made by hand under an arbiter's ruling skips what make builder-done does - the audit-register entries for new constants and the plan review's currency - so every lane batch after it refuses on first-pass rows naming no change: 477 T515's hand filing (90f1884a89, ask:t515-hand-in) left SILENT_S, MAKING_S, HANDING_IN_S unregistered, and lane-474 to lane-478 all ended with nothing landed (2026-12-14) - a make target files a ruled hand-in through builder-done's own checks
+      research: rendering
+- [ ] T538 [kind: local/tooling] a closing half's queue entry waits for its own build half's done commit to reach develop, but a build half stays on its task branch until its closing half lands with it - so the runner never dispatches a closing half (486 T06 and T12, 2026-12-14: 'T12 (its done commit b8983762e5 not yet on develop or origin/main)'), and T10, T13, T14, T17 sat behind T06 for hours - a closing-half entry's handout builds on the build half's commit, never waits for it
+      research: rendering
+- [ ] T539 [kind: local/tooling] make tick refuses a task 'owed its tick by the lane' (477 T421: its done line on origin/main, its rest T459 closed) though the lane ticks nothing since 486 T07 landed - so no one can tick it (2026-12-15); and the run list hands a builder a task that is a tick of other tasks (486 T13), which a pool tree may not make since 486 T03 - make tick takes a task whose work is on main, and the run list offers tick-only tasks to the session
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
