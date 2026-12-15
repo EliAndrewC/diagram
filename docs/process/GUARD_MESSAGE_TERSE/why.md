@@ -9,32 +9,34 @@ written; the length is held by a check that reads the text the guard suites rend
   characters and the longest refusal 1,777, each rounded up. A block shares the refusal's budget; its own longest that day was
   514, and no source says why it was given no budget of its own. A message past its budget passes where `message-check` ruled
   every word of it needed, its reason recorded with the verdict (`OVER=`), and a wording past its budget is never baselined,
-  since nothing then says its length is needed. The check holds only what a guard suite renders (and `worst_case_held`'s
-  cases): a message no suite case renders is never held, so a guard that adds or changes a message gives it a suite case that
-  renders it.
-- **`review_owed`: a changed wording is read once by a reviewer, whatever its length.** A budget holds a message's length
-  alone; whether its words lose what its reader needs or carry words it can spare is `message-check`'s to judge, so a wording
-  within its budget owes the review too. The review is keyed by the wording, its paths, ids and numbers masked, so a fixture's
-  path or a count does not owe it again, and a verdict is never undone: a changed text is a new key. A second review that
-  faults brevity alone, fidelity passing, ends the loop and the text stands: two reviews of one wording had reversed each
-  other on the same words, so brevity past that is a reviewer's taste. A BASELINE is taken where the review costs more than
-  the wording costs the sessions that read it: one review is 31,680 characters, a `message-check` dispatch's 14.4k tokens read
-  at 2.2 characters a token (the median over 703 guard refusals builders read), both measured 2026-11-23. The check asks only
-  that a baseline's reason hold a number, never that the number is right, and refuses one past its budget.
+  since nothing then says its length is needed.
+- **`review_owed`: a changed wording is read once by a reviewer, whatever its length.** A budget holds a message's length alone;
+  whether its words lose what its reader needs or carry words it can spare is `message-check`'s to judge, so a wording within
+  its budget owes the review too. The review is keyed by the wording, its absolute paths, ids and numbers masked and a line the
+  guard quotes from the session's own message, so a fixture's path, a count or a quoted line does not owe it again; a relative
+  path stays in the key, masked only in the record's head, so two messages differing by one keep two keys; and a verdict is
+  never undone: a changed text is a new key. A second review that faults brevity alone, fidelity passing, ends the loop and the
+  text stands: two reviews of one wording had reversed each other on the same words, so brevity past that is a reviewer's taste.
+  A BASELINE is taken where the review costs more than the wording costs the sessions that read it: one review is 31,680
+  characters, a `message-check` dispatch's 14.4k tokens read at 2.2 characters a token (the median over 703 guard refusals
+  builders read), both measured 2026-11-23. The check asks only that a baseline's reason hold a number, never that the number is
+  right, and refuses one past its budget. Neither `budget_by_kind` nor `review_owed` holds or reviews a message that no
+  guard-suite case renders (`worst_case_held`'s cases apart), and the fix of that shared limit is that a guard which adds or
+  changes a message gives it a suite case that renders it (history.md's entry on a message no suite renders).
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
   times its budget (history.md's entry on a list inside a message gives the longest two), blocked-fetch's attempts notice at
   6,077 characters over one URL's earlier attempts among them (measured 2026-11-23 over the coordinator's transcript and its
-  subagents'). `SHOWN` is 2, a GUESS: three of the longest items measured that day,
-  review-round's candidates at about 385 characters and a prerequisite's at 511, put those refusals past their budget; what a
-  session does with the rest is unmeasured. Ledger-owed's commit notice and blocked-fetch's attempts notice show one item
-  where the rest show two; no source says why. The rule covers what reaches a session unasked - a hook's message, and a gate
-  command's report a hook quotes, as ledger-owed's and the stale-term list are; a command a session runs by hand (`make
+  subagents'). `SHOWN` is 2, a GUESS: three of the longest items measured that day, review-round's candidates at about 385
+  characters and a prerequisite's at 511, put those refusals past their budget; what a session does with the rest is unmeasured.
+  Ledger-owed's commit notice and blocked-fetch's attempts notice show one item where the rest show two, set so
+  with no reason given (history.md's entry on them). The rule covers what reaches a session unasked - a hook's message, and a
+  gate command's report a hook quotes, as ledger-owed's and the stale-term list are; a command a session runs by hand (`make
   stale-terms`, `make attempts`, `make ledger-owed`) is the rest the cap names, so it prints every item. The rest is named by a
   command that prints it; where no command lists it, every item is written to `<git common dir>/l7r-lists/<key>.txt`, keyed by
-  the items' SHA-256 so two sessions writing one list write one file, and the message names its `cat`; where that file cannot
-  be written, every item is said, since a `cat` of no file would lose the rest. An item is never cut, since it may end in its
-  own fix command. A cap that would not shorten the list says every item, since it would only hide them. The pop-ups' batch
-  refusal is said whole: its list is the argument `make modal-bundle KIND=` bundles (history.md's entry on it).
+  the items' SHA-256 so two sessions writing one list write one file, and the message names its `cat`; where that file cannot be
+  written, every item is said, since a `cat` of no file would lose the rest. An item is never cut, since it may end in its own
+  fix command. A cap that would not shorten the list says every item, since it would only hide them. The pop-ups' batch refusal
+  is said whole: its list is the argument `make modal-bundle KIND=` bundles (history.md's entry on it).
 - **`worst_case_held`: a list-growing message is checked at many items.** Such a message's length grows with its list, and a
   suite renders it at the few items its fixtures hold, so a suite's rendering says nothing of the length a session meets. So
   each is rendered again at `MANY` items, 40, a GUESS past `SHOWN` many times over (the longest lists measured on 2026-11-23:

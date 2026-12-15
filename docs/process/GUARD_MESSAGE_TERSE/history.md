@@ -114,3 +114,29 @@
 - **Reopens**: the review costing more than it finds: of the last 50 commits on `develop` changing
   `docs/records/guard-messages.tsv`, more than 25 (half, a GUESS) recording a BASELINE, or a PASS on a first review that
   changed no word.
+
+## Ledger-owed's and blocked-fetch's notices: one item, or `SHOWN` (2026-11-23, 451 T170)
+
+- **Weighed**: ledger-owed's commit notice and blocked-fetch's attempts notice capped at one item, against `SHOWN`, 2, as
+  every other capped list (451 T170's plan section: ledger-owed's notice "the count, the first row and `make ledger-owed` for
+  the rest", blocked-fetch's "one attempt and `make attempts URL=`", beside THE LISTS' "first two items").
+- **Rejected**: `SHOWN`: no source gives a reason; 451 T170's plan section and its commit a231b80c2c set the one item
+  (`listed::capped_n(tried, 1, ...)` in `blocked_fetch_hooks.rs`, `reviews ledger-owed --brief`) and say only the length cut,
+  ledger-owed's notices 206,898 to 69,294 characters and one URL's attempts from 6,077 (measured 2026-11-23).
+- **Taken**: one item in those two notices, the rest by the command (why.md's `list_capped`).
+- **Reopens**: either notice found to need its second item: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) changing either notice's shown item count.
+
+## A message no suite renders: a census of `protocol::keep`'s call sites, or a suite case owed (2026-12-01, 470 T09)
+
+- **Weighed**: where a message built in Rust with no suite rendering is caught, as 470 T09's line asked: "a census of
+  protocol::keep call sites against the store, or the brief's rule that a new wording gets a suite case".
+- **Rejected**: the census: a new check, and a message's text is built from parts no call site shows whole (470 T09's commit
+  f346f12aae, its Decisions list).
+- **Taken**: the rule that a guard adding or changing a message gives it a suite case that renders it (then
+  `scripts/container/builder-brief.md`, now `scripts/container/builder/common.md`), `make guard-messages SUITE=` saying the
+  rule when the suite renders nothing (commit f346f12aae); the fix of the limit `budget_by_kind` and `review_owed` share
+  (why.md).
+- **Reopens**: a message reaching sessions unheld: more than 0 of the last 50 commits on `develop` changing
+  `docs/records/guard-messages.tsv` (a GUESS) recording a wording first rendered by a suite case added after its guard's
+  message changed.

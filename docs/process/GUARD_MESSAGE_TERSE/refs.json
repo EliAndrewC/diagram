@@ -159,6 +159,7 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
+    "specs/485-task-procedures-by-kind/plan.md",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
   ],
@@ -170,6 +171,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "scripts/container/builder-brief.md"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",

@@ -1049,6 +1049,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T124 (GUARD_MESSAGE_TERSE's process-format run 3 of 485 T68, /diagram/.git/l7r-close-out/485-T68-format3.md: 7 BROKEN, six on fix-written text and behavior_named folded in by the round arbiter's continue on ask:GUARD_MESSAGE_TERSE-format)": {
+   "sha256": "5b4d3362ae61f909f681c9e1f362ce954961414f1fd6f143b0fd4fa870129d25",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T124 Approach (checklist part A)": {
+   "sha256": "5ecc500fa5537e296a85e0baf6dfa0083a7cdf8ee3d4b94bd5211ee4553604c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4930,6 +4942,64 @@
      "summary": "Exits, budget and done: green on the new test and crate tests, make builder-checks CRATE=rust/gate/crates/plan clean; red recorded and set down with any cannot-be-done claim ruled via make arbiter-ask; one landing.",
      "class": "within",
      "why": "Standard close for a local tooling fix; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T124 (GUARD_MESSAGE_TERSE's process-format run 3 of 485 T68, /diagram/.git/l7r-close-out/485-T68-format3.md: 7 BROKEN, six on fix-written text and behavior_named folded in by the round arbiter's continue on ask:GUARD_MESSAGE_TERSE-format)",
+    "### T124 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T124-scope",
+     "summary": "Docs only in docs/process/GUARD_MESSAGE_TERSE/: the seven run-3 findings answered (terse_card, rules_testable, two tested_behaviors_stated, behavior_named, two history_on_change), refs.json regenerated, no behavior change and so no red-first.",
+     "class": "within",
+     "why": "FR-005's conversion close-out is process-format under its stopping rule; answering that run's BROKEN findings in the decision's own directory is that close-out's fix round and touches nothing outside the decision's directory (FR-006)."
+    },
+    {
+     "id": "T124-no-fourth-run",
+     "summary": "No fourth process-format run; behavior_named folded into this fix round; done measured by check process-idents.",
+     "class": "within",
+     "why": "The round arbiter's continue on ask:GUARD_MESSAGE_TERSE-format says verbatim: fold it into the one fix round already owed, with no fourth run; T68 then closes on process-format's verdicts. The block follows that ruling, it does not narrow it."
+    },
+    {
+     "id": "T124-behavior-named",
+     "summary": "One why.md sentence after review_owed names budget_by_kind and review_owed: neither holds or reviews a message no guard-suite case renders, the fix a suite case for a guard's new or changed message; no new rule name.",
+     "class": "within",
+     "why": "Matches the arbiter's what clause for clause: one sentence in why.md, names both, states the shared limit and its suite-case fix, and makes up no new rule name."
+    },
+    {
+     "id": "D1-card-1640",
+     "summary": "The card held at 1,640 bytes (2026-12-15, wc -c), a little over terse_card's about 1.5 KB, every remaining line stating a rule, value or escape; cut items moved to why.md rather than dropped.",
+     "class": "within",
+     "why": "The rule's own word is about; 1,640 against about 1,500 is within its tolerance, the content moved is kept in why.md, and whether terse_card is answered is process-format's own verdict under the arbiter's no-fourth-run ruling. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "D2-shared-limit-placement",
+     "summary": "The shared limit written as a sentence after review_owed's bullet, not a bullet of its own.",
+     "class": "within",
+     "why": "Placement only; the arbiter asked for one sentence naming both, not a bullet, and forbade a new rule, which a bullet of its own would come nearest to being."
+    },
+    {
+     "id": "D3-no-reason-invented",
+     "summary": "The one-item cap's history entry says no source gives the reason rather than inventing one.",
+     "class": "within",
+     "why": "Records what the sources (451 T170's plan section, commit a231b80c2c, the two code sites) actually show; inventing a reason would be an unsourced claim. Within history_on_change as the finding's FIX allows."
+    },
+    {
+     "id": "T124-history-entries",
+     "summary": "Two history.md entries (one-item cap per 451 T170; the census-vs-suite-case choice per 470 T09 and commit f346f12aae), each with a Reopens share of the last 50 commits.",
+     "class": "within",
+     "why": "What the two history_on_change findings ask for, each sourced to a read commit or line."
+    },
+    {
+     "id": "T124-masking-statement",
+     "summary": "review_owed on the card and in why.md states what is masked (absolute paths, ids, numbers, a quoted session line) and that a relative path is kept in the key and masked only in the stored head, per two named tests.",
+     "class": "within",
+     "why": "Answers the two tested_behaviors_stated findings by stating the tested behavior, sourced to the tests themselves; no behavior changed."
     }
    ]
   }
