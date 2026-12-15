@@ -72,6 +72,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -79,6 +80,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+    "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/drain.rs",
@@ -88,6 +91,8 @@
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
     "specs/484-docs-dev-cleanup/moved.md",
+    "specs/485-task-procedures-by-kind/arbiter.jsonl",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/045-T67-T67.md",
     "specs/485-task-procedures-by-kind/plan-review.json",
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/485-task-procedures-by-kind/tasks.md"
