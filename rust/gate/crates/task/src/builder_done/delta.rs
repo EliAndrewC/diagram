@@ -17,6 +17,8 @@
 
 use std::path::Path;
 
+use l7r_gate_core::comment_form;
+
 /// What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [
     "fn ",
@@ -46,9 +48,9 @@ fn item(line: &str) -> bool {
     ITEMS.iter().any(|k| rest.starts_with(k))
 }
 
-/// Each `.rs` file of `diff` (`git diff -U1` text) where a run of added lines directly under an unchanged `///` line holds a new
-/// item and ends at an unchanged line, said as "<path>: the doc comment <line> now stands on the inserted <item>". A doc line, an
-/// attribute added on the old item, or the old item's own line rewritten (a removed line breaks the run) is none.
+// Each `.rs` file of `diff` (`git diff -U1` text) where a run of added lines directly under an unchanged comment line (477 T576: any form) holds a new
+// item and ends at an unchanged line, said as "<path>: the doc comment <line> now stands on the inserted <item>". A doc line, an
+// attribute added on the old item, or the old item's own line rewritten (a removed line breaks the run) is none.
 pub(super) fn displaced(diff: &str) -> Vec<String> {
     let lines: Vec<&str> = diff.lines().collect();
     let mut file = "";
@@ -61,7 +63,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
         let Some(doc) = line
             .strip_prefix(' ')
             .map(str::trim)
-            .filter(|l| l.starts_with("///"))
+            .filter(|l| comment_form::text(l).is_some() && !l.starts_with("//!"))
         else {
             continue;
         };
@@ -78,7 +80,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
         let first = run
             .iter()
             .map(|l| l.trim())
-            .find(|l| !l.starts_with("///") && !l.starts_with("#["));
+            .find(|l| comment_form::text(l).is_none() && !l.starts_with("#["));
         if let Some(new) = first.filter(|l| after && item(l)) {
             found.push(format!(
                 "{file}: the doc comment `{doc}` now stands on the inserted `{new}`"

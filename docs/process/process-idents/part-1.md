@@ -32,7 +32,7 @@ required.
 
 | file | the citation |
 |---|---|
-| Rust | a `//`, `///` or `//!` comment opening with `PROCESS:`, e.g. `// PROCESS: <IDENT>` |
+| Rust | a `//` comment opening with `PROCESS:` (the one comment form, 477 T576; an old `///` or `//!` reads alike), e.g. `// PROCESS: <IDENT>` |
 | shell, a Makefile, TOML | a `#` comment opening with `PROCESS:`, e.g. `# PROCESS: <IDENT>, <IDENT>` |
 | Markdown (an agent file, a checklist, a doc) | an HTML comment, `<!-- PROCESS: <IDENT> -->` |
 | a JSON knob file (`dev/*.json`) | none: JSON has no comments, so the code that reads the knob cites |

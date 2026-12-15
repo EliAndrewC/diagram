@@ -12,6 +12,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::Instant;
 
+use l7r_gate_core::comment_form;
 use l7r_shared::tempdir::TempDir;
 
 use super::cover::package_name;
@@ -24,8 +25,9 @@ use crate::Reply;
 pub(super) const BAR: f64 = 0.1;
 /// T99's method: best of three.
 pub(super) const RUNS: usize = 3;
-/// The doc comment that declares a test FR-008's one end-to-end test (the round arbiter's `ask:449-T167-realtree`).
-pub(super) const END_TO_END: &str = "/// FR-008's one end-to-end test (ask:449-T167-realtree):";
+// The words of the comment that declares a test FR-008's one end-to-end test (the round arbiter's `ask:449-T167-realtree`), in any
+// comment form (477 T576).
+pub(super) const END_TO_END: &str = "FR-008's one end-to-end test (ask:449-T167-realtree):";
 
 /// One test's time: its name, the best of its runs, whether its last run passed.
 struct Timed {
@@ -44,7 +46,7 @@ fn end_to_end(dir: &Path) -> BTreeSet<String> {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let mut marked = false;
         for line in text.lines().map(str::trim) {
-            if line.starts_with(END_TO_END) {
+            if comment_form::text(line).is_some_and(|t| t.starts_with(END_TO_END)) {
                 marked = true;
             } else if let Some(rest) = line.strip_prefix("fn ").filter(|_| marked) {
                 out.insert(rest.split(['(', '<']).next().unwrap_or_default().to_owned());

@@ -27,7 +27,7 @@ fn timed_world() -> (TempDir, Held<World>) {
     std::fs::write(&a, "[package]\nname = \"pkg-a\"\n").unwrap();
     std::fs::write(
         root.join("rust/a/src/lib.rs"),
-        format!("//! x\n#[test]\nfn fast() {{}}\n{END_TO_END} the real command.\n#[test]\nfn whole_run() {{}}\n"),
+        format!("//! x\n#[test]\nfn fast() {{}}\n// {END_TO_END} the real command.\n#[test]\nfn whole_run() {{}}\n"),
     )
     .unwrap();
     let world = world_with(&root, ONE_BINARY);

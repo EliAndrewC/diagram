@@ -6,6 +6,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::comment_form;
 use l7r_shared::py_text::{collapse, strip};
 use l7r_shared::sha256;
 #[cfg(test)]
@@ -445,8 +446,15 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
     let mut k = 0;
     while k < lines.len() {
         let stripped = strip(&lines[k]);
-        if let Some(rest) = stripped.strip_prefix("///") {
-            doc.push(rest.strip_prefix(' ').unwrap_or(rest).to_owned());
+        // an item's doc is the comment run directly above it in any form (477 T576), which a blank line or an old-form module
+        // line (`//!`) ends
+        if let Some(said) = comment_form::text(stripped).filter(|_| !stripped.starts_with("//!")) {
+            doc.push(said.to_owned());
+            k += 1;
+            continue;
+        }
+        if stripped.is_empty() || stripped.starts_with("//!") {
+            doc.clear();
             k += 1;
             continue;
         }
@@ -469,9 +477,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
             None
         };
         let Some(m) = m else {
-            if !stripped.is_empty() && !stripped.starts_with("//") {
-                doc.clear();
-            }
+            doc.clear();
             k += 1;
             continue;
         };
@@ -554,8 +560,8 @@ thread_local! {
     pub static ITEM_ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// (the file's errors, its units) for one `.rs` source text: each item's own claims, else the `//!` module doc's, inherited. Each core
-/// is the item's tokens alone; [`all_rust_units`] adds the constants it reads (feature 449 T166), and is the one reader outside the tests.
+// (the file's errors, its units) for one `.rs` source text: each item's own claims, else its module header's (`comment_form::module_header`), inherited. Each core
+// is the item's tokens alone; [`all_rust_units`] adds the constants it reads (feature 449 T166), and is the one reader outside the tests.
 #[cfg(test)]
 pub fn rust_units(source: &str, path: &str) -> (Vec<String>, Vec<Unit>) {
     let (errors, units) = rust_units_with_bodies(source, path, items(source, 0, "", false));
@@ -571,15 +577,7 @@ fn rust_units_with_bodies(
     path: &str,
     found: Vec<Item>,
 ) -> (Vec<String>, Vec<Bodied>) {
-    let module_doc = splitlines(source)
-        .iter()
-        .filter_map(|l| {
-            strip(l)
-                .strip_prefix("//!")
-                .map(|r| r.strip_prefix(' ').unwrap_or(r).to_owned())
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
+    let module_doc = comment_form::module_header(source);
     let (mod_claims, mod_errors) = claims_of(Some(&module_doc));
     let mut units = Vec::new();
     for (qual, kind, first, last, doc, body) in found {

@@ -107,7 +107,7 @@ fn the_tests_are_found_from_each_citing_file_and_listed_with_their_cases() {
     put(
         &root,
         "rust/guard/src/guards/x_hooks.rs",
-        "fn f() {}\n#[cfg(test)]\nmod t {\n    /// the doc, its first line\n    /// and its second\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n        let _ = ('\"', '\\n', r#\"a raw \"quoted\" case\"#, \"an \\\"escaped\\\" case\");\n    }\n}\n",
+        "fn f() {}\n#[cfg(test)]\nmod t {\n    // the doc, its first line\n    /// and its second\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n        let _ = ('\"', '\\n', r#\"a raw \"quoted\" case\"#, \"an \\\"escaped\\\" case\");\n    }\n}\n",
     );
     put(
         &root,

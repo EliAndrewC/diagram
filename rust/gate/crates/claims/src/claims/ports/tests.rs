@@ -132,7 +132,7 @@ fn each_claim_meets_its_fate() {
         "{:?}",
         at("l7r/diagram/m.py::lost#lost", Some("lost - NONE: x"))
     );
-    assert!(why.contains("carries no claim `lost`: carry the Python's `Research:` line onto it as it stands (`/// Research: lost - NONE: x`)"), );
+    assert!(why.contains("carries no claim `lost`: carry the Python's `Research:` line onto it as it stands (`// Research: lost - NONE: x`)"), );
     // a NONE claim ported into a tooling crate is dropped (ask:449-T148-claims); one citing research there is a new ask
     assert_eq!(
         at("l7r/diagram/m.py::tool#tool", Some("tool - NONE: plumbing")),

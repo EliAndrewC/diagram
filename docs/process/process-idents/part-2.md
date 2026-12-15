@@ -130,7 +130,7 @@ default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one s
 is read. A number has at most one decimal part, so a version is none.
 
 A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
-its own lines, or in the comments and attributes just above it (a module's `//!` doc does not count); for a knob or a default, a `#`
+its own lines, or in the comments and attributes just above it (a module's header, its top comment block - `//!` lines in the old form - does not count); for a knob or a default, a `#`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
 THE BASELINE, `docs/settings/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and

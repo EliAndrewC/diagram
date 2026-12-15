@@ -55,10 +55,15 @@ pub(super) fn card(name: &str, dir: &Path, summary: &str, problems: &mut Vec<Str
     }
 }
 
-/// The bare line a citation of `written` (an ident, or a rule's `<IDENT>.<rule>`, each as the citation names it) carries, in the
-/// comment form `marker` opens (485 T54).
+// The bare line a citation of `written` (an ident, or a rule's `<IDENT>.<rule>`, each as the citation names it) carries, in the
+// comment form `marker` opens (485 T54) - a Rust doc marker (`///`, `//!`) as the one form, `//` (477 T576).
 fn bare(marker: &str, written: &str) -> String {
     let close = if marker == "<!--" { " -->" } else { "" };
+    let marker = if marker.starts_with("//") {
+        "//"
+    } else {
+        marker
+    };
     format!("{marker} PROCESS: {written}{close}")
 }
 

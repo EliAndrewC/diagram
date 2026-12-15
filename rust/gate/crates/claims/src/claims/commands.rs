@@ -777,8 +777,8 @@ fn rust_form(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     o.say(&probs.join("\n"));
     o.say(&format!(
         "claims-form: {} problem(s) in the Rust crates the claims walk reads, which `make claims-owed` refuses at the landing. Fix: give \
-         each unit named a `Research:` claim (`/// Research: <label> - <backing>`), or its file a module-level one that its units inherit \
-         (`//! Research:` then `//!     <label> - NONE: <why it decides nothing physical>`). The form: {}",
+         each unit named a `Research:` claim (`// Research: <label> - <backing>` directly above it), or its file a module-level one that its units inherit \
+         (`// Research:` then `//     <label> - NONE: <why it decides nothing physical>` in its top comment block, a blank line after it). The form: {}",
         probs.len(),
         super::grammar::GRAMMAR
     ));

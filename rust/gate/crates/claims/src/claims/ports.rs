@@ -289,7 +289,7 @@ pub fn fate(key: &str, port: &Port, cur: &Cur, text: Option<&str>) -> Fate {
     }
     match cur.get(&new) {
         Some(row) => Fate::Stuck(format!("unported: {key} - {} carries the label `{label}` but reads `{}`, where the Python's claim reads `{text}`: carry the `Research:` line over as it stands, then `make claims-rekey`", port.to, row.claim.normalized())),
-        None if cur.uids().contains(&port.to) => Fate::Stuck(format!("unported: {key} - {} carries no claim `{label}`: carry the Python's `Research:` line onto it as it stands (`/// Research: {text}`), then `make claims-rekey`", port.to)),
+        None if cur.uids().contains(&port.to) => Fate::Stuck(format!("unported: {key} - {} carries no claim `{label}`: carry the Python's `Research:` line onto it as it stands (`// Research: {text}`), then `make claims-rekey`", port.to)),
         None => Fate::Stuck(format!("unported: {key} - {PORTS} maps its unit to {}, which is no unit the claims walk reads: name the port's `path::qualname` there, then `make claims-rekey`", port.to)),
     }
 }

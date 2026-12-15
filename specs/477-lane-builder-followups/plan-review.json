@@ -5202,6 +5202,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T576 Approach (checklist part A)": {
+   "sha256": "0893c5b0e7824adc5aff5d8c11d6d36ee6ba700fe47b395188a47f5de9e3a4f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20717,6 +20723,59 @@
      "summary": "The 'git commit -i <paths>' case (work-tree read only, other staged copies holding a conflict land) is not fixed in T578 but filed as 477 T585, to land before T581.",
      "class": "within",
      "why": "This is the only change since round 2. The defect is real (a wrong outcome: a commit could carry conflict markers), and the task line's closing clause 'reads the index at every commit' reaches it. But it is not LEFT: it is filed as a task of 477 (FR-006/FR-007 send findings on this tooling here) and ordered to land before T581, so the known bug is fixed rather than kept in place (the GM 2026-12-13: a pause 'would just leave a bunch of known bugs in place'; a required fix needs no approval). Splitting a fix across two filed tasks of the same feature changes task granularity, not what is delivered, so nothing of what was asked is narrowed. Noted only: the reason given ('this section's review already twice CLEAR') is not by itself a reason to leave anything; what carries the decision is that T585 exists and is ordered, and T578's own three cases are still delivered whole."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T576 (request.md, 2026-12-15, one kind of test and one comment form: the GM asked for plain `//` everywhere - \"And don't hold off on any of them\")",
+    "### T576 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 shared reader",
+     "summary": "One shared reader of the comment form (rust/gate/crates/core/src/comment_form.rs: text, module_header, item_doc, doc_marks, plain), with claims/units.rs, process_idents/tested.rs, builder_done/delta.rs and rustc/times.rs moved onto it; settings.rs and found.rs left as they are because their upward walk already reads //; stamp.rs unaffected (it hashes comment-free tokens).",
+     "class": "within",
+     "why": "This is the task line's 'gate modules that key on //! module headers read a file's module header as its top-of-file // comment block', carried by one reader and not five. The task line names claims commands/more.rs among the five. The block names commands.rs only for claims-form's fix message and does not say whether more.rs keys on //!. I did not open the repository to check (the bundle forbids it). The builder should confirm that more.rs reads // or does not key on //!. On its face this is not a narrowing."
+    },
+    {
+     "id": "D2 transitional reading of all three forms",
+     "summary": "Until the sweep the readers accept //, /// and //!, and the //! arms in settings.rs and found.rs stay for the old form. The research and process claims read the same before and after (measured by a units dump over every .rs under rust/, old reader against new, and after a simulated sweep).",
+     "class": "within",
+     "why": "This is the transition the request's own rollout needs. Old readers fail on // (8 red-first tests), so the readers must accept // before any line is rewritten. Keeping the old arms until the sweep removes them, and listing them for removal ('the then-dead //! arms'), narrows nothing."
+    },
+    {
+     "id": "D3 the check and its reach",
+     "summary": "l7r-gate check comment-form: --delta refuses each real ///or //! on a line the delta adds to a .rs file and names make comment-form-fix; --fix rewrites those lines; --all is the sweep. It runs in make builder-checks and the hand-in onto staging, not in make quick (whose origin/main base would judge develop's existing /// before the sweep). The 23 marks inside string literals are left alone.",
+     "class": "within",
+     "why": "The task line asks for 'a check refuses a new /// or //! naming the // form'. Judging only added lines is exactly 'new'. The placement puts the refusal where a builder writes, which enforces the request (GM 2026-09-20) and is not unrequested scope. Marks inside string literals are not comments, so leaving them is not a narrowing."
+    },
+    {
+     "id": "D4 messages naming the old form",
+     "summary": "The claims-form fix text (commands.rs), ports.rs's unported line and process_idents/summary.rs's paste line now name // and no longer tell anyone to write /// or //!.",
+     "class": "within",
+     "why": "A message telling builders to write /// would contradict 'plain // everywhere'. Changing it serves the request."
+    },
+    {
+     "id": "D5 the sweep split off as T580",
+     "summary": "T576 lands the readers, check and hand-in. The mechanical sweep (make comment-form-fix ALL=1, 2,901 files) with the process-claims re-key as its first step, the refs.json regeneration, the old-form fixtures and docs, and removal of the dead //! arms is filed as T580. T580 follows T576 and lands before no other open task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows T576: its task line includes 'one mechanical sweep converts ... to //', and the GM said 'don't hold off on any of them'. I ruled the three reasons separately. (1) Readers before the sweep is a necessity, not a preference: the 8 red-first tests show the old readers fail on //, so sweeping first breaks claims reading. (2) The re-key before the sweep is sequencing. The block makes it T580's own first step (step 5: 'the sweep, filed as T580, after (its process-claims re-key first)'). It is not a wait on an unscheduled round. (3) The risk that 2,901 files conflict with in-flight hand-ins is a cost argument. It justifies a separate landing only, never a delay, and must not be used later as a reason to wait. The ruling rests on reading 'lands before no other open task' as 'no other open task waits on it'. Read as 'goes last behind every open task', or with the re-key waiting on a claims round nobody has scheduled, this would be NOT LEGITIMATE: it would keep the two-form tree and the //! arms the GM asked to be rid of, which is holding off. T580's line is not in this bundle, so the ruling is conditional on T580 being filed with no hold and worked as soon as T576 lands. The [perf] tag the block claims would, under 451 FR-013, put it first."
+    },
+    {
+     "id": "D6 [perf] classification",
+     "summary": "The plan files the work as a [perf] task under 451 FR-013 because, once swept, a comment edit no longer rebuilds its crate the way a doc-comment edit does. It cites 485 T59's measurement as the session's brief reports it.",
+     "class": "within",
+     "why": "This is a scheduling tag, not a narrowing. The speed-up it names arrives only 'once swept', which is T580's work, and the measurement is cited secondhand. Whether the tag is earned is plan quality, not fidelity. If anything, it moves the sweep earlier, which is consistent with 'don't hold off'."
+    },
+    {
+     "id": "D7 clippy",
+     "summary": "No change to clippy. Its doc lints read doc attributes only, so they do not apply to //.",
+     "class": "within",
+     "why": "The GM agreed to keep linting ('I agree we should keep linting'), and the task line says 'clippy's doc lints become moot'."
     }
    ]
   }

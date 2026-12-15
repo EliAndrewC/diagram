@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::comment_form;
 
 use super::super::decision_quiz::bundles::citing;
 
@@ -166,15 +167,10 @@ fn rust_tests(rel: &str, text: &str, md: &mut String) {
         if line.trim() != "#[test]" {
             continue;
         }
-        let doc: Vec<&str> = lines[..at]
-            .iter()
-            .rev()
-            .take_while(|l| l.trim_start().starts_with("///") || l.trim_start().starts_with("#["))
-            .filter_map(|l| l.trim_start().strip_prefix("///"))
-            .map(str::trim)
-            .collect::<Vec<_>>()
+        // its doc: the comment run above it in any form (477 T576)
+        let doc: Vec<&str> = comment_form::item_doc(&lines, at)
             .into_iter()
-            .rev()
+            .map(str::trim)
             .collect();
         let Some((head, sig)) = lines
             .iter()
@@ -198,7 +194,7 @@ fn rust_tests(rel: &str, text: &str, md: &mut String) {
         let body = &lines[head + 1..end];
         let says: Vec<&str> = body
             .iter()
-            .filter_map(|l| l.trim_start().strip_prefix("//"))
+            .filter_map(|l| comment_form::text(l))
             .map(str::trim)
             .collect();
         let code: String = body

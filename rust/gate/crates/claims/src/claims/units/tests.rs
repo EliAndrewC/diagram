@@ -197,6 +197,27 @@ fn a_statement_between_a_doc_and_its_item_ends_the_doc() {
     assert_eq!(got[0].4, "");
 }
 
+// THE ONE COMMENT FORM (477 T576): a plain `//` run directly above an item is its doc, and the file's top `//` block, a blank line
+// after it, its module header, which an item with no claim of its own inherits.
+#[test]
+fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
+    let (errors, units) = rust_units(
+        "// The module.\n//\n// Research:\n//     the module - NONE: plumbing\n\n// Research: a's - GUESS: about 3 households\n#[must_use]\nfn a() {}\n\n// a note, a blank line from its item\n\nfn b() {}\n",
+        "x.rs",
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(units[0].claims[0].label, "a's");
+    assert!(!units[0].inherited);
+    assert_eq!(units[1].claims[0].label, "the module");
+    assert!(units[1].inherited);
+    // a block running straight into an item is that item's doc, never the module's
+    let (_, units) = rust_units(
+        "// Research: c - NONE: plumbing\nfn c() {}\nfn d() {}\n",
+        "x.rs",
+    );
+    assert!(!units[0].inherited && units[1].claims.is_empty());
+}
+
 /// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units (feature 449 T172:
 /// read as a plain string, `r#"\sid="..."#`'s first inner quote closed it and the next statics ran into its unit).
 #[test]

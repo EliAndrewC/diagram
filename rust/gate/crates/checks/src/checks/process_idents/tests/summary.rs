@@ -81,7 +81,7 @@ fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
     );
     let out = run(&root, &[]);
     let tail = "- or run make process-cite, which strips every copy";
-    refused(&out, &format!("rust/gate/src/a.rs:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): //! {p}: SOME_RULE {tail}"));
+    refused(&out, &format!("rust/gate/src/a.rs:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): // {p}: SOME_RULE {tail}"));
     refused(&out, &format!("rust/gate/src/a.rs:2 cites SOME_RULE with its summary copied - a citation is bare (485 T54): // {p}: SOME_RULE {tail}"));
     refused(&out, &format!("scripts/a.sh:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): # {p}: SOME_RULE {tail}"));
     refused(&out, &format!("docs/a.md:1 cites SOME_RULE with its summary copied - a citation is bare (485 T54): <!-- {p}: SOME_RULE.a_rule --> {tail}"));

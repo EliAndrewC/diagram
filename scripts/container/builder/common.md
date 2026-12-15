@@ -13,6 +13,9 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   comments and identifiers; both stop at a quotation (the GM's own writing, `request.md`, `<!-- SOURCE: GM NOTES -->` blocks,
   keeps its own). "People" means samurai: in demographic or analytical writing say humans, inhabitants, population or a caste
   term. "Domain", never "demesne". They/their for a generic office-holder. Never invent setting details against the GM's notes.
+- One Rust comment form, plain `//` (477 T576): an item's doc is the `//` run directly above it, a module's header the file's
+  top `//` block with a blank line after it; `make builder-checks` and the hand-in refuse a `///` or `//!` you wrote, and
+  `make comment-form-fix` rewrites them.
 - Research labels: every rendering decision is labeled - historically accurate, deliberate deviation, map drawing convention,
   guess (searched, silent), unresearched - at its point of change; an unlabeled guess is the one failure. While the research
   switch (`make switches`) is `deferred`, a new decision is drawn `UNRESEARCHED`. A `GUESS` or `UNRESEARCHED` number is a knob,

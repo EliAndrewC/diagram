@@ -67,7 +67,7 @@ fn the_coverage_and_the_accept() {
     put(
         &root,
         "rust/phases/src/bad.rs",
-        "/// Research: broken\npub fn b() {}\n",
+        "// Research: broken\npub fn b() {}\n",
     );
     let got = claims(&root, &["coverage"]);
     assert_eq!(got.code, 1);
@@ -107,11 +107,11 @@ fn the_rust_form_check_names_a_new_crate_s_unclaimed_unit_and_the_fix() {
         .contains("claims-form: 1 problem(s) in the Rust crates the claims walk reads"));
     assert!(got
         .stdout
-        .contains("`//!     <label> - NONE: <why it decides nothing physical>`"));
+        .contains("`//     <label> - NONE: <why it decides nothing physical>`"));
     put(
         &root,
         "rust/mode_x/src/lib.rs",
-        "//! A new engine crate.\n//!\n//! Research:\n//!     the crate - NONE: decides nothing physical\n\npub fn f() {}\n",
+        "// A new engine crate.\n//\n// Research:\n//     the crate - NONE: decides nothing physical\n\npub fn f() {}\n",
     );
     assert_eq!(claims(&root, &["coverage", "--rust"]).code, 0);
 }

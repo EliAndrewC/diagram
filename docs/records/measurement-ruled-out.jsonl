@@ -257,3 +257,4 @@
 {"target":"procedure-close","reason":"records a procedure task's close-out row in plan-review.json after checking its evidence (485 T04), no figure"}
 {"target":"prioritize","reason":"reorders the run list or the pool's priority (477 T436), no figure"}
 {"target":"tier-carry","reason":"its help line names no figure: it carries the correctness tier past a commit on the round arbiter's ruling, one line of the tier's, acting on the lane"}
+{"target":"comment-form-fix","reason":"rewrites the one Rust comment form into the tree (477 T576), no figure"}

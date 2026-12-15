@@ -1776,7 +1776,14 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	$(if $(filter 0,$(BUILDER_FILE_SCALE)),,L7R_GATE_STALE_OK=1 "$$g" check file-scale --delta "$$top" || rc=1;) \
 	$(if $(filter 0,$(BUILDER_SPEC_LINT)),,b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check spec-lint --touched "$$top" || { rc=1; printf 'builder-checks: spec-lint (above) - the lane'"'"'s push-checks refuse these in a spec file this tree touches; label each figure as its line says and run this again (462 T629)\n'; };) \
 	b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check process-idents --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: process-idents --delta skipped - this tree'"'"'s l7r-gate predates it (a usage exit, run STALE_OK); the landing runs the whole check (477 T292)\n' || rc=1; }; \
+	L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; \
 	exit $$rc
+
+# ONE RUST COMMENT FORM (477 T576, the GM 2026-12-15): plain `//`, no `///` or `//!`; `make builder-checks` and the hand-in refuse one
+# a change wrote (`l7r-gate check comment-form --delta`), and this rewrites exactly those lines - ALL=1 every `.rs` file under rust/,
+# a `//!` header running straight into code given a blank line after it: the workspace's one-time sweep.
+comment-form-fix: ## [static] rewrite each `///` or `//!` this tree's change wrote to `//` (the one Rust comment form, 477 T576), the base the hand-in's or develop's merge base; ALL=1 sweeps every .rs under rust/   [ALL=1]
+	@top="$$(git rev-parse --show-toplevel)"; b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; L7R_DELTA_BASE="$${L7R_DELTA_BASE:-$$b}" "$$top/scripts/gates/l7r-gate.sh" check comment-form $(if $(filter 1,$(ALL)),--all,--fix) "$$top"
 
 # FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, timed around the process - which
 # T160, T164, T167 and T168 each ran by hand. It reports and never refuses: time is never a gate (the GM's performance rule).

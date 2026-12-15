@@ -18,7 +18,7 @@ fn is_space(c: char) -> bool {
 }
 
 /// A raw string's opening at `at` (`r"`, `r#"`, `br##"`...): its hash run and where its text starts.
-fn raw_open(s: &[char], at: usize) -> Option<(usize, usize)> {
+pub(crate) fn raw_open(s: &[char], at: usize) -> Option<(usize, usize)> {
     let mut i = at + usize::from(s[at] == 'b');
     if s.get(i) != Some(&'r') {
         return None;
@@ -31,7 +31,7 @@ fn raw_open(s: &[char], at: usize) -> Option<(usize, usize)> {
     (s.get(i) == Some(&'"')).then_some((i - start, i + 1))
 }
 
-fn find(s: &[char], needle: &[char], from: usize) -> Option<usize> {
+pub(crate) fn find(s: &[char], needle: &[char], from: usize) -> Option<usize> {
     (from..=s.len().saturating_sub(needle.len())).find(|&i| s[i..].starts_with(needle))
 }
 

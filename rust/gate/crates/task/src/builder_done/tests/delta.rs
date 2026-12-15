@@ -130,11 +130,11 @@ fn a_new_file_under_a_root_scratch_directory_is_refused() {
 
 #[test]
 fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
-    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n /// Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n /// Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1 +1,2 @@\n /// not rust\n+fn x() {}\n x\n";
+    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n /// Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1 +1,2 @@\n /// not rust\n+fn x() {}\n x\n";
     assert_eq!(
         delta::displaced(diff),
         vec![
-            "a.rs: the doc comment `/// Doc of b.` now stands on the inserted `fn a() {}`"
+            "a.rs: the doc comment `// Doc of b.` now stands on the inserted `fn a() {}`"
                 .to_owned()
         ]
     );
