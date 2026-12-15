@@ -397,6 +397,20 @@
     "ruled": "ask:POOL_TREES_KEPT_BUSY-format",
     "waived": []
    }
+  },
+  "T66": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-15T22:44:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/485-T66-arbiter-format.md",
+    "quiz": "/diagram/.worktrees/coordinator/docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/summary.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md",
+    "ruled": "ask:485-T66-procedure-close-paths",
+    "waived": [
+     "specs/485-task-procedures-by-kind/arbiter.jsonl"
+    ]
+   }
   }
  },
  "blocks": {
