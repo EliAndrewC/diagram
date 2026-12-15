@@ -718,6 +718,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)": {
+   "sha256": "c700b9f6c48eec2f636d7023552f9f996317dfb3e2ebc25613cd131f7e740e45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "b003bf8f6306650c720ac9894f5f7810020fa6a35f6092998ccf2d8315749460",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (the GM 2026-12-15: \"Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?\" - citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration)": {
+   "sha256": "223f195f11bd736f1bba1a4665034b48ba522d164b9566d362fc8a885f964606",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "acbf517ecbfc6694069c5d9af5bf725184574146c279e89f0001b8e7814af900",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)": {
+   "sha256": "37da5f69e4758366b8c351f68fc3e7a626ec6d081093cf7619b124d5c811db12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3633,6 +3663,190 @@
      "summary": "T58 runs before 485 T54; green is builder-checks clean with the two branches' logged calls as measured in a scratch repository and rustc::tests::comments green; red is recorded and set down, a cannot-be-done claim through make arbiter-ask.",
      "class": "within",
      "why": "Ordering and exit criteria for the requested change. They add no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T62-one-edit-16-fixes",
+     "summary": "One edit to docs/process/PLAN_REVIEWED_BEFORE_TICK applying 16 of run 3's 17 findings by their FIX lines (card cuts, why.md cuts and additions, history.md pointer entries)",
+     "class": "within",
+     "why": "Applies the format findings as written; each fix restates what a named source holds or says 'unexplained'. Narrows nothing in request.md or the spec."
+    },
+    {
+     "id": "T62-17th-finding-T61",
+     "summary": "The 17th finding (reasons_sourced on 239 T17) gets no fix here; its truncation is filed as 485 T61",
+     "class": "within",
+     "why": "Run 3's own reviewer says no fix is owed and the truncation is filed as a separate task, not left; 'Found and left? none' is consistent with that."
+    },
+    {
+     "id": "T62-escape-in-why",
+     "summary": "PLAN_REVIEW_OK's opening of procedure-close-owed stated in why.md's escape_when_held, read from plan.rs tick_gate_in and status.rs, not on the card",
+     "class": "within",
+     "why": "A placement of a clarification, sourced from the code; narrows nothing asked."
+    },
+    {
+     "id": "T62-history-tightening",
+     "summary": "history.md, at 21,808 bytes after the edit (measured 2026-12-15, wc -c), brought under the 20,000-byte md-size bar to 19,985 by tightening older Rejected/Taken bullets of 464 T138, 477 T309, 451 T261, 461 T75, 485 T31, figures and sources kept",
+     "class": "within",
+     "why": "Goes past the FIX lines but is forced by the md-size check the task must pass; the block says no fact is dropped, so no content asked for is narrowed."
+    },
+    {
+     "id": "T62-order",
+     "summary": "After 485 T60, before citation trial 5; one landing",
+     "class": "within",
+     "why": "Order and budget only; it serves the GM's 2026-12-12 instruction to put the trial's blockers first."
+    },
+    {
+     "id": "T62-no-fourth-run",
+     "summary": "The text's format conformance (Approach item 1's goal) is closed on check process-idents and check md-size alone, with no fourth process-format run, on the strength of ask:prbt-format-run3",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Narrows the format verification the task's own goal and the process-format close-out ask, from a process-format verdict to two cheap checks that do not read format. The only authority given is ask:prbt-format-run3, and the bundle's rulings.md records that no arbiter.jsonl under specs/ holds a ruling with that trigger. The reviewer read the scratchpad file named in the task line (/tmp/claude-1000/.../ruling-prbt-format-run3.json); its text matches the blocks point for point, but a file in the dispatching session's own scratchpad, with no trigger and no tooling-fix field, is not the arbiter's record and was not counted as one. FR-005, which carries the stopping rule, is not cited, so the bundle cannot show that the stopping rule itself ends at run 3. Remedy: record the ruling so it is in arbiter.jsonl under its trigger (or cite FR-005 so the stopping rule arrives in full), then rebuild the bundle. No text change to the blocks is needed for this decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T62 (PLAN_REVIEWED_BEFORE_TICK's process-format run 3 found 17 BROKEN; the round arbiter ruled one edit, no fourth run: ask:prbt-format-run3, continue)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-no-fourth-run",
+     "summary": "The edited ident's format conformance closes on check process-idents and check md-size with no fourth process-format run (exits, item 9), because run 3 was the ident's third and last run under process-format's stopping rule",
+     "class": "within",
+     "why": "Round 1 blocked this because it rested on ask:prbt-format-run3 alone, and rulings.md still holds no record of that ruling. Item 2 now grounds it in the accepted spec: FR-005 makes the conversion's close-out 'process-format under its stopping rule' and SC-001 closes on 'its process-format verdicts under the stopping rule'. A third run that is the last run, with its findings sent to the arbiter, is that rule applied as the spec names it, so the decision does not depend on the unrecorded ruling. Nothing in request.md asks for format runs beyond the stopping rule, and the GM's purpose (cut process time and tokens on a well-understood kind) is served by the rule. The closure on the two mechanical checks is the same decision: the rule ends the format runs, and the checks hold the structure. Caveat: the bundle did not include the rule's own text (fix_rounds, old_text_to_arbiter), so this ruling relies on the spec's clause and on item 2's paraphrase of it."
+    },
+    {
+     "id": "T62-sixteen-fixes",
+     "summary": "One edit applying 16 of run 3's 17 findings by their FIX lines, each restating what a source or the code already holds, with 'unexplained' where the source is silent",
+     "class": "within",
+     "why": "Applying the run's own findings is what FR-005's process-format close-out asks for. Stating 'unexplained' where a source gives no reason adds nothing new and drops nothing."
+    },
+    {
+     "id": "T62-seventeenth-filed",
+     "summary": "The 17th finding (reasons_sourced on 239 T17) is owed no edit here and is filed forward as 485 T61",
+     "class": "within",
+     "why": "The finding is on another feature's source (239 T17), not on text this edit restates. It is filed as T61, not dropped, and neither request.md nor FR-005 requires every finding to be fixed in one task. Its 'owes none' rests only on the unrecorded ruling, but the decision does not narrow anything because the work stays tracked."
+    },
+    {
+     "id": "T62-card-cut",
+     "summary": "The card's tick_held and reviewer_records procedure clauses cut to the run's FIX wording (1,925 to 1,760 bytes)",
+     "class": "within",
+     "why": "This applies a format finding and adds no behavior."
+    },
+    {
+     "id": "T62-why-d7",
+     "summary": "why.md states conversion-quiz-every's values and bases as D7 gives them (1 on trial, its basis unexplained there; 5 at batches, a GUESS), and that unsampled is refused always while the knob is unbuilt (T11 open)",
+     "class": "within",
+     "why": "Checked against spec-cited D7: it gives the value 1 for the trial with no basis and marks 5 as a GUESS, so the changed wording matches the source. It replaces round 1's 'a ruling', which D7 does not say."
+    },
+    {
+     "id": "T62-escape-in-why",
+     "summary": "The PLAN_REVIEW_OK clarification (it opens procedure-close-owed like any held row, read from plan.rs tick_gate_in and status.rs) goes in why.md's escape_when_held, not on the card",
+     "class": "within",
+     "why": "This describes what the code does, so a reader is not misled. It changes no behavior, and the placement follows the task line."
+    },
+    {
+     "id": "T62-history-entries",
+     "summary": "history.md: the Taken bullets cut to pointers; the 461 sum stated as in 461's spec and plan D4, its reason unexplained; 461 T75's rejection sourced; pointer entries added for 451 T141, T307 part 2/T359 and T308",
+     "class": "within",
+     "why": "This sources and points at existing facts and adds no behavior."
+    },
+    {
+     "id": "T62-history-tighten",
+     "summary": "history.md went past the 20,000-byte md-size bar (21,808), so older bullets of 464 T138, 477 T309, 451 T261, 461 T75 and 485 T31 were tightened to 19,985 bytes with their figures and sources kept",
+     "class": "within",
+     "why": "This fits the text under an existing bar with no fact dropped (item 11). It is a wording change, not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T56 (the GM 2026-12-15: \"Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?\" - citation trial 4's close-out took about 25 main-session turns of dispatch, record and narration)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-scope",
+     "summary": "The cycle agent covers a conversion task's close-out (the procedure's close-out), not every main-session dispatch.",
+     "class": "within",
+     "why": "The GM's visible words (cut at an ellipsis; ruled on the words shown, not the gloss) ask why the chatter he was seeing is not in a subagent; the chatter he saw was citation trial 4's close-out, and the plan moves exactly that close-out into one subagent. Nothing the GM said reaches further in the visible words."
+    },
+    {
+     "id": "T56-agent",
+     "summary": "New defined agent .claude/agents/close-out-cycle.md (Opus, medium, omitClaudeMd; tools Agent, Read, Grep, Bash, Write) returning one line, as spec-cycle and tier-cycle do.",
+     "class": "within",
+     "why": "Is the request: the close-out runs in a subagent and the main session gets one dispatch and one line. Tier is spec-cycle's, labeled a GUESS, and recorded in agent_models.rs as a defined agent's tier row must be."
+    },
+    {
+     "id": "T56-steps",
+     "summary": "The agent runs, in the procedure's order: process-format and its fix rounds under the stopping rule (task-add, builder-brief, builder), the decision quiz, claims triage, process-drift on the ident's citations, the round-arbiter ask the third run owes, make procedure-close, the ledger rows (make ledger-owed), the figures file and its filing (make file-staged COMMITTED=1).",
+     "class": "within",
+     "why": "Every step of the close-out the session ran by hand moves into the agent, so nothing of it stays in the main session; the ledger rows and the filing are more of the same chatter moved, serving the request. The task line's 'the hand-in' is not a builder-done the agent skips: D5 places the builder's hand-in before the close-out dispatches, and each fix round's builder hands in itself; the run's own handing on is its filing, which the agent does. 'The round-arbiter asks it owes' read as 'the ask the third run owes' matches D6 (an arbiter ruling of accept stands in for a passing last run); the bundle names no other owed ask. Builders dispatched only as builder with their brief (470 T107) keeps an existing rule. D5 says the session makes these dispatches after the hand-in: the session still makes them, by the one dispatch of this agent; D5's holds (tick, push, landing first pass) and D6's evidence checks in procedure-close are untouched."
+    },
+    {
+     "id": "T56-waits",
+     "summary": "make wait-reply gains six forms (process-format, process-drift, claims-triage, round-arbiter, decision-quiz, builder), each closing on that agent's own reply line; the three quiz agents' files now ask a 'decision-quiz: ' report line.",
+     "class": "within",
+     "why": "Mechanism needed for the agent to wait on its nested dispatches in its own turn (468 T26/T33); it changes no reply's content beyond giving the quiz agents a line to wait on. Design is not a fidelity question."
+    },
+    {
+     "id": "T56-guards",
+     "summary": "Guard allowances as spec-cycle's: a defined agent already passes coordinator_hooks' unbriefed rule and the main-session rules; swept.rs WRITERS gains the agent so the session's broad git add takes none of its uncommitted edits.",
+     "class": "within",
+     "why": "The task line asks 'its own guards' allowances as spec-cycle's'; this gives exactly that and adds no refusal."
+    },
+    {
+     "id": "T56-procedure-line",
+     "summary": "The conversion procedure's close-out opening line now says it is one close-out-cycle dispatch.",
+     "class": "within",
+     "why": "Records the request in the procedure the session follows."
+    },
+    {
+     "id": "T56-found-and-left",
+     "summary": "A second close-out-cycle on one task while one runs is not refused (as amending.rs refuses a second spec-cycle); filed as T63, to land before T57.",
+     "class": "within",
+     "why": "No concurrency guard was asked; the request is the subagent itself. It is not a defect left in work in use: the agent has not run, and the plan has the guard land before T57, its first run, so no known defect is carried into the next step (fix as we go). T63's filing is the plan's statement; the bundle cannot show tasks.md, so it is not verified here."
+    },
+    {
+     "id": "T56-order-exits-measure",
+     "summary": "Lands before T57 (citation trial 5, the first run by this agent); red-first tests in reviews::wait_reply and spec_commit_hooks::swept; no new measurement, T57 measures the turns this costs.",
+     "class": "within",
+     "why": "Order and verification of the requested behavior; tests only fail when the requested waits and allowance are absent, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T58 repair r541 (check-2760 red in hooks-changed's test-l7r-guard.sh, a tier-only red T58's files do not reach)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-r541-handed-in-unchanged",
+     "summary": "check-2760's red (28 of 192 detached-build/link-heal checks in test-l7r-guard.sh under make check-tier hooks-changed) is ruled not T58's, and T58 is handed in again with no code change.",
+     "class": "within",
+     "why": "The GM's T58 request (a comment-only change compiles nothing at the builder, the promotion running it) is untouched: nothing of what T58 builds is changed, dropped or narrowed. The ruling rests on measurements labeled with date and method: T58's files reach no hook source (l7r-guard deps --own), the same failure line is in a kept log from 2026-12-14 with no T58 in the tree, and the suite is green outside the tier with T58 applied. Re-handing in unchanged work leaves the request whole."
+    },
+    {
+     "id": "T58-r541-tier-red-filed-477-T573",
+     "summary": "The tier-only red itself is not fixed in T58; it is filed as 477 T573 and ordered before no 485 task.",
+     "class": "within",
+     "why": "The red is a defect of the hooks-changed tier's environment, outside both T58's request and its files; T58's request does not reach it, so leaving it out of T58 narrows nothing the GM asked of this task. It is not a known defect left unaddressed: it is filed to the feature that owns the lane tier (477), where 477 T82 already named it tier-only. Ordering it before no 485 task is within, since no 485 work depends on that suite's tier run."
     }
    ]
   }

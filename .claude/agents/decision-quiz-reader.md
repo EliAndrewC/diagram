@@ -25,5 +25,5 @@ the repository or git for the answer key.
    sources it lists - and NOTHING ELSE: not the repository, not git, not the web. The quiz measures what those files convey.
 2. Answer each question of `questions.md` from what you read. Where it does not settle a question, answer `cannot tell` - never
    guess past what it says: a confident wrong answer is graded worse than cannot tell.
-3. Write the one file your bundle names, every question under its own id, in its form; then report in one line: how many
-   answered, how many cannot tell, and the path written.
+3. Write the one file your bundle names, every question under its own id, in its form; then report in one line opening
+   `decision-quiz: ` (the close-out cycle waits on it, 485 T56): how many answered, how many cannot tell, and the path written.

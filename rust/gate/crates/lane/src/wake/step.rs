@@ -22,6 +22,24 @@ use super::{
 };
 use crate::log;
 
+/// The opening of the line a runner's error stop is said by ([`stop_line`]).
+const STOP_HEAD: &str = "lane: the runner stopped (error: ";
+/// The close of the line a runner's error stop is said by ([`stop_line`]).
+const STOP_TAIL: &str = ") - make lane shows the lane's state; make lane-start resumes it";
+
+/// The line the wait says a runner's error stop by, `why` its `stop` line's (`error: ...`).
+#[must_use]
+pub fn stop_line(why: &str) -> String {
+    format!("lane: the runner stopped ({why}{STOP_TAIL}")
+}
+
+/// The line a runner's error stop restates, where `line` is said by [`stop_line`] (477 T570): a runner stopped on its own `owed`
+/// line (`runner/run/attempt.rs`'s `stopped`) stops with that line as its error, so the stop says it again.
+#[must_use]
+pub fn restated(line: &str) -> Option<&str> {
+    line.strip_prefix(STOP_HEAD)?.strip_suffix(STOP_TAIL)
+}
+
 /// What a wait carries from one poll to the next, as it started.
 pub struct Waiter {
     /// When the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded.
@@ -106,9 +124,7 @@ impl Waiter {
             let alive = (w.alive)();
             if !alive {
                 if let Some(why) = error_stops(&all).get(self.stops_before) {
-                    return Ok(Some(vec![format!(
-                        "lane: the runner stopped ({why}) - make lane shows the lane's state; make lane-start resumes it"
-                    )]));
+                    return Ok(Some(vec![stop_line(why)]));
                 }
             }
             if owed_now::gave_up_or_awaiting(w, &full, &all)? {

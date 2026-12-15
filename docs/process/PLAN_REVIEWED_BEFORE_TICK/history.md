@@ -75,20 +75,42 @@
 - **Taken**: the tasks ticked, the scope 477 T311 and T317 later narrowed further (below).
 - **Reopens**: an open task's section landing unreviewed.
 
+## A bundle of small tasks: one section and one verdict, or one a member (2026-11-22, 451 T141)
+
+- **Weighed**: a section and verdict per member, against the bundle's one each.
+- **Rejected**: one a member: each task paid the whole fixed cost (a section, `make decide`, review rounds) whatever its
+  fix's size, and the GM asked for small defects bundled (2026-11-22, 451 T141's line).
+- **Taken**: in `tick_scope`, as why.md gives it.
+- **Reopens**: a member's decision passed unread under the bundle's verdict.
+
 ## An escape where the gate owes nothing: honored and recorded, or dropped (2026-11-26, 451 T261, T262)
 
 - **Weighed**: the plan gate passing an unstarted task's unfilled stub, against leaving the gate as it stood (451 T261, filed
   on the escapes' reasons naming unfilled template sections of tasks not started).
-- **Rejected**: passing the stub: 451 T261 was withdrawn before any code, its premise false - its builder replayed 12 escape
-  records at their commits and found that since 451 T84 the gate already drops every block of an unticked, unasked task's own
-  section, so the change would be a no-op; the figure counted the wording of a standing reason the session carried from push
-  to push, where the gate owed nothing in 7 of 12 replays (451 T261).
+- **Rejected**: passing the stub: 451 T261 was withdrawn before any code, its premise false - 12 escape records replayed at
+  their commits showed the gate already dropped such a stub since 451 T84, and owed nothing in 7 of 12 (451 T261).
 - **Weighed**: honoring `PLAN_REVIEW_OK` before the gate is asked, against asking the gate first and dropping an escape it does
   not need.
 - **Rejected**: honoring it first: a standing reason carried from push to push was recorded where the gate owed nothing in 7
   of 12 replays, and 155 of the 160 escape records of 2026-11-25/26 named a cause the gate never had (451 T262).
 - **Taken**: `escape_when_held`, an honored escape's record carrying the blocks held.
 - **Reopens**: an escape needed where the gate reports nothing owed.
+
+## A removed stub of a withdrawn task, or of one built inside another: owed, or exempt (2026-11-26/27, 451 T359, 451 T307 part 2)
+
+- **Weighed**: such a removed stub owed as any change, against exempt, a filled block removed still owed.
+- **Rejected**: owed: a duplicate's only way out was a landing reviewing nothing (451 T359's line), and a task built inside
+  another was refused on its stub (`plan/inside.rs`).
+- **Taken**: in `blocks_judged`, as why.md gives it.
+- **Reopens**: a decision removed with a stub ruled unfilled.
+
+## An edit while the review runs: the record taken, or refused (2026-11-26, 451 T308)
+
+- **Weighed**: taking the record over the section as it stands, against refusing it where the section changed mid-review.
+- **Rejected**: taking it: the verdict would clear words no reviewer read; its first building unexplained, 451 T308 had
+  `make decide` say so, 8 of 135 rounds' records refused (`plan.rs`'s `KEPT`).
+- **Taken**: in `blocks_judged`, as why.md gives it.
+- **Reopens**: a record refused on an edit no reviewer would rule on.
 
 ## An unwritten task stub: owed in every review, or at its own tick alone (2026-11-27, 451 T462)
 
@@ -111,7 +133,7 @@
 - **Weighed**: the plan review asked at the landing's tick and first pass alone, against the hand-in's first pass in the
   builder's tree asking each task's tick check as well.
 - **Rejected**: the landing alone: the night's 19 refusals before a gate were plan review owed 6, audit entry 5, tripwire 4,
-  ledger row 3 and unclear 2, all but the tripwire a builder's to answer, and each reached the landing (461 plan D4).
+  ledger row 3 and unclear 2 (summing to 20 in 461's spec too, unexplained), all but the tripwire a builder's to answer, and each reached the landing (461 plan D4).
 - **Taken**: `tick_held` asked by `make builder-done`'s first pass too, over the working tree against the hand-in base,
   refused with its command and nothing committed (461 T06, T08).
 - **Reopens**: a hand-in refused on a block its builder cannot answer.
@@ -126,12 +148,12 @@
 
 ## A measurement's hand-in: its section put off, or owed as a fix's (2026-11-28, 461 T75)
 
-- **Weighed**: a measurement's section asks put off at hand-in as 461 T44 gave them, against the tick taking its record in
-  the section's place, against the measurement writing its section and having it reviewed before it hands in.
+- **Weighed**: a measurement's section put off at hand-in (461 T44), its record in the section's place, or its section
+  written and reviewed before it hands in.
 - **Rejected**: putting them off: the landing's tick still asked them, so the lane's batch 462-2 stopped at 462 T278's tick
   on its stub's Approach block and its unreviewed blocks (461 T75).
 - **Rejected**: the record in the section's place: the landing would have to learn a task's kind after its tree is released
-  and waive two asks every other task owes (461 T75, `scripts/container/builder/measurement.md`).
+  and waive two asks every other task owes (461 T75's plan section).
 - **Taken**: the section owed, `build_half_later` putting off a build half's alone.
 - **Reopens**: a measurement's hand-in refused on a section its record cannot answer.
 
@@ -149,28 +171,25 @@
   while owed or red.
 - **Rejected**: the seam empty: 464's spec has `main` move only on a green batch, the review included (its task review,
   `specs/464-develop-to-main-tier/spec.md`), which an empty seam let a push go round (464 T09).
-- **Taken**: `builder_tier`'s rows, `tier-review-owed` and `tier-review-red`, at develop-to-main once the hand-in base is
-  `staged`, for the push the lane makes for a snapshot batch; the runner asks the same before it gates (464 T09).
+- **Taken**: the batch's tier review as `builder_tier`'s rows at develop-to-main, as why.md gives them (464 T09).
 - **Reopens**: a batch's push held on a review the runner already read green.
 
 ## A tier review's finding on a change the batch ejected: still red, or answered (2026-11-30, 464 T138)
 
 - **Weighed**: the batch's review red until each finding is fixed, against a finding on a change the lane ejected answered by
   the ejection.
-- **Rejected**: red until fixed: lane-41 ejected the change its review's finding was on (f71 on 464 T129, repair r77), and
-  attempt 2's first pass still refused `(tier-review-red)`, stopping the runner (2026-11-30, `lane-41-2.log`; 464 T138).
+- **Rejected**: red until fixed: lane-41 was refused `(tier-review-red)` on a finding whose change it had ejected
+  (2026-11-30, `lane-41-2.log`; 464 T138).
 - **Taken**: the ejected change's finding answered, in `builder_tier`; a finding on a change still in the batch stays a row.
 - **Reopens**: a finding answered by an ejection whose change returns in a later batch unreviewed.
 
 ## A tier switch: read at the tick, or from the task's brief (2026-12-09, 477 T309)
 
 - **Weighed**: the tier in force when a task is ticked, against the tier its brief was written at.
-- **Rejected**: the tier at the tick: the switch to `builder` refused 477 T307's promotion tick for a plan review its brief had
-  told its builder not to ask, ruled a process fault (`ask:pre-review-switch-blocks-old-ticks`).
-- **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read. T309's line had a brief line with no tier
-  recorded read as develop-to-main; its commit (f61cc77a1b) reads one by its time instead, develop-to-main before 477 T308's
-  brief (2026-12-09T14:48:38Z) and builder from it, since the ruling put the trial's start at the first brief line carrying
-  builder and a task briefed at builder still owes its section's review.
+- **Rejected**: the tier at the tick: the switch refused 477 T307's tick for a review its brief had said not to ask, ruled a
+  process fault (`ask:pre-review-switch-blocks-old-ticks`).
+- **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read; one with no tier recorded read by its
+  time (commit f61cc77a1b), since the ruling put the trial's start at the first brief line carrying builder.
 - **Reopens**: a task briefed twice across a switch judged by the wrong brief.
 
 ## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)
@@ -202,10 +221,7 @@
 - **Rejected**: a hold at the builder's stop or the hand-in: the close-out's process-format runs and quiz are dispatches the
   session makes after the hand-in, which a builder may not make, so the hold would wait on what cannot yet run (485 plan D5,
   citing 483 T36's line).
-- **Taken**: `tick_held`, `push_held` and `reviewer_records` changed: the tick (at every review tier), the push and the
-  landing's first pass (`plan decided`) hold such a task until its row (`"as": "procedure"`) is written, its own blocks owed by
-  no judgment and bundled by no `make plan-delta`; `make procedure-close` writes the row after checking its evidence, with no
-  escape.
+- **Taken**: the close-out row in `tick_held`, `push_held` and `reviewer_records`, as why.md's procedure-task bullet gives it.
 - **Reopens**: a narrowing landed in a procedure task whose close-out passed, its plan never reviewed.
 
 ## The push past review-tier builder at staged-to-develop: owes nothing, or the correctness tier's review (2026-12-13, 483 T55)
@@ -222,9 +238,8 @@
 
 - **Weighed**: `make procedure-close` taking no waiver, as `reviewer_records` has no escape, against a round arbiter's accept
   naming the task waiving the scope refusals of the files its ruling names by path.
-- **Rejected**: no waiver: 485 T24's close-out stayed refused after the arbiter accepted it (`ask:t24-procedure-close`), its
-  scope holding the session's filing commit `485 T24 (citation trial 1): ...` as the task's own, so a binding ruling could not
-  be recorded (485 T31's line).
+- **Rejected**: no waiver: 485 T24's close-out stayed refused after the arbiter accepted it (`ask:t24-procedure-close`), so a
+  binding ruling could not be recorded (485 T31's line).
 - **Taken**: `RULED=<trigger>` in `reviewer_records`, the reason in why.md; the row records `ruled` and `waived` (commit
   1293bd3e5e).
 - **Reopens**: a scope waived on a file its ruling does not name by path, or `RULED=` taken where no arbiter was asked.

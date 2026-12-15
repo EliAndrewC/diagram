@@ -35,3 +35,9 @@ The measurement it answered (2026-12-12, the 483 T33 trial, 50.5 min of wall clo
 > if we're only updating comments then we should probably not even have the builders recompile, since that can happen at the promotion phase
 
 (the GM, 2026-12-15, as 485 T58's task line quotes him: the builder's checks skip the compile for a comment-only change, the promotion running them)
+
+## 2026-12-15: the close-out run in a subagent (485 T56)
+
+> Why am I seeing so much chatter in the main session? ... why is that not happening in a subagent?
+
+(the GM, 2026-12-15, as 485 T56's line records it, cut where the line cuts it: a conversion's close-out run in one subagent)

@@ -6,9 +6,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 **Refused:**
 
 - `tick_held`: `make tick`, a landing's first pass or a hand-in, while a block the task answers for is owed - no `plan.md`,
-  no `plan-review.json`, a block changed since its CLEAR verdict by more than a typo, or one ruled BLOCKED; a task whose
-  procedure replaces the plan review is held instead, the hand-in aside, until `make procedure-close` writes its close-out
-  row, its own blocks owed nothing;
+  no `plan-review.json`, a block changed since its CLEAR verdict by more than a typo, or one ruled BLOCKED; a procedure task is held on its
+  close-out row instead;
 - `push_held`: the push to `main` and each first pass, for a feature its delta touches that has a ticked task, read at HEAD,
   while a block the push answers for is owed, or a procedure task it ticks has no close-out row.
 
@@ -20,7 +19,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `blocks_judged`: a verdict per block at its digest;
 - `build_half_later`: a build half's hand-in owes no section; its closing half's does;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape; a procedure
-  task's row by `make procedure-close` alone, after it checks the evidence, its scope refusals waived only by `RULED=<trigger>`.
+  task's row by `make procedure-close` alone (`RULED=<trigger>` waives scope).
 
 **Escape**: `PLAN_REVIEW_OK="<reason>"` for `tick_held` and `push_held`, every row the push owes.
 

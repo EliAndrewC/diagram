@@ -154,7 +154,9 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
         }
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
-        if let Some(lines) = (w.lane)()? {
+        // 477 T570: a runner's stop restating a line a wake already said wakes no one, the watch going on
+        let fresh = (w.lane)()?.map(|got| unsaid(w.common, got));
+        if let Some(lines) = fresh.filter(|l| !l.is_empty()) {
             let line = lines.join("\n");
             let said =
                 [json!({"kind": find::LANE, "line": line, "evidence": {"lines": lines.len()}})];
@@ -203,6 +205,30 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         out.push(RESTART.to_owned());
         return Ok(out);
     }
+}
+
+/// `got`, the wait's step's lines, less each runner stop restating a line a wake of this log already said ([`find::LANE`]): the
+/// runner stopped on its own `owed` line stops with that line as its error (`crate::wake::step::restated`), and a watchdog started
+/// again after waking on the line would say it twice (477 T570: lane-508's plan-gate refusal at 13:27:37Z, its stop at 13:28:18Z
+/// 2026-12-15). A stop whose line the prompt took first is still said (464 T67): no wake holds it.
+fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
+    let log = lines(common);
+    let said = |owed: &str| {
+        log.iter()
+            .filter(|l| l["event"] == "wake")
+            .flat_map(|l| l["found"].as_array().into_iter().flatten())
+            .filter(|f| f["kind"] == find::LANE)
+            .any(|f| {
+                f["line"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .lines()
+                    .any(|x| x == owed)
+            })
+    };
+    got.into_iter()
+        .filter(|l| !crate::wake::step::restated(l).is_some_and(said))
+        .collect()
 }
 
 /// The wake's last line: what the session does next.

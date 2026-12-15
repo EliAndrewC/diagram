@@ -1,5 +1,5 @@
 //! `--rule "<IDENT>[.<rule>] ..."` (485 T53, `make process-rule RULES=`; the GM 2026-12-15: "a command line tool which takes a list
-//! of process rules like NO_POLLING.busy_waits ... and then prints: the title of the process decision; the rule summary bullet point
+//! of process rules like `NO_POLLING.busy_waits` ... and then prints: the title of the process decision; the rule summary bullet point
 //! from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md"): a citation expanded
 //! without loading the decision's files whole.
 //!

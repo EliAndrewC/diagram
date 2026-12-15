@@ -36,7 +36,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   wrapping, case and punctuation are free. "Two" to "ten" or "all" to "any" changes a decision in a letter or two, and a
   missed decision is the failure this gate exists for; why three words is unexplained. The earlier text is read from the
   plan's git history and kept under `TEXTS_CAP`, 4 MiB, a GUESS sized from a measurement (one landing check and plan push
-  kept 728 KB, so about five such passes), the least recently read text pruned first (a text past it costs a refetch, never a
+  kept 728 KB, so about five such passes), the least recently read text pruned first, never the text just written, a text over the cap kept alone (a text past it costs a refetch, never a
   wrong answer). A section declared
   `**Wording only.**` decides nothing new, so it owes nothing, and a `**D<n> - ` line beside it undoes the declaration. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
@@ -59,7 +59,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   to the batch's tip is owed or has findings open (a finding answered by the tier's ejection of its change), since such a
   move went round the tier's own ask; a tip no reviewed move names, a move before the switch or a filing, owes nothing. An
   `origin` batch, a push naming no batch or another base owes nothing: the tier review is asked of a snapshot batch alone
-  (464's spec: "the review runs once over each `develop` to `main` batch"), so they have none to read; why the tier asks no
+  (the develop-to-main tier's spec: the review runs once over each `develop` to `main` batch), so they have none to read; why the tier asks no
   review of them is unexplained. The lane's runner asks the same state before it
   gates, so the push holds only a batch that went round it.
 - **`reviewer_records`: the reviewer finds the decisions, since an author may frame a narrowing as a question the spec left
@@ -70,21 +70,26 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   another, so the declaration is recorded, not proven. A procedure task's row (`"as": "procedure"`) is written by `make
   procedure-close` alone, once it has checked the close-out's evidence: the process-format reply clear under the stopping
   rule (a third run passing when its findings are all new ground), or any round arbiter's ruling on the format trigger
-  (`accept`, `continue` or `process-fault`); the quiz's PASS, never `unsampled` while the kind is on trial
-  (the knob `conversion-quiz-every`); the claims triage's reply; and the task's commits held to its opening check's scope,
-  comment lines alone outside the ident's directory. A refusal writes nothing, with no escape. One waiver stands:
-  `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its ruling names by
-  path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format, quiz and triage stand,
-  and nothing else waives the scope.
+  (`accept`, `continue` or `process-fault`); the quiz's PASS, `unsampled` refused (the knob
+  `conversion-quiz-every`, which the procedure's plan sets at 1 while the kind is on trial, its basis unexplained, and 5 once the GM moves
+  to batches of five, a GUESS, is not yet built, so every conversion is quizzed); the claims triage's reply; and the task's
+  commits held to its opening check's scope, comment lines alone outside the ident's directory, since a code change there is
+  a guard's or a check's behavior, outside the conversion kind. The feature's records a make target writes are in scope
+  whatever they change; the task's commits are those whose subject opens with its id (a `(fix round N)` among them), read
+  from where its branch left the integration branches, merges aside. A refusal writes nothing, with no escape. One waiver
+  stands: `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its ruling
+  names by path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format, quiz and triage
+  stand, and nothing else waives the scope. Why the waiver takes an `accept` alone, where the format verdict takes any
+  ruling, is unexplained.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and
-  eight characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`: a ruling, feature 170's FR-001, chosen to
-  refuse `ok` and admit `CI is down`, not measured), is for a plan whose review stands where the record cannot show it, such
-  as a review run at a tier the gate does not read; at the push it opens every row owed, a batch's tier-review rows among
-  them. A round arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a
+  eight characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan
+  whose review stands where the record cannot show it, such as a review run at a tier the gate does not read; at the push it
+  opens every row owed, a batch's tier-review rows among them. It opens a procedure task's `procedure-close-owed` at the tick
+  and the push as any row the gate holds, recorded; that case is not its purpose, and the way through is the close-out,
+  ended by `make procedure-close`. A round arbiter's accept needs none, since its recording marks the blocks CLEAR. It is asked after the gate, so a
   reason carried from push to push where nothing is owed is told to drop it and written nowhere; an honored one goes to the
   guard log and the bypass records with each feature, rule and block held, which `make audit` lists.
 - **`other_holds`: what the neighbors hold is not a review of the plan.** The builder-stop hold keeps a builder working until
-  its section is decided; `make decide`'s lint refuses a section before its review, every finding in one run (a quote of the
-  GM, a figure the request does not hold, the GM's words found only on the task's line, a deferral out of its form); a missing
+  its section is decided; `make decide`'s lint refuses a section before its review; a missing
   or stub Approach block refuses the tick under `TASK_APPROACH_ANSWERED`. They are named here because the first reads the
   same review store and the deferral form's escape is logged as `plan-gate`.

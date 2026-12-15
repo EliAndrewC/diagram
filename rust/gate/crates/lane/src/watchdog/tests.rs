@@ -510,3 +510,51 @@ fn the_command_refuses_a_wait_knob_that_is_no_number() {
         refused.stderr
     );
 }
+
+/// RED FIRST (477 T570): the runner that stops on its own `owed` line (`"stopped": true`) writes a `stop` line whose `why` is that
+/// line, and the wait's step says it again as `lane: the runner stopped (error: <line>) - ...`. Where a watchdog's wake already
+/// said that line - lane-508's plan-gate refusal said at 13:27:37Z and again, as the stop, by the restarted watchdog at 13:28:18Z
+/// on 2026-12-15 (`l7r-lane/watchdog.jsonl`) - the restatement wakes no one, and the watch goes on to the next line that does.
+#[test]
+fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
+    let t = TempDir::new("lane-watchdog-restated");
+    let common = t.path();
+    lane(common);
+    let owed = "lane: batch lane-508 (develop's snapshot 787220af12): make land's first pass refused at attempt 1 - the runner stopped";
+    super::record(
+        common,
+        &json!({"event": "wake", "found": [{"kind": super::find::LANE, "line": format!("lane: r4 filed\n{owed}")}]}),
+    )
+    .unwrap();
+    let clock = Cell::new(1_000.0);
+    let steps = Cell::new(0);
+    let sleep = |s: f64| clock.set(clock.get() + s);
+    let step = || {
+        steps.set(steps.get() + 1);
+        Ok(match steps.get() {
+            1 => Some(vec![crate::wake::step::stop_line(&format!(
+                "error: {owed}"
+            ))]),
+            2 => Some(vec![crate::wake::step::stop_line("error: no tree")]),
+            _ => None,
+        })
+    };
+    let w = Watch {
+        common,
+        poll_s: 5.0,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &sleep,
+        find: &Vec::new,
+        active: &|| Some(clock.get()),
+        lane: &step,
+        heal: &Vec::new,
+    };
+    let said = watch(&w).unwrap();
+    let want = crate::wake::step::stop_line("error: no tree");
+    assert_eq!(said[1], want, "{said:?}");
+    assert_eq!(steps.get(), 2);
+    // a line the session has not been said is no restatement
+    assert_eq!(crate::wake::step::restated("lane: r4 filed"), None);
+}

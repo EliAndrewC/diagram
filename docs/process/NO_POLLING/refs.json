@@ -156,6 +156,7 @@
     "rust/gate/crates/checks/src/checks/process_idents/expand.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
+    "rust/gate/crates/reviews/src/reviews/wait_reply/tests.rs",
     "rust/gate/crates/task/src/builder_brief/procedure.rs",
     "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/task/src/task_add/tests/procedure.rs",
