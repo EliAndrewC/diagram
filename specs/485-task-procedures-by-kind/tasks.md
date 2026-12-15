@@ -36,6 +36,8 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T72 [kind: docs/tooling] The Makefile's PROCESS: citations of GATE_PREFLIGHT_FIRST, COORDINATOR_KEPT_AWAKE, NO_POLLING and PLAN_REVIEWED_BEFORE_TICK lack their idents' summaries word for word (15 lines, e.g. Makefile:77, 979, 1098, 1146, 1566), so any builder whose delta touches the Makefile is red at builder-checks' process-idents --delta - found by 485 T69 in b3 on 2026-12-15 (its comment-only Makefile edit reverted for it); make process-cite IDENT=<each> pastes the lines
       research: rendering
+- [ ] T75 [kind: docs/tooling] a procedure task (one whose procedure replaces the plan review) cannot tick at its hand-in, so its box is left open: 485 T57 (citation trial 5) handed in with its box open because the hand-in's own tick (486 T05, rust/gate/crates/land/src/land/hand_in/own_tick.rs) refuses a procedure task until its close-out row exists, while the procedure says only 'hand in with make builder-done' - either the procedure says such a task carries 'Leaves open: <task>' (and the close-out ticks it), or own_tick.rs passes over a procedure task whose close-out follows the hand-in; the same gap 485 T27 named for T24
+      research: rendering
 - [ ] GM review (make gm-reviewed F=485) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
