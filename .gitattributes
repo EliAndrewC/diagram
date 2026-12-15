@@ -25,3 +25,9 @@ specs/*/plan-review.json merge=plan-review
 specs/*/tasks.md merge=tasks
 # a feature's tasks rolled over into parts (477 T330): a part holds tasks.md's own boxes, so it merges by the same rules
 specs/*/tasks/*.md merge=tasks
+# the round arbiter's rulings and the claims carries (477 T565): every clone appends a row, so union keeps both sides' rows - an
+# arbiter.jsonl stopped three criss-cross merges of filings on 2026-12-15 (the sync-in, file-staged and the runner's handout for
+# 485 T53). Not gm-review.jsonl or found.jsonl: their writers rewrite a row in place (reviewed, closed), where union would keep
+# the row's old and new states both
+specs/*/arbiter.jsonl merge=union
+specs/*/claims-carried.jsonl merge=union

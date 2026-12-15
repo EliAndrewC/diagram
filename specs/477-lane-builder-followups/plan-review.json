@@ -5112,6 +5112,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T565 Approach (checklist part A)": {
+   "sha256": "4d30024318300b514a6b879da0af96251412eafd9a3683d1c8e83b85c0e2105d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20165,6 +20171,53 @@
      "summary": "Done when the new red-first test passes in its four forms (escaped and bare --theirs, a discard with and without the trailing slash) and make builder-checks CRATE=rust/guard is clean; on red, the failure is recorded and a cannot-be-done claim goes to make arbiter-ask.",
      "class": "within",
      "why": "A test whose only effect is to enforce the fix the finding asks for; the red exit is the standing route."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T565 (three criss-cross merges stopped on `specs/*/arbiter.jsonl`, 2026-12-15)",
+    "### T565 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T565-union-arbiter",
+     "summary": "Add `specs/*/arbiter.jsonl merge=union` to .gitattributes",
+     "class": "within",
+     "why": "The task line's own fix, named verbatim."
+    },
+    {
+     "id": "T565-union-claims-carried",
+     "summary": "Also add `specs/*/claims-carried.jsonl merge=union`",
+     "class": "within",
+     "why": "The task line names claims-carried.jsonl among 'any other append-only specs/*/*.jsonl lacking it'; the plan reports its writer appends one line alone."
+    },
+    {
+     "id": "T565-no-union-gm-review-found",
+     "summary": "gm-review.jsonl and found.jsonl are NOT given merge=union, because their writers rewrite the file in place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists both by name, so leaving them out narrows that list. But the task line's condition is 'append-only'. The plan reports that both writers rewrite rows in place (gm_review write_rows marks a row reviewed; found close closes rows by number). On such a file union would keep the old and new state of a changed row side by side and shift later row numbers, which defeats the task's own goal of keeping every row once. A literal reading would defeat the request's stated purpose, and the parenthetical list was the session's guess at which files are append-only. Their conflicts still stop loudly, as they did before, so no behavior regresses."
+    },
+    {
+     "id": "T565-312-files-left",
+     "summary": "312's import-check/kept/redraft.jsonl are left as they are (rewritten by fs::write)",
+     "class": "within",
+     "why": "Not append-only and not named by the task line, so they are outside the stated condition."
+    },
+    {
+     "id": "T565-test",
+     "summary": "New test land::carry::tests::appended runs a two-merge-base criss-cross under the tree's own .gitattributes for both files and checks for clean merges and each row once; the land crate declares .gitattributes as a test input",
+     "class": "within",
+     "why": "The task line asks for a test that a criss-cross of two appended rulings merges clean. Running it on claims-carried too only enforces the second line the task asked for. Declaring the input makes the test read the real attributes file."
+    },
+    {
+     "id": "T565-eject-untick-left",
+     "summary": "Found and left: an eject's untick that removes an arbiter.jsonl's last row can be resurrected by union. Filed as T568, to land before T566",
+     "class": "within",
+     "why": "Nothing the task asked for is narrowed. The interaction is in another writer (eject_revert/untick.rs) and is reasoned, not reproduced. Before this change such a merge stopped for a hand union, which would keep the same row, so the attributes line does not make the outcome worse than the process it replaces. It is filed as its own task with an ordering, not dropped."
     }
    ]
   }

@@ -36,6 +36,6 @@ l7r_gate_research = { path = "../research", features = ["testkit"] }
 [lints]
 workspace = true
 
-# the take-tip tests run the script itself (461 T30, the take land-alone ran since 451 T88), and the bundle's the closing checks (451 T141)
+# the take-tip tests run the script itself (461 T30, the take land-alone ran since 451 T88), and the bundle's the closing checks (451 T141); the append-only rows' merge rules the tree's .gitattributes (477 T565)
 [package.metadata.l7r]
-reads = ["scripts/take-tip.sh", "scripts/gates/closing-checks.sh", "docs/process/reviewer-notes/"]
+reads = ["scripts/take-tip.sh", "scripts/gates/closing-checks.sh", "docs/process/reviewer-notes/", ".gitattributes"]
