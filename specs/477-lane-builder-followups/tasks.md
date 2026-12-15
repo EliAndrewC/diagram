@@ -67,6 +67,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T551 [kind: local/tooling] the tier's reverts-develop check refuses a snapshot whose eject revert a later handed-in repair of the same task in the same snapshot cancels: lane-484's eject of 486 T12 (afc8c82b28) and r526's re-apply (b9a5d2b6e2) froze the correctness tier from 03:04Z to past 04:32Z 2026-12-15 and took two arbiter asks (ask:tier-reverts-r526, -2) and a make tier-carry - where the snapshot holds a later repair for the reverted task, the revert does not refuse; the net tree diff against develop for that task's files is reported as information (round arbiter's tooling_fix, ~90 min)
       research: rendering
+- [ ] T554 [kind: local/tooling] make builder-tree-release frees a tree whose builder is still running in it: on 2026-12-15 05:31Z the coordinator released 486 T17's tree b4 (meaning the stale b1) while T17's runner resume worked there, and T17's finished, CLEAR hand-in was then refused (holds no pool tree); re-holding was refused by the memory and builder-count gates though no compile was owed, so the pool file was restored by hand - release refuses while a process stands in the tree or a running agent's brief names it (the watchdog's own test), naming the escape; and builder-tree re-holding a tree for the task that held it skips the memory gate
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
